@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Hành Trình Thương Khó &amp; Phục Sinh</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#090d16;color:#f8fafc;font-family:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+.font-biblical{font-family:'Lora',Georgia,'Times New Roman',serif}
+button,a,input,select,[role="button"]{touch-action:manipulation}
+#canvas-container{position:fixed;inset:0;width:100vw;height:100vh;z-index:1;touch-action:none;cursor:grab}
+#canvas-container:active{cursor:grabbing}
+#canvas-container.nav-cursor{cursor:pointer}
+canvas{touch-action:none;display:block}
+.glass-hud{background:rgba(12,17,28,.66);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(253,230,138,.22);box-shadow:0 6px 22px rgba(0,0,0,.42)}
+.glass-modal{background:rgba(12,17,28,.93);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(251,191,36,.34);box-shadow:0 20px 56px rgba(0,0,0,.78)}
+@keyframes pulseGentle{0%,100%{transform:translate(-50%,-50%) scale(.95);opacity:.88}50%{transform:translate(-50%,-50%) scale(1.07);opacity:1}}
+.hotspot-pulse{animation:pulseGentle 2.2s infinite ease-in-out}
+@keyframes buttonGlow{0%,100%{transform:scale(.99)}50%{transform:scale(1.025)}}
+.btn-pulse{animation:buttonGlow 2.3s infinite ease-in-out}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:rgba(255,255,255,.04)}
+::-webkit-scrollbar-thumb{background:rgba(251,191,36,.42);border-radius:999px}
+@media (max-width:900px),(hover:none) and (pointer:coarse){
+.glass-hud,.glass-modal,#scripture-popup,#collection-modal,#ending-modal{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.glass-hud{background:rgba(12,17,28,.82)}
+}
+@media (max-width:640px){
+.glass-modal{max-width:calc(100vw - 18px)!important;max-height:88dvh!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+}
+</style>
+<script>
+window.__IS_MOBILE_PERF__ = window.innerWidth <= 900 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+</script>
+</head>
+<body>
+<div id="canvas-container"></div>
+<!-- Thanh tiêu đề gọn nhẹ -->
+<header id="top-hud" class="fixed top-0 left-0 right-0 z-20 px-2.5 pt-2.5 sm:px-4 sm:pt-3 flex items-center justify-between gap-2 pointer-events-none">
+<div class="flex items-center gap-1.5 sm:gap-2 pointer-events-auto min-w-0">
+<a href="giaoduc.html" class="glass-hud rounded-xl px-2.5 py-1.5 sm:px-3 sm:py-2 text-[11px] sm:text-xs font-semibold text-amber-200 hover:text-white active:scale-95 transition flex items-center gap-1 shrink-0" style="text-decoration:none" title="Về Thư Mục">
+<span>←</span><span class="hidden sm:inline">Thư Mục</span>
+</a>
+<div class="glass-hud rounded-xl px-2.5 py-1.5 sm:px-3 flex items-center gap-2 min-w-0">
+<div class="flex items-center gap-1 shrink-0" id="stage-dots">
+<button data-stage="0" class="stage-dot w-3.5 h-2 rounded-full bg-amber-400 transition-all" title="Vòng 1"></button>
+<button data-stage="1" class="stage-dot w-2 h-2 rounded-full bg-white/30 transition-all" title="Vòng 2"></button>
+<button data-stage="2" class="stage-dot w-2 h-2 rounded-full bg-white/30 transition-all" title="Vòng 3"></button>
+<button data-stage="3" class="stage-dot w-2 h-2 rounded-full bg-white/30 transition-all" title="Vòng 4"></button>
+<button data-stage="4" class="stage-dot w-2 h-2 rounded-full bg-white/30 transition-all" title="Vòng 5"></button>
+</div>
+<div class="h-3.5 w-px bg-white/15 shrink-0"></div>
+<div class="min-w-0 leading-tight">
+<p id="hud-stage-label" class="text-[9px] uppercase tracking-wider text-amber-300 font-semibold leading-none">1/5</p>
+<h1 id="hud-stage-title" class="text-[11px] sm:text-xs font-bold text-white truncate max-w-[130px] sm:max-w-[210px]">Ghết-sê-ma-ni</h1>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-1 sm:gap-1.5 pointer-events-auto shrink-0">
+<button id="btn-scriptures" class="glass-hud rounded-xl px-2 py-1.5 sm:px-2.5 sm:py-2 text-amber-200 hover:bg-white/10 active:scale-95 transition flex items-center gap-1" title="Kinh Thánh">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.04A8.97 8.97 0 006 3.75c-1.05 0-2.06.18-3 .51v14.25A8.99 8.99 0 016 18c2.31 0 4.41.87 6 2.29m0-14.25a8.97 8.97 0 016-2.29c1.05 0 2.06.18 3 .51v14.25A8.99 8.99 0 0018 18a8.97 8.97 0 00-6 2.29m0-14.25v14.25"/></svg>
+<span id="scripture-count" class="text-[11px] font-bold text-amber-300">0/5</span>
+</button>
+<button id="btn-reset-cam" class="glass-hud rounded-xl p-1.5 sm:p-2 text-slate-200 hover:bg-white/10 active:scale-95 transition" title="Đặt lại góc nhìn">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.02 9.35h5M2.99 19.64v-4.99h5m-4.99 0l3.18 3.18a8.25 8.25 0 0013.8-3.7M4.03 9.87a8.25 8.25 0 0113.8-3.7l3.18 3.18V4.36"/></svg>
+</button>
+<button id="btn-voice" class="glass-hud rounded-xl p-1.5 sm:p-2 text-amber-200 hover:bg-white/10 active:scale-95 transition" title="Giọng đọc">
+<span id="icon-voice-state" class="text-xs sm:text-sm leading-none flex items-center justify-center w-4 h-4">🎙️</span>
+</button>
+<button id="btn-audio" class="glass-hud rounded-xl p-1.5 sm:p-2 text-amber-200 hover:bg-white/10 active:scale-95 transition" title="Nhạc nền">
+<svg id="icon-sound-on" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.11 5.64a9 9 0 010 12.72M16.46 8.29a5.25 5.25 0 010 7.42M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.7-.51-1.94-1.35a9.01 9.01 0 010-4.79c.24-.85 1.06-1.35 1.94-1.35h2.24z"/></svg>
+<svg id="icon-sound-off" class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75L19.5 12m0 0l2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.7-.51-1.94-1.35a9.01 9.01 0 010-4.79c.24-.85 1.06-1.35 1.94-1.35h2.24z"/></svg>
+</button>
+</div>
+</header>
+<div id="hotspots-layer" class="fixed inset-0 z-10 pointer-events-none overflow-hidden"></div>
+<!-- Thanh tương tác siêu gọn đáy màn hình -->
+<footer id="bottom-hud" class="fixed bottom-0 left-0 right-0 z-20 px-2.5 pb-2.5 sm:px-4 sm:pb-3 flex flex-col items-center pointer-events-none">
+<div id="action-dock" class="glass-hud rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 w-full max-w-[400px] pointer-events-auto transition-all">
+<div class="flex items-center justify-between gap-2 mb-1.5">
+<span id="action-hint" class="text-[11px] sm:text-xs text-amber-100/95 font-medium truncate">Giữ nút cầu nguyện</span>
+<span id="action-counter" class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 shrink-0">0/3</span>
+</div>
+<div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden mb-2">
+<div id="action-progress" class="h-full bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-300 rounded-full transition-all duration-150" style="width:0%"></div>
+</div>
+<div id="controls-area" class="flex items-center justify-center"></div>
+</div>
+</footer>
+<!-- Popup câu Kinh Thánh -->
+<div id="scripture-popup" class="fixed inset-0 z-30 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+<div class="glass-modal rounded-3xl p-5 sm:p-6 max-w-sm w-full text-center">
+<span id="popup-badge" class="inline-block text-[10px] uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-300/25 font-semibold mb-2">Hoàn Thành</span>
+<h3 id="popup-verse-ref" class="font-biblical text-xl sm:text-2xl font-bold text-amber-200 mb-2">Ma-thi-ơ 26:39</h3>
+<blockquote id="popup-verse-text" class="font-biblical italic text-base sm:text-lg text-white/95 leading-relaxed mb-5 px-1"></blockquote>
+<button id="btn-next-stage" class="w-full py-2.5 px-5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 font-bold text-xs sm:text-sm hover:brightness-110 active:scale-[0.98] transition">Tiếp Tục →</button>
+</div>
+</div>
+<!-- Sổ tay Kinh Thánh -->
+<div id="collection-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md">
+<div class="glass-modal rounded-3xl p-4 sm:p-6 max-w-md w-full max-h-[82vh] flex flex-col">
+<div class="flex items-center justify-between pb-2.5 border-b border-white/10">
+<div>
+<h3 class="font-biblical text-xl sm:text-2xl font-bold text-amber-200">Kinh Thánh &amp; Phân Cảnh</h3>
+<p class="text-[11px] text-slate-400">Chạm để chuyển nhanh cảnh</p>
+</div>
+<button id="btn-close-collection" class="p-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+</button>
+</div>
+<div id="collection-list" class="overflow-y-auto py-3 space-y-2.5 pr-1 flex-1"></div>
+</div>
+</div>
+<!-- Tổng kết Phục Sinh -->
+<div id="ending-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-md">
+<div class="glass-modal rounded-3xl p-5 sm:p-6 max-w-md w-full max-h-[86vh] flex flex-col text-center">
+<div class="w-12 h-12 mx-auto mb-2.5 rounded-full bg-amber-300/20 border border-amber-200/40 flex items-center justify-center text-amber-200">
+<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.36.39l-1.59 1.59M21 12h-2.25m-.39 6.36l-1.59-1.59M12 18.75V21m-4.77-4.23l-1.59 1.59M5.25 12H3m4.23-4.77L5.64 5.64M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/></svg>
+</div>
+<p class="text-[10px] uppercase tracking-[0.2em] text-amber-300 font-bold mb-1">Ha-lê-lu-gia! Ngài Đã Sống Lại!</p>
+<h2 class="font-biblical text-2xl sm:text-3xl font-bold text-white mb-1.5">Chúa Phục Sinh Vinh Hiển</h2>
+<p class="text-[11px] sm:text-xs text-slate-300 mb-3">“Ngài sống lại rồi, như lời Ngài đã phán.” — Ma-thi-ơ 28:6</p>
+<div id="ending-verses" class="overflow-y-auto text-left space-y-2 bg-white/5 rounded-2xl p-3 mb-4 max-h-52 border border-white/10"></div>
+<div class="flex flex-col sm:flex-row gap-2">
+<button id="btn-replay-all" class="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 font-bold text-xs hover:brightness-110 active:scale-[0.98] transition">Chơi Lại</button>
+<button id="btn-explore-resurrection" class="flex-1 py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 text-amber-200 font-semibold text-xs border border-amber-300/25 transition">Ngắm Cảnh</button>
+<a href="giaoduc.html" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-amber-200 font-semibold text-xs border border-amber-400/35 transition inline-flex items-center justify-center" style="text-decoration:none">← Thư Mục</a>
+</div>
+</div>
+</div>
+<script>
+(function(){
+'use strict';
+const IS_MOB = !!window.__IS_MOBILE_PERF__;
+const $ = id => document.getElementById(id);
+const STAGES_DATA = [
+{
+id: 0,
+shortTitle: 'Vườn Ghết-sê-ma-ni',
+ref: 'Ma-thi-ơ 26:39',
+verse: '“Cha ơi! Nếu có thể được, xin cho chén nầy lìa khỏi Con! Song không theo ý muốn Con, mà theo ý muốn Cha.”',
+hint: 'Nhấn giữ nút cầu nguyện',
+targetCount: 3
+},
+{
+id: 1,
+shortTitle: 'Vác Thập Tự',
+ref: 'Giăng 19:17',
+verse: '“Đức Chúa Jêsus vác thập tự giá mình, đi đến nơi gọi là Cái Sọ, tiếng Hê-bơ-rơ gọi là Gô-gô-tha.”',
+hint: 'Chạm đường hoặc phím A/D để né đá',
+targetCount: 100
+},
+{
+id: 2,
+shortTitle: 'Đồi Gô-gô-tha',
+ref: 'Lu-ca 23:34, 46',
+verse: '“Lạy Cha, xin tha cho họ, vì họ không biết mình làm điều gì... Hỡi Cha, Tôi giao linh hồn lại trong tay Cha!”',
+hint: 'Chạm 3 điểm sáng trên thập tự',
+targetCount: 3
+},
+{
+id: 3,
+shortTitle: 'An Táng Mộ Đá',
+ref: 'Ma-thi-ơ 27:59-60',
+verse: '“Giô-sép bọc xác bằng vải gai sạch, để trong mộ mới; rồi lăn hòn đá lớn lấp cửa mộ lại.”',
+hint: 'Kéo thanh trượt để lăn đá lấp mộ',
+targetCount: 100
+},
+{
+id: 4,
+shortTitle: 'Phục Sinh Vinh Hiển',
+ref: 'Ma-thi-ơ 28:5-6',
+verse: '“Các ngươi đừng sợ chi cả... Ngài không ở đây đâu; Ngài sống lại rồi, như lời Ngài đã phán.”',
+hint: 'Chạm hòn đá mở cửa mộ',
+targetCount: 1
+}
+];
+let voiceEnabled = true, voiceAudio = null, voiceToken = 0, pendingVoice = null, lastVoiceTrack = 'stage0';
+function stopVoice() {
+voiceToken++;
+if (voiceAudio) { try { voiceAudio.pause(); voiceAudio.src = ''; } catch (e) {} voiceAudio = null; }
+}
+function playVoice(track, onEnd) {
+lastVoiceTrack = track;
+if (!voiceEnabled) { if (onEnd) onEnd(); return; }
+stopVoice(); pendingVoice = null;
+const tk = voiceToken;
+const a = new Audio('Voise/tk&ps/' + track + '.mp3');
+voiceAudio = a;
+const done = () => { if (tk !== voiceToken) return; voiceAudio = null; if (onEnd) onEnd(); };
+a.onended = done; a.onerror = done;
+a.play().catch(() => { if (tk === voiceToken) { voiceAudio = null; pendingVoice = { track, onEnd }; } });
+}
+class SacredAudio {
+constructor() { this.ctx = null; this.enabled = false; this.master = null; this.timer = null; this.mood = 0; this.step = 0; }
+init() {
+if (this.ctx) return;
+const AC = window.AudioContext || window.webkitAudioContext;
+if (!AC) return;
+this.ctx = new AC();
+this.master = this.ctx.createGain();
+this.master.gain.value = 0.22;
+this.master.connect(this.ctx.destination);
+}
+toggle() {
+this.init();
+if (!this.ctx) return false;
+if (this.ctx.state === 'suspended') this.ctx.resume();
+this.enabled = !this.enabled;
+if (this.enabled) {
+this.master.gain.setTargetAtTime(0.22, this.ctx.currentTime, 0.2);
+this.loop();
+} else {
+this.master.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.15);
+clearInterval(this.timer);
+}
+return this.enabled;
+}
+enable() { if (!this.enabled) this.toggle(); }
+setMood(i) { this.mood = i; this.step = 0; }
+note(f, d = 2.4, v = 0.14) {
+if (!this.enabled || !this.ctx) return;
+const t = this.ctx.currentTime;
+const o1 = this.ctx.createOscillator(), o2 = this.ctx.createOscillator();
+const g = this.ctx.createGain(), g2 = this.ctx.createGain(), fl = this.ctx.createBiquadFilter();
+o1.type = 'sine'; o2.type = 'triangle';
+o1.frequency.setValueAtTime(f, t); o2.frequency.setValueAtTime(f * 2, t);
+fl.type = 'lowpass'; fl.frequency.setValueAtTime(1250, t); fl.frequency.exponentialRampToValueAtTime(320, t + d);
+g2.gain.value = 0.12;
+g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+o1.connect(fl); o2.connect(g2); g2.connect(fl); fl.connect(g); g.connect(this.master);
+o1.start(t); o2.start(t); o1.stop(t + d + 0.05); o2.stop(t + d + 0.05);
+}
+loop() {
+clearInterval(this.timer);
+const S = [
+[220,261.6,329.6,392,440,523.3],
+[196,233.1,293.7,349.2,392,466.2],
+[174.6,207.7,261.6,311.1,349.2,415.3],
+[164.8,196,246.9,293.7,329.6,392],
+[261.6,329.6,392,493.9,523.3,659.3,784]
+];
+this.timer = setInterval(() => {
+if (!this.enabled) return;
+const sc = S[this.mood] || S[0];
+const n = sc[this.step % sc.length];
+this.note(n, 2.8, this.mood === 4 ? 0.17 : 0.11);
+if (this.mood === 4 && this.step % 2 === 0) this.note(n * 1.5, 3.2, 0.08);
+this.step++;
+}, 980);
+}
+chime() { [523.3,659.3,784,1046.5].forEach((f, i) => setTimeout(() => this.note(f, 2.1, 0.15), i * 100)); }
+stepSfx() {
+if (!this.enabled || !this.ctx) return;
+const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+o.type = 'sine'; o.frequency.setValueAtTime(86, t); o.frequency.exponentialRampToValueAtTime(36, t + 0.12);
+g.gain.setValueAtTime(0.13, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+o.connect(g); g.connect(this.master); o.start(t); o.stop(t + 0.14);
+}
+bump() {
+if (!this.enabled || !this.ctx) return;
+const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+o.type = 'triangle'; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.22);
+g.gain.setValueAtTime(0.22, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.23);
+o.connect(g); g.connect(this.master); o.start(t); o.stop(t + 0.24);
+}
+rumble() {
+if (!this.enabled || !this.ctx) return;
+const t = this.ctx.currentTime, n = Math.floor(this.ctx.sampleRate * 0.34);
+const b = this.ctx.createBuffer(1, n, this.ctx.sampleRate), d = b.getChannelData(0);
+for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (n * 0.6));
+const src = this.ctx.createBufferSource(), fl = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+src.buffer = b; fl.type = 'lowpass'; fl.frequency.setValueAtTime(150, t);
+g.gain.setValueAtTime(0.24, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+src.connect(fl); fl.connect(g); g.connect(this.master); src.start(t);
+}
+fanfare() { [261.6,329.6,392,523.3,659.3,784,1046.5].forEach((f, i) => setTimeout(() => this.note(f, 4.2, 0.17), i * 90)); }
+}
+const audio = new SacredAudio();
+let audioUnlocked = false;
+function setAudioIcon(on) { $('icon-sound-on').classList.toggle('hidden', !on); $('icon-sound-off').classList.toggle('hidden', on); }
+['pointerdown','keydown','touchstart'].forEach(ev => window.addEventListener(ev, () => {
+if (!audioUnlocked) { audioUnlocked = true; audio.enable(); setAudioIcon(audio.enabled); }
+if (pendingVoice) { const p = pendingVoice; pendingVoice = null; playVoice(p.track, p.onEnd); }
+}, { capture: true }));
+function mkTex(size, draw, rx = 1, ry = 1, isColor = true) {
+const c = document.createElement('canvas'); c.width = c.height = size;
+draw(c.getContext('2d'), size);
+const t = new THREE.CanvasTexture(c);
+t.wrapS = t.wrapT = THREE.RepeatWrapping;
+t.repeat.set(rx, ry);
+if (isColor) t.encoding = THREE.sRGBEncoding;
+t.anisotropy = IS_MOB ? 2 : 4;
+return t;
+}
+function prng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+function fabricPBR(base, weave, fold, radiant) {
+const ts = IS_MOB ? 128 : 256;
+const map = mkTex(ts, (ctx, s) => {
+ctx.fillStyle = base; ctx.fillRect(0, 0, s, s);
+const g = ctx.createLinearGradient(0, 0, s, 0);
+for (let k = 0; k <= 8; k++) g.addColorStop(k / 8, k % 2 === 0 ? 'rgba(255,255,255,0.08)' : fold);
+ctx.fillStyle = g; ctx.fillRect(0, 0, s, s);
+ctx.strokeStyle = weave; ctx.lineWidth = 1;
+for (let i = 0; i < s; i += 3) {
+ctx.globalAlpha = (radiant ? 0.14 : 0.22) + ((i * 7) % 5) * 0.025;
+ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, s); ctx.stroke();
+ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(s, i); ctx.stroke();
+}
+ctx.globalAlpha = 1;
+}, 3, 2, true);
+const bump = mkTex(ts, (ctx, s) => {
+ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, s, s);
+for (let i = 0; i < s; i += 3) {
+ctx.fillStyle = i % 6 === 0 ? '#b2b2b2' : '#555';
+ctx.fillRect(i, 0, 1, s); ctx.fillRect(0, i, s, 1);
+}
+}, 4, 3, false);
+const rough = mkTex(ts, (ctx, s) => {
+ctx.fillStyle = radiant ? '#a8a8a8' : '#d8d8d8'; ctx.fillRect(0, 0, s, s);
+for (let i = 0; i < s; i += 4) {
+ctx.fillStyle = i % 8 === 0 ? (radiant ? '#909090' : '#c4c4c4') : (radiant ? '#bebebe' : '#e8e8e8');
+ctx.fillRect(i, 0, 2, s);
+}
+}, 3, 2, false);
+return { map, bump, rough };
+}
+function stonePBR(base, dark, light, moss) {
+const ts = IS_MOB ? 128 : 256, r = prng(42);
+const map = mkTex(ts, (ctx, s) => {
+ctx.fillStyle = base; ctx.fillRect(0, 0, s, s);
+for (let i = 0; i < 6; i++) {
+ctx.fillStyle = i % 2 ? dark : light; ctx.globalAlpha = 0.08;
+ctx.fillRect(0, i * (s / 6), s, 8 + r() * 14);
+}
+for (let i = 0; i < 950; i++) {
+ctx.fillStyle = i % 7 === 0 && moss ? moss : (i % 3 === 0 ? light : dark);
+ctx.globalAlpha = 0.1 + r() * 0.2;
+ctx.beginPath(); ctx.arc(r() * s, r() * s, 1 + r() * 4.5, 0, Math.PI * 2); ctx.fill();
+}
+ctx.strokeStyle = dark; ctx.lineWidth = 1.2;
+for (let i = 0; i < 16; i++) {
+let cx = r() * s, cy = r() * s; ctx.globalAlpha = 0.3;
+ctx.beginPath(); ctx.moveTo(cx, cy);
+for (let j = 0; j < 4; j++) { cx += (r() - 0.5) * 30; cy += (r() - 0.5) * 24; ctx.lineTo(cx, cy); }
+ctx.stroke();
+}
+}, 2, 2, true);
+const bump = mkTex(ts, (ctx, s) => {
+const rb = prng(99);
+ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, s, s);
+for (let i = 0; i < 900; i++) {
+ctx.fillStyle = i % 2 ? '#c4c4c4' : '#404040'; ctx.globalAlpha = 0.28;
+ctx.beginPath(); ctx.arc(rb() * s, rb() * s, 1 + rb() * 4, 0, Math.PI * 2); ctx.fill();
+}
+}, 2, 2, false);
+const rough = mkTex(ts, (ctx, s) => {
+const rr = prng(7);
+ctx.fillStyle = '#dcdcdc'; ctx.fillRect(0, 0, s, s);
+for (let i = 0; i < 400; i++) {
+ctx.fillStyle = i % 2 ? '#b8b8b8' : '#f2f2f2'; ctx.globalAlpha = 0.35;
+ctx.fillRect(rr() * s, rr() * s, 3 + rr() * 8, 2 + rr() * 6);
+}
+}, 2, 2, false);
+return { map, bump, rough };
+}
+function woodPBR() {
+const ts = IS_MOB ? 128 : 256, r = prng(12);
+const map = mkTex(ts, (ctx, s) => {
+ctx.fillStyle = '#5a3a22'; ctx.fillRect(0, 0, s, s);
+for (let x = 0; x < s; x += 2) {
+ctx.fillStyle = x % 4 === 0 ? '#3a2211' : (r() > 0.6 ? '#764e30' : '#4d2f1a');
+ctx.globalAlpha = 0.42 + r() * 0.25;
+ctx.fillRect(x, 0, 2, s);
+}
+ctx.globalAlpha = 0.45; ctx.fillStyle = '#261509';
+ctx.beginPath(); ctx.ellipse(s * 0.38, s * 0.62, 6, 15, 0.08, 0, Math.PI * 2); ctx.fill();
+}, 1, 2, true);
+const bump = mkTex(ts, (ctx, s) => {
+ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, s, s);
+for (let x = 0; x < s; x += 2) {
+ctx.fillStyle = x % 4 === 0 ? '#4c4c4c' : '#b8b8b8';
+ctx.globalAlpha = 0.5; ctx.fillRect(x, 0, 2, s);
+}
+}, 1, 2, false);
+return { map, bump };
+}
+function barkPBR() {
+const ts = IS_MOB ? 128 : 256;
+const map = mkTex(ts, (ctx, s) => {
+ctx.fillStyle = '#4c3e30'; ctx.fillRect(0, 0, s, s);
+for (let x = 0; x < s; x += 4) {
+ctx.fillStyle = x % 8 === 0 ? '#2b2219' : '#695642';
+ctx.globalAlpha = 0.5; ctx.fillRect(x + Math.sin(x * 0.12) * 2, 0, 3, s);
+}
+}, 2, 2, true);
+return { map };
+}
+function groundPBR() {
+const ts = IS_MOB ? 128 : 256, r = prng(21);
+return mkTex(ts, (ctx, s) => {
+ctx.fillStyle = '#223325'; ctx.fillRect(0, 0, s, s);
+for (let i = 0; i < 1200; i++) {
+ctx.fillStyle = i % 4 === 0 ? '#314732' : (i % 2 === 0 ? '#18241a' : '#3d402b');
+ctx.globalAlpha = 0.25;
+ctx.beginPath(); ctx.arc(r() * s, r() * s, 1.5 + r() * 5.5, 0, Math.PI * 2); ctx.fill();
+}
+}, 6, 6, true);
+}
+function skinPBR() {
+const ts = 128, r = prng(55);
+return mkTex(ts, (ctx, s) => {
+ctx.fillStyle = '#dfb08a'; ctx.fillRect(0, 0, s, s);
+for (let i = 0; i < 380; i++) {
+ctx.fillStyle = i % 2 ? '#e8bfa0' : '#cd966d';
+ctx.globalAlpha = 0.14;
+ctx.beginPath(); ctx.arc(r() * s, r() * s, 1 + r() * 3, 0, Math.PI * 2); ctx.fill();
+}
+}, 1, 1, true);
+}
+function hairPBR() {
+const ts = 128;
+return mkTex(ts, (ctx, s) => {
+ctx.fillStyle = '#331d11'; ctx.fillRect(0, 0, s, s);
+for (let x = 0; x < s; x += 2) {
+ctx.fillStyle = x % 4 === 0 ? '#201008' : '#4d2c19';
+ctx.globalAlpha = 0.55; ctx.fillRect(x, 0, 1.5, s);
+}
+}, 2, 2, true);
+}
+function beamAlphaTex() {
+const c = document.createElement('canvas'); c.width = 32; c.height = 192;
+const ctx = c.getContext('2d'), g = ctx.createLinearGradient(0, 0, 0, 192);
+g.addColorStop(0, 'rgba(255,255,255,0)');
+g.addColorStop(0.28, 'rgba(255,255,255,0.62)');
+g.addColorStop(0.85, 'rgba(255,255,255,0.38)');
+g.addColorStop(1, 'rgba(255,255,255,0)');
+ctx.fillStyle = g; ctx.fillRect(0, 0, 32, 192);
+return new THREE.CanvasTexture(c);
+}
+function radialGlowTex(inner = 'rgba(255,246,204,0.95)', mid = 'rgba(253,230,138,0.42)') {
+const c = document.createElement('canvas'); c.width = c.height = 96;
+const ctx = c.getContext('2d'), g = ctx.createRadialGradient(48, 48, 2, 48, 48, 48);
+g.addColorStop(0, inner); g.addColorStop(0.42, mid); g.addColorStop(1, 'rgba(253,230,138,0)');
+ctx.fillStyle = g; ctx.fillRect(0, 0, 96, 96);
+return new THREE.CanvasTexture(c);
+}
+function inriTex() {
+const c = document.createElement('canvas'); c.width = 160; c.height = 72;
+const ctx = c.getContext('2d');
+ctx.fillStyle = '#e6dac3'; ctx.fillRect(0, 0, 160, 72);
+ctx.strokeStyle = '#786248'; ctx.lineWidth = 5; ctx.strokeRect(3, 3, 154, 66);
+ctx.fillStyle = '#3b2414'; ctx.font = 'bold 34px Georgia,serif';
+ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+ctx.fillText('INRI', 80, 38);
+const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+}
+const linenTex = fabricPBR('#f1e7d3', '#bfa986', 'rgba(130,108,78,0.18)', false);
+const radiantTex = fabricPBR('#ffffff', '#fde68a', 'rgba(253,230,138,0.16)', true);
+const sashTex = fabricPBR('#8f1d1d', '#4c0d0d', 'rgba(30,5,5,0.24)', false);
+const stoneTex = stonePBR('#6f685f', '#38332c', '#989084', '#404d39');
+const roadStoneTex = stonePBR('#85725f', '#4e4134', '#ad9983', '');
+const woodTex = woodPBR();
+const barkTex = barkPBR();
+const groundTex = groundPBR();
+const skinTex = skinPBR();
+const hairTex = hairPBR();
+const beamTex = beamAlphaTex();
+const glowTex = radialGlowTex();
+const plaqueTex = inriTex();
+const container = $('canvas-container');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b1220);
+scene.fog = new THREE.FogExp2(0x0b1220, 0.025);
+const camera = new THREE.PerspectiveCamera(44, Math.max(1, container.clientWidth) / Math.max(1, container.clientHeight), 0.1, 180);
+const renderer = new THREE.WebGLRenderer({ antialias: !IS_MOB, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOB ? 1.25 : 2));
+renderer.setSize(Math.max(1, container.clientWidth), Math.max(1, container.clientHeight));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.02;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = IS_MOB ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+container.appendChild(renderer.domElement);
+(function buildEnvMap() {
+if (!THREE.PMREMGenerator) return;
+const pm = new THREE.PMREMGenerator(renderer);
+pm.compileEquirectangularShader();
+const es = new THREE.Scene();
+es.add(new THREE.HemisphereLight(0xfff4d6, 0x263144, 1.4));
+const m1 = new THREE.Mesh(new THREE.SphereGeometry(2, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffe8b5 }));
+m1.position.set(6, 8, 6); es.add(m1);
+const m2 = new THREE.Mesh(new THREE.SphereGeometry(2.4, 12, 8), new THREE.MeshBasicMaterial({ color: 0x7aa2d4 }));
+m2.position.set(-7, 5, -5); es.add(m2);
+scene.environment = pm.fromScene(es, 0.04).texture;
+pm.dispose();
+})();
+const skyUniforms = {
+uTop: { value: new THREE.Color(0x070d1d) },
+uMid: { value: new THREE.Color(0x162440) },
+uHor: { value: new THREE.Color(0x283852) },
+uSunDir: { value: new THREE.Vector3(-0.35, 0.42, -0.84).normalize() },
+uSunCol: { value: new THREE.Color(0xdbeafe) },
+uSunPow: { value: 48.0 },
+uStars: { value: 1.0 }
+};
+const skyDome = new THREE.Mesh(
+new THREE.SphereGeometry(115, 24, 16),
+new THREE.ShaderMaterial({
+side: THREE.BackSide,
+depthWrite: false,
+uniforms: skyUniforms,
+vertexShader: `varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+fragmentShader: `
+uniform vec3 uTop,uMid,uHor,uSunDir,uSunCol;
+uniform float uSunPow,uStars;
+varying vec3 vDir;
+float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+void main(){
+vec3 d = normalize(vDir);
+float h = clamp(d.y * 0.5 + 0.5, 0.0, 1.0);
+vec3 col = mix(uHor, uMid, smoothstep(0.45, 0.68, h));
+col = mix(col, uTop, smoothstep(0.65, 0.98, h));
+float sd = max(dot(d, normalize(uSunDir)), 0.0);
+col += uSunCol * (pow(sd, uSunPow) * 0.9 + pow(sd, 7.0) * 0.22);
+if (uStars > 0.01 && d.y > 0.06) {
+vec2 uv = floor(d.xz / (d.y + 0.18) * 140.0);
+float s = hash(uv);
+if (s > 0.9965) col += vec3(0.95,0.97,1.0) * uStars * (0.55 + 0.45 * smoothstep(0.06,0.45,d.y));
+}
+gl_FragColor = vec4(col, 1.0);
+}`
+})
+);
+scene.add(skyDome);
+function setSky(top, mid, hor, sx, sy, sz, scol, spow, stars) {
+skyUniforms.uTop.value.setHex(top);
+skyUniforms.uMid.value.setHex(mid);
+skyUniforms.uHor.value.setHex(hor);
+skyUniforms.uSunDir.value.set(sx, sy, sz).normalize();
+skyUniforms.uSunCol.value.setHex(scol);
+skyUniforms.uSunPow.value = spow;
+skyUniforms.uStars.value = stars;
+}
+const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.32);
+scene.add(ambientLight);
+const hemiLight = new THREE.HemisphereLight(0x94a3b8, 0x262922, 0.58);
+scene.add(hemiLight);
+const dirLight = new THREE.DirectionalLight(0xfff5db, 0.85);
+dirLight.position.set(5, 11, 7);
+dirLight.castShadow = true;
+dirLight.shadow.mapSize.set(IS_MOB ? 512 : 1024, IS_MOB ? 512 : 1024);
+dirLight.shadow.camera.near = 1; dirLight.shadow.camera.far = 42;
+const sb = 13;
+dirLight.shadow.camera.left = -sb; dirLight.shadow.camera.right = sb;
+dirLight.shadow.camera.top = sb; dirLight.shadow.camera.bottom = -sb;
+dirLight.shadow.bias = -0.0006;
+scene.add(dirLight);
+const faceFillLight = new THREE.PointLight(0xffe7bd, 1.15, 7, 1.4);
+scene.add(faceFillLight);
+const orbitState = {
+target: new THREE.Vector3(0, 0.9, 0),
+spherical: new THREE.Spherical(4.2, 1.24, 0.36),
+targetSpherical: new THREE.Spherical(4.2, 1.24, 0.36),
+isDragging: false, prevX: 0, prevY: 0, enabled: true
+};
+function syncCamera() {
+orbitState.spherical.radius = THREE.MathUtils.lerp(orbitState.spherical.radius, orbitState.targetSpherical.radius, 0.14);
+orbitState.spherical.phi = THREE.MathUtils.lerp(orbitState.spherical.phi, orbitState.targetSpherical.phi, 0.14);
+orbitState.spherical.theta = THREE.MathUtils.lerp(orbitState.spherical.theta, orbitState.targetSpherical.theta, 0.14);
+camera.position.copy(orbitState.target).add(new THREE.Vector3().setFromSpherical(orbitState.spherical));
+camera.lookAt(orbitState.target);
+}
+function addRobeFolds(geo, amp, freq) {
+const p = geo.attributes.position;
+for (let i = 0; i < p.count; i++) {
+const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+if (Math.hypot(x, z) > 0.05) {
+const a = Math.atan2(z, x);
+const f = 1 + Math.sin(a * freq + y * 2.4) * amp * Math.min(1, Math.max(0.22, 1.42 - y));
+p.setX(i, x * f); p.setZ(i, z * f);
+}
+}
+geo.computeVertexNormals();
+return geo;
+}
+function createJesus() {
+const root = new THREE.Group();
+const skinMat = new THREE.MeshStandardMaterial({ map: skinTex, color: 0xf4cfb0, roughness: 0.48, metalness: 0.02, envMapIntensity: 0.65 });
+const lipMat = new THREE.MeshStandardMaterial({ color: 0xb96c5a, roughness: 0.42, metalness: 0.02 });
+const lidMat = new THREE.MeshStandardMaterial({ color: 0xc28a64, roughness: 0.56 });
+const hairMat = new THREE.MeshStandardMaterial({ map: hairTex, color: 0x3b2213, roughness: 0.68, metalness: 0.05, envMapIntensity: 0.5 });
+const robeMat = new THREE.MeshStandardMaterial({
+map: linenTex.map, bumpMap: linenTex.bump, roughnessMap: linenTex.rough,
+bumpScale: 0.015, color: 0xf6eedf, roughness: 0.86, metalness: 0.01, side: THREE.DoubleSide
+});
+const sashMat = new THREE.MeshStandardMaterial({
+map: sashTex.map, bumpMap: sashTex.bump, roughnessMap: sashTex.rough,
+bumpScale: 0.017, color: 0x9b1c1c, roughness: 0.78, metalness: 0.03, side: THREE.DoubleSide
+});
+const trimMat = new THREE.MeshStandardMaterial({ color: 0xd4a957, roughness: 0.34, metalness: 0.58 });
+const thornMat = new THREE.MeshStandardMaterial({ color: 0x3c2512, roughness: 0.92 });
+const sandalMat = new THREE.MeshStandardMaterial({ color: 0x4b2f1a, roughness: 0.86 });
+const scleraMat = new THREE.MeshStandardMaterial({ color: 0xfefefe, roughness: 0.16, metalness: 0.02 });
+const irisMat = new THREE.MeshStandardMaterial({ color: 0x4b2b14, roughness: 0.12, metalness: 0.08 });
+const pupilMat = new THREE.MeshStandardMaterial({ color: 0x0b0705, roughness: 0.08 });
+const glintMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+const torsoGroup = new THREE.Group();
+root.add(torsoGroup);
+const upperGeo = addRobeFolds(new THREE.LatheGeometry([
+new THREE.Vector2(0.215, 0.86), new THREE.Vector2(0.228, 1.04),
+new THREE.Vector2(0.244, 1.25), new THREE.Vector2(0.224, 1.40),
+new THREE.Vector2(0.115, 1.47), new THREE.Vector2(0.088, 1.48)
+], 24), 0.03, 9);
+const chest = new THREE.Mesh(upperGeo, robeMat);
+chest.scale.set(1.12, 1, 0.78); chest.castShadow = true; chest.receiveShadow = true;
+torsoGroup.add(chest);
+const collar = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.017, 8, 22), trimMat);
+collar.rotation.x = Math.PI / 2; collar.position.set(0, 1.47, 0.01); collar.scale.set(1.06, 0.88, 1);
+torsoGroup.add(collar);
+const shoulders = new THREE.Mesh(new THREE.SphereGeometry(0.236, 18, 12), robeMat);
+shoulders.position.y = 1.40; shoulders.scale.set(1.18, 0.46, 0.78); shoulders.castShadow = true;
+torsoGroup.add(shoulders);
+const lowerRobe = new THREE.Mesh(addRobeFolds(new THREE.LatheGeometry([
+new THREE.Vector2(0.37, 0.06), new THREE.Vector2(0.32, 0.32),
+new THREE.Vector2(0.27, 0.62), new THREE.Vector2(0.225, 0.92)
+], 26), 0.044, 11), robeMat);
+lowerRobe.scale.set(1.08, 1, 0.84); lowerRobe.castShadow = true; lowerRobe.receiveShadow = true;
+torsoGroup.add(lowerRobe);
+const kneelingRobe = new THREE.Mesh(addRobeFolds(new THREE.LatheGeometry([
+new THREE.Vector2(0.34, 0.36), new THREE.Vector2(0.31, 0.54),
+new THREE.Vector2(0.26, 0.74), new THREE.Vector2(0.225, 0.92)
+], 24), 0.04, 10), robeMat);
+kneelingRobe.scale.set(1.12, 1, 1.06); kneelingRobe.position.set(0, 0, 0.04);
+kneelingRobe.castShadow = true; kneelingRobe.receiveShadow = true; kneelingRobe.visible = false;
+torsoGroup.add(kneelingRobe);
+const kneelingLegs = new THREE.Group(); kneelingLegs.visible = false;
+[-1, 1].forEach(side => {
+const leg = new THREE.Group(); leg.position.set(side * 0.115, 0, 0);
+const knee = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 8), robeMat);
+knee.position.set(0, 0.07, 0.09); knee.castShadow = true; leg.add(knee);
+const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.052, 0.34, 10), robeMat);
+shin.rotation.x = Math.PI / 2 - 0.08; shin.position.set(0, 0.055, -0.09); shin.castShadow = true; leg.add(shin);
+const sole = new THREE.Mesh(new THREE.BoxGeometry(0.088, 0.02, 0.18), sandalMat);
+sole.position.set(0, 0.095, -0.30); sole.rotation.x = Math.PI / 2 + 0.12; leg.add(sole);
+const footSkin = new THREE.Mesh(new THREE.BoxGeometry(0.076, 0.04, 0.15), skinMat);
+footSkin.position.set(0, 0.095, -0.27); footSkin.rotation.x = Math.PI / 2 + 0.12; leg.add(footSkin);
+kneelingLegs.add(leg);
+});
+root.add(kneelingLegs);
+const waistSash = new THREE.Mesh(new THREE.TorusGeometry(0.228, 0.036, 10, 26), sashMat);
+waistSash.rotation.x = Math.PI / 2; waistSash.scale.set(1.12, 0.80, 1.25); waistSash.position.y = 0.90;
+waistSash.castShadow = true; torsoGroup.add(waistSash);
+const sashTail = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.064, 0.44, 10, 1, false, 0, Math.PI), sashMat);
+sashTail.position.set(-0.22, 0.68, 0.06); sashTail.rotation.set(0.08, -0.4, 0.12);
+sashTail.scale.set(0.76, 1, 0.45); sashTail.castShadow = true; torsoGroup.add(sashTail);
+const shoulderDrape = new THREE.Mesh(new THREE.TorusGeometry(0.246, 0.044, 10, 26), sashMat);
+shoulderDrape.position.set(0.02, 1.18, 0); shoulderDrape.rotation.set(0.22, 0.28, 0.68);
+shoulderDrape.scale.set(1.06, 1.15, 0.80); shoulderDrape.castShadow = true; torsoGroup.add(shoulderDrape);
+const headGroup = new THREE.Group();
+headGroup.position.set(0, 1.54, 0.025);
+torsoGroup.add(headGroup);
+const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.066, 0.082, 0.14, 12), skinMat);
+neck.position.y = -0.04; headGroup.add(neck);
+const headGeo = new THREE.SphereGeometry(0.144, 24, 20);
+const hp = headGeo.attributes.position;
+for (let i = 0; i < hp.count; i++) {
+let x = hp.getX(i), y = hp.getY(i), z = hp.getZ(i);
+if (y < -0.02) { const t = Math.min(1, (-y - 0.02) / 0.12); x *= 1 - t * 0.24; z *= 1 - t * 0.12; }
+if (y > 0.0 && y < 0.04 && z > 0.05) { x *= 1.04; z *= 1.04; } // gò má nhẹ
+if (y > 0.03 && y < 0.065 && z > 0.09) z += 0.008; // xương chân mày
+hp.setXYZ(i, x * 0.89, y * 1.13, z * 0.96);
+}
+headGeo.computeVertexNormals();
+const head = new THREE.Mesh(headGeo, skinMat);
+head.position.y = 0.098; head.castShadow = true; headGroup.add(head);
+[-1, 1].forEach(s => {
+const ear = new THREE.Mesh(new THREE.SphereGeometry(0.024, 8, 8), skinMat);
+ear.scale.set(0.55, 1.35, 0.85);
+ear.position.set(s * 0.124, 0.095, -0.004);
+headGroup.add(ear);
+});
+const noseBridge = new THREE.Mesh(new THREE.BoxGeometry(0.021, 0.054, 0.026), skinMat);
+noseBridge.position.set(0, 0.106, 0.132); noseBridge.rotation.x = -0.18; headGroup.add(noseBridge);
+const noseTip = new THREE.Mesh(new THREE.SphereGeometry(0.017, 10, 8), skinMat);
+noseTip.scale.set(1.05, 0.85, 1.1); noseTip.position.set(0, 0.080, 0.145); headGroup.add(noseTip);
+const upperLip = new THREE.Mesh(new THREE.TorusGeometry(0.021, 0.006, 6, 12, Math.PI), lipMat);
+upperLip.position.set(0, 0.044, 0.126); upperLip.rotation.x = 0.25; upperLip.scale.set(1.2, 0.72, 0.8); headGroup.add(upperLip);
+const lowerLip = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 6), lipMat);
+lowerLip.position.set(0, 0.036, 0.128); lowerLip.scale.set(1.45, 0.48, 0.65); headGroup.add(lowerLip);
+[-1, 1].forEach(s => {
+const ex = s * 0.044, ey = 0.118;
+const eye = new THREE.Mesh(new THREE.SphereGeometry(0.019, 12, 10), scleraMat);
+eye.scale.set(1.22, 0.74, 0.68); eye.position.set(ex, ey, 0.121); headGroup.add(eye);
+const iris = new THREE.Mesh(new THREE.SphereGeometry(0.012, 10, 8), irisMat);
+iris.scale.set(1, 1, 0.55); iris.position.set(ex, ey, 0.132); headGroup.add(iris);
+const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.0065, 8, 6), pupilMat);
+pupil.position.set(ex, ey, 0.137); headGroup.add(pupil);
+const glint = new THREE.Mesh(new THREE.SphereGeometry(0.0032, 6, 6), glintMat);
+glint.position.set(ex + 0.004, ey + 0.004, 0.140); headGroup.add(glint);
+const lid = new THREE.Mesh(new THREE.TorusGeometry(0.021, 0.0045, 6, 12, Math.PI), lidMat);
+lid.position.set(ex, ey + 0.004, 0.127); lid.scale.set(1.15, 0.85, 0.9); headGroup.add(lid);
+const brow = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.009, 0.014), hairMat);
+brow.position.set(ex, ey + 0.025, 0.129); brow.rotation.z = s * -0.10; headGroup.add(brow);
+});
+const beard = new THREE.Mesh(new THREE.SphereGeometry(0.112, 18, 14), hairMat);
+beard.scale.set(0.84, 0.95, 0.80); beard.position.set(0, -0.004, 0.044); headGroup.add(beard);
+const chinBeard = new THREE.Mesh(new THREE.ConeGeometry(0.068, 0.09, 12), hairMat);
+chinBeard.rotation.x = Math.PI + 0.14; chinBeard.position.set(0, -0.052, 0.072); chinBeard.scale.set(0.92, 1, 0.65); headGroup.add(chinBeard);
+[-1, 1].forEach(s => {
+const jaw = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.032, 0.11, 8), hairMat);
+jaw.position.set(s * 0.074, 0.035, 0.058); jaw.rotation.set(0.32, 0, s * -0.26); headGroup.add(jaw);
+});
+const moustache = new THREE.Mesh(new THREE.TorusGeometry(0.034, 0.0095, 6, 12, Math.PI), hairMat);
+moustache.position.set(0, 0.056, 0.126); moustache.rotation.x = 0.24; headGroup.add(moustache);
+const hairCrown = new THREE.Mesh(new THREE.SphereGeometry(0.148, 20, 16), hairMat);
+hairCrown.scale.set(0.96, 1.08, 1.04); hairCrown.position.set(0, 0.122, -0.022); hairCrown.castShadow = true; headGroup.add(hairCrown);
+const hairBack = new THREE.Mesh(new THREE.CylinderGeometry(0.122, 0.142, 0.34, 16), hairMat);
+hairBack.position.set(0, -0.045, -0.072); hairBack.rotation.x = 0.14; hairBack.castShadow = true; headGroup.add(hairBack);
+[-1, 1].forEach(s => {
+const wave = new THREE.Mesh(new THREE.SphereGeometry(0.058, 12, 10), hairMat);
+wave.scale.set(1.25, 0.62, 1.15); wave.position.set(s * 0.068, 0.214, 0.052); wave.rotation.z = s * -0.35; headGroup.add(wave);
+const sideLock = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.044, 0.31, 10), hairMat);
+sideLock.position.set(s * 0.126, -0.015, -0.008); sideLock.rotation.z = s * -0.10; sideLock.castShadow = true; headGroup.add(sideLock);
+});
+const crownOfThorns = new THREE.Group();
+crownOfThorns.position.set(0, 0.178, 0.004); crownOfThorns.rotation.x = -0.12;
+const ring1 = new THREE.Mesh(new THREE.TorusGeometry(0.142, 0.013, 8, 22), thornMat);
+ring1.rotation.x = Math.PI / 2; crownOfThorns.add(ring1);
+const ring2 = new THREE.Mesh(new THREE.TorusGeometry(0.140, 0.010, 6, 22), thornMat);
+ring2.rotation.x = Math.PI / 2 + 0.09; ring2.position.y = 0.012; crownOfThorns.add(ring2);
+for (let i = 0; i < 14; i++) {
+const a = (i / 14) * Math.PI * 2;
+const sp = new THREE.Mesh(new THREE.ConeGeometry(0.007, 0.042, 5), thornMat);
+sp.position.set(Math.cos(a) * 0.148, 0.012, Math.sin(a) * 0.148);
+sp.rotation.z = -Math.cos(a) * 0.72; sp.rotation.x = Math.sin(a) * 0.72;
+crownOfThorns.add(sp);
+}
+crownOfThorns.visible = false; headGroup.add(crownOfThorns);
+function buildArm(side) {
+const shoulder = new THREE.Group(); shoulder.position.set(side * 0.275, 1.38, 0);
+const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.066, 0.092, 0.28, 12), robeMat);
+sleeve.position.y = -0.14; sleeve.castShadow = true; shoulder.add(sleeve);
+const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.088, 0.012, 8, 14), trimMat);
+cuff.rotation.x = Math.PI / 2; cuff.position.y = -0.275; shoulder.add(cuff);
+const elbow = new THREE.Group(); elbow.position.set(0, -0.28, 0); shoulder.add(elbow);
+const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.055, 0.26, 10), skinMat);
+forearm.position.y = -0.13; forearm.castShadow = true; elbow.add(forearm);
+const hand = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 10), skinMat);
+hand.scale.set(0.82, 1.28, 0.56); hand.position.y = -0.27; hand.castShadow = true; elbow.add(hand);
+const thumb = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.012, 0.046, 6), skinMat);
+thumb.position.set(-side * 0.032, -0.262, 0.014); thumb.rotation.z = side * 0.55; elbow.add(thumb);
+return { shoulder, elbow };
+}
+const leftArm = buildArm(-1), rightArm = buildArm(1);
+torsoGroup.add(leftArm.shoulder); torsoGroup.add(rightArm.shoulder);
+function buildFoot(side) {
+const fg = new THREE.Group(); fg.position.set(side * 0.11, 0, 0.04);
+const sole = new THREE.Mesh(new THREE.BoxGeometry(0.096, 0.022, 0.21), sandalMat);
+sole.position.y = 0.011; sole.castShadow = true; fg.add(sole);
+const fm = new THREE.Mesh(new THREE.BoxGeometry(0.086, 0.044, 0.19), skinMat);
+fm.position.y = 0.042; fm.castShadow = true; fg.add(fm);
+const st = new THREE.Mesh(new THREE.TorusGeometry(0.046, 0.008, 6, 12, Math.PI), sandalMat);
+st.position.set(0, 0.045, 0.03); fg.add(st);
+const ank = new THREE.Mesh(new THREE.CylinderGeometry(0.041, 0.045, 0.09, 10), skinMat);
+ank.position.set(0, 0.08, -0.04); fg.add(ank);
+return fg;
+}
+const leftFoot = buildFoot(-1), rightFoot = buildFoot(1);
+root.add(leftFoot); root.add(rightFoot);
+const shoulderCross = createWoodenCross(0.82);
+shoulderCross.position.set(0.23, -0.14, -1.32);
+shoulderCross.rotation.set(0.72, 0.08, -0.12);
+shoulderCross.visible = false;
+torsoGroup.add(shoulderCross);
+function setKneeling(k) {
+lowerRobe.visible = !k; kneelingRobe.visible = k; kneelingLegs.visible = k;
+leftFoot.visible = !k; rightFoot.visible = !k;
+}
+function setResurrectionAppearance(risen) {
+if (risen) {
+robeMat.map = radiantTex.map; robeMat.bumpMap = radiantTex.bump; robeMat.roughnessMap = radiantTex.rough;
+robeMat.color.setHex(0xffffff); robeMat.emissive.setHex(0xfde68a); robeMat.emissiveIntensity = 0.22;
+sashMat.color.setHex(0xd97706); sashMat.emissive.setHex(0xf59e0b); sashMat.emissiveIntensity = 0.16;
+crownOfThorns.visible = false;
+} else {
+robeMat.map = linenTex.map; robeMat.bumpMap = linenTex.bump; robeMat.roughnessMap = linenTex.rough;
+robeMat.color.setHex(0xf6eedf); robeMat.emissive.setHex(0x000000); robeMat.emissiveIntensity = 0;
+sashMat.color.setHex(0x9b1c1c); sashMat.emissive.setHex(0x000000); sashMat.emissiveIntensity = 0;
+}
+robeMat.needsUpdate = true; sashMat.needsUpdate = true;
+}
+return { root, torsoGroup, lowerRobe, kneelingRobe, kneelingLegs, headGroup, leftArm, rightArm, leftFoot, rightFoot, crownOfThorns, shoulderCross, setKneeling, setResurrectionAppearance };
+}
+const sharedStoneMat = new THREE.MeshStandardMaterial({ map: stoneTex.map, bumpMap: stoneTex.bump, roughnessMap: stoneTex.rough, bumpScale: 0.04, color: 0x6f685f, roughness: 0.9 });
+const sharedBarkMat = new THREE.MeshStandardMaterial({ map: barkTex.map, color: 0x4f3f30, roughness: 0.94 });
+const sharedLeafMats = [
+new THREE.MeshStandardMaterial({ color: 0x3f583c, roughness: 0.85 }),
+new THREE.MeshStandardMaterial({ color: 0x526d4b, roughness: 0.82 }),
+new THREE.MeshStandardMaterial({ color: 0x31452f, roughness: 0.88 })
+];
+const sharedCrossWood = new THREE.MeshStandardMaterial({ map: woodTex.map, bumpMap: woodTex.bump, bumpScale: 0.03, color: 0x623d23, roughness: 0.88 });
+const sharedRopeMat = new THREE.MeshStandardMaterial({ color: 0x9c8462, roughness: 0.95 });
+function createWoodenCross(scale) {
+const g = new THREE.Group();
+const v = new THREE.Mesh(new THREE.BoxGeometry(0.20 * scale, 3.65 * scale, 0.20 * scale), sharedCrossWood);
+v.position.y = 1.825 * scale; v.castShadow = true; v.receiveShadow = true; g.add(v);
+const h = new THREE.Mesh(new THREE.BoxGeometry(2.05 * scale, 0.19 * scale, 0.19 * scale), sharedCrossWood);
+h.position.y = 2.88 * scale; h.castShadow = true; h.receiveShadow = true; g.add(h);
+[0.78, -0.78].forEach(rz => {
+const rope = new THREE.Mesh(new THREE.TorusGeometry(0.16 * scale, 0.018 * scale, 6, 14), sharedRopeMat);
+rope.position.set(0, 2.88 * scale, 0); rope.rotation.set(0, Math.PI / 4 * (rz > 0 ? 1 : -1), rz); g.add(rope);
+});
+const plaque = new THREE.Mesh(new THREE.BoxGeometry(0.38 * scale, 0.17 * scale, 0.035 * scale), new THREE.MeshStandardMaterial({ map: plaqueTex, roughness: 0.78 }));
+plaque.position.set(0, 3.28 * scale, 0.11 * scale); g.add(plaque);
+return g;
+}
+const canopyGeo = new THREE.IcosahedronGeometry(0.62, 1);
+function createOliveTree(x, z, scale) {
+const tree = new THREE.Group(); tree.position.set(x, 0, z); tree.scale.setScalar(scale);
+const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.39, 2.25, 10), sharedBarkMat);
+trunk.position.y = 1.08; trunk.rotation.z = 0.05; trunk.castShadow = true; trunk.receiveShadow = true; tree.add(trunk);
+[[-0.24, 0.22], [0.24, -0.18], [0, 0.26]].forEach(([bx, bz]) => {
+const br = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.13, 1.15, 7), sharedBarkMat);
+br.position.set(bx, 2.1, bz); br.rotation.set(bz * 1.15, 0, -bx * 1.15); br.castShadow = true; tree.add(br);
+});
+for (let i = 0; i < 7; i++) {
+const a = (i / 7) * Math.PI * 2, rad = 0.45 + (i % 3) * 0.27;
+const c = new THREE.Mesh(canopyGeo, sharedLeafMats[i % 3]);
+c.position.set(Math.cos(a) * rad, 2.38 + (i % 3) * 0.3, Math.sin(a) * rad);
+c.scale.set(1.22 + (i % 2) * 0.18, 0.7, 1.14); c.rotation.set(i * 0.4, i * 0.7, 0);
+c.castShadow = !IS_MOB; c.receiveShadow = true; tree.add(c);
+}
+return tree;
+}
+function createCypress(x, z, h = 4.6) {
+const g = new THREE.Group(); g.position.set(x, 0, z);
+const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.14, 0.9, 7), sharedBarkMat);
+tr.position.y = 0.45; g.add(tr);
+const fo = new THREE.Mesh(new THREE.ConeGeometry(0.58, h, 9), sharedLeafMats[2]);
+fo.position.y = h * 0.5 + 0.55; fo.castShadow = !IS_MOB; g.add(fo);
+return g;
+}
+function addLantern(parent, x, y, z) {
+const g = new THREE.Group(); g.position.set(x, y, z);
+const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 0.78, 8), sharedStoneMat);
+post.position.y = 0.39; g.add(post);
+const flame = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffd166 }));
+flame.position.y = 0.88; g.add(flame);
+const pl = new THREE.PointLight(0xffb74d, 1.25, 6.5, 1.5);
+pl.position.y = 0.95; g.add(pl);
+parent.add(g);
+}
+const jesus = createJesus();
+scene.add(jesus.root);
+const stageGroups = [0,1,2,3,4].map(() => { const g = new THREE.Group(); g.visible = false; scene.add(g); return g; });
+const stage0Refs = {};
+{
+const g = stageGroups[0];
+const ground = new THREE.Mesh(
+new THREE.CircleGeometry(28, 40),
+new THREE.MeshStandardMaterial({ map: groundTex, bumpMap: groundTex, bumpScale: 0.025, color: 0x263829, roughness: 0.94 })
+);
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; g.add(ground);
+const hills = new THREE.Mesh(new THREE.CylinderGeometry(24, 27, 4.2, 24, 1, true), new THREE.MeshStandardMaterial({ color: 0x16202e, roughness: 1, side: THREE.BackSide }));
+hills.position.y = 1.9; g.add(hills);
+const wall = new THREE.Mesh(new THREE.BoxGeometry(10.5, 0.82, 0.48), sharedStoneMat);
+wall.position.set(0, 0.41, -3.4); wall.receiveShadow = true; g.add(wall);
+const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.56, 2), new THREE.MeshStandardMaterial({ map: stoneTex.map, bumpMap: stoneTex.bump, bumpScale: 0.04, color: 0x6c6862, roughness: 0.88 }));
+rock.scale.set(1.28, 0.62, 0.9); rock.position.set(-0.46, 0.24, 0.72); rock.castShadow = true; rock.receiveShadow = true; g.add(rock);
+for (let i = 0; i < 4; i++) {
+const p = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 0.04, 7), sharedStoneMat);
+p.position.set(0.3 + i * 0.45, 0.02, 1.3 + i * 0.55); p.receiveShadow = true; g.add(p);
+}
+[[-3.6,-2.4,1.15],[3.9,-2.0,1.25],[-4.8,2.2,1.0],[4.4,2.8,1.08],[0.4,-5.4,1.3]].forEach(([x,z,s]) => g.add(createOliveTree(x,z,s)));
+addLantern(g, 1.55, 0, -0.7);
+const moon = new THREE.Mesh(new THREE.CircleGeometry(1.8, 20), new THREE.MeshBasicMaterial({ color: 0xeef2ff }));
+moon.position.set(-14, 15, -36); moon.lookAt(0, 1, 0); g.add(moon);
+const heavenSpot = new THREE.SpotLight(0xfff1ba, 3.8, 22, Math.PI * 0.26, 0.68, 0.85);
+heavenSpot.position.set(1.3, 7.2, 2.8); heavenSpot.target.position.set(0, 0.8, 0);
+heavenSpot.castShadow = !IS_MOB; g.add(heavenSpot); g.add(heavenSpot.target);
+stage0Refs.heavenSpot = heavenSpot;
+const jesusGlow = new THREE.PointLight(0xffeab0, 2.0, 8, 1.25);
+jesusGlow.position.set(0.55, 1.9, 1.45); g.add(jesusGlow);
+stage0Refs.jesusGlowLight = jesusGlow;
+const lightBeam = new THREE.Mesh(
+new THREE.ConeGeometry(2.1, 9.2, 24, 1, true),
+new THREE.MeshBasicMaterial({ color: 0xfde68a, alphaMap: beamTex, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })
+);
+lightBeam.position.set(0, 4.6, 0.1); g.add(lightBeam);
+stage0Refs.lightBeam = lightBeam;
+const lightPool = new THREE.Mesh(
+new THREE.PlaneGeometry(3.8, 3.8),
+new THREE.MeshBasicMaterial({ map: glowTex, color: 0xfde68a, transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending })
+);
+lightPool.rotation.x = -Math.PI / 2; lightPool.position.set(0, 0.015, 0.1); g.add(lightPool);
+stage0Refs.lightPool = lightPool;
+const pc = IS_MOB ? 48 : 80, pg = new THREE.BufferGeometry(), pp = new Float32Array(pc * 3);
+for (let i = 0; i < pc; i++) { pp[i*3] = (Math.random()-0.5)*9; pp[i*3+1] = 0.25+Math.random()*5; pp[i*3+2] = (Math.random()-0.5)*9; }
+pg.setAttribute('position', new THREE.BufferAttribute(pp, 3));
+const fireflies = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xfef08a, size: 0.08, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending }));
+g.add(fireflies); stage0Refs.fireflies = fireflies;
+}
+const VIA_START_Z = 18.0, VIA_END_Z = -70.0, VIA_SLOPE = 0.17;
+const getViaY = z => (VIA_START_Z - z) * VIA_SLOPE;
+const stage1Refs = { obstacles: [], crowd: [], targetMarker: null, roadMesh: null };
+{
+const g = stageGroups[1];
+const rg = new THREE.PlaneGeometry(24, 110, 20, 88);
+rg.rotateX(-Math.PI / 2);
+const pa = rg.attributes.position;
+for (let i = 0; i < pa.count; i++) {
+const vx = pa.getX(i), vz = pa.getZ(i) - 28;
+const bump = Math.abs(vx) > 3.6 ? (Math.abs(vx) - 3.6) * 0.28 + Math.sin(vz * 0.45 + vx) * 0.16 : 0;
+pa.setXYZ(i, vx, getViaY(vz) + bump, vz);
+}
+rg.computeVertexNormals();
+const roadMesh = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ map: roadStoneTex.map, bumpMap: roadStoneTex.bump, bumpScale: 0.03, color: 0x87735f, roughness: 0.9 }));
+roadMesh.receiveShadow = true; g.add(roadMesh); stage1Refs.roadMesh = roadMesh;
+const archMat = new THREE.MeshStandardMaterial({ map: stoneTex.map, color: 0x9c8b76, roughness: 0.88 });
+for (let z = 10; z >= -62; z -= 18) {
+const ay = getViaY(z);
+const ag = new THREE.Group(); ag.position.set(0, ay, z);
+[-4.3, 4.3].forEach(px => {
+const col = new THREE.Mesh(new THREE.BoxGeometry(0.95, 4.5, 0.95), archMat);
+col.position.set(px, 2.25, 0); col.castShadow = !IS_MOB; col.receiveShadow = true; ag.add(col);
+});
+const span = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.72, 0.9), archMat);
+span.position.set(0, 4.65, 0); ag.add(span);
+g.add(ag);
+}
+const sideGeo = new THREE.DodecahedronGeometry(0.5, 1);
+for (let z = 18; z >= -72; z -= 3.0) {
+[-4.6, 4.6].forEach((sx, si) => {
+const r = new THREE.Mesh(sideGeo, sharedStoneMat);
+r.position.set(sx + (si === 0 ? -0.3 : 0.3), getViaY(z) + 0.24, z);
+r.scale.setScalar(0.85 + ((Math.abs(z) + si) % 3) * 0.22);
+r.receiveShadow = true; g.add(r);
+});
+}
+const rMats = [0x7c2d12,0x78350f,0x3f3f46,0x1e3a8a,0x581c87,0x365314,0x9a3412].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.88 }));
+const cMats = [0xe7e5e4,0xfef3c7,0xa8a29e,0xb45309].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.9 }));
+const skMat = new THREE.MeshStandardMaterial({ color: 0xdda579, roughness: 0.72 });
+const arMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.65, roughness: 0.32 });
+const bodyG = new THREE.CylinderGeometry(0.18, 0.28, 1.05, 8);
+const headG = new THREE.SphereGeometry(0.15, 8, 8);
+const scarfG = new THREE.SphereGeometry(0.165, 8, 6, 0, Math.PI*2, 0, Math.PI*0.62);
+const armG = new THREE.CylinderGeometry(0.045, 0.04, 0.46, 6);
+const spearG = new THREE.CylinderGeometry(0.018, 0.018, 1.9, 5);
+const rand = prng(1337);
+const stepZ = IS_MOB ? 3.2 : 2.3;
+for (let z = 16; z >= -66; z -= stepZ) {
+[-1, 1].forEach(side => {
+const px = side * (3.75 + rand() * 0.7), pz = z + (rand() - 0.5) * 0.9;
+const py = getViaY(pz) + Math.max(0, Math.abs(px) - 3.6) * 0.28;
+const p = new THREE.Group(), isSol = rand() < 0.24;
+const rm = rMats[Math.floor(rand() * rMats.length)], cm = cMats[Math.floor(rand() * cMats.length)];
+const body = new THREE.Mesh(bodyG, isSol ? rMats[0] : rm); body.position.y = 0.525; p.add(body);
+if (isSol) {
+const armr = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.19, 0.46, 8), arMat); armr.position.y = 0.78; p.add(armr);
+const sp = new THREE.Mesh(spearG, sharedCrossWood); sp.position.set(0.22, 0.95, 0.05); p.add(sp);
+}
+const hd = new THREE.Mesh(headG, skMat); hd.position.y = 1.18; p.add(hd);
+const hg = new THREE.Mesh(scarfG, isSol ? arMat : cm); hg.position.y = 1.21; p.add(hg);
+const la = new THREE.Mesh(armG, isSol ? arMat : rm); la.position.set(-0.22, 0.84, 0.06); la.rotation.z = 0.25; p.add(la);
+const ra = new THREE.Mesh(armG, isSol ? arMat : rm); ra.position.set(0.22, 0.84, 0.06); ra.rotation.z = -0.25; p.add(ra);
+p.scale.setScalar(0.9 + rand() * 0.2); p.position.set(px, py, pz);
+p.rotation.y = (side < 0 ? Math.PI / 2 : -Math.PI / 2) + (rand() - 0.5) * 0.4;
+g.add(p); stage1Refs.crowd.push({ mesh: p, baseY: py, phase: rand() * 6.28, speed: 1.5 + rand() * 1.2 });
+});
+}
+const obsList = [
+[-1.4,12.5,0.62,'rock'],[1.5,8.2,0.68,'rock'],[0,3.6,0.65,'thorn'],[-1.8,-1.2,0.72,'rock'],
+[1.6,-5.8,0.66,'thorn'],[-0.6,-10.4,0.74,'rock'],[1.8,-15,0.68,'rock'],[-1.5,-19.5,0.70,'thorn'],
+[1.4,-24.5,0.68,'rock'],[-1.6,-29.8,0.66,'thorn'],[0.2,-35.2,0.72,'rock'],[-1.7,-40.6,0.68,'rock'],
+[1.6,-46,0.70,'thorn'],[-0.5,-51.4,0.74,'rock'],[1.7,-56.8,0.66,'rock'],[-1.3,-62.2,0.70,'thorn']
+];
+const oRockM = new THREE.MeshStandardMaterial({ map: stoneTex.map, color: 0x453b32, roughness: 0.9 });
+const oThornM = new THREE.MeshStandardMaterial({ color: 0x3b2a1a, roughness: 0.95 });
+obsList.forEach(([x,z,r,type]) => {
+const og = new THREE.Group(); og.position.set(x, getViaY(z), z);
+if (type === 'rock') {
+const rk = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 1), oRockM);
+rk.scale.set(1.15, 0.85, 1); rk.position.y = r * 0.68; rk.castShadow = true; og.add(rk);
+} else {
+for (let k = 0; k < 5; k++) {
+const b = new THREE.Mesh(new THREE.DodecahedronGeometry(r * 0.55, 0), oThornM);
+b.position.set(Math.cos(k * 1.25) * 0.25, 0.28, Math.sin(k * 1.25) * 0.25); og.add(b);
+}
+}
+g.add(og); stage1Refs.obstacles.push({ mesh: og, x, z, radius: r + 0.28 });
+});
+const summit = new THREE.Group(); summit.position.set(0, getViaY(VIA_END_Z), VIA_END_Z);
+summit.add(new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.08, 10, 32, Math.PI), new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.72 })));
+const pad = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.4, 0.08, 24), new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.28 }));
+pad.position.y = 0.04; summit.add(pad); g.add(summit);
+const marker = new THREE.Mesh(new THREE.RingGeometry(0.22, 0.36, 24), new THREE.MeshBasicMaterial({ color: 0xfde047, side: THREE.DoubleSide, transparent: true, opacity: 0.85 }));
+marker.rotation.x = -Math.PI / 2 + Math.atan(VIA_SLOPE); marker.visible = false; g.add(marker);
+stage1Refs.targetMarker = marker;
+}
+const stage2Refs = {};
+{
+const g = stageGroups[2];
+const hill = new THREE.Mesh(new THREE.CylinderGeometry(5.6, 10.5, 2.8, 26), sharedStoneMat);
+hill.position.y = -1.4; hill.receiveShadow = true; g.add(hill);
+const mc = createWoodenCross(1.08); mc.position.set(0, 0, -0.18); g.add(mc);
+const lc = createWoodenCross(0.85); lc.position.set(-3.4, -0.25, -2.4); lc.rotation.y = 0.25; g.add(lc);
+const rc = createWoodenCross(0.85); rc.position.set(3.4, -0.25, -2.4); rc.rotation.y = -0.25; g.add(rc);
+for (let i = 0; i < 6; i++) {
+const a = (i / 6) * Math.PI * 2;
+const st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24, 0), sharedStoneMat);
+st.position.set(Math.cos(a) * 0.42, 0.14, -0.18 + Math.sin(a) * 0.34); st.receiveShadow = true; g.add(st);
+}
+const skySpot = new THREE.SpotLight(0xffedd5, 6.8, 24, Math.PI * 0.24, 0.72, 1.0);
+skySpot.position.set(2.2, 9.5, 4.4); skySpot.target.position.set(0, 2.25, 0);
+skySpot.castShadow = !IS_MOB; g.add(skySpot); g.add(skySpot.target);
+stage2Refs.skySpot = skySpot;
+stage2Refs.orbs = [
+new THREE.Vector3(-1.35, 2.65, 0.35),
+new THREE.Vector3(1.35, 2.65, 0.35),
+new THREE.Vector3(0, 3.85, 0.35)
+].map((pos, idx) => {
+const og = new THREE.Group(); og.position.copy(pos);
+og.add(new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 14), new THREE.MeshBasicMaterial({ color: 0xfde68a })));
+og.add(new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 14), new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending })));
+og.userData = { index: idx, completed: false }; g.add(og); return og;
+});
+}
+function createTombEnv(isDawn) {
+const g = new THREE.Group();
+const ground = new THREE.Mesh(new THREE.CircleGeometry(28, 36), new THREE.MeshStandardMaterial({ map: groundTex, color: isDawn ? 0x355c38 : 0x202833, roughness: 0.9 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; g.add(ground);
+const cMat = new THREE.MeshStandardMaterial({ map: stoneTex.map, bumpMap: stoneTex.bump, bumpScale: 0.04, color: isDawn ? 0x918678 : 0x524e5b, roughness: 0.88 });
+const fMat = new THREE.MeshStandardMaterial({ map: stoneTex.map, color: isDawn ? 0xaba090 : 0x676270, roughness: 0.82 });
+const back = new THREE.Mesh(new THREE.DodecahedronGeometry(4.4, 2), cMat);
+back.scale.set(1.75, 1.05, 0.65); back.position.set(0, 2.2, -5.2); back.receiveShadow = true; g.add(back);
+[-2.65, 2.65].forEach(wx => {
+const w = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.8, 2.2), cMat);
+w.position.set(wx, 1.9, -2.7); w.castShadow = !IS_MOB; w.receiveShadow = true; g.add(w);
+});
+const roof = new THREE.Mesh(new THREE.BoxGeometry(8.6, 1.6, 2.4), cMat);
+roof.position.set(0, 3.35, -2.7); g.add(roof);
+[-1.05, 1.05].forEach(px => {
+const p = new THREE.Mesh(new THREE.BoxGeometry(0.45, 2.35, 0.55), fMat);
+p.position.set(px, 1.175, -1.65); p.castShadow = true; g.add(p);
+});
+const lintel = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.48, 0.62), fMat);
+lintel.position.set(0, 2.52, -1.65); g.add(lintel);
+const floor = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.08, 2.0), fMat);
+floor.position.set(0, 0.04, -2.65); g.add(floor);
+const backWall = new THREE.Mesh(new THREE.BoxGeometry(1.9, 2.4, 0.25), new THREE.MeshStandardMaterial({
+color: isDawn ? 0xfef3c7 : 0x090b10, emissive: isDawn ? 0xf59e0b : 0x000000, emissiveIntensity: isDawn ? 0.45 : 0
+}));
+backWall.position.set(0, 1.2, -3.65); g.add(backWall);
+const track = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.1, 0.54), fMat);
+track.position.set(-0.3, 0.05, -1.12); track.receiveShadow = true; g.add(track);
+const rollingStone = new THREE.Mesh(new THREE.CylinderGeometry(1.22, 1.22, 0.42, 28), new THREE.MeshStandardMaterial({
+map: stoneTex.map, bumpMap: stoneTex.bump, bumpScale: 0.05, color: isDawn ? 0xa39a8c : 0x726e7a, roughness: 0.84
+}));
+rollingStone.rotation.x = Math.PI / 2; rollingStone.position.set(2.25, 1.22, -1.12);
+rollingStone.castShadow = true; rollingStone.receiveShadow = true; g.add(rollingStone);
+g.add(createOliveTree(-4.4, -0.8, 1.05)); g.add(createOliveTree(4.6, -1.2, 1.15));
+g.add(createCypress(-5.4, -3.2, 5.2)); g.add(createCypress(5.5, -3.0, 5.0));
+if (!isDawn) addLantern(g, -1.65, 0, -0.85);
+return { group: g, rollingStone };
+}
+const stage3Refs = createTombEnv(false);
+stageGroups[3].add(stage3Refs.group);
+{
+const slab = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.46, 1.45), sharedStoneMat);
+slab.position.set(0.45, 0.23, -2.65); stageGroups[3].add(slab);
+const body = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 1.25, 14), new THREE.MeshStandardMaterial({ map: linenTex.map, color: 0xe6e1d5, roughness: 0.86 }));
+body.rotation.x = Math.PI / 2; body.position.set(0.45, 0.62, -2.65); stageGroups[3].add(body);
+}
+const stage4Refs = createTombEnv(true);
+stageGroups[4].add(stage4Refs.group);
+{
+const g = stageGroups[4];
+stage4Refs.rollingStone.position.set(0, 1.22, -1.12);
+const tombGlow = new THREE.PointLight(0xfde68a, 0, 12); tombGlow.position.set(0, 1.5, -2.2); g.add(tombGlow);
+stage4Refs.tombGlowLight = tombGlow;
+const hRay = new THREE.SpotLight(0xfff5c9, 0, 26, Math.PI * 0.24, 0.78, 1.1);
+hRay.position.set(0, 11, 1.2); hRay.target.position.set(0, 0.6, 0.6); g.add(hRay); g.add(hRay.target);
+stage4Refs.heavenRaySpot = hRay;
+const skyBeam = new THREE.Mesh(new THREE.ConeGeometry(3.4, 11, 24, 1, true), new THREE.MeshBasicMaterial({
+color: 0xfef08a, alphaMap: beamTex, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending
+}));
+skyBeam.position.set(0, 5.5, 0.4); g.add(skyBeam); stage4Refs.skyBeam = skyBeam;
+const fCount = IS_MOB ? 48 : 88;
+const flowers = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.085, 0), new THREE.MeshStandardMaterial({ roughness: 0.65 }), fCount);
+const fCols = [0xfef08a, 0xfda4af, 0xffffff, 0xfde047].map(c => new THREE.Color(c));
+const dummy = new THREE.Object3D(), fr = prng(777);
+for (let i = 0; i < fCount; i++) {
+const a = fr() * Math.PI * 2, rad = 1.6 + fr() * 4.8;
+dummy.position.set(Math.cos(a) * rad, 0.08, Math.sin(a) * rad + 1.2);
+dummy.scale.setScalar(0.7 + fr() * 0.6); dummy.updateMatrix();
+flowers.setMatrixAt(i, dummy.matrix); flowers.setColorAt(i, fCols[i % 4]);
+}
+flowers.instanceMatrix.needsUpdate = true; if (flowers.instanceColor) flowers.instanceColor.needsUpdate = true;
+g.add(flowers);
+const pc = IS_MOB ? 70 : 120, pg = new THREE.BufferGeometry(), pp = new Float32Array(pc * 3);
+for (let i = 0; i < pc; i++) { pp[i*3] = (Math.random()-0.5)*10; pp[i*3+1] = 0.5+Math.random()*6.5; pp[i*3+2] = (Math.random()-0.5)*10; }
+pg.setAttribute('position', new THREE.BufferAttribute(pp, 3));
+const petals = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xfde047, size: 0.11, transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending }));
+petals.visible = false; g.add(petals); stage4Refs.petals = petals;
+}
+const state = {
+currentStage: 0, unlockedVerses: new Set(), stageCompleted: false,
+prayerHold: false, prayerCharge: 0, prayersDone: 0,
+viaX: 0, viaZ: VIA_START_Z, viaWalkCycle: 0, viaKnockbackTimer: 0, viaTargetPos: null,
+keys: { left: false, right: false, up: false },
+wordsHeard: 0, stoneRollProgress: 0, stoneHolding: false,
+resurrectionTriggered: false, resurrectionAnim: 0, resurrectionVoiceDone: false
+};
+const hudStageLabel = $('hud-stage-label'), hudStageTitle = $('hud-stage-title');
+const actionHint = $('action-hint'), actionCounter = $('action-counter');
+const actionProgress = $('action-progress'), controlsArea = $('controls-area');
+const hotspotsLayer = $('hotspots-layer'), scriptureCountEl = $('scripture-count');
+function updateTopHUD() {
+const info = STAGES_DATA[state.currentStage];
+hudStageLabel.textContent = `${state.currentStage + 1} / 5`;
+hudStageTitle.textContent = info.shortTitle;
+actionHint.textContent = info.hint;
+document.querySelectorAll('.stage-dot').forEach((d, i) => {
+d.className = i === state.currentStage ? 'stage-dot w-3.5 h-2 rounded-full bg-amber-400 transition-all'
+: state.unlockedVerses.has(i) ? 'stage-dot w-2 h-2 rounded-full bg-amber-300/80 transition-all'
+: 'stage-dot w-2 h-2 rounded-full bg-white/30 transition-all';
+});
+scriptureCountEl.textContent = `${state.unlockedVerses.size}/5`;
+}
+function setCameraPreset(i) {
+if (i === 0) {
+orbitState.enabled = true; orbitState.target.set(0, 0.92, 0.05);
+orbitState.targetSpherical.set(3.55, 1.24, 0.34);
+} else if (i === 1) {
+orbitState.enabled = false;
+const y = getViaY(state.viaZ);
+camera.position.set(state.viaX * 0.72, y + 3.15, state.viaZ + 5.0);
+camera.lookAt(state.viaX * 0.5, y + 1.15, state.viaZ - 3.8);
+} else if (i === 2) {
+orbitState.enabled = true; orbitState.target.set(0, 2.35, 0);
+orbitState.targetSpherical.set(5.4, 1.38, 0.14);
+} else if (i === 3) {
+orbitState.enabled = true; orbitState.target.set(0.35, 1.15, -1.3);
+orbitState.targetSpherical.set(5.7, 1.32, 0.22);
+} else {
+orbitState.enabled = true; orbitState.target.set(0, 1.22, -0.35);
+orbitState.targetSpherical.set(4.7, 1.32, 0.14);
+}
+}
+function resetPose() {
+jesus.shoulderCross.visible = false; jesus.crownOfThorns.visible = false;
+jesus.setKneeling(false);
+jesus.lowerRobe.scale.set(1.08, 1, 0.84); jesus.lowerRobe.position.y = 0;
+jesus.torsoGroup.position.set(0, 0, 0); jesus.torsoGroup.rotation.set(0, 0, 0);
+jesus.headGroup.rotation.set(0, 0, 0);
+jesus.leftFoot.position.set(-0.11, 0, 0.04); jesus.rightFoot.position.set(0.11, 0, 0.04);
+jesus.leftArm.shoulder.rotation.set(0, 0, 0); jesus.leftArm.elbow.rotation.set(0, 0, 0);
+jesus.rightArm.shoulder.rotation.set(0, 0, 0); jesus.rightArm.elbow.rotation.set(0, 0, 0);
+}
+function tryFinishRes() {
+if (state.currentStage === 4 && state.resurrectionAnim >= 1 && state.resurrectionVoiceDone && !state.stageCompleted) completeStage();
+}
+function loadStage(i) {
+state.currentStage = i; state.stageCompleted = false;
+hotspotsLayer.innerHTML = ''; container.classList.toggle('nav-cursor', i === 1);
+stageGroups.forEach((g, idx) => g.visible = idx === i);
+audio.setMood(i); updateTopHUD(); resetPose(); playVoice('stage' + i);
+if (i === 0) {
+scene.background.setHex(0x0a1120); scene.fog.color.setHex(0x0a1120); scene.fog.density = 0.025;
+setSky(0x060b18, 0x13223d, 0x263754, -0.35, 0.36, -0.86, 0xdbeafe, 64, 1.0);
+ambientLight.intensity = 0.34; hemiLight.color.setHex(0x64748b); hemiLight.intensity = 0.52;
+dirLight.color.setHex(0xbfdbfe); dirLight.intensity = 0.52;
+faceFillLight.color.setHex(0xffe7ba); faceFillLight.intensity = 1.45; faceFillLight.position.set(0.55, 1.68, 1.45);
+state.prayerHold = false; state.prayerCharge = 0; state.prayersDone = 0;
+jesus.root.visible = true; jesus.setResurrectionAppearance(false); jesus.setKneeling(true);
+jesus.root.position.set(0.08, 0, 0.02); jesus.root.rotation.set(0, 0.24, 0);
+jesus.torsoGroup.position.set(0, -0.36, 0); jesus.torsoGroup.rotation.x = 0.16;
+jesus.headGroup.rotation.set(-0.22, -0.10, 0);
+jesus.leftArm.shoulder.rotation.set(-0.92, 0.26, -0.16);
+jesus.rightArm.shoulder.rotation.set(-0.92, -0.26, 0.16);
+jesus.leftArm.elbow.rotation.set(-0.72, 0, 0);
+jesus.rightArm.elbow.rotation.set(-0.72, 0, 0);
+actionCounter.textContent = '0/3'; actionProgress.style.width = '0%';
+controlsArea.innerHTML = `<button id="btn-pray-hold" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg active:scale-95 transition">🙏 Giữ: “Xin Ý Cha Được Nên”</button>`;
+const btn = $('btn-pray-hold');
+btn.addEventListener('pointerdown', e => { e.preventDefault(); state.prayerHold = true; });
+['pointerup','pointerleave','pointercancel'].forEach(ev => btn.addEventListener(ev, () => state.prayerHold = false));
+} else if (i === 1) {
+scene.background.setHex(0x473022); scene.fog.color.setHex(0x5c3e2c); scene.fog.density = 0.02;
+setSky(0x4b384c, 0x9c6244, 0xd8a06c, -0.4, 0.24, -0.88, 0xffe4b5, 28, 0);
+ambientLight.intensity = 0.42; hemiLight.color.setHex(0xfdba74); hemiLight.intensity = 0.62;
+dirLight.color.setHex(0xfed7aa); dirLight.intensity = 0.96; faceFillLight.intensity = 0.4;
+state.viaX = 0; state.viaZ = VIA_START_Z; state.viaWalkCycle = 0; state.viaKnockbackTimer = 0; state.viaTargetPos = null;
+state.keys = { left: false, right: false, up: false }; stage1Refs.targetMarker.visible = false;
+jesus.root.visible = true; jesus.setResurrectionAppearance(false); jesus.crownOfThorns.visible = true; jesus.shoulderCross.visible = true;
+jesus.root.position.set(0, getViaY(VIA_START_Z), VIA_START_Z); jesus.root.rotation.set(0, Math.PI, 0);
+jesus.torsoGroup.rotation.x = 0.24; jesus.headGroup.rotation.x = 0.12;
+jesus.rightArm.shoulder.rotation.set(-1.42, -0.18, 0.22); jesus.rightArm.elbow.rotation.set(-0.92, 0, 0);
+jesus.leftArm.shoulder.rotation.set(-1.25, 0.38, -0.24); jesus.leftArm.elbow.rotation.set(-0.88, 0, 0);
+actionCounter.textContent = '0%'; actionProgress.style.width = '0%';
+controlsArea.innerHTML = `<div class="flex items-center gap-1.5 w-full">
+<button id="btn-steer-left" class="flex-1 py-2 rounded-xl bg-amber-400/20 border border-amber-300/35 text-amber-200 font-bold text-xs active:bg-amber-400 active:text-slate-950 transition">◀ Trái</button>
+<button id="btn-steer-up" class="flex-1 py-2 rounded-xl bg-amber-500/90 text-slate-950 font-bold text-xs active:brightness-110 transition">▲ Lên</button>
+<button id="btn-steer-right" class="flex-1 py-2 rounded-xl bg-amber-400/20 border border-amber-300/35 text-amber-200 font-bold text-xs active:bg-amber-400 active:text-slate-950 transition">Phải ▶</button>
+</div>`;
+[['btn-steer-left','left'],['btn-steer-up','up'],['btn-steer-right','right']].forEach(([id, k]) => {
+const el = $(id);
+el.addEventListener('pointerdown', e => { e.preventDefault(); state.viaTargetPos = null; stage1Refs.targetMarker.visible = false; state.keys[k] = true; });
+['pointerup','pointerleave','pointercancel'].forEach(ev => el.addEventListener(ev, () => state.keys[k] = false));
+});
+} else if (i === 2) {
+scene.background.setHex(0x181c2c); scene.fog.color.setHex(0x181c2c); scene.fog.density = 0.026;
+setSky(0x0f1424, 0x26263d, 0x4b3b42, 0.25, 0.22, -0.94, 0xfdba74, 22, 0.25);
+ambientLight.intensity = 0.36; hemiLight.color.setHex(0x7c8ca3); hemiLight.intensity = 0.52;
+dirLight.color.setHex(0xcbd5e1); dirLight.intensity = 0.72;
+faceFillLight.color.setHex(0xffe0b2); faceFillLight.intensity = 1.6; faceFillLight.position.set(0.35, 3.05, 1.35);
+stage2Refs.skySpot.intensity = 6.8; state.wordsHeard = 0;
+stage2Refs.orbs.forEach(o => { o.visible = true; o.userData.completed = false; });
+jesus.root.visible = true; jesus.setResurrectionAppearance(false); jesus.crownOfThorns.visible = true;
+jesus.root.position.set(0, 1.32, 0.04); jesus.root.rotation.set(0, 0, 0);
+jesus.torsoGroup.rotation.x = 0.06; jesus.headGroup.rotation.set(0.18, 0.06, 0.05);
+jesus.leftArm.shoulder.rotation.set(0, 0, -1.42); jesus.rightArm.shoulder.rotation.set(0, 0, 1.42);
+actionCounter.textContent = '0/3'; actionProgress.style.width = '0%';
+const words = ['“Lạy Cha, xin tha cho họ...”', '“Hôm nay con ở với Ta...”', '“Mọi việc đã được trọn!”'];
+controlsArea.innerHTML = `<div class="grid grid-cols-3 gap-1.5 w-full">${words.map((_, idx) => `<button data-word="${idx}" class="btn-cross-word py-2 rounded-xl bg-amber-400/15 border border-amber-300/30 text-amber-200 text-[11px] font-semibold active:scale-95 transition">Lời ${idx + 1}</button>`).join('')}</div>`;
+const triggerWord = idx => {
+const orb = stage2Refs.orbs[idx];
+if (!orb || orb.userData.completed || state.stageCompleted) return;
+orb.userData.completed = true; orb.visible = false; state.wordsHeard++; audio.chime();
+const t = state.wordsHeard / 3;
+scene.background.lerpColors(new THREE.Color(0x181c2c), new THREE.Color(0x4a3525), t);
+scene.fog.color.copy(scene.background);
+skyUniforms.uHor.value.lerpColors(new THREE.Color(0x4b3b42), new THREE.Color(0xb46a3e), t);
+dirLight.color.lerpColors(new THREE.Color(0xcbd5e1), new THREE.Color(0xfdba74), t);
+dirLight.intensity = 0.72 + t * 0.45;
+actionHint.textContent = words[idx]; actionCounter.textContent = `${state.wordsHeard}/3`; actionProgress.style.width = `${t * 100}%`;
+const btn = controlsArea.querySelector(`[data-word="${idx}"]`);
+if (btn) { btn.classList.remove('bg-amber-400/15','text-amber-200'); btn.classList.add('bg-amber-400','text-slate-950'); }
+if (state.wordsHeard >= 3) completeStage();
+};
+controlsArea.querySelectorAll('.btn-cross-word').forEach(b => b.addEventListener('click', () => triggerWord(Number(b.dataset.word))));
+words.forEach((_, idx) => {
+const sp = document.createElement('button'); sp.id = `cross-hotspot-${idx}`;
+sp.className = 'hotspot-pulse pointer-events-auto absolute w-9 h-9 rounded-full bg-amber-400/25 border-2 border-amber-300 text-amber-100 font-bold text-xs flex items-center justify-center shadow-lg';
+sp.textContent = idx + 1; sp.addEventListener('click', () => triggerWord(idx)); hotspotsLayer.appendChild(sp);
+});
+} else if (i === 3) {
+scene.background.setHex(0x1b192b); scene.fog.color.setHex(0x1b192b); scene.fog.density = 0.025;
+setSky(0x0c0e1e, 0x201d3b, 0x3b2f4d, 0.4, 0.28, -0.88, 0xc4b5fd, 42, 0.85);
+ambientLight.intensity = 0.36; hemiLight.color.setHex(0x818cf8); hemiLight.intensity = 0.54;
+dirLight.color.setHex(0xd8b4fe); dirLight.intensity = 0.68; faceFillLight.intensity = 0;
+jesus.root.visible = false; state.stoneRollProgress = 0; state.stoneHolding = false;
+stage3Refs.rollingStone.position.set(2.25, 1.22, -1.12); stage3Refs.rollingStone.rotation.y = 0;
+actionCounter.textContent = '0%'; actionProgress.style.width = '0%';
+controlsArea.innerHTML = `<div class="w-full flex flex-col gap-1.5">
+<input id="stone-slider" type="range" min="0" max="100" value="0" class="w-full accent-amber-400 h-2 bg-white/15 rounded-lg cursor-pointer">
+<button id="btn-roll-stone" class="w-full py-2 px-3 rounded-xl bg-amber-400/20 border border-amber-300/35 text-amber-200 font-semibold text-xs active:scale-95 transition">🪨 Giữ Hoặc Kéo Để Lăn Đá</button>
+</div>`;
+$('stone-slider').addEventListener('input', e => {
+if (state.stageCompleted) return;
+const v = Number(e.target.value); if (Math.abs(v - state.stoneRollProgress) > 4) audio.rumble();
+state.stoneRollProgress = v; updateStoneRoll();
+});
+const br = $('btn-roll-stone');
+br.addEventListener('pointerdown', e => { e.preventDefault(); state.stoneHolding = true; });
+['pointerup','pointerleave','pointercancel'].forEach(ev => br.addEventListener(ev, () => state.stoneHolding = false));
+} else {
+scene.background.setHex(0xe5c485); scene.fog.color.setHex(0xeed29c); scene.fog.density = 0.018;
+setSky(0x4b79b5, 0xc89e78, 0xf8df9f, 0.25, 0.22, -0.94, 0xfff7d6, 36, 0);
+ambientLight.intensity = 0.48; hemiLight.color.setHex(0xfef3c7); hemiLight.intensity = 0.78;
+dirLight.color.setHex(0xffe8a3); dirLight.intensity = 1.05;
+faceFillLight.color.setHex(0xfff5d6); faceFillLight.intensity = 1.6; faceFillLight.position.set(0.35, 1.9, 2.0);
+state.resurrectionTriggered = false; state.resurrectionAnim = 0; state.resurrectionVoiceDone = false;
+stage4Refs.rollingStone.position.set(0, 1.22, -1.12); stage4Refs.rollingStone.rotation.y = 0;
+stage4Refs.tombGlowLight.intensity = 0; stage4Refs.heavenRaySpot.intensity = 0;
+stage4Refs.skyBeam.material.opacity = 0; stage4Refs.petals.visible = false;
+jesus.root.visible = false; jesus.setResurrectionAppearance(true);
+jesus.root.position.set(0, 0, -2.65); jesus.root.rotation.set(0, 0, 0);
+jesus.headGroup.rotation.set(-0.04, 0, 0);
+jesus.leftArm.shoulder.rotation.set(-0.35, 0.25, -0.78); jesus.leftArm.elbow.rotation.set(-0.22, 0, 0);
+jesus.rightArm.shoulder.rotation.set(-0.35, -0.25, 0.78); jesus.rightArm.elbow.rotation.set(-0.22, 0, 0);
+actionCounter.textContent = '0/1'; actionProgress.style.width = '0%';
+controlsArea.innerHTML = `<button id="btn-resurrect" class="btn-pulse w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg active:scale-95 transition">✨ Chạm Đá Mở Cửa Mộ</button>`;
+const trigRes = () => {
+if (state.resurrectionTriggered) return;
+state.resurrectionTriggered = true; state.resurrectionVoiceDone = false;
+audio.rumble(); setTimeout(() => audio.fanfare(), 350);
+playVoice('resurrection_story', () => { state.resurrectionVoiceDone = true; tryFinishRes(); });
+actionHint.textContent = 'Ngài đã sống lại vinh hiển!'; actionCounter.textContent = '1/1'; actionProgress.style.width = '100%';
+controlsArea.innerHTML = `<div class="text-xs font-bold text-amber-200 py-1">☀️ Ha-lê-lu-gia! Ngài Đã Sống Lại!</div>`;
+};
+$('btn-resurrect').addEventListener('click', trigRes);
+const sp = document.createElement('button'); sp.id = 'stone-hotspot';
+sp.className = 'hotspot-pulse pointer-events-auto absolute px-3 py-1.5 rounded-full bg-amber-500/40 border-2 border-amber-200 text-amber-50 font-bold text-[11px] shadow-xl';
+sp.textContent = '✨ Mở Mộ'; sp.addEventListener('click', trigRes); hotspotsLayer.appendChild(sp);
+}
+setCameraPreset(i);
+}
+function updateStoneRoll() {
+const t = state.stoneRollProgress / 100;
+stage3Refs.rollingStone.position.x = 2.25 * (1 - t);
+stage3Refs.rollingStone.rotation.y = t * Math.PI * 1.85;
+actionCounter.textContent = `${Math.round(state.stoneRollProgress)}%`;
+actionProgress.style.width = `${state.stoneRollProgress}%`;
+const sl = $('stone-slider'); if (sl) sl.value = state.stoneRollProgress;
+if (state.stoneRollProgress >= 100 && !state.stageCompleted) completeStage();
+}
+function completeStage() {
+if (state.stageCompleted) return;
+state.stageCompleted = true; state.unlockedVerses.add(state.currentStage);
+updateTopHUD(); audio.chime();
+if (state.currentStage < 4) playVoice('stage' + state.currentStage + '_done');
+else { showEnding(); return; }
+const info = STAGES_DATA[state.currentStage];
+$('popup-badge').textContent = `Hoàn Thành Vòng ${state.currentStage + 1}`;
+$('popup-verse-ref').textContent = info.ref;
+$('popup-verse-text').textContent = info.verse;
+$('btn-next-stage').textContent = `Vòng ${state.currentStage + 2}: ${STAGES_DATA[state.currentStage + 1].shortTitle} →`;
+setTimeout(() => { $('scripture-popup').classList.remove('hidden'); $('scripture-popup').classList.add('flex'); }, 600);
+}
+function showEnding() {
+$('ending-verses').innerHTML = STAGES_DATA.map((s, idx) => `<div class="border-b border-white/10 pb-2 last:border-b-0 last:pb-0">
+<p class="text-[10px] font-bold text-amber-300 uppercase tracking-wider">Vòng ${idx + 1}: ${s.shortTitle} (${s.ref})</p>
+<p class="font-biblical italic text-xs sm:text-sm text-slate-100 mt-0.5">${s.verse}</p></div>`).join('');
+$('ending-modal').classList.remove('hidden'); $('ending-modal').classList.add('flex');
+}
+const raycaster = new THREE.Raycaster();
+let downX = 0, downY = 0, lastStep = 0;
+window.addEventListener('keydown', e => {
+if (state.currentStage !== 1 || state.stageCompleted) return;
+const k = e.key;
+if (k === 'ArrowLeft' || k === 'a' || k === 'A') { state.viaTargetPos = null; stage1Refs.targetMarker.visible = false; state.keys.left = true; }
+if (k === 'ArrowRight' || k === 'd' || k === 'D') { state.viaTargetPos = null; stage1Refs.targetMarker.visible = false; state.keys.right = true; }
+if (k === 'ArrowUp' || k === 'w' || k === 'W') { state.viaTargetPos = null; stage1Refs.targetMarker.visible = false; state.keys.up = true; }
+});
+window.addEventListener('keyup', e => {
+const k = e.key;
+if (k === 'ArrowLeft' || k === 'a' || k === 'A') state.keys.left = false;
+if (k === 'ArrowRight' || k === 'd' || k === 'D') state.keys.right = false;
+if (k === 'ArrowUp' || k === 'w' || k === 'W') state.keys.up = false;
+});
+renderer.domElement.addEventListener('pointerdown', e => {
+downX = e.clientX; downY = e.clientY;
+if (orbitState.enabled) { orbitState.isDragging = true; orbitState.prevX = e.clientX; orbitState.prevY = e.clientY; }
+});
+window.addEventListener('pointermove', e => {
+if (!orbitState.isDragging || !orbitState.enabled) return;
+const dx = e.clientX - orbitState.prevX, dy = e.clientY - orbitState.prevY;
+orbitState.prevX = e.clientX; orbitState.prevY = e.clientY;
+orbitState.targetSpherical.theta -= dx * 0.0075;
+orbitState.targetSpherical.phi = THREE.MathUtils.clamp(orbitState.targetSpherical.phi - dy * 0.0065, 0.34, Math.PI * 0.48);
+});
+window.addEventListener('pointerup', e => {
+orbitState.isDragging = false;
+if (Math.hypot(e.clientX - downX, e.clientY - downY) > 8) return;
+const rect = renderer.domElement.getBoundingClientRect();
+raycaster.setFromCamera(new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1), camera);
+if (state.currentStage === 1 && !state.stageCompleted && stage1Refs.roadMesh) {
+const h = raycaster.intersectObject(stage1Refs.roadMesh, false);
+if (h.length) {
+const cx = THREE.MathUtils.clamp(h[0].point.x, -3.1, 3.1), cz = THREE.MathUtils.clamp(h[0].point.z, VIA_END_Z, VIA_START_Z + 1);
+state.viaTargetPos = new THREE.Vector3(cx, getViaY(cz), cz);
+stage1Refs.targetMarker.position.set(cx, getViaY(cz) + 0.03, cz); stage1Refs.targetMarker.visible = true;
+}
+} else if (state.currentStage === 2 && !state.stageCompleted) {
+const h = raycaster.intersectObjects(stage2Refs.orbs.filter(o => o.visible), true);
+if (h.length) {
+let o = h[0].object; while (o && o.userData.index === undefined) o = o.parent;
+if (o && o.userData.index !== undefined) { const b = controlsArea.querySelector(`[data-word="${o.userData.index}"]`); if (b) b.click(); }
+}
+} else if (state.currentStage === 4 && !state.resurrectionTriggered) {
+if (raycaster.intersectObject(stage4Refs.rollingStone, true).length) { const b = $('btn-resurrect'); if (b) b.click(); }
+}
+});
+renderer.domElement.addEventListener('wheel', e => {
+if (!orbitState.enabled) return; e.preventDefault();
+orbitState.targetSpherical.radius = THREE.MathUtils.clamp(orbitState.targetSpherical.radius + e.deltaY * 0.005, 2.5, 11.5);
+}, { passive: false });
+$('btn-audio').addEventListener('click', () => { audioUnlocked = true; setAudioIcon(audio.toggle()); });
+$('btn-voice').addEventListener('click', () => {
+voiceEnabled = !voiceEnabled;
+const ic = $('icon-voice-state');
+if (voiceEnabled) { ic.textContent = '🎙️'; ic.classList.remove('opacity-45'); playVoice(lastVoiceTrack); }
+else { ic.textContent = '🔇'; ic.classList.add('opacity-45'); stopVoice(); if (state.currentStage === 4 && state.resurrectionTriggered && !state.resurrectionVoiceDone) { state.resurrectionVoiceDone = true; tryFinishRes(); } }
+});
+$('btn-reset-cam').addEventListener('click', () => setCameraPreset(state.currentStage));
+$('btn-next-stage').addEventListener('click', () => {
+$('scripture-popup').classList.add('hidden'); $('scripture-popup').classList.remove('flex');
+if (state.currentStage < 4) loadStage(state.currentStage + 1); else showEnding();
+});
+document.querySelectorAll('.stage-dot').forEach(d => d.addEventListener('click', () => loadStage(Number(d.dataset.stage))));
+$('btn-scriptures').addEventListener('click', () => {
+const list = $('collection-list');
+list.innerHTML = STAGES_DATA.map((s, idx) => {
+const u = state.unlockedVerses.has(idx);
+return `<div class="p-3 rounded-2xl bg-white/5 border ${idx === state.currentStage ? 'border-amber-400/50' : 'border-white/10'} flex items-start justify-between gap-2.5">
+<div class="flex-1 min-w-0"><div class="flex items-center gap-1.5 flex-wrap"><span class="text-xs font-bold text-amber-300">${idx + 1}. ${s.shortTitle}</span>
+<span class="text-[9px] px-1.5 py-0.5 rounded-full ${u ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/10 text-slate-400'}">${u ? 'Đã mở' : 'Chưa xong'}</span></div>
+<p class="text-[10px] text-amber-200/80 font-semibold mt-0.5">${s.ref}</p>
+<p class="font-biblical italic text-xs text-slate-200 mt-0.5">${u ? s.verse : 'Hoàn thành vòng để mở lời Kinh Thánh.'}</p></div>
+<button data-jump="${idx}" class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 text-[11px] font-bold">Vào</button></div>`;
+}).join('');
+list.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => {
+$('collection-modal').classList.add('hidden'); $('collection-modal').classList.remove('flex');
+loadStage(Number(b.dataset.jump));
+}));
+$('collection-modal').classList.remove('hidden'); $('collection-modal').classList.add('flex');
+});
+$('btn-close-collection').addEventListener('click', () => { $('collection-modal').classList.add('hidden'); $('collection-modal').classList.remove('flex'); });
+$('btn-replay-all').addEventListener('click', () => { $('ending-modal').classList.add('hidden'); $('ending-modal').classList.remove('flex'); state.unlockedVerses.clear(); loadStage(0); });
+$('btn-explore-resurrection').addEventListener('click', () => { $('ending-modal').classList.add('hidden'); $('ending-modal').classList.remove('flex'); });
+const clock = new THREE.Clock(), proj = new THREE.Vector3(), camGoal = new THREE.Vector3(), lookGoal = new THREE.Vector3(), spotTmp = new THREE.Vector3();
+function projectEl(wPos, el) {
+if (!el) return;
+proj.copy(wPos).project(camera);
+if (proj.z > 1) { el.style.display = 'none'; return; }
+el.style.display = 'flex';
+const r = renderer.domElement.getBoundingClientRect();
+el.style.left = `${(proj.x * 0.5 + 0.5) * r.width}px`;
+el.style.top = `${(-proj.y * 0.5 + 0.5) * r.height}px`;
+}
+function animate() {
+requestAnimationFrame(animate);
+const dt = Math.min(clock.getDelta(), 0.05), el = clock.getElapsedTime();
+if (jesus.root.visible) {
+const br = Math.sin(el * 2.1) * 0.012;
+jesus.torsoGroup.scale.set(1 + br, 1 + br * 0.5, 1 + br);
+}
+if (state.currentStage === 0) {
+const pa = stage0Refs.fireflies.geometry.attributes.position;
+for (let i = 0; i < pa.count; i++) {
+const y = pa.getY(i) + Math.sin(el * 1.4 + i) * 0.004;
+pa.setY(i, y > 5.3 ? 0.3 : y);
+}
+pa.needsUpdate = true;
+if (state.prayerHold && !state.stageCompleted) {
+state.prayerCharge += dt * 50;
+if (state.prayerCharge >= 100) {
+state.prayersDone++; state.prayerCharge = 0; audio.chime();
+actionCounter.textContent = `${state.prayersDone}/3`;
+if (state.prayersDone >= 3) { actionProgress.style.width = '100%'; completeStage(); }
+}
+} else if (!state.stageCompleted) state.prayerCharge = Math.max(0, state.prayerCharge - dt * 18);
+const ratio = Math.min(1, (state.prayersDone * 100 + state.prayerCharge) / 300);
+if (!state.stageCompleted) actionProgress.style.width = `${ratio * 100}%`;
+const boost = state.prayerHold ? 1.25 : 1;
+stage0Refs.heavenSpot.intensity = (3.6 + ratio * 3.0) * boost;
+stage0Refs.jesusGlowLight.intensity = (1.8 + ratio * 1.3) * boost;
+stage0Refs.lightBeam.material.opacity = (0.1 + ratio * 0.09) * boost;
+stage0Refs.lightPool.material.opacity = (0.16 + ratio * 0.14) * boost;
+stage0Refs.lightBeam.rotation.y = el * 0.16;
+} else if (state.currentStage === 1) {
+let mx = 0, mz = 0;
+if (state.viaKnockbackTimer > 0) { state.viaKnockbackTimer -= dt; mz = 2.6 * dt; }
+else if (!state.stageCompleted) {
+const ls = 3.6, fs = 3.8;
+if (state.keys.left) mx -= ls * dt;
+if (state.keys.right) mx += ls * dt;
+if (state.keys.up) mz -= fs * dt;
+if ((state.keys.left || state.keys.right) && !state.keys.up) mz -= fs * 0.55 * dt;
+if (state.viaTargetPos) {
+const dx = state.viaTargetPos.x - state.viaX, dz = state.viaTargetPos.z - state.viaZ, d = Math.hypot(dx, dz);
+if (d > 0.18) { const st = Math.min(d, fs * dt); mx = (dx / d) * st; mz = (dz / d) * st; }
+else { state.viaTargetPos = null; stage1Refs.targetMarker.visible = false; }
+}
+}
+const moving = Math.hypot(mx, mz) > 0.002;
+if (moving) {
+state.viaX = THREE.MathUtils.clamp(state.viaX + mx, -3.1, 3.1);
+state.viaZ = THREE.MathUtils.clamp(state.viaZ + mz, VIA_END_Z, VIA_START_Z + 1);
+for (let i = 0; i < stage1Refs.obstacles.length; i++) {
+const o = stage1Refs.obstacles[i];
+if (Math.hypot(state.viaX - o.x, state.viaZ - o.z) < o.radius) {
+state.viaKnockbackTimer = 0.28; state.viaTargetPos = null; stage1Refs.targetMarker.visible = false;
+state.viaX = THREE.MathUtils.clamp(state.viaX + (state.viaX >= o.x ? 0.25 : -0.25), -3.1, 3.1);
+state.viaZ += 0.35; audio.bump(); actionHint.textContent = 'Cẩn thận đá chắn đường!'; break;
+}
+}
+jesus.root.rotation.y = THREE.MathUtils.lerp(jesus.root.rotation.y, Math.PI - Math.atan2(mx, -mz) * 0.55, 0.18);
+state.viaWalkCycle += dt * 9.5;
+const cs = Math.floor(state.viaWalkCycle / Math.PI);
+if (cs !== lastStep && state.viaKnockbackTimer <= 0) { lastStep = cs; audio.stepSfx(); }
+} else jesus.root.rotation.y = THREE.MathUtils.lerp(jesus.root.rotation.y, Math.PI, 0.12);
+const gy = getViaY(state.viaZ);
+jesus.root.position.set(state.viaX, gy, state.viaZ);
+const str = moving ? Math.sin(state.viaWalkCycle) * 0.14 : 0;
+jesus.leftFoot.position.set(-0.11, moving ? Math.max(0, Math.sin(state.viaWalkCycle)) * 0.045 : 0, 0.04 + str);
+jesus.rightFoot.position.set(0.11, moving ? Math.max(0, -Math.sin(state.viaWalkCycle)) * 0.045 : 0, 0.04 - str);
+jesus.torsoGroup.rotation.z = moving ? Math.cos(state.viaWalkCycle) * 0.04 : 0;
+if (stage1Refs.targetMarker.visible) stage1Refs.targetMarker.rotation.z = el * 2.5;
+for (let i = 0; i < stage1Refs.crowd.length; i++) {
+const c = stage1Refs.crowd[i]; c.mesh.position.y = c.baseY + Math.abs(Math.sin(el * c.speed + c.phase)) * 0.03;
+}
+camGoal.set(state.viaX * 0.72, gy + 3.15, state.viaZ + 5.0);
+camera.position.lerp(camGoal, 0.1);
+lookGoal.set(state.viaX * 0.5, gy + 1.15, state.viaZ - 3.8);
+camera.lookAt(lookGoal);
+const pr = THREE.MathUtils.clamp((VIA_START_Z - state.viaZ) / (VIA_START_Z - VIA_END_Z), 0, 1);
+actionCounter.textContent = `${Math.round(pr * 100)}%`; actionProgress.style.width = `${pr * 100}%`;
+if (pr >= 0.99 && !state.stageCompleted) { stage1Refs.targetMarker.visible = false; completeStage(); }
+} else if (state.currentStage === 2) {
+stage2Refs.orbs.forEach((o, i) => {
+if (!o.visible) return;
+o.position.y += Math.sin(el * 2.4 + i) * 0.0018;
+o.scale.setScalar(1 + Math.sin(el * 3.8 + i) * 0.1);
+projectEl(o.position, $(`cross-hotspot-${i}`));
+});
+} else if (state.currentStage === 3 && state.stoneHolding && !state.stageCompleted) {
+const prev = Math.floor(state.stoneRollProgress / 10);
+state.stoneRollProgress = Math.min(100, state.stoneRollProgress + dt * 36);
+if (Math.floor(state.stoneRollProgress / 10) > prev) audio.rumble();
+updateStoneRoll();
+} else if (state.currentStage === 4) {
+if (!state.resurrectionTriggered) {
+spotTmp.copy(stage4Refs.rollingStone.position); spotTmp.y += 0.15; spotTmp.z += 0.35;
+projectEl(spotTmp, $('stone-hotspot'));
+} else {
+const sp = $('stone-hotspot'); if (sp) sp.style.display = 'none';
+state.resurrectionAnim = Math.min(1, state.resurrectionAnim + dt * 0.34);
+const t = state.resurrectionAnim, ease = 1 - Math.pow(1 - t, 3);
+const shake = t < 0.3 ? Math.sin(el * 42) * 0.024 * (1 - t / 0.3) : 0;
+stage4Refs.rollingStone.position.x = -ease * 2.45;
+stage4Refs.rollingStone.position.y = 1.22 + Math.abs(shake);
+stage4Refs.rollingStone.rotation.y = ease * Math.PI * 2.1;
+stage4Refs.tombGlowLight.intensity = ease * 4.5;
+stage4Refs.heavenRaySpot.intensity = ease * 7.5;
+stage4Refs.skyBeam.material.opacity = ease * 0.18;
+stage4Refs.skyBeam.rotation.y = el * 0.15;
+if (t > 0.2) {
+jesus.root.visible = true;
+const w = Math.min(1, (t - 0.2) / 0.8), we = 1 - Math.pow(1 - w, 2.2);
+jesus.root.position.z = -2.65 + we * 3.3; jesus.root.position.y = 0;
+const sw = w < 0.98 ? Math.sin(w * Math.PI * 5) * 0.12 : 0;
+jesus.leftFoot.position.z = 0.04 + sw; jesus.rightFoot.position.z = 0.04 - sw;
+}
+if (t > 0.4) {
+stage4Refs.petals.visible = true;
+const pa = stage4Refs.petals.geometry.attributes.position;
+for (let i = 0; i < pa.count; i++) {
+let py = pa.getY(i) - dt * 0.6, px = pa.getX(i) + Math.sin(el + i) * 0.004;
+if (py < 0.1) py = 6.5; pa.setXY(i, px, py);
+}
+pa.needsUpdate = true;
+}
+if (state.resurrectionAnim >= 1 && !state.stageCompleted) tryFinishRes();
+}
+}
+if (orbitState.enabled) syncCamera();
+renderer.render(scene, camera);
+}
+function handleResize() {
+const w = Math.max(1, container.clientWidth || window.innerWidth), h = Math.max(1, container.clientHeight || window.innerHeight);
+camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h, false);
+}
+if (typeof ResizeObserver !== 'undefined') new ResizeObserver(handleResize).observe(container);
+window.addEventListener('resize', handleResize);
+loadStage(0); handleResize(); animate();
+})();
+</script>
+</body>
+</html>

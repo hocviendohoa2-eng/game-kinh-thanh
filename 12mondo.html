@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>THE TWELVE: Bước Chân Sứ Đồ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<style>
+:root{
+  --glass-bg:rgba(12,16,24,0.72);
+  --glass-sub:rgba(12,16,24,0.82);
+  --border-gold:rgba(232,193,120,0.35);
+  --border-bright:rgba(246,214,146,0.78);
+  --gold:#f0c473;
+  --gold-light:#fae4b5;
+  --text-main:#f5f2eb;
+  --text-muted:#b8c0cc;
+  --vision:#7dd3fc;
+  --success:#86efac;
+  --font-display:'Playfair Display','Be Vietnam Pro',Georgia,serif;
+  --font-ui:'Be Vietnam Pro',system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#0d121a;font-family:var(--font-ui);color:var(--text-main);user-select:none}
+#canvas-container{position:fixed;inset:0;z-index:1;width:100%;height:100%;cursor:grab}
+#canvas-container:active{cursor:grabbing}
+#canvas-container.pointer-hover{cursor:pointer}
+#floating-labels{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.char-label{position:absolute;transform:translate(-50%,-100%);background:rgba(12,16,24,0.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid var(--border-gold);border-radius:8px;padding:3px 9px;text-align:center;white-space:nowrap;transition:opacity 0.18s ease}
+.char-label-name{font-size:0.75rem;font-weight:600;color:var(--gold-light)}
+.char-label-thought{font-size:0.68rem;color:#bae6fd;font-style:italic;margin-top:1px}
+#hud{position:fixed;inset:0;z-index:10;pointer-events:none;padding:12px}
+.glass{background:var(--glass-bg);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--border-gold);border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,0.42)}
+.interactive{pointer-events:auto}
+.hud-top-left-wrap{position:fixed;top:12px;left:12px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.back-edu-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;font-size:0.78rem;font-weight:600;color:var(--gold-light);text-decoration:none;border-radius:10px;transition:all 0.18s ease}
+.back-edu-btn:hover{background:rgba(240,196,115,0.22);border-color:var(--border-bright);transform:translateY(-1px)}
+.hud-top-left{padding:7px 12px;display:flex;flex-direction:column;gap:2px;max-width:268px}
+.hud-brand{display:flex;align-items:center;gap:8px;font-family:var(--font-display);font-weight:700;font-size:0.9rem;color:var(--gold-light);letter-spacing:0.02em}
+.hud-count{font-family:var(--font-ui);font-size:0.72rem;font-weight:700;color:var(--gold);background:rgba(240,196,115,0.16);border:1px solid rgba(240,196,115,0.35);padding:1px 7px;border-radius:999px}
+.hud-zone{font-size:0.72rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud-top-right{position:fixed;top:12px;right:12px;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.icon-toolbar{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;padding:4px;border-radius:12px}
+.icon-btn{width:34px;height:34px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--text-main);font-size:0.95rem;cursor:pointer;display:grid;place-items:center;transition:all 0.18s ease}
+.icon-btn:hover{background:rgba(240,196,115,0.18);border-color:var(--border-gold)}
+.icon-btn.active{background:rgba(240,196,115,0.25);border-color:var(--border-bright);color:var(--gold-light)}
+.icon-btn.vision-on{background:rgba(56,189,248,0.24);border-color:var(--vision);color:#e0f2fe}
+#minimap-wrap{width:96px;height:96px;border-radius:50%;overflow:hidden;border:1.5px solid var(--border-gold);background:rgba(10,15,22,0.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 4px 16px rgba(0,0,0,0.45);position:relative;transition:opacity 0.2s ease,transform 0.2s ease}
+#minimap-wrap.hidden{opacity:0;transform:scale(0.85);pointer-events:none}
+#minimap-canvas{width:96px;height:96px;display:block}
+#book-panel{position:fixed;top:64px;right:12px;z-index:22;width:min(360px,calc(100vw - 24px));max-height:calc(100vh - 90px);display:none;flex-direction:column;overflow:hidden;border-color:var(--border-bright);animation:fadeDown 0.2s ease-out}
+#book-panel.open{display:flex}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.book-header{padding:11px 14px;border-bottom:1px solid rgba(232,193,120,0.22);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.book-title{font-family:var(--font-display);font-weight:700;font-size:0.95rem;color:var(--gold-light);display:flex;align-items:center;gap:7px}
+.book-sub{padding:7px 14px;font-size:0.74rem;color:var(--text-muted);background:rgba(240,196,115,0.06);border-bottom:1px solid rgba(232,193,120,0.14)}
+.book-list{padding:8px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.book-list::-webkit-scrollbar{width:5px}
+.book-list::-webkit-scrollbar-thumb{background:rgba(240,196,115,0.3);border-radius:999px}
+.apostle-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;border:1px solid rgba(232,193,120,0.22);background:rgba(255,255,255,0.03);color:var(--text-main);cursor:pointer;text-align:left;font-family:inherit;transition:all 0.16s ease}
+.apostle-item:hover{background:rgba(240,196,115,0.16);border-color:var(--border-bright);transform:translateX(2px)}
+.apostle-item.recruited{border-color:rgba(134,239,172,0.38);background:rgba(134,239,172,0.08)}
+.apostle-left{display:flex;align-items:center;gap:9px;min-width:0}
+.apostle-num{width:22px;height:22px;border-radius:50%;background:rgba(240,196,115,0.18);border:1px solid rgba(240,196,115,0.4);color:var(--gold-light);font-size:0.72rem;font-weight:700;display:grid;place-items:center;flex-shrink:0}
+.apostle-item.recruited .apostle-num{background:rgba(134,239,172,0.22);border-color:rgba(134,239,172,0.55);color:var(--success)}
+.apostle-info{min-width:0}
+.apostle-name{font-size:0.82rem;font-weight:600;color:var(--gold-light);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.apostle-zone{font-size:0.7rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.apostle-status{font-size:0.69rem;font-weight:600;padding:3px 8px;border-radius:999px;flex-shrink:0;background:rgba(240,196,115,0.14);color:var(--gold);border:1px solid rgba(240,196,115,0.3)}
+.apostle-item.recruited .apostle-status{background:rgba(134,239,172,0.16);color:var(--success);border-color:rgba(134,239,172,0.38)}
+#start-banner{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:20;padding:10px 18px;display:flex;align-items:center;gap:14px;border-radius:999px;border-color:var(--border-bright);transition:opacity 0.3s ease,transform 0.3s ease}
+#start-banner.hide{opacity:0;transform:translateX(-50%) translateY(16px);pointer-events:none}
+.start-title{font-family:var(--font-display);font-weight:700;font-size:0.94rem;color:var(--gold-light);white-space:nowrap}
+.start-btn{background:linear-gradient(135deg,#e7b863,#b88130);color:#16110a;border:none;border-radius:999px;padding:7px 16px;font-family:var(--font-ui);font-size:0.8rem;font-weight:700;cursor:pointer;white-space:nowrap;transition:transform 0.15s ease}
+.start-btn:hover{transform:scale(1.04)}
+#dialogue-bar{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:15;width:min(640px,calc(100vw - 24px));background:var(--glass-sub);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--border-bright);border-radius:14px;padding:10px 14px;display:none;flex-direction:column;gap:7px;box-shadow:0 8px 28px rgba(0,0,0,0.55);animation:fadeUp 0.2s ease-out}
+#dialogue-bar.open{display:flex}
+@keyframes fadeUp{from{opacity:0;transform:translateX(-50%) translateY(10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.dlg-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dlg-speaker{font-family:var(--font-display);font-weight:700;font-size:0.92rem;color:var(--gold-light);display:flex;align-items:baseline;gap:8px}
+.dlg-zone-tag{font-family:var(--font-ui);font-size:0.7rem;color:var(--text-muted);font-weight:400}
+.dlg-close{background:transparent;border:1px solid rgba(255,255,255,0.18);color:var(--text-muted);width:24px;height:24px;border-radius:6px;cursor:pointer;font-size:0.8rem;display:grid;place-items:center;flex-shrink:0}
+.dlg-close:hover{color:var(--gold-light);border-color:var(--gold)}
+.dlg-line{font-size:0.84rem;line-height:1.45;color:var(--text-main)}
+.dlg-choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dlg-choices.single{grid-template-columns:1fr}
+.choice-btn{background:rgba(240,196,115,0.12);border:1px solid rgba(240,196,115,0.35);color:var(--text-main);padding:7px 10px;border-radius:9px;font-size:0.78rem;line-height:1.3;text-align:left;cursor:pointer;font-family:inherit;transition:all 0.15s ease}
+.choice-btn:hover{background:rgba(240,196,115,0.25);border-color:var(--gold-light)}
+#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-10px);z-index:25;padding:6px 14px;border-radius:999px;font-size:0.78rem;color:var(--gold-light);opacity:0;pointer-events:none;transition:all 0.25s ease;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:640px){
+  .dlg-choices{grid-template-columns:1fr}
+  .hud-top-left{max-width:200px;padding:6px 10px}
+  .icon-btn{width:31px;height:31px;font-size:0.86rem}
+  #start-banner{padding:8px 14px;gap:10px}
+  .start-title{font-size:0.82rem}
+  #book-panel{top:60px}
+}
+</style>
+<style id="mobile-perf-patch">
+html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+button,a,input,select,textarea,[role="button"]{touch-action:manipulation}
+canvas{touch-action:none}
+@media (max-width:900px),(hover:none) and (pointer:coarse){
+  *{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
+}
+@media (max-width:640px){
+  .modal-card,.modal-content,.game-modal,[role="dialog"]{max-width:calc(100vw - 16px) !important;max-height:90dvh !important;overflow-y:auto !important;-webkit-overflow-scrolling:touch}
+}
+</style>
+<script id="mobile-webgl-perf">
+window.__IS_MOBILE_PERF__ = window.innerWidth <= 900 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+</script>
+</head>
+<body>
+<div id="canvas-container"></div>
+<div id="floating-labels"></div>
+<div id="toast" class="glass"></div>
+<div id="start-banner" class="glass interactive">
+  <span class="start-title">THE TWELVE • Bước Chân Sứ Đồ</span>
+  <button class="start-btn" id="btn-start">Bắt đầu</button>
+</div>
+<div id="hud">
+  <div class="hud-top-left-wrap">
+    <a href="giaoduc.html" class="back-edu-btn glass interactive" title="Quay về trang Giáo Dục">
+      <span>⬅️</span><span>Về Giáo Dục</span>
+    </a>
+    <div class="hud-top-left glass interactive">
+      <div class="hud-brand">
+        <span>Chúa Giê-xu</span>
+        <span class="hud-count" id="hud-count">Môn đồ: 0/12</span>
+      </div>
+      <div class="hud-zone" id="hud-zone">Bến thuyền Ca-bê-na-um</div>
+    </div>
+  </div>
+  <div class="hud-top-right interactive">
+    <div class="icon-toolbar glass">
+      <button class="icon-btn active" id="btn-book" title="Sách Danh Sách 12 Sứ Đồ (Tự động dẫn đường)">📖</button>
+      <button class="icon-btn active" id="btn-time" title="Thời gian: Bình Minh">🌅</button>
+      <button class="icon-btn active" id="btn-cam" title="Camera: Theo sát">🎥</button>
+      <button class="icon-btn" id="btn-vision" title="Ánh Nhìn Thấu Cảm">👁️</button>
+      <button class="icon-btn" id="btn-sprint" title="Tốc độ: Bước đi (Shift để chạy)">🏃</button>
+      <button class="icon-btn active" id="btn-voice" title="Giọng kể chuyện: Bật">🎙️</button>
+      <button class="icon-btn active" id="btn-audio" title="Âm nhạc & Hiệu ứng: Bật">🔊</button>
+    </div>
+  </div>
+  <div id="book-panel" class="glass interactive open">
+    <div class="book-header">
+      <div class="book-title">📖 Danh Sách 12 Sứ Đồ</div>
+      <button class="dlg-close" id="book-close" title="Đóng">✕</button>
+    </div>
+    <div class="book-sub">Chọn một sứ đồ để Chúa Giê-xu tự động đi đến, trò chuyện và dẫn theo.</div>
+    <div class="book-list" id="book-list"></div>
+  </div>
+  <div id="dialogue-bar" class="interactive">
+    <div class="dlg-top">
+      <div class="dlg-speaker">
+        <span id="dlg-name">Tên môn đồ</span>
+        <span class="dlg-zone-tag" id="dlg-zone">Khu vực</span>
+      </div>
+      <button class="dlg-close" id="dlg-close" title="Đóng">✕</button>
+    </div>
+    <div class="dlg-line" id="dlg-line"></div>
+    <div class="dlg-choices" id="dlg-choices"></div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const IS_MOB = !!window.__IS_MOBILE_PERF__;
+const TEX_SZ = IS_MOB ? 128 : 256;
+const GND_SZ = IS_MOB ? 256 : 512;
+
+// 1. DỮ LIỆU 12 MÔN ĐỒ
+const DISCIPLES_DATA = [
+  {id:'peter',name:'Si-môn Phi-e-rơ',zone:'Bến thuyền Ca-bê-na-um',pos:[-22,-62],robeColor:0x355374,cloakColor:0xc29b6c,hairColor:0x2a1d15,skin:0xd49f77,beard:true,hair:'short',prop:'net',
+    thought:'Suốt đêm kéo lưới trắng tay… ta chỉ là ngư dân tầm thường.',
+    intro:'Thưa Thầy, chúng tôi đánh cá suốt đêm không được gì. Thầy bảo thả lưới lần nữa sao?',
+    choices:[
+      {text:'Chúa Giê-xu: “Đừng sợ, từ nay con sẽ trở nên tay đánh lưới người.”',ok:true,reply:'Lạy Chúa, con xin bỏ thuyền và lưới để theo Ngài!'},
+      {text:'Chúa Giê-xu: “Có lẽ cá đã bơi sang bờ bên kia rồi.”',ok:false,reply:'Lòng tôi vẫn thấy trống rỗng lắm, Thầy ạ…'}
+    ]},
+  {id:'andrew',name:'Anh-rê',zone:'Cầu gỗ Ca-bê-na-um',pos:[-4,-74],robeColor:0x466855,cloakColor:0xb88b5a,hairColor:0x332419,skin:0xd8a57d,beard:true,hair:'curly',prop:'net',
+    thought:'Phải chăng Ngài chính là Chiên Con mà thầy Giăng nhắc tới?',
+    intro:'Thưa Thầy, tôi từng theo thầy Giăng Báp-tít. Xin hỏi Thầy ở đâu để tôi đến học hỏi?',
+    choices:[
+      {text:'Chúa Giê-xu: “Hãy đến mà xem. Con sẽ dẫn nhiều người đến ánh sáng.”',ok:true,reply:'Lòng tôi tràn niềm vui! Tôi sẽ bước theo Thầy từ hôm nay.'},
+      {text:'Chúa Giê-xu: “Ta không có nơi cố định đâu.”',ok:false,reply:'Tôi không ngại đường xa, chỉ mong biết lẽ thật.'}
+    ]},
+  {id:'james_zeb',name:'Gia-cơ (con Xê-bê-đê)',zone:'Bãi đá Đông Nam',pos:[34,-64],robeColor:0x7d3b30,cloakColor:0xd4b07c,hairColor:0x241710,skin:0xcf9870,beard:true,hair:'long',prop:'oar',
+    thought:'Ta khao khát làm điều vĩ đại cháy bỏng như sấm sét!',
+    intro:'Nếu tôi rời thuyền đi theo Thầy, ngọn lửa nhiệt huyết trong tôi sẽ đi về đâu?',
+    choices:[
+      {text:'Chúa Giê-xu: “Hãy theo Ta, Ta sẽ rèn nó thành lòng dũng cảm vì nước Trời.”',ok:true,reply:'Con sẵn sàng! Con sẽ bước theo Thầy ngay lập tức.'},
+      {text:'Chúa Giê-xu: “Con nên ở lại phụ cha vá lưới thêm.”',ok:false,reply:'Nhưng tiếng gọi lớn hơn đang thôi thúc trong lòng con…'}
+    ]},
+  {id:'john',name:'Giăng',zone:'Bãi đá Đông Nam',pos:[62,-56],robeColor:0x584670,cloakColor:0xe4c99b,hairColor:0x422b1b,skin:0xe1b48e,beard:false,hair:'long',prop:'scroll',
+    thought:'Giữa thế gian đầy hận thù, tình yêu thương chân thật ở đâu?',
+    intro:'Nhìn mặt hồ yên bình này, liệu lời dạy của Thầy có thể chữa lành thế giới không?',
+    choices:[
+      {text:'Chúa Giê-xu: “Hãy ở cùng Ta, con sẽ làm chứng về tình yêu không bao giờ tắt.”',ok:true,reply:'Thưa Thầy, con nguyện ở bên Ngài và ghi khắc từng lời.'},
+      {text:'Chúa Giê-xu: “Thế giới phức tạp lắm, con còn trẻ.”',ok:false,reply:'Dù trẻ nhưng tim con khao khát lẽ thật hơn tất cả.'}
+    ]},
+  {id:'matthew',name:'Ma-thi-ơ (Lê-vi)',zone:'Ngã tư Trạm Thu Thuế',pos:[-58,-28],robeColor:0x6d2a3a,cloakColor:0xd9b36c,hairColor:0x1f1712,skin:0xdcb089,beard:true,hair:'short',prop:'scroll',
+    thought:'Ai cũng khinh bỉ ta là kẻ thu thuế phản quốc…',
+    intro:'Dân chúng gọi tôi là kẻ có tội. Thầy bước tới bàn thu thuế này không ngại liên lụy sao?',
+    choices:[
+      {text:'Chúa Giê-xu: “Người đau yếu mới cần thầy thuốc. Ma-thi-ơ, hãy theo Ta.”',ok:true,reply:'Ngài gọi tên tôi… Tôi bỏ lại sổ sách này để theo Ngài!'},
+      {text:'Chúa Giê-xu: “Hãy thu thuế công bằng hơn với đồng bào.”',ok:false,reply:'Tôi biết mình sai, nhưng không biết lối nào thoát ra…'}
+    ]},
+  {id:'simon_zealot',name:'Si-môn Nhiệt Thành',zone:'Phế tích đá phía Tây',pos:[-74,14],robeColor:0x8c2e20,cloakColor:0x3f362e,hairColor:0x1c1410,skin:0xcf966e,beard:true,hair:'curly',prop:'staff',
+    thought:'Chỉ có thanh gươm mới đem lại tự do cho dân tộc này!',
+    intro:'Dân ta đang rên siết dưới ách La Mã! Tại sao Thầy không kêu gọi cầm vũ khí?',
+    choices:[
+      {text:'Chúa Giê-xu: “Nước Ta dựng bằng yêu thương hóa giải hận thù. Hãy theo Ta.”',ok:true,reply:'Cách mạng từ trái tim… Tôi xin đặt gươm xuống theo Ngài.'},
+      {text:'Chúa Giê-xu: “Hãy kiên nhẫn chờ thời cơ khác.”',ok:false,reply:'Chúng tôi đã chờ quá lâu rồi, Thầy ạ!'}
+    ]},
+  {id:'philip',name:'Phi-líp',zone:'Lối vào Vườn Vả Ca-na',pos:[-24,18],robeColor:0x386a6e,cloakColor:0xd9c29c,hairColor:0x3b281c,skin:0xdeae87,beard:true,hair:'short',prop:'staff',
+    thought:'Lời các đấng tiên tri xưa đang ứng nghiệm trước mắt ta!',
+    intro:'Tôi đã đọc luật Môi-se và các tiên tri. Có phải Ngài là Đấng chúng tôi hằng trông đợi?',
+    choices:[
+      {text:'Chúa Giê-xu: “Hãy theo Ta, Phi-líp. Con sẽ thấy nhiều việc lớn lao hơn.”',ok:true,reply:'Con xin theo! Con sẽ báo tin mừng này cho Na-tha-na-ên.'},
+      {text:'Chúa Giê-xu: “Con hãy tự suy ngẫm thêm trong Kinh Thánh.”',ok:false,reply:'Tôi chỉ cần một lời xác tín từ Thầy thôi.'}
+    ]},
+  {id:'nathanael',name:'Na-tha-na-ên',zone:'Vườn Cây Vả Ca-na',pos:[-36,46],robeColor:0x51682c,cloakColor:0xe0cda9,hairColor:0x2b1d14,skin:0xd8a880,beard:true,hair:'curly',prop:'scroll',
+    thought:'Từ Na-xa-rét nhỏ bé có thể ra điều gì tốt lành sao?',
+    intro:'Phi-líp kể về Thầy, nhưng từ Na-xa-rét có gì tốt lành? Làm sao Thầy biết tôi?',
+    choices:[
+      {text:'Chúa Giê-xu: “Lúc con trăn trở dưới cây vả trước khi Phi-líp gọi, Ta đã thấy con.”',ok:true,reply:'Ngài thấu hiểu lòng con! Con tin và xin bước theo Ngài.'},
+      {text:'Chúa Giê-xu: “Đừng đánh giá ai qua quê quán của họ.”',ok:false,reply:'Tôi vẫn cần một dấu chứng để lòng mình tin phục.'}
+    ]},
+  {id:'thomas',name:'Thô-ma',zone:'Giếng đá Bết-sai-đa',pos:[46,-6],robeColor:0x455266,cloakColor:0xc9a97c,hairColor:0x261a14,skin:0xd19c73,beard:true,hair:'short',prop:'staff',
+    thought:'Ta không tin mù quáng… nhưng nếu là chân lý, ta theo đến cùng.',
+    intro:'Tôi có quá nhiều câu hỏi chưa lời giải. Người hay hoài nghi như tôi có thể theo Thầy không?',
+    choices:[
+      {text:'Chúa Giê-xu: “Ta quý sự tìm kiếm chân thật. Hãy bước đi cùng Ta, con sẽ thấy.”',ok:true,reply:'Cảm ơn Thầy kiên nhẫn. Đã chọn, con nguyện đi cùng đến cùng.'},
+      {text:'Chúa Giê-xu: “Con chỉ cần tin mà đừng hỏi gì cả.”',ok:false,reply:'Tâm trí tôi không yên nếu chưa hiểu rõ điều mình tin.'}
+    ]},
+  {id:'james_alphaeus',name:'Gia-cơ (con A-phê)',zone:'Đồi bậc thang Bết-sai-đa',pos:[72,16],robeColor:0x6b5a44,cloakColor:0xc4b39b,hairColor:0x4a382b,skin:0xd9a982,beard:true,hair:'short',prop:'staff',
+    thought:'Ta ít lời và bình thường… sự âm thầm của ta có ích gì không?',
+    intro:'Tôi không giỏi ăn nói, cũng chẳng nổi bật. Thầy thực sự muốn chọn tôi sao?',
+    choices:[
+      {text:'Chúa Giê-xu: “Lòng trung tín âm thầm quý hơn mọi tiếng vang. Hãy theo Ta.”',ok:true,reply:'Lời Thầy sưởi ấm lòng con. Con xin trung tín bước theo.'},
+      {text:'Chúa Giê-xu: “Rồi con sẽ tập nói trước đám đông sau.”',ok:false,reply:'Tôi quen làm những việc lặng lẽ hơn, Thầy ạ…'}
+    ]},
+  {id:'thaddaeus',name:'Tha-đê',zone:'Triền đồi Ô-liu Đông Bắc',pos:[48,52],robeColor:0x365c62,cloakColor:0xd9b98b,hairColor:0x2e2018,skin:0xdcae88,beard:true,hair:'long',prop:'staff',
+    thought:'Làm sao để muôn người nhận ra ánh sáng bình an này?',
+    intro:'Ngoài kia nhiều người đau khổ quá. Làm thế nào để Thầy tỏ mình và đem hy vọng cho họ?',
+    choices:[
+      {text:'Chúa Giê-xu: “Ai yêu mến và giữ lời Ta sẽ mang ánh sáng ấy đến muôn người.”',ok:true,reply:'Con đã hiểu! Con muốn làm nhịp cầu mang bình an của Thầy.'},
+      {text:'Chúa Giê-xu: “Họ sẽ tự tìm đến khi thời điểm tới.”',ok:false,reply:'Nhưng nhiều người đang lạc lối lắm, con muốn giúp họ.'}
+    ]},
+  {id:'judas',name:'Giu-đa Ích-ca-ri-ốt',zone:'Đỉnh Đồi Cầu Nguyện',pos:[2,76],robeColor:0x4a3131,cloakColor:0x8f7349,hairColor:0x1a1310,skin:0xcf9b74,beard:true,hair:'short',prop:'pouch',
+    thought:'Một vương quốc huy hoàng sắp đến… ta giỏi tính toán ngân quỹ.',
+    intro:'Đoàn người lớn cần người quản lý tài chính. Xin cho tôi gia nhập để lo liệu ngân quỹ.',
+    choices:[
+      {text:'Chúa Giê-xu: “Ta mở rộng cửa cho con như mọi người. Hãy bước đi trong ánh sáng.”',ok:true,reply:'Cảm ơn Thầy tin tưởng. Tôi sẽ đi cùng nhóm từ hôm nay.'},
+      {text:'Chúa Giê-xu: “Vương quốc này không cần đến tiền bạc.”',ok:false,reply:'Nhưng vẫn cần lương thực và giúp người nghèo chứ Thầy?'}
+    ]}
+];
+
+// 2. ÂM NHẠC GA-LI-LÊ, HIỆU ỨNG & GIỌNG ĐỌC EDGE TTS
+class SoundEngine {
+  constructor(){
+    this.ctx=null;this.enabled=true;this.voiceEnabled=true;
+    this.ambientGain=null;this.musicGain=null;this.padGain=null;
+    this.started=false;this.musicTimer=null;this.stepIdx=0;
+    this.currentVoice=null;this.isVoicePlaying=false;
+  }
+  init(){
+    if(this.started){if(this.ctx&&this.ctx.state==='suspended')this.ctx.resume();return;}
+    const AudioCtx=window.AudioContext||window.webkitAudioContext;
+    if(!AudioCtx)return;
+    this.ctx=new AudioCtx();this.started=true;
+    const bufSize=this.ctx.sampleRate*2,buf=this.ctx.createBuffer(1,bufSize,this.ctx.sampleRate),data=buf.getChannelData(0);
+    let last=0;
+    for(let i=0;i<bufSize;i++){const w=Math.random()*2-1;data[i]=((last+0.02*w)/1.02)*1.5;last=data[i]/1.5;}
+    const noise=this.ctx.createBufferSource();noise.buffer=buf;noise.loop=true;
+    const windFilter=this.ctx.createBiquadFilter();windFilter.type='lowpass';windFilter.frequency.value=260;
+    this.ambientGain=this.ctx.createGain();this.ambientGain.gain.value=this.enabled?0.024:0;
+    noise.connect(windFilter);windFilter.connect(this.ambientGain);this.ambientGain.connect(this.ctx.destination);noise.start();
+    this.musicGain=this.ctx.createGain();this.musicGain.gain.value=this.enabled?0.08:0;
+    const delay=this.ctx.createDelay();delay.delayTime.value=0.42;
+    const fb=this.ctx.createGain();fb.gain.value=0.28;
+    const lp=this.ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1350;
+    this.musicGain.connect(this.ctx.destination);this.musicGain.connect(delay);delay.connect(lp);lp.connect(fb);fb.connect(delay);lp.connect(this.ctx.destination);
+    this.padGain=this.ctx.createGain();this.padGain.gain.value=this.enabled?0.022:0;this.padGain.connect(this.ctx.destination);
+    [146.83,220.0,261.63].forEach(freq=>{const osc=this.ctx.createOscillator();osc.type='sine';osc.frequency.value=freq;osc.connect(this.padGain);osc.start();});
+    const melody=[293.66,349.23,440,392,349.23,440,523.25,440,293.66,392,440,587.33,523.25,440,392,349.23];
+    this.musicTimer=setInterval(()=>{if(!this.enabled||!this.ctx||this.ctx.state!=='running')return;this.playHarpNote(melody[this.stepIdx++%melody.length]);},950);
+  }
+  playHarpNote(freq){
+    if(!this.ctx||!this.musicGain)return;
+    const t=this.ctx.currentTime,osc=this.ctx.createOscillator(),over=this.ctx.createOscillator(),g=this.ctx.createGain(),overG=this.ctx.createGain();
+    osc.type='triangle';osc.frequency.setValueAtTime(freq,t);over.type='sine';over.frequency.setValueAtTime(freq*2,t);
+    overG.gain.setValueAtTime(0.18,t);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.28,t+0.04);g.gain.exponentialRampToValueAtTime(0.0001,t+1.8);
+    osc.connect(g);over.connect(overG);overG.connect(g);g.connect(this.musicGain);
+    osc.start(t);over.start(t);osc.stop(t+1.9);over.stop(t+1.9);
+  }
+  updateMix(){
+    if(!this.ctx)return;
+    const t=this.ctx.currentTime,duck=this.isVoicePlaying?0.3:1;
+    if(this.ambientGain)this.ambientGain.gain.setTargetAtTime(this.enabled?0.024*duck:0,t,0.25);
+    if(this.musicGain)this.musicGain.gain.setTargetAtTime(this.enabled?0.08*duck:0,t,0.25);
+    if(this.padGain)this.padGain.gain.setTargetAtTime(this.enabled?0.022*duck:0,t,0.25);
+  }
+  toggle(){this.init();this.enabled=!this.enabled;this.updateMix();return this.enabled;}
+  toggleVoice(){this.voiceEnabled=!this.voiceEnabled;if(!this.voiceEnabled)this.stopVoice();return this.voiceEnabled;}
+  stopVoice(){if(this.currentVoice){this.currentVoice.pause();this.currentVoice.currentTime=0;this.currentVoice=null;}this.isVoicePlaying=false;this.updateMix();}
+  playVoice(key){
+    if(!this.voiceEnabled)return;
+    this.init();this.stopVoice();
+    const audio=new Audio(`Voise/12mondo/${key}.mp3`);audio.volume=0.92;
+    this.currentVoice=audio;this.isVoicePlaying=true;this.updateMix();
+    const cleanup=()=>{if(this.currentVoice===audio){this.isVoicePlaying=false;this.updateMix();}};
+    audio.addEventListener('ended',cleanup);audio.addEventListener('error',cleanup);
+    audio.play().catch(cleanup);
+  }
+  note(freq,delay=0,dur=1,vol=0.06){
+    if(!this.enabled)return;this.init();if(!this.ctx)return;
+    if(this.ctx.state==='suspended')this.ctx.resume();
+    const t=this.ctx.currentTime+delay,osc=this.ctx.createOscillator(),g=this.ctx.createGain();
+    osc.type='triangle';osc.frequency.setValueAtTime(freq,t);
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.03);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    osc.connect(g);g.connect(this.ctx.destination);osc.start(t);osc.stop(t+dur+0.05);
+  }
+  click(){this.note(587.33,0,0.28,0.03);}
+  openDlg(){this.note(440,0,0.5,0.04);this.note(587.33,0.08,0.65,0.035);}
+  recruit(){[440,554.37,659.25,880].forEach((f,i)=>this.note(f,i*0.09,1.5,0.06));}
+}
+const sound = new SoundEngine();
+
+// 3. CACHED PROCEDURAL PBR CANVAS TEXTURES
+const TEX_CACHE = new Map();
+function getCachedTex(key, size, repX, repY, drawFn, isSRGB = true){
+  if(TEX_CACHE.has(key)) return TEX_CACHE.get(key);
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const ctx = c.getContext('2d');
+  drawFn(ctx, size);
+  const t = new THREE.CanvasTexture(c);
+  if(repX > 1 || repY > 1){t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repX, repY);}
+  t.colorSpace = isSRGB ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+  t.anisotropy = IS_MOB ? 2 : 4;
+  TEX_CACHE.set(key, t);
+  return t;
+}
+function hash(n){const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s);}
+
+const texLinen = getCachedTex('linen', TEX_SZ, 3, 3, (ctx, S)=>{
+  ctx.fillStyle='#dfd7c7'; ctx.fillRect(0,0,S,S);
+  const step=Math.max(2, S/85);
+  for(let i=0;i<S;i+=step){
+    const a=0.08+hash(i)*0.09;
+    ctx.fillStyle=(Math.floor(i/step)%2===0)?`rgba(98,82,62,${a})`:`rgba(255,250,240,${a*1.1})`;
+    ctx.fillRect(0,i,S,step*0.45);
+    ctx.fillRect(i,0,step*0.45,S);
+  }
+  for(let i=0;i<S*3;i++){
+    const x=hash(i*3)*S,y=hash(i*3+1)*S;
+    ctx.fillStyle=i%2?'rgba(90,74,56,0.08)':'rgba(255,255,248,0.08)';
+    ctx.fillRect(x,y,2,4+hash(i)*5);
+  }
+});
+const texWood = getCachedTex('wood', TEX_SZ, 2, 1, (ctx, S)=>{
+  ctx.fillStyle='#784f2f'; ctx.fillRect(0,0,S,S);
+  const planks=4,ph=S/planks;
+  for(let p=0;p<planks;p++){
+    const py=p*ph,tint=(hash(p*9)-0.5)*16;
+    ctx.fillStyle=`rgb(${118+tint},${78+tint*0.7},${46+tint*0.45})`;
+    ctx.fillRect(0,py,S,ph);
+    for(let y=0;y<ph;y+=2){
+      const s=Math.sin((py+y)*0.16+p)*11+(hash(p*100+y)-0.5)*8;
+      ctx.fillStyle=`rgba(${s>0?210:42},${s>0?160:26},${s>0?110:14},${Math.abs(s)/120})`;
+      ctx.fillRect(0,py+y,S,2);
+    }
+    ctx.fillStyle='rgba(30,18,10,0.45)'; ctx.fillRect(0,py+ph-2,S,2);
+  }
+});
+const texStone = getCachedTex('stone', TEX_SZ, 2, 2, (ctx, S)=>{
+  ctx.fillStyle='#b5a389'; ctx.fillRect(0,0,S,S);
+  const rows=6,rh=S/rows;
+  for(let r=0;r<rows;r++){
+    const off=(r%2)*(S/8),cols=4,cw=S/cols;
+    for(let c=-1;c<=cols;c++){
+      const v=152+Math.floor(hash(r*17+c*31)*46);
+      ctx.fillStyle=`rgb(${v},${v-12},${v-28})`;
+      ctx.fillRect(c*cw+off+2,r*rh+2,cw-4,rh-4);
+    }
+  }
+  for(let i=0;i<S*9;i++){
+    const v=115+Math.floor(hash(i*5)*90);
+    ctx.fillStyle=`rgba(${v},${v-12},${v-26},0.18)`;
+    ctx.fillRect(hash(i*5+1)*S,hash(i*5+2)*S,2+hash(i)*3,2+hash(i+7)*3);
+  }
+});
+const texMarble = getCachedTex('marble', TEX_SZ, 2, 2, (ctx, S)=>{
+  ctx.fillStyle='#e5dccb'; ctx.fillRect(0,0,S,S);
+  for(let v=0;v<18;v++){
+    ctx.beginPath();
+    let y=hash(v*11)*S; ctx.moveTo(0,y);
+    for(let x=0;x<=S;x+=12){y+=(hash(v*19+x)-0.48)*14;ctx.lineTo(x,y);}
+    ctx.strokeStyle=v%3?'rgba(165,150,128,0.22)':'rgba(198,176,138,0.28)';
+    ctx.lineWidth=1+hash(v)*2.2; ctx.stroke();
+  }
+});
+const texGround = getCachedTex('ground', GND_SZ, 28, 28, (ctx, S)=>{
+  ctx.fillStyle='#baa076'; ctx.fillRect(0,0,S,S);
+  for(let i=0;i<S*14;i++){
+    const r=hash(i*7+1);
+    ctx.fillStyle=r<0.38?'rgba(122,128,70,0.18)':(r<0.74?'rgba(210,184,136,0.19)':'rgba(116,89,58,0.16)');
+    ctx.fillRect(hash(i*7+2)*S,hash(i*7+3)*S,3+hash(i)*7,3+hash(i+3)*6);
+  }
+});
+const texGold = getCachedTex('gold', 128, 1, 1, (ctx, S)=>{
+  const g=ctx.createLinearGradient(0,0,S,S);
+  g.addColorStop(0,'#d4a24d'); g.addColorStop(0.5,'#f3d58c'); g.addColorStop(1,'#b88234');
+  ctx.fillStyle=g; ctx.fillRect(0,0,S,S);
+  for(let y=0;y<S;y+=2){ctx.fillStyle=y%4?'rgba(255,248,220,0.08)':'rgba(90,56,16,0.07)';ctx.fillRect(0,y,S,1);}
+});
+const texSoftDot = getCachedTex('softDot', 64, 1, 1, (ctx, S)=>{
+  const g=ctx.createRadialGradient(S/2,S/2,0,S/2,S/2,S/2);
+  g.addColorStop(0,'rgba(255,250,230,1)');
+  g.addColorStop(0.35,'rgba(255,232,175,0.65)');
+  g.addColorStop(1,'rgba(255,210,130,0)');
+  ctx.fillStyle=g; ctx.fillRect(0,0,S,S);
+});
+const texShadowBlob = getCachedTex('shadowBlob', 64, 1, 1, (ctx, S)=>{
+  const g=ctx.createRadialGradient(S/2,S/2,0,S/2,S/2,S/2);
+  g.addColorStop(0,'rgba(12,10,8,0.58)');
+  g.addColorStop(0.55,'rgba(12,10,8,0.22)');
+  g.addColorStop(1,'rgba(12,10,8,0)');
+  ctx.fillStyle=g; ctx.fillRect(0,0,S,S);
+}, false);
+
+// 4. SCENE, RENDERER PBR, PMREM, LIGHTING & SKY DOME
+const container = document.getElementById('canvas-container');
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0xeecaa0, 0.0052);
+
+const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.3, 490);
+camera.position.set(-14, 15, -36);
+
+const renderer = new THREE.WebGLRenderer({antialias:!IS_MOB,powerPreference:'high-performance'});
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOB ? 1.25 : 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = IS_MOB ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+container.appendChild(renderer.domElement);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envScene = new RoomEnvironment();
+const envRT = pmrem.fromScene(envScene, 0.04);
+scene.environment = envRT.texture;
+envScene.dispose();
+pmrem.dispose();
+
+const hemiLight = new THREE.HemisphereLight(0xffe7bd, 0x5d4939, 0.95);
+scene.add(hemiLight);
+
+const sunLight = new THREE.DirectionalLight(0xffd296, 2.4);
+sunLight.position.set(70, 56, -50);
+sunLight.castShadow = true;
+const shSz = IS_MOB ? 1024 : 2048;
+sunLight.shadow.mapSize.set(shSz, shSz);
+sunLight.shadow.camera.near = 5;
+sunLight.shadow.camera.far = 270;
+const sd = 98;
+sunLight.shadow.camera.left = -sd; sunLight.shadow.camera.right = sd;
+sunLight.shadow.camera.top = sd; sunLight.shadow.camera.bottom = -sd;
+sunLight.shadow.bias = -0.00045;
+sunLight.shadow.normalBias = 0.025;
+scene.add(sunLight);
+
+const rimLight = new THREE.DirectionalLight(0x9bc4f2, 0.65);
+rimLight.position.set(-65, 38, 70);
+scene.add(rimLight);
+
+// Sky Dome with sun halo & subtle wispy clouds
+const skyUniforms = {
+  topColor:{value:new THREE.Color(0x4679ad)},
+  bottomColor:{value:new THREE.Color(0xf6cca2)},
+  sunDir:{value:new THREE.Vector3(70,56,-50).normalize()},
+  sunColor:{value:new THREE.Color(0xffe7b8)},
+  cloudOpacity:{value:0.32},
+  time:{value:0},
+  offset:{value:16},
+  exponent:{value:0.62}
+};
+const skyMat = new THREE.ShaderMaterial({
+  uniforms: skyUniforms,
+  vertexShader:`varying vec3 vWP; void main(){ vec4 wp=modelMatrix*vec4(position,1.0); vWP=wp.xyz; gl_Position=projectionMatrix*viewMatrix*wp; }`,
+  fragmentShader:`
+    uniform vec3 topColor,bottomColor,sunDir,sunColor;
+    uniform float offset,exponent,cloudOpacity,time;
+    varying vec3 vWP;
+    float wnoise(vec2 p){ return sin(p.x*1.7+time*0.04)*cos(p.y*1.4-time*0.03)*0.5+0.5; }
+    void main(){
+      vec3 dir=normalize(vWP);
+      float h=normalize(vWP+vec3(0.0,offset,0.0)).y;
+      vec3 col=mix(bottomColor,topColor,max(pow(max(h,0.0),exponent),0.0));
+      float sAmt=max(dot(dir,sunDir),0.0);
+      col+=sunColor*pow(sAmt,12.0)*0.34;
+      col+=sunColor*pow(sAmt,140.0)*0.85;
+      if(dir.y>0.04){
+        vec2 uv=dir.xz/(dir.y+0.25)*1.4;
+        float c=wnoise(uv)*wnoise(uv*2.1+3.2);
+        c=smoothstep(0.32,0.78,c)*smoothstep(0.04,0.28,dir.y);
+        col=mix(col,mix(bottomColor,vec3(1.0,0.97,0.92),0.55),c*cloudOpacity);
+      }
+      gl_FragColor=vec4(col,1.0);
+    }`,
+  side: THREE.BackSide,
+  depthWrite: false
+});
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(350, 32, 22), skyMat));
+
+const sunGlowMat = new THREE.SpriteMaterial({map:texSoftDot,color:0xffe9b5,transparent:true,opacity:0.85,blending:THREE.AdditiveBlending,depthWrite:false});
+const sunSprite = new THREE.Sprite(sunGlowMat);
+sunSprite.scale.set(52,52,1);
+scene.add(sunSprite);
+
+// Stars
+const starCount = IS_MOB ? 280 : 600;
+const starArr = new Float32Array(starCount * 3);
+for(let i=0;i<starCount;i++){
+  const th=Math.random()*Math.PI*2,ph=Math.acos(0.14+Math.random()*0.86),r=315;
+  starArr[i*3]=r*Math.sin(ph)*Math.cos(th);
+  starArr[i*3+1]=r*Math.cos(ph);
+  starArr[i*3+2]=r*Math.sin(ph)*Math.sin(th);
+}
+const starGeo = new THREE.BufferGeometry();
+starGeo.setAttribute('position', new THREE.BufferAttribute(starArr, 3));
+const starMat = new THREE.PointsMaterial({map:texSoftDot,color:0xfff8dc,size:3.2,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending});
+scene.add(new THREE.Points(starGeo, starMat));
+
+// 5. ĐỊA HÌNH GA-LI-LÊ, BỜ HỒ & NÚI XA
+function getTerrainHeight(x, z){
+  if(z < -68) return Math.max(-4.5, (z + 68) * 0.25);
+  let h = 0.35 + Math.min(3.5, (z + 68) * 0.032);
+  h += 13.5 * Math.exp(-((x-2)*(x-2)+(z-78)*(z-78))/1500);
+  h += 8.2 * Math.exp(-((x-52)*(x-52)+(z-52)*(z-52))/1100);
+  h += 6.8 * Math.exp(-((x-66)*(x-66)+(z-8)*(z-8))/1200);
+  h += 7.8 * Math.exp(-((x+74)*(x+74)+(z-14)*(z-14))/1150);
+  h += 3.2 * Math.exp(-((x+58)*(x+58)+(z+28)*(z+28))/850);
+  h -= 1.8 * Math.exp(-((x+30)*(x+30)+(z-32)*(z-32))/650);
+  h += Math.sin(x*0.055)*Math.cos(z*0.055)*1.1 + Math.sin(x*0.14+z*0.11)*0.35;
+  return Math.max(0.2, h);
+}
+const TRAIL_SEGMENTS = [
+  [[-12,-60],[-58,-28]],[[-58,-28],[-74,14]],[[-58,-28],[-24,18]],[[-24,18],[-36,46]],[[-36,46],[2,76]],
+  [[-12,-60],[34,-64]],[[34,-64],[46,-6]],[[46,-6],[72,16]],[[46,-6],[48,52]],[[48,52],[2,76]]
+];
+function distToSegment(px,pz,ax,az,bx,bz){
+  const dx=bx-ax,dz=bz-az,lenSq=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((px-ax)*dx+(pz-az)*dz)/lenSq));
+  return Math.hypot(px-(ax+t*dx),pz-(az+t*dz));
+}
+function trailFactor(x,z){
+  let d=99;
+  for(let i=0;i<TRAIL_SEGMENTS.length;i++){const s=TRAIL_SEGMENTS[i];d=Math.min(d,distToSegment(x,z,s[0][0],s[0][1],s[1][0],s[1][1]));}
+  return d < 4.2 ? 1 - Math.max(0, (d - 1.8) / 2.4) : 0;
+}
+
+const tSeg = IS_MOB ? 92 : 128;
+const terrainGeo = new THREE.PlaneGeometry(220, 220, tSeg, tSeg);
+terrainGeo.rotateX(-Math.PI / 2);
+const tPos = terrainGeo.attributes.position;
+const tColors = new Float32Array(tPos.count * 3);
+const cTmp = new THREE.Color(), cPath = new THREE.Color(0xd7b987);
+for(let i=0;i<tPos.count;i++){
+  const x=tPos.getX(i),z=tPos.getZ(i),y=getTerrainHeight(x,z);
+  tPos.setY(i,y);
+  if(y<0.42) cTmp.setHex(0xb89c72);
+  else if(y<0.95) cTmp.setHex(0xe2cba0);
+  else if(y<5.5) cTmp.setHex(0xb3a172);
+  else if(y<10.5) cTmp.setHex(0x8e9664);
+  else cTmp.setHex(0xb5a892);
+  const tf=trailFactor(x,z);
+  if(tf>0 && y>=0.5) cTmp.lerp(cPath, tf*0.78);
+  tColors[i*3]=cTmp.r; tColors[i*3+1]=cTmp.g; tColors[i*3+2]=cTmp.b;
+}
+terrainGeo.setAttribute('color', new THREE.BufferAttribute(tColors, 3));
+terrainGeo.computeVertexNormals();
+const terrainMesh = new THREE.Mesh(terrainGeo, new THREE.MeshStandardMaterial({
+  map:texGround,bumpMap:texGround,bumpScale:0.18,vertexColors:true,roughness:0.93,metalness:0.02
+}));
+terrainMesh.receiveShadow = true;
+scene.add(terrainMesh);
+
+// Distant Galilee hills silhouette ring
+const distHillMat = new THREE.MeshStandardMaterial({color:0x7d8a86,roughness:0.96,metalness:0});
+for(let i=0;i<14;i++){
+  const ang = (i/14)*Math.PI*2;
+  const rad = 185 + hash(i*13)*35;
+  const hr = 28 + hash(i*7)*26, hh = 18 + hash(i*19)*24;
+  const hill = new THREE.Mesh(new THREE.ConeGeometry(hr, hh, 7), distHillMat);
+  hill.scale.set(1.5, 1, 0.9);
+  hill.position.set(Math.cos(ang)*rad, hh*0.32 - 3, Math.sin(ang)*rad - 20);
+  hill.rotation.y = ang;
+  scene.add(hill);
+}
+
+const wSeg = IS_MOB ? 36 : 56;
+const waterGeo = new THREE.PlaneGeometry(360, 175, wSeg, Math.floor(wSeg*0.5));
+waterGeo.rotateX(-Math.PI / 2);
+const waterMesh = new THREE.Mesh(waterGeo, new THREE.MeshPhysicalMaterial({
+  color:0x1b6d80,roughness:0.12,metalness:0.1,clearcoat:0.9,clearcoatRoughness:0.1,transparent:true,opacity:0.9
+}));
+waterMesh.position.set(0, 0.05, -142);
+waterMesh.receiveShadow = true;
+scene.add(waterMesh);
+
+// 6. MATERIALS, CONTACT SHADOWS, CÔNG TRÌNH & CÂY CỐI
+const woodMat = new THREE.MeshStandardMaterial({map:texWood,bumpMap:texWood,bumpScale:0.08,roughness:0.84});
+const stoneMat = new THREE.MeshStandardMaterial({map:texStone,bumpMap:texStone,bumpScale:0.15,roughness:0.88});
+const marbleMat = new THREE.MeshStandardMaterial({map:texMarble,bumpMap:texMarble,bumpScale:0.06,roughness:0.65,metalness:0.04});
+const goldMat = new THREE.MeshStandardMaterial({map:texGold,roughness:0.28,metalness:0.88});
+const clayMat = new THREE.MeshStandardMaterial({color:0xb8623d,roughness:0.74});
+const leatherMat = new THREE.MeshStandardMaterial({color:0x543622,roughness:0.86});
+const ropeMat = new THREE.MeshStandardMaterial({color:0xc2ab82,roughness:0.95});
+const leafOliveMat = new THREE.MeshStandardMaterial({color:0x627549,roughness:0.86});
+const leafOliveHiMat = new THREE.MeshStandardMaterial({color:0x7c8f5e,roughness:0.84});
+const leafFigMat = new THREE.MeshStandardMaterial({color:0x436a37,roughness:0.82});
+
+const contactShadowGeo = new THREE.PlaneGeometry(1.4, 1.4).rotateX(-Math.PI/2);
+const contactShadowMat = new THREE.MeshBasicMaterial({map:texShadowBlob,transparent:true,depthWrite:false,opacity:0.78});
+function addContactShadow(parent, x, y, z, scale = 1){
+  const m = new THREE.Mesh(contactShadowGeo, contactShadowMat);
+  m.position.set(x, y + 0.025, z);
+  m.scale.setScalar(scale);
+  parent.add(m);
+  return m;
+}
+
+const clickableGrounds = [terrainMesh];
+const lampLights = [], lampSprites = [], boats = [], treeCanopies = [];
+const flameGlowMat = new THREE.SpriteMaterial({map:texSoftDot,color:0xffb85c,transparent:true,opacity:0.75,blending:THREE.AdditiveBlending,depthWrite:false});
+
+function addOilLamp(x, z, yOverride = null){
+  const y = yOverride !== null ? yOverride : getTerrainHeight(x, z);
+  const g = new THREE.Group();
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.08,2.05,8), woodMat);
+  post.position.y=1.02; post.castShadow=true; g.add(post);
+  const arm = new THREE.Mesh(new THREE.BoxGeometry(0.45,0.06,0.06), woodMat);
+  arm.position.set(0.18,1.95,0); g.add(arm);
+  const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.11,0.13,10), goldMat);
+  bowl.position.set(0.32,1.88,0); g.add(bowl);
+  const flame = new THREE.Mesh(new THREE.SphereGeometry(0.08,8,8), new THREE.MeshBasicMaterial({color:0xffdf8c}));
+  flame.position.set(0.32,2.0,0); g.add(flame);
+  const sp = new THREE.Sprite(flameGlowMat.clone()); sp.position.set(0.32,2.02,0); sp.scale.set(1.5,1.5,1); g.add(sp);
+  lampSprites.push(sp);
+  const light = new THREE.PointLight(0xffa94d, 0.45, 18, 1.5);
+  light.position.set(0.32,2.15,0); g.add(light); lampLights.push(light);
+  addContactShadow(g,0,0,0,0.7);
+  g.position.set(x,y,z); scene.add(g);
+}
+
+// Stone courtyard paving helper
+function addCourtyard(cx, cz, radius){
+  const y = getTerrainHeight(cx, cz);
+  const pad = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius + 0.5, 0.24, 16), marbleMat);
+  pad.position.set(cx, y - 0.03, cz); pad.receiveShadow = true;
+  scene.add(pad);
+}
+addCourtyard(-12, -55, 5.2);
+addCourtyard(48.5, -6, 4.4);
+addCourtyard(2, 76, 5.8);
+
+// Stone Archway helper (Galilee / Jerusalem architecture)
+function addStoneArch(x, z, rotY, scale = 1){
+  const y = getTerrainHeight(x, z);
+  const g = new THREE.Group();
+  for(const sx of [-1.8, 1.8]){
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.34*scale, 0.4*scale, 3.6*scale, 10), stoneMat);
+    col.position.set(sx*scale, 1.8*scale, 0); col.castShadow=true; col.receiveShadow=true; g.add(col);
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(0.95*scale, 0.28*scale, 0.95*scale), marbleMat);
+    cap.position.set(sx*scale, 3.65*scale, 0); cap.castShadow=true; g.add(cap);
+    const base = new THREE.Mesh(new THREE.BoxGeometry(1.0*scale, 0.26*scale, 1.0*scale), marbleMat);
+    base.position.set(sx*scale, 0.13*scale, 0); g.add(base);
+  }
+  const arch = new THREE.Mesh(new THREE.TorusGeometry(1.8*scale, 0.34*scale, 8, 18, Math.PI), stoneMat);
+  arch.position.y = 3.7*scale; arch.castShadow=true; g.add(arch);
+  const key = new THREE.Mesh(new THREE.BoxGeometry(0.55*scale, 0.72*scale, 0.78*scale), marbleMat);
+  key.position.set(0, 5.5*scale, 0); key.castShadow=true; g.add(key);
+  g.position.set(x, y - 0.1, z); g.rotation.y = rotY;
+  scene.add(g);
+}
+addStoneArch(-6, -42, 0.08, 1.05);
+addStoneArch(2, 68, 0, 1.15);
+
+// Capernaum Pier
+const pierDeck = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.25, 16.0), woodMat);
+pierDeck.position.set(-4, 0.85, -73); pierDeck.castShadow=true; pierDeck.receiveShadow=true;
+scene.add(pierDeck); clickableGrounds.push(pierDeck);
+for(const px of [-6.1,-1.9]) for(const pz of [-66,-71,-76,-80]){
+  const p = new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.19,3.3,8), woodMat);
+  p.position.set(px,-0.45,pz); p.castShadow=true; scene.add(p);
+  const bollard = new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.2,0.45,8), woodMat);
+  bollard.position.set(px,1.16,pz); scene.add(bollard);
+}
+const amphora = new THREE.Mesh(new THREE.LatheGeometry([
+  new THREE.Vector2(0.08,0),new THREE.Vector2(0.26,0.22),new THREE.Vector2(0.28,0.46),
+  new THREE.Vector2(0.12,0.7),new THREE.Vector2(0.16,0.82)
+],10), clayMat);
+amphora.position.set(-5.6,0.97,-67.5); amphora.castShadow=true; scene.add(amphora);
+addOilLamp(-2.1, -67, 0.96);
+
+// Galilee Fishing Boats
+function addBoat(x, z, rotY, scale = 1){
+  const b = new THREE.Group();
+  const hull = new THREE.Mesh(new THREE.CylinderGeometry(1.22*scale,0.72*scale,5.0*scale,12,1,false,0,Math.PI), woodMat);
+  hull.rotation.z=Math.PI/2; hull.rotation.y=Math.PI/2; hull.position.y=0.58*scale; hull.castShadow=true; b.add(hull);
+  for(const rz of [-1.2,0,1.2]){
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(2.05*scale,0.1,0.42*scale), woodMat);
+    seat.position.set(0,0.68*scale,rz*scale); seat.castShadow=true; b.add(seat);
+  }
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.06*scale,0.08*scale,3.4*scale,7), woodMat);
+  mast.position.set(0,2.1*scale,0.2*scale); mast.castShadow=true; b.add(mast);
+  const boom = new THREE.Mesh(new THREE.CylinderGeometry(0.045*scale,0.045*scale,2.8*scale,6), woodMat);
+  boom.rotation.z=Math.PI/2; boom.rotation.y=0.3; boom.position.set(0,2.9*scale,0.28*scale); b.add(boom);
+  const sail = new THREE.Mesh(new THREE.PlaneGeometry(2.4*scale,1.55*scale,4,3), new THREE.MeshStandardMaterial({color:0xefe2c6,map:texLinen,roughness:0.88,side:THREE.DoubleSide}));
+  sail.position.set(0,2.15*scale,0.34*scale); sail.rotation.y=0.3; sail.castShadow=true; b.add(sail);
+  b.position.set(x,0.08,z); b.rotation.y=rotY; scene.add(b);
+  boats.push({mesh:b,baseY:0.08,phase:Math.random()*6});
+}
+addBoat(-22,-74,0.25,1.22); addBoat(35,-75,-0.4,0.92); addBoat(62,-72,0.5,0.88);
+
+// Tax Collector Booth
+const booth = new THREE.Group();
+booth.position.set(-58, getTerrainHeight(-58,-28), -28);
+const desk = new THREE.Mesh(new THREE.BoxGeometry(2.9,0.96,1.3), woodMat);
+desk.position.set(0,0.48,-1.6); desk.castShadow=true; booth.add(desk);
+const coinJar = new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.12,0.28,10), goldMat);
+coinJar.position.set(0.75,1.1,-1.55); booth.add(coinJar);
+const ledger = new THREE.Mesh(new THREE.BoxGeometry(0.65,0.06,0.46), new THREE.MeshStandardMaterial({color:0xf2e3c6,roughness:0.85}));
+ledger.position.set(-0.35,0.99,-1.5); ledger.rotation.y=0.18; booth.add(ledger);
+for(const cx of [-2,2]) for(const cz of [-2.8,-0.4]){
+  const post=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.1,3.05,8),woodMat);
+  post.position.set(cx,1.52,cz); post.castShadow=true; booth.add(post);
+}
+const awning = new THREE.Mesh(new THREE.BoxGeometry(4.7,0.1,3.3), new THREE.MeshStandardMaterial({color:0xc96c46,map:texLinen,roughness:0.88}));
+awning.position.set(0,3.05,-1.6); awning.rotation.x=0.09; awning.castShadow=true; booth.add(awning);
+addContactShadow(booth,0,0,-1.6,3.4);
+scene.add(booth); addOilLamp(-55.2,-26.5);
+
+// Western Stone Ruins
+const ruinG = new THREE.Group();
+ruinG.position.set(-76, getTerrainHeight(-76,15), 15);
+const wall1 = new THREE.Mesh(new THREE.BoxGeometry(5.6,3.3,0.85), stoneMat);
+wall1.position.set(0,1.65,-2); wall1.rotation.y=0.35; wall1.castShadow=true; wall1.receiveShadow=true; ruinG.add(wall1);
+const col1 = new THREE.Mesh(new THREE.CylinderGeometry(0.38,0.42,3.7,10), marbleMat);
+col1.position.set(-2.5,1.85,1.2); col1.castShadow=true; ruinG.add(col1);
+const col2 = new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.38,1.9,10), stoneMat);
+col2.position.set(2.2,0.95,0.9); col2.castShadow=true; ruinG.add(col2);
+addContactShadow(ruinG,0,0,-1.4,4.2);
+scene.add(ruinG); addOilLamp(-71.5,13.5);
+
+// Bethsaida Well with timber crossbar & bucket
+const wellG = new THREE.Group();
+wellG.position.set(48.5, getTerrainHeight(48.5,-6), -6);
+const wellWall = new THREE.Mesh(new THREE.CylinderGeometry(1.38,1.48,1.15,16,1,true), stoneMat);
+wellWall.position.y=0.58; wellWall.castShadow=true; wellG.add(wellWall);
+const wellRim = new THREE.Mesh(new THREE.TorusGeometry(1.38,0.14,8,18), marbleMat);
+wellRim.rotation.x=Math.PI/2; wellRim.position.y=1.16; wellG.add(wellRim);
+const wellWater = new THREE.Mesh(new THREE.CircleGeometry(1.26,16), new THREE.MeshPhysicalMaterial({color:0x1b6073,roughness:0.12,clearcoat:0.9}));
+wellWater.rotation.x=-Math.PI/2; wellWater.position.y=0.72; wellG.add(wellWater);
+for(const sx of [-1.42,1.42]){
+  const wp=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.09,2.8,7),woodMat);
+  wp.position.set(sx,1.9,0); wp.castShadow=true; wellG.add(wp);
+}
+const cross=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,3.3,7),woodMat);
+cross.rotation.z=Math.PI/2; cross.position.y=3.15; cross.castShadow=true; wellG.add(cross);
+const wRope=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,1.4,5),ropeMat);
+wRope.position.y=2.45; wellG.add(wRope);
+const bucket=new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.14,0.28,8),woodMat);
+bucket.position.y=1.72; wellG.add(bucket);
+addContactShadow(wellG,0,0,0,2.8);
+scene.add(wellG); addOilLamp(44.5,-4.5);
+
+// Hilltop Prayer Altar
+const altar = new THREE.Mesh(new THREE.BoxGeometry(2.2,1.05,1.25), marbleMat);
+altar.position.set(2, getTerrainHeight(2,80) + 0.5, 80);
+altar.castShadow=true; altar.receiveShadow=true; scene.add(altar);
+addOilLamp(4.5, 75);
+
+// Organic Olive & Fig Trees
+function addTree(x, z, scale = 1, isFig = false){
+  const y = getTerrainHeight(x, z);
+  const g = new THREE.Group(); g.position.set(x, y, z);
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.19*scale,0.38*scale,2.75*scale,8), woodMat);
+  trunk.position.y=1.25*scale; trunk.rotation.z=(hash(x*3+z)-0.5)*0.12; trunk.castShadow=true; g.add(trunk);
+  const br = new THREE.Mesh(new THREE.CylinderGeometry(0.08*scale,0.14*scale,1.3*scale,6), woodMat);
+  br.position.set(0.38*scale,2.2*scale,0.1*scale); br.rotation.z=-0.55; g.add(br);
+  const canopy = new THREE.Group(); canopy.position.y=2.65*scale;
+  const m1 = isFig ? leafFigMat : leafOliveMat;
+  const m2 = isFig ? leafOliveMat : leafOliveHiMat;
+  const puffs = [[0,0.4,0,1.55,m1],[-1.05,0.1,0.5,1.15,m2],[1.08,0.16,-0.42,1.22,m1],[0.25,1.02,0.32,1.02,m2],[-0.3,0.6,-0.8,0.92,m1]];
+  for(const [px,py,pz,r,m] of puffs){
+    const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(r*scale,1), m);
+    puff.position.set(px*scale,py*scale,pz*scale); puff.scale.y=0.7; puff.castShadow=true; canopy.add(puff);
+  }
+  g.add(canopy);
+  addContactShadow(g,0,0,0,2.8*scale);
+  treeCanopies.push({mesh:canopy,phase:Math.random()*6});
+  scene.add(g);
+}
+[[-38,48,1.55],[-30,42,1.25],[-21,22,1.15],[-44,34,1.2]].forEach(([x,z,s])=>addTree(x,z,s,true));
+addOilLamp(-34,44);
+[[44,54,1.3],[54,48,1.25],[46,40,1.1],[60,58,1.2],[75,19,1.2],[68,22,1.05],[78,10,1.15],[-50,-22,1.05],[-66,-18,1.1],[24,-48,1.0],[10,18,1.1],[-12,-26,1.0]].forEach(([x,z,s])=>addTree(x,z,s,false));
+addOilLamp(47,50);
+
+for(const [rx,rz,rs] of [[0,81,2.4],[6,79,2.1],[-5,78,1.8],[32,-60,1.9],[58,-58,2.2]]){
+  const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(rs,1),stoneMat);
+  rock.scale.set(1.3,0.72,1.1); rock.position.set(rx,getTerrainHeight(rx,rz)+rs*0.22,rz);
+  rock.castShadow=true; rock.receiveShadow=true; scene.add(rock);
+}
+
+// Instanced grass, pebbles & soft sprite dust motes
+const dummy = new THREE.Object3D();
+const grassCount = IS_MOB ? 320 : 650;
+const grassInst = new THREE.InstancedMesh(new THREE.ConeGeometry(0.18,0.68,5), new THREE.MeshStandardMaterial({color:0x788c4b,roughness:0.9}), grassCount);
+for(let i=0;i<grassCount;i++){
+  const gx=(Math.random()-0.5)*185,gz=-64+Math.random()*155,s=0.7+Math.random()*1.0;
+  dummy.position.set(gx,getTerrainHeight(gx,gz)+0.24,gz); dummy.rotation.set(0,Math.random()*Math.PI,0); dummy.scale.set(s,s,s); dummy.updateMatrix();
+  grassInst.setMatrixAt(i,dummy.matrix);
+}
+scene.add(grassInst);
+
+const pebbleCount = IS_MOB ? 120 : 240;
+const pebbleInst = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.32,0), stoneMat, pebbleCount);
+for(let i=0;i<pebbleCount;i++){
+  const px=(Math.random()-0.5)*185,pz=-65+Math.random()*155,s=0.6+Math.random()*1.4;
+  dummy.position.set(px,getTerrainHeight(px,pz)+0.06,pz); dummy.rotation.set(Math.random()*3,Math.random()*3,0); dummy.scale.set(s*1.2,s*0.52,s); dummy.updateMatrix();
+  pebbleInst.setMatrixAt(i,dummy.matrix);
+}
+scene.add(pebbleInst);
+
+const moteCount = IS_MOB ? 90 : 200;
+const motePos = new Float32Array(moteCount * 3);
+const moteData = [];
+for(let i=0;i<moteCount;i++){
+  const mx=(Math.random()-0.5)*175,mz=-66+Math.random()*155,my=getTerrainHeight(mx,mz)+1.1+Math.random()*5.2;
+  moteData.push({x:mx,y:my,z:mz,ph:Math.random()*6,sp:0.4+Math.random()*0.6});
+  motePos[i*3]=mx; motePos[i*3+1]=my; motePos[i*3+2]=mz;
+}
+const moteGeo = new THREE.BufferGeometry();
+moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
+const moteMat = new THREE.PointsMaterial({map:texSoftDot,color:0xffe6a3,size:IS_MOB?0.62:0.52,transparent:true,opacity:0.72,depthWrite:false,blending:THREE.AdditiveBlending});
+scene.add(new THREE.Points(moteGeo, moteMat));
+
+// 7. NHÂN VẬT CHI TIẾT (ÁO CHOÀNG, TÓC/RÂU, MẮT, DÉP SANDAL, BÓNG TIẾP ĐẤT)
+const eyeWhiteMat = new THREE.MeshBasicMaterial({color:0xf3efe6});
+const eyeIrisMat = new THREE.MeshPhysicalMaterial({color:0x1b120c,roughness:0.06,clearcoat:1});
+
+function createCharacterMesh(opts){
+  const root = new THREE.Group();
+  const body = new THREE.Group(); root.add(body);
+  const skinM = new THREE.MeshStandardMaterial({color:opts.skin||0xdba982,roughness:0.6});
+  const robeMat = new THREE.MeshStandardMaterial({color:opts.robeColor,map:texLinen,bumpMap:texLinen,bumpScale:0.045,roughness:0.86});
+  const cloakMat = new THREE.MeshStandardMaterial({color:opts.cloakColor,map:texLinen,bumpMap:texLinen,bumpScale:0.045,roughness:0.83,side:THREE.DoubleSide});
+  const hairMat = new THREE.MeshStandardMaterial({color:opts.hairColor,roughness:0.88});
+
+  // Sculpted robe with flared hem & pleated silhouette
+  const robe = new THREE.Mesh(new THREE.LatheGeometry([
+    new THREE.Vector2(0.41,0.08),new THREE.Vector2(0.36,0.38),new THREE.Vector2(0.30,0.72),
+    new THREE.Vector2(0.24,1.08),new THREE.Vector2(0.28,1.38),new THREE.Vector2(0.15,1.51)
+  ], 18), robeMat);
+  robe.castShadow=true; robe.receiveShadow=true; body.add(robe);
+
+  // Inner tunic neck trim
+  const trim = new THREE.Mesh(new THREE.TorusGeometry(0.14,0.025,6,14), opts.isJesus?goldMat:cloakMat);
+  trim.rotation.x=Math.PI/2; trim.position.y=1.49; body.add(trim);
+
+  // Sash belt + hanging tie
+  const sash = new THREE.Mesh(new THREE.CylinderGeometry(0.258,0.268,0.115,16), opts.isJesus?goldMat:leatherMat);
+  sash.position.y=1.05; body.add(sash);
+  const sashEnd = new THREE.Mesh(new THREE.BoxGeometry(0.08,0.38,0.03), opts.isJesus?goldMat:leatherMat);
+  sashEnd.position.set(0.09,0.84,0.26); sashEnd.rotation.z=-0.08; body.add(sashEnd);
+
+  // Draped mantle / himation cloak + diagonal shoulder scarf
+  const cloak = new THREE.Mesh(new THREE.CylinderGeometry(0.30,0.38,0.82,16,1,true,0.35,Math.PI*1.38), cloakMat);
+  cloak.position.set(0,1.12,-0.02); cloak.castShadow=true; body.add(cloak);
+  const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.275,0.068,7,14,Math.PI*1.22), cloakMat);
+  scarf.position.set(0,1.32,0.02); scarf.rotation.set(0.95,0.35,0.55); scarf.castShadow=true; body.add(scarf);
+
+  // Neck + sculpted head
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.085,0.1,0.14,10), skinM);
+  neck.position.y=1.52; body.add(neck);
+  const headG = new THREE.Group(); headG.position.y=1.69; body.add(headG);
+
+  if(opts.isJesus){
+    // High-res equirectangular procedural face texture for Jesus (zero clipping / zero z-fighting)
+    const jesusFaceTex = getCachedTex('jesusFace_v2', 512, 1, 1, (ctx, W)=>{
+      const H = Math.round(W * 0.5);
+      ctx.canvas.width = W; ctx.canvas.height = H;
+      const cx = W * 0.5;
+      // Base warm olive skin
+      ctx.fillStyle = '#e0b08a';
+      ctx.fillRect(0, 0, W, H);
+      // Soft ambient shading along cheeks & forehead
+      const skinGrad = ctx.createRadialGradient(cx, H*0.44, 18, cx, H*0.5, 130);
+      skinGrad.addColorStop(0, '#ecc19c');
+      skinGrad.addColorStop(0.65, '#dca982');
+      skinGrad.addColorStop(1, '#c58f68');
+      ctx.fillStyle = skinGrad;
+      ctx.fillRect(0, 0, W, H);
+      // Rosy warm cheeks
+      for(const s of [-1, 1]){
+        const cg = ctx.createRadialGradient(cx + s*42, H*0.56, 2, cx + s*42, H*0.56, 28);
+        cg.addColorStop(0, 'rgba(206, 118, 94, 0.32)');
+        cg.addColorStop(1, 'rgba(206, 118, 94, 0)');
+        ctx.fillStyle = cg;
+        ctx.beginPath(); ctx.arc(cx + s*42, H*0.56, 28, 0, Math.PI*2); ctx.fill();
+      }
+      // Back & sides filled with rich chestnut brown hair
+      ctx.fillStyle = '#3e2718';
+      ctx.fillRect(0, 0, cx - 88, H);
+      ctx.fillRect(cx + 88, 0, W - (cx + 88), H);
+      ctx.fillRect(0, 0, W, 38);
+      // Soft center-parted hairline framing forehead
+      for(const s of [-1, 1]){
+        ctx.beginPath();
+        ctx.moveTo(cx, 32);
+        ctx.quadraticCurveTo(cx + s*46, 36, cx + s*82, 86);
+        ctx.lineTo(cx + s*98, 220);
+        ctx.lineTo(cx + s*104, 0);
+        ctx.lineTo(cx, 0);
+        ctx.closePath();
+        ctx.fillStyle = '#3e2718';
+        ctx.fill();
+      }
+      // Subtle hair strand highlights near temples
+      ctx.strokeStyle = 'rgba(110, 74, 46, 0.45)';
+      ctx.lineWidth = 2;
+      for(let i=0;i<10;i++){
+        const off = i * 4;
+        ctx.beginPath(); ctx.moveTo(cx - 82 - off*0.4, 52); ctx.quadraticCurveTo(cx - 90 - off*0.3, 120, cx - 86, 200); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx + 82 + off*0.4, 52); ctx.quadraticCurveTo(cx + 90 + off*0.3, 120, cx + 86, 200); ctx.stroke();
+      }
+      // Gentle arched eyebrows
+      ctx.strokeStyle = '#3b2416';
+      ctx.lineCap = 'round';
+      ctx.lineWidth = 4.5;
+      for(const s of [-1, 1]){
+        ctx.beginPath();
+        ctx.moveTo(cx + s*14, 98);
+        ctx.quadraticCurveTo(cx + s*28, 90, cx + s*44, 99);
+        ctx.stroke();
+      }
+      // Serene eyes with sclera, warm dark iris & soft catchlight
+      for(const s of [-1, 1]){
+        const ex = cx + s*28, ey = 114;
+        // Soft eyelid shadow
+        ctx.strokeStyle = 'rgba(120, 72, 48, 0.42)';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.ellipse(ex, ey - 2, 13, 8, 0, Math.PI, Math.PI*2); ctx.stroke();
+        // Sclera
+        ctx.fillStyle = '#f8f4ee';
+        ctx.beginPath(); ctx.ellipse(ex, ey, 11.5, 6.2, 0, 0, Math.PI*2); ctx.fill();
+        // Iris
+        ctx.fillStyle = '#3c2414';
+        ctx.beginPath(); ctx.arc(ex, ey, 5.2, 0, Math.PI*2); ctx.fill();
+        // Pupil
+        ctx.fillStyle = '#140c08';
+        ctx.beginPath(); ctx.arc(ex, ey, 2.7, 0, Math.PI*2); ctx.fill();
+        // Catchlight
+        ctx.fillStyle = 'rgba(255, 252, 240, 0.9)';
+        ctx.beginPath(); ctx.arc(ex - 1.8, ey - 1.8, 1.4, 0, Math.PI*2); ctx.fill();
+        // Upper lash line
+        ctx.strokeStyle = '#24140b';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.ellipse(ex, ey, 11.5, 6.2, 0, Math.PI*1.08, Math.PI*1.92); ctx.stroke();
+      }
+      // Soft nose bridge shading
+      const ng = ctx.createLinearGradient(cx - 10, 108, cx + 10, 108);
+      ng.addColorStop(0, 'rgba(145, 92, 60, 0)');
+      ng.addColorStop(0.28, 'rgba(145, 92, 60, 0.22)');
+      ng.addColorStop(0.5, 'rgba(250, 224, 198, 0.3)');
+      ng.addColorStop(0.72, 'rgba(145, 92, 60, 0.22)');
+      ng.addColorStop(1, 'rgba(145, 92, 60, 0)');
+      ctx.fillStyle = ng;
+      ctx.fillRect(cx - 10, 108, 20, 40);
+      // Soft sculpted nostril shadow
+      ctx.fillStyle = 'rgba(128, 76, 48, 0.38)';
+      ctx.beginPath(); ctx.ellipse(cx, 150, 8.5, 3, 0, 0, Math.PI*2); ctx.fill();
+      // Full, natural tapered beard blending smoothly along jawline
+      ctx.fillStyle = '#40291a';
+      ctx.beginPath();
+      ctx.moveTo(cx - 82, 128);
+      ctx.quadraticCurveTo(cx - 76, 178, cx - 44, 196);
+      ctx.quadraticCurveTo(cx, 206, cx + 44, 196);
+      ctx.quadraticCurveTo(cx + 76, 178, cx + 82, 128);
+      ctx.lineTo(cx + 96, H);
+      ctx.lineTo(cx - 96, H);
+      ctx.closePath();
+      ctx.fill();
+      // Lighter beard center texture around chin
+      const bg = ctx.createRadialGradient(cx, 212, 8, cx, 212, 58);
+      bg.addColorStop(0, 'rgba(98, 66, 42, 0.42)');
+      bg.addColorStop(1, 'rgba(64, 41, 26, 0)');
+      ctx.fillStyle = bg;
+      ctx.beginPath(); ctx.arc(cx, 212, 58, 0, Math.PI*2); ctx.fill();
+      // Side chin beard softening so skin sits neatly above
+      ctx.fillStyle = '#3f2819';
+      ctx.beginPath();
+      ctx.moveTo(cx - 60, 166);
+      ctx.quadraticCurveTo(cx, 188, cx + 60, 166);
+      ctx.quadraticCurveTo(cx + 46, 208, cx, 214);
+      ctx.quadraticCurveTo(cx - 46, 208, cx - 60, 166);
+      ctx.closePath();
+      ctx.fill();
+      // Mustache curving neatly above calm lips
+      ctx.strokeStyle = '#3b2416';
+      ctx.lineWidth = 8.5;
+      ctx.lineCap = 'round';
+      for(const s of [-1, 1]){
+        ctx.beginPath();
+        ctx.moveTo(cx, 161);
+        ctx.quadraticCurveTo(cx + s*16, 159, cx + s*28, 171);
+        ctx.stroke();
+      }
+      // Subtle serene mouth/lips
+      ctx.fillStyle = '#b97664';
+      ctx.beginPath();
+      ctx.ellipse(cx, 173, 14, 4.2, 0, 0, Math.PI*2);
+      ctx.fill();
+      ctx.strokeStyle = '#7e473a';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx - 13, 172.5);
+      ctx.quadraticCurveTo(cx, 175.8, cx + 13, 172.5);
+      ctx.stroke();
+    });
+
+    const jesusHeadMat = new THREE.MeshStandardMaterial({map:jesusFaceTex, roughness:0.62, metalness:0.0});
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.215, 24, 20), jesusHeadMat);
+    head.scale.set(0.92, 1.08, 0.96);
+    head.rotation.y = -Math.PI / 2;
+    head.castShadow = true;
+    headG.add(head);
+
+    // Soft sculpted nose & ears
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.025, 10, 8), skinM);
+    nose.scale.set(0.85, 1.45, 1.05);
+    nose.position.set(0, -0.024, 0.202);
+    headG.add(nose);
+    for(const ex of [-0.192, 0.192]){
+      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.038, 8, 6), skinM);
+      ear.scale.set(0.55, 1.05, 0.68);
+      ear.position.set(ex, -0.015, -0.01);
+      headG.add(ear);
+    }
+
+    // Crown & flowing hair tilted back so forehead/face stays 100% clear
+    const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.224, 18, 12, 0, Math.PI*2, 0, Math.PI*0.56), hairMat);
+    hairCap.position.set(0, 0.018, -0.026);
+    hairCap.rotation.x = -0.58;
+    headG.add(hairCap);
+    for(const side of [-1, 1]){
+      const lock = new THREE.Mesh(new THREE.CapsuleGeometry(0.068, 0.24, 6, 10), hairMat);
+      lock.position.set(side * 0.168, -0.055, -0.055);
+      lock.rotation.z = side * 0.12;
+      lock.rotation.x = 0.08;
+      headG.add(lock);
+    }
+    const backHair = new THREE.Mesh(new THREE.CapsuleGeometry(0.148, 0.27, 8, 12), hairMat);
+    backHair.position.set(0, -0.10, -0.105);
+    headG.add(backHair);
+  } else {
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.212,16,14), skinM);
+    head.scale.set(0.94,1.08,0.97); head.castShadow=true; headG.add(head);
+
+    // Nose & ears
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.032,0.08,6), skinM);
+    nose.rotation.x=Math.PI/2.2; nose.position.set(0,-0.01,0.215); headG.add(nose);
+    for(const ex of [-0.195,0.195]){
+      const ear=new THREE.Mesh(new THREE.SphereGeometry(0.04,6,6),skinM);
+      ear.scale.set(0.6,1.1,0.7); ear.position.set(ex,-0.01,-0.01); headG.add(ear);
+    }
+
+    // Distinct hair styles
+    const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.224,14,10,0,Math.PI*2,0,Math.PI*0.58), hairMat);
+    hairCap.position.set(0,0.025,-0.02); headG.add(hairCap);
+    if(opts.hair === 'long'){
+      const backHair = new THREE.Mesh(new THREE.CapsuleGeometry(0.145,0.26,6,8), hairMat);
+      backHair.position.set(0,-0.09,-0.11); headG.add(backHair);
+    } else if(opts.hair === 'curly'){
+      for(const [cx,cy,cz] of [[-0.12,0.14,0.04],[0.12,0.14,0.04],[0,0.16,-0.08],[-0.15,0.06,-0.1],[0.15,0.06,-0.1]]){
+        const curl=new THREE.Mesh(new THREE.SphereGeometry(0.085,7,7),hairMat);
+        curl.position.set(cx,cy,cz); headG.add(curl);
+      }
+    }
+    if(opts.beard){
+      const beard = new THREE.Mesh(new THREE.SphereGeometry(0.148,12,8), hairMat);
+      beard.scale.set(1.02,0.88,0.8); beard.position.set(0,-0.13,0.095); headG.add(beard);
+      const must = new THREE.Mesh(new THREE.BoxGeometry(0.13,0.032,0.045), hairMat);
+      must.position.set(0,-0.065,0.185); headG.add(must);
+    }
+
+    // Expressive eyes & eyebrows
+    for(const ex of [-0.072,0.072]){
+      const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.028,8,8), eyeWhiteMat);
+      sclera.position.set(ex,0.025,0.178); headG.add(sclera);
+      const iris = new THREE.Mesh(new THREE.SphereGeometry(0.017,7,7), eyeIrisMat);
+      iris.position.set(ex,0.025,0.197); headG.add(iris);
+      const brow = new THREE.Mesh(new THREE.BoxGeometry(0.056,0.015,0.022), hairMat);
+      brow.position.set(ex,0.068,0.186); brow.rotation.z=ex<0?0.06:-0.06; headG.add(brow);
+    }
+  }
+
+  // Arms with wide sleeves & sculpted hands
+  function makeArm(side){
+    const g = new THREE.Group(); g.position.set(side*0.32,1.41,0);
+    const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.078,0.44,6,8), robeMat);
+    sleeve.position.y=-0.22; sleeve.castShadow=true; g.add(sleeve);
+    const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.072,0.018,5,10), opts.isJesus?goldMat:cloakMat);
+    cuff.rotation.x=Math.PI/2; cuff.position.y=-0.42; g.add(cuff);
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.062,8,8), skinM);
+    hand.position.y=-0.5; g.add(hand);
+    body.add(g);
+    return g;
+  }
+  const leftArm = makeArm(-1), rightArm = makeArm(1);
+
+  // Legs with leather sandals
+  function makeLeg(side){
+    const g = new THREE.Group(); g.position.set(side*0.13,0.42,0);
+    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.062,0.28,6,8), skinM);
+    leg.position.y=-0.19; g.add(leg);
+    const sole = new THREE.Mesh(new THREE.BoxGeometry(0.14,0.045,0.24), leatherMat);
+    sole.position.set(0,-0.38,0.045); sole.castShadow=true; g.add(sole);
+    const strap = new THREE.Mesh(new THREE.TorusGeometry(0.068,0.014,5,10), leatherMat);
+    strap.rotation.x=Math.PI/2; strap.position.set(0,-0.32,0.01); g.add(strap);
+    body.add(g);
+    return g;
+  }
+  const leftLeg = makeLeg(-1), rightLeg = makeLeg(1);
+
+  // Props
+  if(opts.prop==='staff'||opts.prop==='oar'){
+    const st = new THREE.Mesh(new THREE.CylinderGeometry(0.028,0.034,2.05,8), woodMat);
+    st.position.set(0.04,-0.34,0.14); st.castShadow=true; rightArm.add(st);
+    if(opts.isJesus){
+      const crook=new THREE.Mesh(new THREE.TorusGeometry(0.12,0.026,6,12,Math.PI*1.2),woodMat);
+      crook.position.set(0.04,0.68,0.24); crook.rotation.y=Math.PI/2; rightArm.add(crook);
+    } else if(opts.prop==='oar'){
+      const blade=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.58,0.22),woodMat);
+      blade.position.set(0.04,0.62,0.14); rightArm.add(blade);
+    }
+  } else if(opts.prop==='scroll'){
+    const sc = new THREE.Mesh(new THREE.CylinderGeometry(0.042,0.042,0.36,8), new THREE.MeshStandardMaterial({color:0xf4e6ca,roughness:0.85}));
+    sc.rotation.z=Math.PI/2; sc.position.set(0,-0.5,0.11); rightArm.add(sc);
+  } else if(opts.prop==='pouch'){
+    const po = new THREE.Mesh(new THREE.SphereGeometry(0.11,8,8), leatherMat);
+    po.position.set(0,-0.56,0.06); rightArm.add(po);
+  } else if(opts.prop==='net'){
+    const nt = new THREE.Mesh(new THREE.DodecahedronGeometry(0.17,1), ropeMat);
+    nt.position.set(0,-0.52,0.09); rightArm.add(nt);
+  }
+
+  // Subtle grounded contact shadow blob
+  const shadow = addContactShadow(root, 0, 0, 0, opts.isJesus ? 1.05 : 0.92);
+
+  const ringGeo = new THREE.RingGeometry(0.47,0.64,28); ringGeo.rotateX(-Math.PI/2);
+  const ringMat = new THREE.MeshBasicMaterial({color:opts.isJesus?0xffe4a3:0xf4c873,transparent:true,opacity:opts.isJesus?0.52:0,side:THREE.DoubleSide});
+  const ring = new THREE.Mesh(ringGeo, ringMat); ring.position.y=0.05; root.add(ring);
+
+  let beacon = null;
+  if(!opts.isJesus){
+    const bGeo = new THREE.CylinderGeometry(0.18,0.68,28,12,1,true);
+    const bMat = new THREE.MeshBasicMaterial({color:0xf6cf7c,transparent:true,opacity:0.15,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending});
+    beacon = new THREE.Mesh(bGeo, bMat); beacon.position.y=14.2; root.add(beacon);
+  }
+  return {root,body,leftArm,rightArm,leftLeg,rightLeg,ring,ringMat,beacon,shadow};
+}
+
+const playerRig = createCharacterMesh({
+  isJesus:true,robeColor:0xf5ede0,cloakColor:0x9c352d,hairColor:0x3b2618,skin:0xdca880,beard:true,hair:'long',prop:'staff'
+});
+const startX=-12,startZ=-54;
+playerRig.root.position.set(startX, getTerrainHeight(startX,startZ), startZ);
+scene.add(playerRig.root);
+
+const disciples = [], discipleHitMeshes = [];
+const labelsEl = document.getElementById('floating-labels');
+const jesusLabelEl = document.createElement('div');
+jesusLabelEl.className = 'char-label';
+jesusLabelEl.innerHTML = `<div class="char-label-name">Chúa Giê-xu</div>`;
+labelsEl.appendChild(jesusLabelEl);
+
+DISCIPLES_DATA.forEach((data, idx)=>{
+  const rig = createCharacterMesh({
+    isJesus:false,robeColor:data.robeColor,cloakColor:data.cloakColor,hairColor:data.hairColor,
+    skin:data.skin,beard:data.beard,hair:data.hair,prop:data.prop
+  });
+  const [dx,dz] = data.pos;
+  rig.root.position.set(dx, data.id==='andrew'?0.96:getTerrainHeight(dx,dz), dz);
+  rig.root.rotation.y = Math.atan2(startX-dx, startZ-dz);
+  scene.add(rig.root);
+
+  const hitbox = new THREE.Mesh(new THREE.CylinderGeometry(0.95,0.95,2.5,8), new THREE.MeshBasicMaterial({visible:false}));
+  hitbox.position.y=1.2; hitbox.userData.discipleIndex=idx; rig.root.add(hitbox);
+  discipleHitMeshes.push(hitbox);
+
+  const labelEl = document.createElement('div');
+  labelEl.className='char-label'; labelEl.style.opacity='0';
+  labelEl.innerHTML=`<div class="char-label-name">${data.name}</div><div class="char-label-thought" style="display:none">${data.thought}</div>`;
+  labelsEl.appendChild(labelEl);
+
+  disciples.push({index:idx,data,rig,recruited:false,walkPhase:Math.random()*6,labelEl,thoughtEl:labelEl.querySelector('.char-label-thought')});
+});
+
+const rippleMat = new THREE.MeshBasicMaterial({color:0xffe299,transparent:true,opacity:0,side:THREE.DoubleSide});
+const clickRipple = new THREE.Mesh(new THREE.RingGeometry(0.2,0.42,28).rotateX(-Math.PI/2), rippleMat);
+scene.add(clickRipple);
+let rippleAge = 99;
+
+// 8. CAMERA ORBITCONTROLS & ĐIỀU KHIỂN
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping=true; controls.dampingFactor=0.07; controls.maxPolarAngle=Math.PI/2-0.06;
+controls.minDistance=3.6; controls.maxDistance=68;
+controls.target.copy(playerRig.root.position).add(new THREE.Vector3(0,1.4,0));
+
+let cameraFollow=true,visionMode=false,sprintToggle=false,shiftHeld=false,hoveredIdx=-1,pendingDisciple=null;
+let dialogueTarget=null,savedCamDist=null,restoreCamDist=null;
+controls.addEventListener('start',()=>{restoreCamDist=null;});
+const moveTarget = new THREE.Vector3();
+let hasMoveTarget=false,clickSprint=false,lastClickTime=0;
+const keys = {w:false,a:false,s:false,d:false,arrowup:false,arrowdown:false,arrowleft:false,arrowright:false};
+
+window.addEventListener('keydown', e=>{
+  if(e.key==='Shift') shiftHeld=true;
+  const k=e.key.toLowerCase();
+  if(k in keys){keys[k]=true;hasMoveTarget=false;pendingDisciple=null;}
+});
+window.addEventListener('keyup', e=>{
+  if(e.key==='Shift') shiftHeld=false;
+  const k=e.key.toLowerCase();
+  if(k in keys) keys[k]=false;
+});
+
+const raycaster = new THREE.Raycaster(), pointerNDC = new THREE.Vector2(), downPos = {x:0,y:0};
+renderer.domElement.addEventListener('pointerdown', e=>{sound.init();downPos.x=e.clientX;downPos.y=e.clientY;});
+renderer.domElement.addEventListener('pointermove', e=>{
+  pointerNDC.x=(e.clientX/window.innerWidth)*2-1; pointerNDC.y=-(e.clientY/window.innerHeight)*2+1;
+  raycaster.setFromCamera(pointerNDC, camera);
+  const hits = raycaster.intersectObjects(discipleHitMeshes, false);
+  if(hits.length>0){hoveredIdx=hits[0].object.userData.discipleIndex;container.classList.add('pointer-hover');}
+  else{hoveredIdx=-1;container.classList.remove('pointer-hover');}
+});
+renderer.domElement.addEventListener('pointerup', e=>{
+  if(Math.hypot(e.clientX-downPos.x,e.clientY-downPos.y)>=6) return;
+  const now=performance.now(), isDoubleClick=(now-lastClickTime)<340; lastClickTime=now;
+  pointerNDC.x=(e.clientX/window.innerWidth)*2-1; pointerNDC.y=-(e.clientY/window.innerHeight)*2+1;
+  raycaster.setFromCamera(pointerNDC, camera);
+  const dHits=raycaster.intersectObjects(discipleHitMeshes,false);
+  if(dHits.length>0){goToDisciple(disciples[dHits[0].object.userData.discipleIndex],isDoubleClick);return;}
+  const gHits=raycaster.intersectObjects(clickableGrounds,false);
+  if(gHits.length>0){
+    const pt=gHits[0].point;
+    if(pt.y>0.1){
+      closeDialogue(); pendingDisciple=null;
+      moveTarget.set(THREE.MathUtils.clamp(pt.x,-96,96),pt.y,THREE.MathUtils.clamp(pt.z,-80,96));
+      hasMoveTarget=true; clickSprint=isDoubleClick;
+      clickRipple.position.set(moveTarget.x,moveTarget.y+0.1,moveTarget.z); rippleAge=0; sound.click();
+    }
+  }
+});
+
+// 9. HUD, SÁCH 12 SỨ ĐỒ & HỘI THOẠI
+const toastEl = document.getElementById('toast');
+let toastTimer = null;
+function showToast(msg){
+  toastEl.textContent=msg; toastEl.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>toastEl.classList.remove('show'),2800);
+}
+function goToDisciple(d, fast=false){
+  closeDialogue(); pendingDisciple=d; moveTarget.copy(d.rig.root.position);
+  hasMoveTarget=true; clickSprint=fast; sound.click();
+  showToast(`🕊️ Chúa Giê-xu đang đi đến gặp ${d.data.name}…`);
+}
+
+const bookPanel=document.getElementById('book-panel'), bookListEl=document.getElementById('book-list'), btnBook=document.getElementById('btn-book');
+function renderBookList(){
+  bookListEl.innerHTML='';
+  disciples.forEach((d,idx)=>{
+    const btn=document.createElement('button');
+    btn.className=`apostle-item${d.recruited?' recruited':''}`;
+    btn.innerHTML=`<div class="apostle-left"><span class="apostle-num">${idx+1}</span><div class="apostle-info"><div class="apostle-name">${d.data.name}</div><div class="apostle-zone">${d.data.zone}</div></div></div><span class="apostle-status">${d.recruited?'Đã theo ✓':'Đi tới →'}</span>`;
+    btn.addEventListener('click',()=>{
+      bookPanel.classList.remove('open'); btnBook.classList.remove('active');
+      if(!cameraFollow){cameraFollow=true;btnCam.classList.add('active');btnCam.textContent='🎥';}
+      goToDisciple(d,false);
+    });
+    bookListEl.appendChild(btn);
+  });
+}
+btnBook.addEventListener('click',()=>{
+  sound.init();
+  const willOpen=!bookPanel.classList.contains('open');
+  if(willOpen){renderBookList();bookPanel.classList.add('open');btnBook.classList.add('active');}
+  else{bookPanel.classList.remove('open');btnBook.classList.remove('active');}
+  sound.click();
+});
+document.getElementById('book-close').addEventListener('click',()=>{bookPanel.classList.remove('open');btnBook.classList.remove('active');});
+renderBookList();
+
+document.getElementById('btn-start').addEventListener('click',()=>{
+  sound.init(); document.getElementById('start-banner').classList.add('hide');
+  sound.playVoice('intro');
+  showToast('Chạm mặt đất hoặc mở 📖 Sách 12 Sứ Đồ để bắt đầu hành trình');
+});
+
+const dlgBar=document.getElementById('dialogue-bar'), dlgName=document.getElementById('dlg-name'),
+      dlgZone=document.getElementById('dlg-zone'), dlgLine=document.getElementById('dlg-line'),
+      dlgChoices=document.getElementById('dlg-choices'), hudCount=document.getElementById('hud-count'),
+      hudZone=document.getElementById('hud-zone');
+let milestone6Played=false, victoryPlayed=false;
+
+function updateProgress(){
+  const count=disciples.filter(d=>d.recruited).length;
+  hudCount.textContent=`Môn đồ: ${count}/12`;
+  if(bookPanel.classList.contains('open')) renderBookList();
+  if(count===6&&!milestone6Played){milestone6Played=true;setTimeout(()=>sound.playVoice('milestone_6'),900);}
+  else if(count===12&&!victoryPlayed){victoryPlayed=true;showToast('✨ Hoàn thành! Tất cả 12 Sứ đồ đã đồng hành cùng Chúa Giê-xu.');setTimeout(()=>sound.playVoice('victory'),900);}
+}
+function openDialogue(d){
+  sound.openDlg();
+  if(!d.recruited) sound.playVoice(`d_${d.data.id}`);
+  if(!dialogueTarget) savedCamDist=camera.position.distanceTo(controls.target);
+  dialogueTarget=d; restoreCamDist=null;
+  dlgName.textContent=d.data.name; dlgZone.textContent=d.data.zone; dlgChoices.innerHTML='';
+  const p=playerRig.root.position, dp=d.rig.root.position;
+  playerRig.root.rotation.y=Math.atan2(dp.x-p.x,dp.z-p.z);
+  d.rig.root.rotation.y=Math.atan2(p.x-dp.x,p.z-dp.z);
+  if(d.recruited){
+    dlgLine.textContent=`“Thưa Thầy, con luôn sẵn sàng bước theo Chúa Giê-xu trên mọi nẻo đường.”`;
+    dlgChoices.className='dlg-choices single';
+    const b=document.createElement('button'); b.className='choice-btn';
+    b.textContent='Chúa Giê-xu: “Bình an cho con. Hãy tiếp tục đồng hành cùng Ta.”';
+    b.onclick=closeDialogue; dlgChoices.appendChild(b);
+  } else {
+    dlgLine.textContent=`“${d.data.intro}”`; dlgChoices.className='dlg-choices';
+    d.data.choices.forEach(ch=>{
+      const b=document.createElement('button'); b.className='choice-btn'; b.textContent=ch.text;
+      b.onclick=()=>{
+        dlgLine.textContent=`— ${d.data.name}: “${ch.reply}”`;
+        if(ch.ok){
+          d.recruited=true; sound.recruit(); updateProgress();
+          showToast(`✨ ${d.data.name} đã bước theo Chúa Giê-xu!`);
+          dlgChoices.className='dlg-choices single'; dlgChoices.innerHTML='';
+          const done=document.createElement('button'); done.className='choice-btn';
+          done.textContent='Tiếp tục hành trình'; done.onclick=closeDialogue; dlgChoices.appendChild(done);
+        }
+      };
+      dlgChoices.appendChild(b);
+    });
+  }
+  dlgBar.classList.add('open');
+}
+function closeDialogue(){
+  if(dialogueTarget && savedCamDist!==null) restoreCamDist=savedCamDist;
+  dialogueTarget=null;
+  dlgBar.classList.remove('open');
+}
+document.getElementById('dlg-close').addEventListener('click',closeDialogue);
+
+const TIME_MODES = [
+  {key:'dawn',icon:'🌅',label:'Bình Minh',top:0x4679ad,bot:0xf6cca2,fog:0xeecaa0,sun:0xffd296,sInt:2.4,hSky:0xffe7bd,hGnd:0x5d4939,hInt:0.95,rim:0x9bc4f2,rInt:0.65,exp:1.08,sPos:[70,56,-50],star:0,cloud:0.32,lamp:0.45},
+  {key:'sunset',icon:'🌇',label:'Hoàng Hôn',top:0x2d2a5e,bot:0xe87b48,fog:0xd98359,sun:0xff8e47,sInt:2.15,hSky:0xffa770,hGnd:0x3d2824,hInt:0.8,rim:0x8a95d6,rInt:0.55,exp:1.04,sPos:[-75,30,-45],star:0.28,cloud:0.4,lamp:1.9},
+  {key:'night',icon:'✨',label:'Đêm Sao',top:0x091124,bot:0x1b2d4a,fog:0x132036,sun:0x9cc2f0,sInt:0.78,hSky:0x3a5885,hGnd:0x141821,hInt:0.58,rim:0x5278b0,rInt:0.42,exp:0.96,sPos:[45,70,-40],star:0.95,cloud:0.12,lamp:3.9}
+];
+let timeIdx=0;
+const btnTime=document.getElementById('btn-time');
+btnTime.addEventListener('click',()=>{
+  timeIdx=(timeIdx+1)%TIME_MODES.length; const m=TIME_MODES[timeIdx];
+  btnTime.textContent=m.icon; btnTime.title=`Thời gian: ${m.label}`; showToast(`${m.icon} Chế độ: ${m.label}`);
+});
+const btnCam=document.getElementById('btn-cam');
+btnCam.addEventListener('click',()=>{
+  cameraFollow=!cameraFollow; btnCam.classList.toggle('active',cameraFollow);
+  btnCam.textContent=cameraFollow?'🎥':'🕊️'; btnCam.title=cameraFollow?'Camera: Theo sát':'Camera: Tự do';
+  showToast(cameraFollow?'🎥 Camera theo sát Chúa Giê-xu':'🕊️ Camera tự do');
+});
+const btnVision=document.getElementById('btn-vision');
+btnVision.addEventListener('click',()=>{
+  visionMode=!visionMode; btnVision.classList.toggle('vision-on',visionMode);
+  showToast(visionMode?'👁️ Ánh Nhìn Thấu Cảm: Bật':'👁️ Ánh Nhìn Thấu Cảm: Tắt');
+});
+const btnSprint=document.getElementById('btn-sprint');
+btnSprint.addEventListener('click',()=>{
+  sprintToggle=!sprintToggle; btnSprint.classList.toggle('active',sprintToggle);
+  showToast(sprintToggle?'🏃 Tốc độ: Chạy nhanh':'🚶 Tốc độ: Bước đi');
+});
+const btnVoice=document.getElementById('btn-voice');
+btnVoice.addEventListener('click',()=>{
+  const on=sound.toggleVoice(); btnVoice.classList.toggle('active',on);
+  btnVoice.textContent=on?'🎙️':'🤫'; showToast(on?'🎙️ Giọng kể chuyện: Bật':'🤫 Giọng kể chuyện: Tắt');
+});
+const btnAudio=document.getElementById('btn-audio');
+btnAudio.addEventListener('click',()=>{
+  const on=sound.toggle(); btnAudio.classList.toggle('active',on); btnAudio.textContent=on?'🔊':'🔇';
+});
+
+function getZoneName(x,z){
+  if(z<-50&&x<15) return 'Bến thuyền Ca-bê-na-um';
+  if(z<-45&&x>=15) return 'Bãi đá Đông Nam';
+  if(x<-38&&z<-6) return 'Ngã tư Trạm Thu Thuế';
+  if(x<-48&&z>=-6) return 'Phế tích đá phía Tây';
+  if(x>=-48&&x<18&&z>=6&&z<60) return 'Vườn Cây Vả Ca-na';
+  if(x>=18&&z>=-26&&z<32) return 'Giếng đá Bết-sai-đa';
+  if(x>=22&&z>=32) return 'Triền đồi Ô-liu Đông Bắc';
+  if(z>=58) return 'Đỉnh Đồi Cầu Nguyện';
+  return 'Đường mòn Ga-li-lê';
+}
+
+// 10. VÒNG LẶP ANIMATION + VISIBILITY PAUSE + CLEAN DISPOSAL
+const clock = new THREE.Clock();
+const tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3(), tmpFwd = new THREE.Vector3(),
+      tmpRight = new THREE.Vector3(), tmpProj = new THREE.Vector3(), tmpColor = new THREE.Color(),
+      upAxis = new THREE.Vector3(0,1,0);
+let playerWalkPhase=0, rafId=0, isPaused=false;
+
+function animateLimbs(rig, moving, phase, time){
+  if(moving){
+    const sw=Math.sin(phase)*0.55;
+    rig.leftArm.rotation.x=sw; rig.rightArm.rotation.x=-sw*0.65;
+    rig.leftLeg.rotation.x=-sw*0.85; rig.rightLeg.rotation.x=sw*0.85;
+    rig.body.position.y=Math.abs(Math.sin(phase))*0.06;
+    if(rig.shadow) rig.shadow.scale.setScalar(0.92 + Math.abs(Math.sin(phase))*0.08);
+  } else {
+    rig.leftArm.rotation.x*=0.85; rig.rightArm.rotation.x*=0.85;
+    rig.leftLeg.rotation.x*=0.85; rig.rightLeg.rotation.x*=0.85;
+    rig.body.position.y=Math.sin(time*2.2)*0.02;
+  }
+}
+
+function animate(){
+  if(isPaused) return;
+  rafId = requestAnimationFrame(animate);
+  const dt=Math.min(clock.getDelta(),0.05), t=clock.elapsedTime;
+  const m=TIME_MODES[timeIdx], lr=Math.min(1,dt*2.5);
+
+  skyUniforms.topColor.value.lerp(tmpColor.setHex(m.top),lr);
+  skyUniforms.bottomColor.value.lerp(tmpColor.setHex(m.bot),lr);
+  skyUniforms.sunColor.value.lerp(tmpColor.setHex(m.sun),lr);
+  skyUniforms.cloudOpacity.value=THREE.MathUtils.lerp(skyUniforms.cloudOpacity.value,m.cloud,lr);
+  skyUniforms.time.value=t;
+  scene.fog.color.lerp(tmpColor.setHex(m.fog),lr);
+  sunLight.color.lerp(tmpColor.setHex(m.sun),lr);
+  sunLight.intensity=THREE.MathUtils.lerp(sunLight.intensity,m.sInt,lr);
+  sunLight.position.lerp(tmpA.set(m.sPos[0],m.sPos[1],m.sPos[2]),lr);
+  skyUniforms.sunDir.value.copy(sunLight.position).normalize();
+  sunSprite.position.copy(sunLight.position).multiplyScalar(2.75);
+  sunGlowMat.color.copy(sunLight.color);
+  hemiLight.color.lerp(tmpColor.setHex(m.hSky),lr);
+  hemiLight.groundColor.lerp(tmpColor.setHex(m.hGnd),lr);
+  hemiLight.intensity=THREE.MathUtils.lerp(hemiLight.intensity,m.hInt,lr);
+  rimLight.color.lerp(tmpColor.setHex(m.rim),lr);
+  rimLight.intensity=THREE.MathUtils.lerp(rimLight.intensity,m.rInt,lr);
+  renderer.toneMappingExposure=THREE.MathUtils.lerp(renderer.toneMappingExposure,m.exp,lr);
+  starMat.opacity=THREE.MathUtils.lerp(starMat.opacity,m.star,lr);
+
+  for(let i=0;i<lampLights.length;i++){
+    const flick=Math.sin(t*7+i)*0.12;
+    lampLights[i].intensity=THREE.MathUtils.lerp(lampLights[i].intensity,m.lamp+flick,lr);
+    const s=1.15+(m.lamp/4.2)*1.1+flick*0.25;
+    lampSprites[i].scale.set(s,s,1);
+    lampSprites[i].material.opacity=Math.min(0.95,0.35+(m.lamp/4.5)*0.6);
+  }
+
+  const wPos=waterGeo.attributes.position;
+  for(let i=0;i<wPos.count;i++){
+    wPos.setY(i,Math.sin(wPos.getX(i)*0.14+t*1.4)*0.12+Math.cos(wPos.getZ(i)*0.16+t*1.1)*0.08);
+  }
+  wPos.needsUpdate=true;
+
+  for(let i=0;i<boats.length;i++){
+    boats[i].mesh.position.y=boats[i].baseY+Math.sin(t*1.6+boats[i].phase)*0.09;
+    boats[i].mesh.rotation.z=Math.sin(t*1.2+boats[i].phase)*0.04;
+  }
+  for(let i=0;i<treeCanopies.length;i++) treeCanopies[i].mesh.rotation.z=Math.sin(t*1.1+treeCanopies[i].phase)*0.028;
+
+  const mp=moteGeo.attributes.position;
+  for(let i=0;i<moteCount;i++){
+    const md=moteData[i];
+    mp.setXYZ(i, md.x+Math.sin(t*md.sp+md.ph)*0.75, md.y+Math.cos(t*md.sp+md.ph)*0.48, md.z+Math.cos(t*md.sp+md.ph)*0.75);
+  }
+  mp.needsUpdate=true;
+  moteMat.opacity=0.52+Math.sin(t*1.6)*0.18+(m.star*0.25);
+
+  if(rippleAge<0.8){
+    rippleAge+=dt; const p=rippleAge/0.8;
+    clickRipple.scale.setScalar(1+p*3); rippleMat.opacity=(1-p)*0.75;
+  } else rippleMat.opacity=0;
+
+  const isSprinting=sprintToggle||shiftHeld||(hasMoveTarget&&clickSprint);
+  const speed=isSprinting?7.8:4.6;
+  let moving=false; tmpA.set(0,0,0);
+  const kbF=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);
+  const kbR=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
+  if(kbF!==0||kbR!==0){
+    camera.getWorldDirection(tmpFwd); tmpFwd.y=0; tmpFwd.normalize();
+    tmpRight.crossVectors(tmpFwd,upAxis).normalize();
+    tmpA.addScaledVector(tmpFwd,kbF).addScaledVector(tmpRight,kbR).normalize();
+    moving=true;
+  } else if(hasMoveTarget){
+    tmpA.subVectors(moveTarget,playerRig.root.position); tmpA.y=0;
+    if(tmpA.length()>(pendingDisciple?2.4:0.4)){tmpA.normalize();moving=true;}
+    else{hasMoveTarget=false;clickSprint=false;if(pendingDisciple){const target=pendingDisciple;pendingDisciple=null;openDialogue(target);}}
+  }
+  if(moving){
+    const nx=THREE.MathUtils.clamp(playerRig.root.position.x+tmpA.x*speed*dt,-96,96);
+    const nz=THREE.MathUtils.clamp(playerRig.root.position.z+tmpA.z*speed*dt,-80,96);
+    const ny=(nx>-6.6&&nx<-1.4&&nz<-64.8&&nz>-81.2)?0.96:getTerrainHeight(nx,nz);
+    if(ny>0.15){
+      playerRig.root.position.set(nx,ny,nz);
+      let diff=Math.atan2(tmpA.x,tmpA.z)-playerRig.root.rotation.y;
+      while(diff>Math.PI)diff-=Math.PI*2; while(diff<-Math.PI)diff+=Math.PI*2;
+      playerRig.root.rotation.y+=diff*Math.min(1,dt*10);
+      playerWalkPhase+=dt*(isSprinting?10.5:7.0);
+      hudZone.textContent=getZoneName(nx,nz);
+    }
+  }
+  animateLimbs(playerRig,moving,playerWalkPhase,t);
+
+  tmpProj.copy(playerRig.root.position); tmpProj.y+=2.4; tmpProj.project(camera);
+  if(tmpProj.z<1){
+    jesusLabelEl.style.left=`${(tmpProj.x*0.5+0.5)*window.innerWidth}px`;
+    jesusLabelEl.style.top=`${(-tmpProj.y*0.5+0.5)*window.innerHeight}px`;
+    jesusLabelEl.style.opacity='1';
+  } else jesusLabelEl.style.opacity='0';
+
+  let order=0;
+  for(let i=0;i<disciples.length;i++){
+    const d=disciples[i]; let dMoving=false;
+    if(d.recruited){
+      order++;
+      const row=Math.ceil(order/2), side=order%2===0?1:-1, pRot=playerRig.root.rotation.y;
+      tmpB.set(playerRig.root.position.x-Math.sin(pRot)*(2.2+row*1.6)+Math.cos(pRot)*side*1.35,0,playerRig.root.position.z-Math.cos(pRot)*(2.2+row*1.6)-Math.sin(pRot)*side*1.35);
+      tmpA.subVectors(tmpB,d.rig.root.position); tmpA.y=0;
+      const dist=tmpA.length();
+      if(dist>0.6){
+        tmpA.normalize();
+        const spd=Math.min(8.2,2.6+dist*0.65);
+        const nx=THREE.MathUtils.clamp(d.rig.root.position.x+tmpA.x*spd*dt,-96,96);
+        const nz=THREE.MathUtils.clamp(d.rig.root.position.z+tmpA.z*spd*dt,-80,96);
+        const ny=(nx>-6.6&&nx<-1.4&&nz<-64.8&&nz>-81.2)?0.96:getTerrainHeight(nx,nz);
+        if(ny>0.15){
+          d.rig.root.position.set(nx,ny,nz);
+          let diff=Math.atan2(tmpA.x,tmpA.z)-d.rig.root.rotation.y;
+          while(diff>Math.PI)diff-=Math.PI*2; while(diff<-Math.PI)diff+=Math.PI*2;
+          d.rig.root.rotation.y+=diff*Math.min(1,dt*8);
+          d.walkPhase+=dt*(spd>9?13:9); dMoving=true;
+        }
+      }
+    }
+    animateLimbs(d.rig,dMoving,d.walkPhase,t+i);
+    const isHov=hoveredIdx===i;
+    d.rig.ringMat.opacity=THREE.MathUtils.lerp(d.rig.ringMat.opacity,d.recruited?0.4:(isHov?0.85:0),dt*8);
+    if(d.rig.beacon) d.rig.beacon.material.opacity=THREE.MathUtils.lerp(d.rig.beacon.material.opacity,d.recruited?0:(visionMode?0.32:0.14),dt*5);
+    const showLbl=isHov||(visionMode&&!d.recruited&&camera.position.distanceTo(d.rig.root.position)<65);
+    if(showLbl){
+      tmpProj.copy(d.rig.root.position); tmpProj.y+=2.36; tmpProj.project(camera);
+      if(tmpProj.z<1){
+        d.labelEl.style.left=`${(tmpProj.x*0.5+0.5)*window.innerWidth}px`;
+        d.labelEl.style.top=`${(-tmpProj.y*0.5+0.5)*window.innerHeight}px`;
+        d.labelEl.style.opacity='1';
+        d.thoughtEl.style.display=visionMode?'block':'none';
+      } else d.labelEl.style.opacity='0';
+    } else d.labelEl.style.opacity='0';
+  }
+
+  if(dialogueTarget){
+    const pPos=playerRig.root.position, dPos=dialogueTarget.rig.root.position;
+    tmpB.addVectors(pPos,dPos).multiplyScalar(0.5); tmpB.y+=1.48;
+    controls.target.lerp(tmpB,Math.min(1,dt*4.8));
+    // Side framing perpendicular to Jesus <-> disciple axis, keeping current side
+    tmpFwd.subVectors(dPos,pPos); tmpFwd.y=0;
+    if(tmpFwd.lengthSq()<0.001) tmpFwd.set(1,0,0);
+    tmpFwd.normalize();
+    tmpRight.set(-tmpFwd.z,0,tmpFwd.x);
+    tmpA.subVectors(camera.position,tmpB); tmpA.y=0;
+    if(tmpA.dot(tmpRight)<0) tmpRight.negate();
+    tmpA.copy(tmpB).addScaledVector(tmpRight,5.2).addScaledVector(tmpFwd,-0.6);
+    tmpA.y=tmpB.y+1.05;
+    camera.position.lerp(tmpA,Math.min(1,dt*3.8));
+  } else {
+    if(cameraFollow){tmpB.copy(playerRig.root.position);tmpB.y+=1.4;controls.target.lerp(tmpB,Math.min(1,dt*5.5));}
+    if(restoreCamDist!==null){
+      tmpA.subVectors(camera.position,controls.target);
+      const curDist=tmpA.length();
+      if(curDist>0.01){
+        const nextDist=THREE.MathUtils.lerp(curDist,restoreCamDist,Math.min(1,dt*4));
+        camera.position.copy(controls.target).addScaledVector(tmpA.normalize(),nextDist);
+        if(Math.abs(nextDist-restoreCamDist)<0.18) restoreCamDist=null;
+      }
+    }
+  }
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+document.addEventListener('visibilitychange', ()=>{
+  if(document.hidden){isPaused=true;cancelAnimationFrame(rafId);}
+  else if(isPaused){isPaused=false;clock.getDelta();animate();}
+});
+
+window.addEventListener('resize', ()=>{
+  camera.aspect=window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth,window.innerHeight);
+});
+
+// Dispose geometries/materials/RT cleanly without disposing cached textures
+window.addEventListener('pagehide', ()=>{
+  isPaused=true; cancelAnimationFrame(rafId);
+  const cached=new Set(TEX_CACHE.values());
+  scene.traverse(obj=>{
+    if(obj.geometry) obj.geometry.dispose();
+    if(obj.material){
+      const mats=Array.isArray(obj.material)?obj.material:[obj.material];
+      mats.forEach(m=>{
+        for(const k of Object.keys(m)){
+          const v=m[k];
+          if(v && v.isTexture && !cached.has(v)) v.dispose();
+        }
+        m.dispose();
+      });
+    }
+  });
+  if(envRT) envRT.dispose();
+  controls.dispose();
+  renderer.dispose();
+});
+
+window.onload = ()=>animate();
+</script>
+</body>
+</html>

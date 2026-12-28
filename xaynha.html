@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Ngôi Nhà Trên Vầng Đá — Ma-thi-ơ 7:24–27</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cannon.js/0.6.2/cannon.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#0a1220;font-family:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+.font-title{font-family:'Lora',Georgia,'Times New Roman',serif}
+#canvas-container{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}
+button,a{touch-action:manipulation}
+.glass{background:linear-gradient(155deg,rgba(13,22,40,.80),rgba(8,14,26,.88));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(251,191,36,.20);box-shadow:0 10px 28px -8px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.07)}
+.glass-soft{background:rgba(12,20,36,.62);border:1px solid rgba(255,255,255,.10)}
+.tool-btn{transition:transform .16s ease,border-color .16s ease,background .16s ease;background:rgba(24,36,56,.86);border:1px solid rgba(148,163,184,.22)}
+.tool-btn:hover:not(:disabled){transform:translateY(-1px);border-color:rgba(251,191,36,.55)}
+.tool-btn.active{background:linear-gradient(145deg,rgba(245,158,11,.28),rgba(180,83,9,.46));border-color:#fbbf24;box-shadow:0 0 16px rgba(251,191,36,.26)}
+.tool-btn.active-del{background:linear-gradient(145deg,rgba(225,29,72,.30),rgba(136,19,55,.46));border-color:#fb7185;box-shadow:0 0 16px rgba(244,63,94,.28)}
+.btn-cta{background:linear-gradient(135deg,#fbbf24,#f59e0b 48%,#ea580c);box-shadow:0 6px 20px -4px rgba(245,158,11,.5),inset 0 1px 0 rgba(255,255,255,.42)}
+.btn-stop{background:linear-gradient(135deg,#f43f5e,#be123c);box-shadow:0 6px 18px -4px rgba(244,63,94,.45)}
+#lightning-overlay{position:absolute;inset:0;background:radial-gradient(circle at 50% 18%,#e0f2fe,#fff);opacity:0;pointer-events:none;z-index:5;transition:opacity .08s ease-out}
+.vignette-overlay{position:absolute;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at center,transparent 62%,rgba(4,9,20,.38) 100%);transition:background .7s ease}
+.vignette-storm{background:radial-gradient(ellipse at center,transparent 46%,rgba(2,6,23,.68) 100%)}
+.no-scrollbar::-webkit-scrollbar{display:none}.no-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
+@media (max-width:900px),(hover:none) and (pointer:coarse){*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+@media (max-width:640px){.modal-card{max-width:calc(100vw - 20px)!important;max-height:88dvh!important;overflow-y:auto}}
+</style>
+<script>window.__IS_MOBILE_PERF__=innerWidth<=900||(matchMedia&&matchMedia('(pointer: coarse)').matches);</script>
+</head>
+<body class="text-slate-100">
+<div id="canvas-container"></div>
+<div id="vignette" class="vignette-overlay"></div>
+<div id="lightning-overlay"></div>
+<header class="absolute top-0 left-0 right-0 z-20 p-2 sm:p-3 pointer-events-none flex items-start justify-between gap-2">
+<div class="glass rounded-2xl px-2.5 py-1.5 pointer-events-auto flex items-center gap-2 max-w-full overflow-x-auto no-scrollbar">
+<a href="giaoduc.html" class="w-8 h-8 rounded-xl bg-slate-800/90 hover:bg-amber-500/20 border border-amber-400/35 text-amber-300 flex items-center justify-center shrink-0" title="Về thư mục game" style="text-decoration:none">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+</a>
+<div class="shrink-0 pr-1">
+<h1 class="font-title font-bold text-xs sm:text-sm text-transparent bg-clip-text bg-gradient-to-r from-amber-200 to-amber-400 leading-tight whitespace-nowrap">NHÀ TRÊN ĐÁ</h1>
+<p class="text-[9px] sm:text-[10px] text-slate-300/85 leading-none whitespace-nowrap">Ma-thi-ơ 7:24–27</p>
+</div>
+<div class="h-6 w-px bg-amber-400/20 shrink-0 hidden sm:block"></div>
+<div class="flex items-center gap-1 shrink-0" id="level-strip">
+<button onclick="game.loadLevel(0)" id="lvl-btn-0" class="px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-bold transition whitespace-nowrap">1. Đá</button>
+<button onclick="game.loadLevel(1)" id="lvl-btn-1" class="px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-semibold transition whitespace-nowrap">2. Cát</button>
+<button onclick="game.loadLevel(2)" id="lvl-btn-2" class="px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-semibold transition whitespace-nowrap">3. Trụ</button>
+<button onclick="game.loadLevel(3)" id="lvl-btn-3" class="px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-semibold transition whitespace-nowrap">4. Vực</button>
+<button onclick="game.loadLevel(4)" id="lvl-btn-4" class="px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-semibold transition whitespace-nowrap">5. Lũ</button>
+</div>
+</div>
+<div class="glass rounded-2xl px-2.5 py-1.5 pointer-events-auto flex items-center gap-2 shrink-0">
+<div class="text-right leading-none">
+<div class="text-[8px] sm:text-[9px] uppercase tracking-wider text-slate-400">Ngân sách</div>
+<div class="flex items-baseline justify-end gap-0.5"><span id="budget-display" class="text-amber-300 font-extrabold text-sm sm:text-base tabular-nums">780</span><span class="text-[9px] text-amber-200/75">T</span></div>
+</div>
+<div class="h-6 w-px bg-amber-400/20 hidden sm:block"></div>
+<div class="text-right leading-none hidden sm:block min-w-[68px]">
+<div id="status-label" class="text-[8px] uppercase tracking-wider text-slate-400">Trạng thái</div>
+<div id="status-value" class="font-bold text-[11px] text-emerald-400">Sẵn sàng</div>
+</div>
+<div class="flex items-center gap-1">
+<button onclick="game.focusBuilder()" id="btn-face" class="w-8 h-8 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/45 text-amber-200 flex items-center justify-center text-sm" title="Xem rõ mặt người thợ xây">👤</button>
+<button onclick="toggleVoice()" id="btn-voice" class="w-8 h-8 rounded-xl bg-slate-800/85 hover:bg-slate-700 border border-slate-600/50 text-amber-300 flex items-center justify-center text-sm" title="Bật/Tắt giọng đọc"><span id="voice-icon">🎙️</span></button>
+<button onclick="game.cycleAtmosphere()" id="btn-atmos" class="w-8 h-8 rounded-xl bg-slate-800/85 hover:bg-slate-700 border border-slate-600/50 text-amber-300 flex items-center justify-center text-sm" title="Đổi ánh sáng"><span id="atmos-icon">🌅</span></button>
+<button onclick="game.resetCamera()" class="w-8 h-8 rounded-xl bg-slate-800/85 hover:bg-slate-700 border border-slate-600/50 text-slate-200 flex items-center justify-center" title="Đặt lại góc nhìn">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+</button>
+<button onclick="ui.toggleModal('verse-modal',true)" class="w-8 h-8 rounded-xl bg-slate-800/85 hover:bg-amber-500/20 border border-amber-400/35 text-amber-300 flex items-center justify-center text-sm" title="Lời Kinh Thánh & Mẹo">📖</button>
+</div>
+</div>
+</header>
+<div id="storm-telemetry" class="hidden absolute top-14 sm:top-16 left-1/2 -translate-x-1/2 z-20 glass rounded-full px-3.5 py-1.5 pointer-events-none flex items-center gap-2.5 max-w-[94vw] border-sky-400/45">
+<span class="text-sky-300 text-xs font-bold whitespace-nowrap">⛈️ <span id="storm-countdown" class="text-amber-300 tabular-nums">20.0s</span></span>
+<div class="w-24 sm:w-36 bg-slate-900/90 h-2 rounded-full overflow-hidden border border-slate-700/70">
+<div id="storm-progress-bar" class="bg-gradient-to-r from-sky-400 via-blue-500 to-amber-400 h-full rounded-full" style="width:0%"></div>
+</div>
+<span id="wind-readout" class="text-[10px] sm:text-[11px] text-slate-200 whitespace-nowrap hidden sm:inline">💨 85km/h</span>
+<span id="water-readout" class="text-[10px] sm:text-[11px] text-sky-200 whitespace-nowrap">🌊 +0.0m</span>
+<span id="house-integrity" class="text-[10px] sm:text-[11px] text-emerald-400 font-bold whitespace-nowrap">Vững vàng</span>
+</div>
+<div id="toast-box" class="fixed top-14 sm:top-16 left-1/2 -translate-x-1/2 z-30 pointer-events-none transition-all duration-200 opacity-0 -translate-y-2 max-w-[92vw]">
+<div class="glass px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-medium text-amber-200 border-amber-400/45 truncate" id="toast-text">Thông báo</div>
+</div>
+<footer class="absolute bottom-0 left-0 right-0 z-20 p-2 sm:p-3 pointer-events-none flex flex-col items-center gap-1.5">
+<div class="glass-soft px-3 py-0.5 rounded-full text-[10px] text-slate-300/85 hidden md:flex items-center gap-2.5">
+<span>Chạm/Click: <b class="text-amber-200">Đặt</b></span><span>•</span>
+<span>Chuột phải: <b class="text-amber-200">Tháo</b></span><span>•</span>
+<span>Kéo: <b class="text-amber-200">Xoay 3D</b></span><span>•</span>
+<span>Cuộn/2 ngón: <b class="text-amber-200">Zoom</b></span>
+</div>
+<div class="glass rounded-2xl p-1.5 sm:p-2 pointer-events-auto flex items-center justify-center gap-1.5 max-w-full overflow-x-auto no-scrollbar">
+<button onclick="game.selectTool('foundation')" id="tool-foundation" class="tool-btn active flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl shrink-0">
+<span class="text-base leading-none">🪨</span>
+<span class="leading-tight text-left"><b class="block text-[11px] text-slate-100">Móng</b><i class="not-italic text-[9px] text-amber-300 font-semibold">120T</i></span>
+</button>
+<button onclick="game.selectTool('pillar')" id="tool-pillar" class="tool-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl shrink-0">
+<span class="text-base leading-none">🏛️</span>
+<span class="leading-tight text-left"><b class="block text-[11px] text-slate-100">Cột</b><i class="not-italic text-[9px] text-amber-300 font-semibold">90T</i></span>
+</button>
+<button onclick="game.selectTool('beam')" id="tool-beam" class="tool-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl shrink-0">
+<span class="text-base leading-none">🪵</span>
+<span class="leading-tight text-left"><b class="block text-[11px] text-slate-100">Dầm</b><i class="not-italic text-[9px] text-amber-300 font-semibold">60T</i></span>
+</button>
+<button onclick="game.selectTool('brace')" id="tool-brace" class="tool-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl shrink-0">
+<span class="text-base leading-none">📐</span>
+<span class="leading-tight text-left"><b class="block text-[11px] text-slate-100">Giằng</b><i class="not-italic text-[9px] text-amber-300 font-semibold">50T</i></span>
+</button>
+<button onclick="game.selectTool('delete')" id="tool-delete" class="tool-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl shrink-0">
+<span class="text-base leading-none">🗑️</span>
+<span class="leading-tight text-left"><b class="block text-[11px] text-rose-300">Tháo</b><i class="not-italic text-[9px] text-slate-400">100%</i></span>
+</button>
+<div class="h-6 w-px bg-amber-400/20 shrink-0 mx-0.5"></div>
+<button onclick="game.clearUserBlocks()" id="btn-clear" class="px-2.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-600/60 text-[11px] font-semibold shrink-0">Xóa</button>
+<button onclick="game.toggleSimulation()" id="btn-simulate" class="btn-cta px-3.5 sm:px-4 py-2 rounded-xl text-slate-950 font-extrabold text-[11px] sm:text-xs flex items-center gap-1.5 shrink-0 active:scale-95">
+<span id="sim-btn-icon">⛈️</span><span id="sim-btn-text">GỌI BÃO</span>
+</button>
+</div>
+</footer>
+<div id="verse-modal" class="hidden fixed inset-0 z-40 bg-slate-950/75 flex items-center justify-center p-4">
+<div class="glass modal-card max-w-md w-full rounded-3xl p-5 sm:p-6 border-amber-400/35">
+<div class="flex items-center justify-between mb-3">
+<span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 text-[10px] font-bold uppercase border border-amber-400/30">Ma-thi-ơ 7:24–27</span>
+<button onclick="ui.toggleModal('verse-modal',false)" class="w-7 h-7 rounded-lg hover:bg-slate-800 text-slate-300">✕</button>
+</div>
+<h2 class="font-title text-lg sm:text-xl font-bold text-amber-300 mb-2">Người Khôn Ngoan Xây Nhà Trên Đá</h2>
+<blockquote class="bg-slate-900/80 border-l-4 border-amber-400 p-3 rounded-r-xl text-slate-200 italic text-xs sm:text-sm leading-relaxed mb-4">
+“Ai nghe và làm theo lời Ta, giống như người khôn cất nhà trên vầng đá. Mưa sa, nước chảy, gió lay nhưng không sập; còn cất trên cát thì bị sập rất nhiều.”
+</blockquote>
+<ul class="text-xs text-slate-300 space-y-1.5 mb-5">
+<li>• <b class="text-stone-200">Đá xám:</b> bất động. <b class="text-amber-300">Cát vàng:</b> xói mòn khi lũ dâng.</li>
+<li>• Đặt <b class="text-white">Móng</b> lên đá → dựng <b class="text-white">Cột</b>, <b class="text-white">Dầm</b>, <b class="text-white">Giằng</b> đỡ nhà.</li>
+<li>• Trụ vững <b class="text-white">20 giây</b> bão tố để qua màn.</li>
+</ul>
+<button onclick="ui.toggleModal('verse-modal',false)" class="btn-cta w-full py-2.5 rounded-xl text-slate-950 font-extrabold text-xs sm:text-sm">BẮT ĐẦU XÂY</button>
+</div>
+</div>
+<div id="result-modal" class="hidden fixed inset-0 z-40 bg-slate-950/75 flex items-center justify-center p-4">
+<div class="glass modal-card max-w-sm w-full rounded-3xl p-5 sm:p-6 text-center border-amber-400/40">
+<div id="result-icon" class="text-4xl mb-2">🏛️✨</div>
+<h2 id="result-title" class="font-title text-xl font-bold text-amber-300 mb-1.5">ĐỨNG VỮNG!</h2>
+<p id="result-desc" class="text-slate-300 text-xs sm:text-sm leading-relaxed mb-4"></p>
+<div class="bg-slate-900/85 rounded-2xl p-3 mb-4 flex justify-around border border-amber-400/20">
+<div><div class="text-[9px] text-slate-400 uppercase">Dư</div><div id="result-budget" class="text-base font-extrabold text-amber-300">240T</div></div>
+<div class="w-px bg-slate-700"></div>
+<div><div class="text-[9px] text-slate-400 uppercase">Độ vững</div><div id="result-score" class="text-base font-extrabold text-emerald-400">98%</div></div>
+</div>
+<div class="flex gap-2">
+<button onclick="game.stopSimulation();ui.toggleModal('result-modal',false)" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs border border-slate-600">Sửa lại</button>
+<button id="btn-next-level" onclick="game.nextLevel()" class="btn-cta flex-1 py-2.5 rounded-xl text-slate-950 font-extrabold text-xs">Màn tiếp →</button>
+</div>
+<a href="giaoduc.html" class="block mt-2.5 py-2 rounded-xl bg-slate-800/80 border border-slate-600/60 text-slate-300 hover:text-amber-300 text-[11px] font-semibold" style="text-decoration:none">← Về Game Giáo Dục</a>
+</div>
+</div>
+<script>
+const IS_MOBILE = !!window.__IS_MOBILE_PERF__;
+const ui = {
+t: null,
+showToast(msg) {
+const b = document.getElementById('toast-box');
+document.getElementById('toast-text').textContent = msg;
+b.classList.remove('opacity-0', '-translate-y-2');
+b.classList.add('opacity-100', 'translate-y-0');
+clearTimeout(this.t);
+this.t = setTimeout(() => { b.classList.remove('opacity-100', 'translate-y-0'); b.classList.add('opacity-0', '-translate-y-2'); }, 2400);
+},
+toggleModal(id, show) { document.getElementById(id).classList.toggle('hidden', !show); }
+};
+const sfx = {
+ctx: null,
+init() { if (!this.ctx) { const A = window.AudioContext || window.webkitAudioContext; if (A) this.ctx = new A(); } },
+tone(type, f1, f2, dur, vol) {
+this.init(); if (!this.ctx) return;
+const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur * 0.7);
+g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+o.connect(g); g.connect(this.ctx.destination); o.start(); o.stop(t + dur);
+},
+place(k) { const f = k === 'foundation' ? 128 : k === 'pillar' ? 185 : 270; this.tone(k === 'foundation' || k === 'pillar' ? 'triangle' : 'sine', f, f * 1.38, 0.13, 0.14); },
+remove() { this.tone('sawtooth', 210, 82, 0.11, 0.08); },
+thunder() {
+this.init(); if (!this.ctx) return;
+const sr = this.ctx.sampleRate, n = sr * 1.2, buf = this.ctx.createBuffer(1, n, sr), d = buf.getChannelData(0);
+for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sr * 0.42));
+const s = this.ctx.createBufferSource(); s.buffer = buf;
+const fl = this.ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = 175;
+const g = this.ctx.createGain(); g.gain.setValueAtTime(0.32, this.ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 1.2);
+s.connect(fl); fl.connect(g); g.connect(this.ctx.destination); s.start();
+}
+};
+
+const texGen = {
+aniso: 1,
+mk(sz, fn, srgb = true) {
+const c = document.createElement('canvas'); c.width = c.height = sz;
+fn(c.getContext('2d'), sz);
+const tx = new THREE.CanvasTexture(c);
+tx.wrapS = tx.wrapT = THREE.RepeatWrapping;
+tx.anisotropy = this.aniso;
+if (srgb) tx.encoding = THREE.sRGBEncoding;
+return tx;
+},
+noise(ctx, s, n, fn) { for (let i = 0; i < n; i++) fn(ctx, Math.random() * s, Math.random() * s, i); },
+createAll(aniso) {
+this.aniso = Math.min(4, aniso || 1);
+const S = IS_MOBILE ? 192 : 256;
+const rockD = this.mk(S, (c, s) => {
+c.fillStyle = '#535d69'; c.fillRect(0, 0, s, s);
+this.noise(c, s, 1600, (x, a, b) => {
+const v = 64 + (Math.random() * 64 | 0);
+x.fillStyle = `rgba(${v},${v + 4},${v + 10},.42)`;
+x.fillRect(a, b, 2 + Math.random() * 4, 1.5 + Math.random() * 3);
+});
+c.strokeStyle = 'rgba(20,25,34,.55)';
+for (let k = 0; k < 12; k++) {
+c.lineWidth = 1 + Math.random() * 1.6; c.beginPath();
+let px = Math.random() * s, py = Math.random() * s; c.moveTo(px, py);
+for (let j = 0; j < 4; j++) { px += (Math.random() - .5) * 44; py += (Math.random() - .5) * 28; c.lineTo(px, py); }
+c.stroke();
+}
+});
+const rockTop = this.mk(S, (c, s) => {
+c.drawImage(rockD.image, 0, 0);
+for (let i = 0; i < 48; i++) {
+const x = Math.random() * s, y = Math.random() * s, r = 6 + Math.random() * 14;
+const g = c.createRadialGradient(x, y, 1, x, y, r);
+g.addColorStop(0, 'rgba(92,130,84,.34)'); g.addColorStop(1, 'rgba(92,130,84,0)');
+c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fill();
+}
+});
+const rockB = this.mk(S, (c, s) => {
+c.fillStyle = '#808080'; c.fillRect(0, 0, s, s);
+this.noise(c, s, 1800, (x, a, b) => { const v = 65 + (Math.random() * 125 | 0); x.fillStyle = `rgb(${v},${v},${v})`; x.fillRect(a, b, 2 + Math.random() * 4, 2 + Math.random() * 3); });
+c.strokeStyle = '#181818'; c.lineWidth = 1.8;
+for (let k = 0; k < 8; k++) { c.beginPath(); c.moveTo(Math.random() * s, Math.random() * s); c.lineTo(Math.random() * s, Math.random() * s); c.stroke(); }
+}, false);
+const rockR = this.mk(S, (c, s) => {
+c.fillStyle = '#d4d4d4'; c.fillRect(0, 0, s, s);
+this.noise(c, s, 900, (x, a, b) => { const v = 165 + (Math.random() * 75 | 0); x.fillStyle = `rgb(${v},${v},${v})`; x.fillRect(a, b, 4, 4); });
+}, false);
+const sandD = this.mk(S, (c, s) => {
+c.fillStyle = '#d4a359'; c.fillRect(0, 0, s, s);
+for (let y = 0; y < s; y += 2) {
+const w = Math.sin(y * .22) * 14;
+c.fillStyle = `rgba(${218 + w | 0},${168 + w * .8 | 0},${92 + w * .5 | 0},.52)`; c.fillRect(0, y, s, 2);
+}
+this.noise(c, s, 2000, (x, a, b) => { x.fillStyle = Math.random() > .5 ? 'rgba(255,240,200,.42)' : 'rgba(145,98,38,.36)'; x.fillRect(a, b, 2, 2); });
+});
+const sandB = this.mk(S, (c, s) => {
+for (let y = 0; y < s; y++) { const v = 128 + Math.sin(y * .22) * 38 | 0; c.fillStyle = `rgb(${v},${v},${v})`; c.fillRect(0, y, s, 1); }
+this.noise(c, s, 1000, (x, a, b) => { const v = 95 + (Math.random() * 70 | 0); x.fillStyle = `rgb(${v},${v},${v})`; x.fillRect(a, b, 2, 2); });
+}, false);
+const ashlarD = this.mk(S, (c, s) => {
+c.fillStyle = '#827c73'; c.fillRect(0, 0, s, s);
+this.noise(c, s, 1200, (x, a, b) => { const v = 98 + (Math.random() * 58 | 0); x.fillStyle = `rgba(${v},${v - 2},${v - 5},.4)`; x.fillRect(a, b, 3, 2); });
+c.strokeStyle = 'rgba(30,26,22,.68)'; c.lineWidth = 4; c.strokeRect(3, 3, s - 6, s - 6);
+c.beginPath(); c.moveTo(0, s / 2); c.lineTo(s, s / 2); c.moveTo(s / 2, 0); c.lineTo(s / 2, s / 2); c.stroke();
+});
+const limeD = this.mk(S, (c, s) => {
+c.fillStyle = '#d4d0c5'; c.fillRect(0, 0, s, s);
+for (let x = 0; x < s; x += 2) { const f = Math.sin(x / s * 50.26) * 16; c.fillStyle = `rgb(${204 + f | 0},${199 + f | 0},${188 + f | 0})`; c.fillRect(x, 0, 2, s); }
+this.noise(c, s, 700, (x, a, b) => { x.fillStyle = 'rgba(110,104,92,.16)'; x.fillRect(a, b, 3, 2); });
+});
+const woodD = this.mk(S, (c, s) => {
+c.fillStyle = '#8b4a1e'; c.fillRect(0, 0, s, s);
+for (let x = 0; x < s; x += 2) {
+const g = Math.sin(x * .34 + Math.sin(x * .08) * 3) * 18;
+c.fillStyle = `rgb(${140 + g | 0},${76 + g * .55 | 0},${34 + g * .25 | 0})`; c.fillRect(x, 0, 2, s);
+}
+c.strokeStyle = 'rgba(48,22,6,.42)'; c.lineWidth = 1.4;
+for (let i = 0; i < 14; i++) { const x = Math.random() * s; c.beginPath(); c.moveTo(x, 0); c.bezierCurveTo(x + 6, s * .3, x - 6, s * .7, x, s); c.stroke(); }
+});
+const woodB = this.mk(S, (c, s) => {
+for (let x = 0; x < s; x += 2) { const v = 128 + Math.sin(x * .38) * 34 | 0; c.fillStyle = `rgb(${v},${v},${v})`; c.fillRect(x, 0, 2, s); }
+}, false);
+const roofD = this.mk(S, (c, s) => {
+c.fillStyle = '#8c2f24'; c.fillRect(0, 0, s, s);
+const rN = 8, cN = 8, rh = s / rN, cw = s / cN;
+for (let r = 0; r < rN; r++) for (let col = 0; col < cN; col++) {
+const x = (col * cw + (r % 2) * cw * .5) % s, y = r * rh, sh = (Math.random() - .5) * 28 | 0;
+c.fillStyle = `rgb(${156 + sh},${54 + sh * .4 | 0},${38 + sh * .3 | 0})`; c.fillRect(x + 1, y + 1, cw - 2, rh - 2);
+c.fillStyle = 'rgba(38,10,6,.46)'; c.fillRect(x, y + rh - 4, cw, 4);
+}
+});
+const roofB = this.mk(S, (c, s) => {
+const rN = 8, rh = s / rN;
+for (let r = 0; r < rN; r++) {
+const g = c.createLinearGradient(0, r * rh, 0, (r + 1) * rh);
+g.addColorStop(0, '#e2e2e2'); g.addColorStop(.82, '#707070'); g.addColorStop(1, '#1e1e1e');
+c.fillStyle = g; c.fillRect(0, r * rh, s, rh);
+}
+}, false);
+const stuccoD = this.mk(S, (c, s) => {
+c.fillStyle = '#f2e4c7'; c.fillRect(0, 0, s, s);
+this.noise(c, s, 1400, (x, a, b) => { x.fillStyle = Math.random() > .5 ? 'rgba(255,252,242,.38)' : 'rgba(182,155,118,.24)'; x.fillRect(a, b, 4, 4); });
+});
+const fabricD = this.mk(128, (c, s) => {
+c.fillStyle = '#ede3cf'; c.fillRect(0, 0, s, s);
+c.fillStyle = 'rgba(170,152,126,.20)';
+for (let i = 0; i < s; i += 4) { c.fillRect(i, 0, 1, s); c.fillRect(0, i, s, 1); }
+this.noise(c, s, 300, (x, a, b) => { x.fillStyle = 'rgba(255,250,240,.25)'; x.fillRect(a, b, 2, 2); });
+});
+const fabricB = this.mk(128, (c, s) => {
+c.fillStyle = '#787878'; c.fillRect(0, 0, s, s);
+c.fillStyle = '#a4a4a4';
+for (let i = 0; i < s; i += 4) { c.fillRect(i, 0, 1, s); c.fillRect(0, i, s, 1); }
+}, false);
+
+const faceD = this.mk(256, (c, s) => {
+c.fillStyle = '#d9a47a'; c.fillRect(0, 0, s, s);
+this.noise(c, s, 1800, (x, a, b) => {
+x.fillStyle = Math.random() > .5 ? 'rgba(245,204,170,.22)' : 'rgba(165,108,72,.18)';
+x.fillRect(a, b, 2, 2);
+});
+const blush = (bx, by, r, col) => {
+const g = c.createRadialGradient(bx, by, 2, bx, by, r);
+g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)');
+c.fillStyle = g; c.beginPath(); c.arc(bx, by, r, 0, 6.283); c.fill();
+};
+blush(98, 146, 26, 'rgba(210,115,92,.32)');
+blush(158, 146, 26, 'rgba(210,115,92,.32)');
+blush(110, 120, 18, 'rgba(140,86,56,.18)');
+blush(146, 120, 18, 'rgba(140,86,56,.18)');
+blush(128, 114, 16, 'rgba(255,228,198,.25)');
+const jg = c.createLinearGradient(0, 178, 0, 256);
+jg.addColorStop(0, 'rgba(72,44,28,0)'); jg.addColorStop(.5, 'rgba(72,44,28,.16)'); jg.addColorStop(1, 'rgba(58,34,20,.42)');
+c.fillStyle = jg; c.fillRect(0, 178, s, 78);
+});
+faceD.wrapS = faceD.wrapT = THREE.ClampToEdgeWrapping;
+const waterB = this.mk(S, (c, s) => {
+c.fillStyle = '#808080'; c.fillRect(0, 0, s, s);
+for (let i = 0; i < 110; i++) {
+const x = Math.random() * s, y = Math.random() * s, r = 8 + Math.random() * 24;
+const g = c.createRadialGradient(x, y, 1, x, y, r);
+g.addColorStop(0, 'rgba(238,238,238,.45)'); g.addColorStop(.5, 'rgba(92,92,92,.24)'); g.addColorStop(1, 'rgba(128,128,128,0)');
+c.fillStyle = g; c.beginPath(); c.ellipse(x, y, r * 1.4, r * .7, .2, 0, 6.283); c.fill();
+}
+}, false);
+waterB.repeat.set(8, 8);
+return { rockD, rockTop, rockB, rockR, sandD, sandB, ashlarD, limeD, woodD, woodB, roofD, roofB, stuccoD, fabricD, fabricB, faceD, waterB };
+},
+sky(mode) {
+const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 256);
+const pal = {
+dawn:     [[0,'#133a6b'],[.34,'#3884c2'],[.62,'#9ad0f5'],[.80,'#fde3b0'],[1,'#334155']],
+desert:   [[0,'#0c4b87'],[.38,'#3592d1'],[.66,'#bae6fd'],[.82,'#f7d79a'],[1,'#7a5429']],
+sunset:   [[0,'#1a1f42'],[.32,'#553f6e'],[.56,'#cc5e45'],[.77,'#f59e0b'],[1,'#291c26']],
+twilight: [[0,'#070e22'],[.38,'#192d59'],[.65,'#3d5c8c'],[.82,'#7c98b8'],[1,'#0f172a']],
+prestorm: [[0,'#121a29'],[.40,'#2a374d'],[.68,'#475569'],[.84,'#64748b'],[1,'#1e293b']],
+storm:    [[0,'#040814'],[.45,'#0e172a'],[.75,'#1d293b'],[1,'#0a1222']]
+};
+(pal[mode] || pal.dawn).forEach(([s, col]) => g.addColorStop(s, col));
+x.fillStyle = g; x.fillRect(0, 0, 512, 256);
+if (mode === 'twilight') {
+x.fillStyle = 'rgba(255,255,255,.72)';
+for (let i = 0; i < 65; i++) x.fillRect(Math.random() * 512, Math.random() * 110, 1.3, 1.3);
+}
+const cc = { storm:'rgba(15,23,42,.62)', prestorm:'rgba(30,41,59,.48)', twilight:'rgba(148,163,184,.2)', sunset:'rgba(253,186,116,.32)', desert:'rgba(255,250,235,.22)', dawn:'rgba(255,255,255,.32)' }[mode] || 'rgba(255,255,255,.3)';
+for (let i = 0; i < 24; i++) {
+const cx = Math.random() * 512, cy = 36 + Math.random() * 112, rx = 32 + Math.random() * 68, ry = 8 + Math.random() * 15;
+const cg = x.createRadialGradient(cx, cy, 2, cx, cy, rx);
+cg.addColorStop(0, cc); cg.addColorStop(1, 'rgba(0,0,0,0)');
+x.fillStyle = cg; x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, 6.283); x.fill();
+}
+if (mode !== 'storm' && mode !== 'prestorm') {
+const moon = mode === 'twilight', sx = moon ? 135 : 372, sy = mode === 'sunset' ? 166 : mode === 'desert' ? 92 : moon ? 82 : 120;
+const sg = x.createRadialGradient(sx, sy, 2, sx, sy, moon ? 28 : 50);
+sg.addColorStop(0, moon ? 'rgba(226,238,255,.96)' : 'rgba(255,252,230,.98)');
+sg.addColorStop(.32, moon ? 'rgba(147,197,253,.40)' : 'rgba(253,224,71,.46)');
+sg.addColorStop(1, 'rgba(253,224,71,0)');
+x.fillStyle = sg; x.beginPath(); x.arc(sx, sy, moon ? 28 : 50, 0, 6.283); x.fill();
+}
+const tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding; return tx;
+}
+};
+const game = {
+scene: null, camera: null, renderer: null, world: null, pmrem: null,
+raycaster: new THREE.Raycaster(), mouse: new THREE.Vector2(),
+tex: null, mats: {},
+camTheta: 0.42, camPhi: 1.13, camRadius: 15.6,
+camTarget: new THREE.Vector3(0.25, 2.25, 0.25),
+camAnim: null,
+activePtrs: new Map(), lastPinchDist: 0,
+isDragging: false, dragMoved: false,
+prevPtr: { x: 0, y: 0 }, downPtr: { x: 0, y: 0 }, lockedTarget: null,
+currentTool: 'foundation', currentLevelIndex: 0, completedLevels: new Set(),
+atmosphereMode: 'dawn',
+budget: 780, maxBudget: 780,
+isSimulating: false, stormTime: 0, stormDuration: 20.0,
+stormFinished: false, collapseTimer: null, isCollapsing: false,
+clockTime: 0, envRT: null,
+terrainCells: [], userBlocks: [], houseGroup: null, houseBodies: [],
+houseInitialY: 4.0, hoverGhost: null, smokePuffs: [],
+waterMesh: null, waterBasePos: null, rainSystem: null, skyDome: null,
+valleyFloor: null, mountainMat: null, envPropsGroup: null, ambientMotes: null,
+ambientLight: null, sunLight: null, rimLight: null, hearthLight: null, faceLight: null,
+skyTexCache: {}, builder: null, builderPier: null, builderMood: 'build', blinkTimer: 2.5,
+catalog: {
+foundation: { name: 'Đá Móng Neo', cost: 120, mass: 5.0, strength: 3600, anchorRock: true },
+pillar:     { name: 'Cột Đá', cost: 90, mass: 3.5, strength: 2600, anchorRock: false },
+beam:       { name: 'Dầm Gỗ', cost: 60, mass: 1.8, strength: 1850, anchorRock: false },
+brace:      { name: 'Giằng Chéo', cost: 50, mass: 1.2, strength: 2200, anchorRock: false }
+},
+levels: [
+{ name: '1. Đá', biome: 'dawn', icon: '🌅', label: 'Bình Minh', budget: 780, houseY: 4.0, floodMax: 2.6, windForce: 32,
+desc: 'Vầng đá 3×3 giữa cát lún. Hãy đặt Đá Móng lên đá!',
+terrainGen(x, z) { return (Math.abs(x) <= 1 && Math.abs(z) <= 1) ? { type: 'rock', topY: 1 } : { type: 'sand', topY: 0 }; } },
+{ name: '2. Cát', biome: 'desert', icon: '☀️', label: 'Sa Mạc', budget: 920, houseY: 5.0, floodMax: 3.6, windForce: 40,
+desc: 'Hai mỏm đá hai bên (x = ±3). Bắc dầm vượt nhịp!',
+terrainGen(x, z) { return ((x === -3 || x === 3) && Math.abs(z) <= 1) ? { type: 'rock', topY: 1 } : { type: 'sand', topY: 1 }; } },
+{ name: '3. Trụ', biome: 'sunset', icon: '🌇', label: 'Hoàng Hôn', budget: 960, houseY: 5.0, floodMax: 4.1, windForce: 46,
+desc: 'Một trụ đá ở giữa. Giằng xòe cân đối hai bên!',
+terrainGen(x, z) { return (x === 0 && Math.abs(z) <= 1) ? { type: 'rock', topY: 1 } : { type: 'sand', topY: 0 }; } },
+{ name: '4. Vực', biome: 'twilight', icon: '🌙', label: 'Chạng Vạng', budget: 1050, houseY: 5.0, floodMax: 4.5, windForce: 52,
+desc: 'Mỏm đá lệch trái. Khóa chặt công-xôn chống lật!',
+terrainGen(x, z) { return ((x === -2 || x === -1) && Math.abs(z) <= 1) ? { type: 'rock', topY: 1 } : { type: 'sand', topY: 0 }; } },
+{ name: '5. Lũ', biome: 'prestorm', icon: '🌩️', label: 'Giông Tố', budget: 1220, houseY: 6.0, floodMax: 5.4, windForce: 60,
+desc: 'Đại hồng thủy! Mỏm đá thấp, lũ dâng 5.4m!',
+terrainGen(x, z) { return ((x === -1 || x === 0) && Math.abs(z) <= 1) ? { type: 'rock', topY: 0 } : { type: 'sand', topY: -1 }; } }
+],
+init() {
+const ct = document.getElementById('canvas-container');
+this.scene = new THREE.Scene();
+this.scene.fog = new THREE.FogExp2(0x7ca3c4, 0.014);
+this.camera = new THREE.PerspectiveCamera(44, ct.clientWidth / ct.clientHeight, 0.1, 180);
+this.updateCameraPosition();
+this.renderer = new THREE.WebGLRenderer({ antialias: !IS_MOBILE, powerPreference: 'high-performance' });
+this.renderer.setSize(ct.clientWidth, ct.clientHeight);
+this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.25 : 2));
+this.renderer.shadowMap.enabled = true;
+this.renderer.shadowMap.type = IS_MOBILE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+this.renderer.outputEncoding = THREE.sRGBEncoding;
+this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+this.renderer.toneMappingExposure = 1.12;
+ct.appendChild(this.renderer.domElement);
+this.pmrem = new THREE.PMREMGenerator(this.renderer);
+this.pmrem.compileEquirectangularShader();
+this.tex = texGen.createAll(this.renderer.capabilities.getMaxAnisotropy());
+this.initMats();
+this.ambientLight = new THREE.HemisphereLight(0xdbeafe, 0x7c5c3e, 0.92);
+this.scene.add(this.ambientLight);
+this.sunLight = new THREE.DirectionalLight(0xfff5db, 1.88);
+this.sunLight.position.set(14, 21, 15);
+this.sunLight.castShadow = true;
+const sh = IS_MOBILE ? 1024 : 2048;
+this.sunLight.shadow.mapSize.set(sh, sh);
+this.sunLight.shadow.camera.near = 2; this.sunLight.shadow.camera.far = 54;
+this.sunLight.shadow.bias = -0.0005; this.sunLight.shadow.normalBias = 0.025;
+Object.assign(this.sunLight.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12 });
+this.scene.add(this.sunLight);
+this.rimLight = new THREE.DirectionalLight(0x7dd3fc, 0.56);
+this.rimLight.position.set(-14, 10, -12);
+this.scene.add(this.rimLight);
+this.createEnvironment();
+this.createMasterBuilder();
+const gg = new THREE.BoxGeometry(0.99, 0.99, 0.99);
+this.hoverGhost = new THREE.Mesh(gg, new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.36, depthWrite: false }));
+this.hoverGhost.add(new THREE.LineSegments(new THREE.EdgesGeometry(gg), new THREE.LineBasicMaterial({ color: 0xfef3c7 })));
+this.hoverGhost.visible = false;
+this.scene.add(this.hoverGhost);
+const grid = new THREE.GridHelper(9, 9, 0xfbbf24, 0x94a3b8);
+grid.position.set(0, 0.505, 0); grid.scale.set(1, 1, 5 / 9);
+grid.material.transparent = true; grid.material.opacity = 0.14;
+this.scene.add(grid);
+this.loadLevel(0);
+this.bindEvents();
+},
+initMats() {
+const t = this.tex;
+this.mats = {
+rockSide:   new THREE.MeshStandardMaterial({ map: t.rockD, bumpMap: t.rockB, bumpScale: .06, roughnessMap: t.rockR, roughness: .86, metalness: .07 }),
+rockTop:    new THREE.MeshStandardMaterial({ map: t.rockTop, bumpMap: t.rockB, bumpScale: .07, roughnessMap: t.rockR, roughness: .84, metalness: .05 }),
+rockDeep:   new THREE.MeshStandardMaterial({ map: t.rockD, color: 0x64748b, bumpMap: t.rockB, bumpScale: .05, roughness: .9, metalness: .05 }),
+sandTop:    new THREE.MeshStandardMaterial({ map: t.sandD, bumpMap: t.sandB, bumpScale: .048, roughness: .94, metalness: .02 }),
+sandDeep:   new THREE.MeshStandardMaterial({ map: t.sandD, color: 0xb8863e, bumpMap: t.sandB, bumpScale: .04, roughness: .96, metalness: .02 }),
+foundation: new THREE.MeshStandardMaterial({ map: t.ashlarD, bumpMap: t.rockB, bumpScale: .055, roughness: .72, metalness: .14 }),
+bronze:     new THREE.MeshStandardMaterial({ color: 0xd99b26, roughness: .26, metalness: .85 }),
+iron:       new THREE.MeshStandardMaterial({ color: 0x334155, roughness: .38, metalness: .82 }),
+pillar:     new THREE.MeshStandardMaterial({ map: t.limeD, bumpMap: t.rockB, bumpScale: .028, roughness: .62, metalness: .06 }),
+wood:       new THREE.MeshStandardMaterial({ map: t.woodD, bumpMap: t.woodB, bumpScale: .042, roughness: .72, metalness: .04 }),
+woodDark:   new THREE.MeshStandardMaterial({ map: t.woodD, color: 0x6b3a19, bumpMap: t.woodB, bumpScale: .04, roughness: .78, metalness: .04 }),
+braceWood:  new THREE.MeshStandardMaterial({ map: t.woodD, color: 0xd4843a, bumpMap: t.woodB, bumpScale: .035, roughness: .66, metalness: .05 }),
+stucco:     new THREE.MeshStandardMaterial({ map: t.stuccoD, bumpMap: t.sandB, bumpScale: .015, roughness: .85, metalness: .02 }),
+roof:       new THREE.MeshStandardMaterial({ map: t.roofD, bumpMap: t.roofB, bumpScale: .065, roughness: .68, metalness: .05 }),
+windowGlow: new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 1.4, roughness: .2 }),
+skin:       new THREE.MeshStandardMaterial({ map: t.faceD, roughness: .62, metalness: .03 }),
+skinPlain:  new THREE.MeshStandardMaterial({ color: 0xd8a074, roughness: .64, metalness: .03 }),
+hair:       new THREE.MeshStandardMaterial({ color: 0x2f1e14, roughness: .82, metalness: .04 }),
+tunic:      new THREE.MeshStandardMaterial({ map: t.fabricD, bumpMap: t.fabricB, bumpScale: .025, roughness: .88, metalness: .02 }),
+mantle:     new THREE.MeshStandardMaterial({ map: t.fabricD, color: 0x2b5e8f, bumpMap: t.fabricB, bumpScale: .028, roughness: .84, metalness: .04 }),
+headWrap:   new THREE.MeshStandardMaterial({ map: t.fabricD, color: 0xf1e7d2, bumpMap: t.fabricB, bumpScale: .022, roughness: .86, metalness: .02 }),
+leather:    new THREE.MeshStandardMaterial({ color: 0x5c341d, roughness: .58, metalness: .08 }),
+eyeWhite:   new THREE.MeshStandardMaterial({ color: 0xfafaf8, roughness: .14, metalness: .02 }),
+iris:       new THREE.MeshStandardMaterial({ color: 0x3b2416, roughness: .12, metalness: .05 }),
+lip:        new THREE.MeshStandardMaterial({ color: 0x9e5346, roughness: .55, metalness: .02 }),
+parchment:  new THREE.MeshStandardMaterial({ color: 0xf3e0b5, roughness: .88, metalness: .01 })
+};
+},
+
+createMasterBuilder() {
+const pier = new THREE.Group();
+pier.position.set(2.35, 0, 3.65);
+const pierBase = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.38, 3.2, 8), this.mats.rockSide);
+pierBase.position.y = -1.12; pierBase.receiveShadow = pierBase.castShadow = true;
+const pierCap = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.98, 0.24, 8), this.mats.rockTop);
+pierCap.position.y = 0.56; pierCap.receiveShadow = pierCap.castShadow = true;
+const post = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.58, 0.18), this.mats.foundation);
+post.position.set(-0.62, 0.96, -0.25); post.castShadow = true;
+const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.18, 0.16), this.mats.windowGlow);
+lamp.position.set(-0.62, 1.32, -0.25);
+const lCap = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.14, 4), this.mats.iron);
+lCap.position.set(-0.62, 1.48, -0.25); lCap.rotation.y = Math.PI / 4;
+pier.add(pierBase, pierCap, post, lamp, lCap);
+this.scene.add(pier);
+this.builderPier = pier;
+const root = new THREE.Group();
+root.position.set(2.35, 0.68, 3.65);
+root.scale.setScalar(1.16);
+this.scene.add(root);
+this.faceLight = new THREE.PointLight(0xfff1dc, 0.85, 4.8, 1.6);
+this.faceLight.position.set(0.35, 1.95, 1.45);
+root.add(this.faceLight);
+const body = new THREE.Group();
+root.add(body);
+[-0.14, 0.14].forEach(lx => {
+const foot = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.08, 0.25), this.mats.leather);
+foot.position.set(lx, 0.04, 0.05); foot.castShadow = true;
+const ankle = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.06, 0.26, 10), this.mats.skinPlain);
+ankle.position.set(lx, 0.18, 0); ankle.castShadow = true;
+body.add(foot, ankle);
+});
+const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, 0.68, 16), this.mats.tunic);
+skirt.position.y = 0.54; skirt.castShadow = skirt.receiveShadow = true;
+const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.23, 0.62, 16), this.mats.tunic);
+torso.position.y = 1.12; torso.scale.set(1.12, 1, 0.78); torso.castShadow = torso.receiveShadow = true;
+body.add(skirt, torso);
+const sash = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.075, 10, 20), this.mats.mantle);
+sash.position.set(-0.04, 1.15, 0.02); sash.rotation.set(0.38, 0.25, 0.72); sash.scale.set(1.05, 1.15, 0.85);
+sash.castShadow = true;
+const cape = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.72, 0.08), this.mats.mantle);
+cape.position.set(-0.05, 0.98, -0.2); cape.rotation.x = 0.12; cape.castShadow = true;
+body.add(sash, cape);
+const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.245, 0.248, 0.1, 16), this.mats.leather);
+belt.position.y = 0.86; belt.scale.set(1.1, 1, 0.82);
+const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.09, 0.05), this.mats.bronze);
+buckle.position.set(0, 0.86, 0.21);
+const pouch = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.14, 0.09), this.mats.leather);
+pouch.position.set(0.25, 0.78, 0.05);
+body.add(belt, buckle, pouch);
+const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.18, 12), this.mats.skinPlain);
+neck.position.y = 1.48; neck.castShadow = true;
+body.add(neck);
+const rArm = new THREE.Group(); rArm.position.set(0.33, 1.34, 0);
+const rSleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.085, 0.34, 12), this.mats.tunic);
+rSleeve.position.y = -0.14; rSleeve.castShadow = true;
+const rFore = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.058, 0.3, 10), this.mats.skinPlain);
+rFore.position.set(0, -0.39, 0.07); rFore.rotation.x = -0.55; rFore.castShadow = true;
+const rHand = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 10), this.mats.skinPlain);
+rHand.position.set(0, -0.52, 0.16);
+const mHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.026, 0.44, 8), this.mats.wood);
+mHandle.position.set(0, -0.46, 0.31); mHandle.rotation.x = 1.15;
+const mHead = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.2, 10), this.mats.woodDark);
+mHead.position.set(0, -0.39, 0.47); mHead.rotation.z = Math.PI / 2; mHead.castShadow = true;
+const mBand = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.04, 10), this.mats.iron);
+mBand.position.copy(mHead.position); mBand.rotation.z = Math.PI / 2;
+rArm.add(rSleeve, rFore, rHand, mHandle, mHead, mBand);
+rArm.rotation.set(-0.22, 0, -0.18);
+body.add(rArm);
+const lArm = new THREE.Group(); lArm.position.set(-0.33, 1.34, 0);
+const lSleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.085, 0.34, 12), this.mats.tunic);
+lSleeve.position.y = -0.14; lSleeve.castShadow = true;
+const lFore = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.058, 0.28, 10), this.mats.skinPlain);
+lFore.position.set(0, -0.36, 0.1); lFore.rotation.x = -0.78; lFore.castShadow = true;
+const lHand = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 10), this.mats.skinPlain);
+lHand.position.set(0, -0.43, 0.24);
+const scroll = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.36, 12), this.mats.parchment);
+scroll.position.set(0.05, -0.42, 0.27); scroll.rotation.z = 1.2; scroll.rotation.y = 0.25; scroll.castShadow = true;
+const scrollBand = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.046, 0.03, 12), this.mats.bronze);
+scrollBand.position.copy(scroll.position); scrollBand.rotation.copy(scroll.rotation);
+lArm.add(lSleeve, lFore, lHand, scroll, scrollBand);
+lArm.rotation.set(-0.18, 0, 0.15);
+body.add(lArm);
+const head = new THREE.Group();
+head.position.set(0, 1.72, 0.02);
+body.add(head);
+const skull = new THREE.Mesh(new THREE.SphereGeometry(0.245, 24, 20), this.mats.skin);
+skull.scale.set(0.95, 1.07, 1.0);
+skull.rotation.y = -Math.PI / 2;
+skull.castShadow = true;
+head.add(skull);
+[-0.225, 0.225].forEach(ex => {
+const ear = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), this.mats.skinPlain);
+ear.position.set(ex, -0.01, -0.01); ear.scale.set(0.55, 1.05, 0.72);
+head.add(ear);
+});
+const eyelids = [];
+[-0.088, 0.088].forEach(ex => {
+const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.046, 14, 12), this.mats.eyeWhite);
+sclera.position.set(ex, 0.032, 0.205); sclera.scale.set(1.08, 0.92, 0.65);
+const iris = new THREE.Mesh(new THREE.SphereGeometry(0.025, 12, 10), this.mats.iris);
+iris.position.set(ex, 0.03, 0.228); iris.scale.set(1, 1, 0.5);
+const glint = new THREE.Mesh(new THREE.SphereGeometry(0.0085, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+glint.position.set(ex + 0.009, 0.042, 0.242);
+const lid = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.018, 0.03), this.mats.skinPlain);
+lid.position.set(ex, 0.068, 0.225);
+eyelids.push(lid);
+head.add(sclera, iris, glint, lid);
+});
+const brows = [];
+[-0.09, 0.09].forEach((bx, i) => {
+const brow = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.026, 0.036), this.mats.hair);
+brow.position.set(bx, 0.1, 0.218);
+brow.rotation.z = i === 0 ? 0.08 : -0.08;
+brows.push(brow);
+head.add(brow);
+});
+const noseBridge = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.11, 0.068), this.mats.skinPlain);
+noseBridge.position.set(0, -0.015, 0.236); noseBridge.rotation.x = -0.18;
+const noseTip = new THREE.Mesh(new THREE.SphereGeometry(0.036, 12, 10), this.mats.skinPlain);
+noseTip.position.set(0, -0.056, 0.258); noseTip.scale.set(1.12, 0.85, 0.92);
+head.add(noseBridge, noseTip);
+const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.014, 8, 16, Math.PI), this.mats.lip);
+mouth.position.set(0, -0.108, 0.225);
+mouth.rotation.x = 0.12;
+mouth.rotation.z = Math.PI; // smile curve
+head.add(mouth);
+const chinBeard = new THREE.Mesh(new THREE.SphereGeometry(0.145, 16, 12), this.mats.hair);
+chinBeard.position.set(0, -0.195, 0.09); chinBeard.scale.set(1.08, 0.62, 0.86);
+head.add(chinBeard);
+const backHair = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 12), this.mats.hair);
+backHair.position.set(0, 0.05, -0.065); backHair.scale.set(0.98, 0.98, 0.88);
+head.add(backHair);
+const wrapCap = new THREE.Mesh(new THREE.SphereGeometry(0.252, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.48), this.mats.headWrap);
+wrapCap.position.set(0, 0.065, -0.02); wrapCap.rotation.x = -0.26; wrapCap.castShadow = true;
+const wrapBand = new THREE.Mesh(new THREE.TorusGeometry(0.228, 0.032, 10, 24), this.mats.leather);
+wrapBand.position.set(0, 0.145, -0.005); wrapBand.rotation.x = Math.PI / 2 - 0.28;
+const wrapTail = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.28, 0.06), this.mats.headWrap);
+wrapTail.position.set(0, -0.02, -0.24); wrapTail.rotation.x = 0.2;
+head.add(wrapCap, wrapBand, wrapTail);
+this.builder = { root, body, head, rArm, lArm, brows, mouth, eyelids, baseY: 0.68 };
+},
+focusBuilder() {
+if (this.isSimulating) { ui.showToast('Đang có bão, hãy xem người thợ giữ vững trên đá!'); return; }
+this.camAnim = {
+t: 0, dur: 0.75,
+from: { theta: this.camTheta, phi: this.camPhi, r: this.camRadius, tx: this.camTarget.x, ty: this.camTarget.y, tz: this.camTarget.z },
+to:   { theta: 0.22, phi: 1.38, r: 3.1, tx: 2.35, ty: 2.52, tz: 3.65 }
+};
+ui.showToast('Góc cận: Gương mặt người thợ xây trên vầng đá');
+},
+createEnvironment() {
+['dawn', 'desert', 'sunset', 'twilight', 'prestorm', 'storm'].forEach(m => { this.skyTexCache[m] = texGen.sky(m); });
+this.skyDome = new THREE.Mesh(
+new THREE.SphereGeometry(92, 28, 18),
+new THREE.MeshBasicMaterial({ map: this.skyTexCache.dawn, side: THREE.BackSide, fog: false })
+);
+this.scene.add(this.skyDome);
+this.mountainMat = new THREE.MeshStandardMaterial({ color: 0x3b5266, roughness: .94, metalness: .02 });
+const mCount = IS_MOBILE ? 12 : 16;
+for (let i = 0; i < mCount; i++) {
+const ang = (i / mCount) * Math.PI * 2, dist = 34 + (i % 3) * 8;
+const h = 7.5 + (i * 5) % 12, r = 8 + (i * 3) % 7;
+const geo = new THREE.ConeGeometry(r, h, 7);
+const pos = geo.attributes.position;
+for (let j = 0; j < pos.count; j++) {
+const y = pos.getY(j);
+if (y < h * 0.45) pos.setX(j, pos.getX(j) * (0.88 + Math.random() * 0.24));
+}
+geo.computeVertexNormals();
+const m = new THREE.Mesh(geo, this.mountainMat);
+m.position.set(Math.cos(ang) * dist, h * 0.34 - 3.6, Math.sin(ang) * dist);
+m.rotation.y = i * 0.7;
+this.scene.add(m);
+}
+this.valleyFloor = new THREE.Mesh(new THREE.PlaneGeometry(130, 130), new THREE.MeshStandardMaterial({ color: 0x1e2c3a, roughness: .95 }));
+this.valleyFloor.rotation.x = -Math.PI / 2; this.valleyFloor.position.y = -2.5; this.valleyFloor.receiveShadow = true;
+this.scene.add(this.valleyFloor);
+this.envPropsGroup = new THREE.Group();
+this.scene.add(this.envPropsGroup);
+const mc = IS_MOBILE ? 65 : 140, mp = new Float32Array(mc * 3);
+for (let i = 0; i < mc; i++) { mp[i * 3] = (Math.random() - .5) * 26; mp[i * 3 + 1] = .2 + Math.random() * 7; mp[i * 3 + 2] = (Math.random() - .5) * 22; }
+const mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.BufferAttribute(mp, 3));
+this.ambientMotes = new THREE.Points(mg, new THREE.PointsMaterial({ color: 0xfef3c7, size: .11, transparent: true, opacity: .62 }));
+this.scene.add(this.ambientMotes);
+const seg = IS_MOBILE ? 22 : 36;
+const wg = new THREE.PlaneGeometry(108, 108, seg, seg);
+this.waterMesh = new THREE.Mesh(wg, new THREE.MeshStandardMaterial({
+color: 0x0c6fa3, bumpMap: this.tex.waterB, bumpScale: .08, transparent: true, opacity: .76, roughness: .14, metalness: .38
+}));
+this.waterMesh.rotation.x = -Math.PI / 2; this.waterMesh.position.y = -0.8; this.waterMesh.receiveShadow = true;
+this.waterBasePos = Float32Array.from(wg.attributes.position.array);
+this.scene.add(this.waterMesh);
+const rc = IS_MOBILE ? 420 : 850, rp = new Float32Array(rc * 6);
+for (let i = 0; i < rc; i++) {
+const x = (Math.random() - .5) * 32, y = Math.random() * 20, z = (Math.random() - .5) * 32;
+rp[i * 6] = x; rp[i * 6 + 1] = y; rp[i * 6 + 2] = z;
+rp[i * 6 + 3] = x + .22; rp[i * 6 + 4] = y - .78; rp[i * 6 + 5] = z + .08;
+}
+const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.BufferAttribute(rp, 3));
+this.rainSystem = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: 0xcbeafe, transparent: true, opacity: .48 }));
+this.rainSystem.visible = false;
+this.scene.add(this.rainSystem);
+},
+buildLevelEnvironment(biome) {
+const g = this.envPropsGroup;
+while (g.children.length > 0) g.remove(g.children[0]);
+const spots = [[-10.5,-6.5],[10.5,-6.5],[-12.5,2.2],[12.5,2.8],[-8.5,8.5],[8.8,7.8],[-15,-3],[15,-3.5],[-6,-10.5],[6.8,-10.5],[0,-12.5]];
+const add = (mesh, x, y, z, sh = true) => { mesh.position.set(x, y, z); if (sh) mesh.castShadow = true; mesh.receiveShadow = true; g.add(mesh); return mesh; };
+if (biome === 'dawn') {
+const grass = new THREE.MeshStandardMaterial({ color: 0x3f6e48, roughness: .9 });
+const leaf = new THREE.MeshStandardMaterial({ color: 0x2c5a37, roughness: .84 });
+const olive = new THREE.MeshStandardMaterial({ color: 0x62804c, roughness: .85 });
+spots.forEach(([x, z], i) => {
+add(new THREE.Mesh(new THREE.CylinderGeometry(1.7 + (i % 3) * .45, 2.3, 1.4, 7), grass), x, -1.8, z, false);
+add(new THREE.Mesh(new THREE.CylinderGeometry(.11, .17, 1.5, 6), this.mats.woodDark), x, -.45, z);
+if (i % 2 === 0) {
+add(new THREE.Mesh(new THREE.ConeGeometry(.72, 2.5, 7), leaf), x, 1.15, z);
+} else {
+add(new THREE.Mesh(new THREE.DodecahedronGeometry(.88, 0), olive), x, .5, z);
+add(new THREE.Mesh(new THREE.DodecahedronGeometry(.58, 0), olive), x + .45, .3, z + .25);
+}
+});
+} else if (biome === 'desert') {
+const dune = new THREE.MeshStandardMaterial({ map: this.tex.sandD, color: 0xd9a252, roughness: .95 });
+const palm = new THREE.MeshStandardMaterial({ color: 0x4d7c3f, roughness: .82 });
+spots.forEach(([x, z], i) => {
+add(new THREE.Mesh(new THREE.ConeGeometry(2.6 + (i % 3) * .6, 1.8, 7), dune), x, -1.6, z, false);
+if (i % 2 === 0) {
+const tr = add(new THREE.Mesh(new THREE.CylinderGeometry(.11, .19, 2.6, 6), this.mats.wood), x, -.1, z);
+tr.rotation.z = i % 4 === 0 ? .14 : -.12;
+for (let f = 0; f < 5; f++) {
+const fr = add(new THREE.Mesh(new THREE.ConeGeometry(.3, 1.5, 4), palm), x, 1.2, z);
+fr.rotation.set(.92, f * 1.256, 0);
+}
+} else {
+const ms = add(new THREE.Mesh(new THREE.DodecahedronGeometry(1.1 + (i % 2) * .35, 0), this.mats.foundation), x, -.9, z);
+ms.scale.set(1.25, 1.5, .9);
+}
+});
+} else if (biome === 'sunset') {
+const canyon = new THREE.MeshStandardMaterial({ map: this.tex.rockD, color: 0xa8553a, bumpMap: this.tex.rockB, bumpScale: .06, roughness: .86 });
+spots.forEach(([x, z], i) => {
+const h = 2.6 + (i % 4) * 1.05;
+add(new THREE.Mesh(new THREE.CylinderGeometry(.56, 1.15, h, 6), canyon), x, h * .5 - 2.3, z);
+if (i % 3 === 0) add(new THREE.Mesh(new THREE.BoxGeometry(1.65, .42, 1.3), canyon), x, h - 2.2, z);
+});
+} else if (biome === 'twilight') {
+const crag = new THREE.MeshStandardMaterial({ map: this.tex.rockD, color: 0x3b4859, bumpMap: this.tex.rockB, bumpScale: .07, roughness: .88 });
+spots.forEach(([x, z], i) => {
+const c = add(new THREE.Mesh(new THREE.ConeGeometry(1.4 + (i % 3) * .4, 3.2 + (i % 3), 5), crag), x, -.9, z);
+c.rotation.y = i;
+if (i % 2 === 1) {
+const tr = add(new THREE.Mesh(new THREE.CylinderGeometry(.08, .18, 2.2, 5), this.mats.woodDark), x + .5, -.4, z + .3);
+tr.rotation.z = .25;
+const br = add(new THREE.Mesh(new THREE.CylinderGeometry(.04, .08, 1.1, 5), this.mats.woodDark), x + .8, .4, z + .3);
+br.rotation.z = -.8;
+}
+});
+} else {
+spots.forEach(([x, z], i) => {
+const h = 2.0 + (i % 3) * .9;
+add(new THREE.Mesh(new THREE.CylinderGeometry(.42, .48, h, 10), this.mats.pillar), x, h * .5 - 2.2, z);
+if (i % 2 === 0) add(new THREE.Mesh(new THREE.DodecahedronGeometry(1.2, 0), this.mats.rockDeep), x + 1.1, -1.3, z - .6);
+});
+}
+},
+applyAtmosphere(mode) {
+const skyTex = this.skyTexCache[mode] || this.skyTexCache.dawn;
+this.skyDome.material.map = skyTex;
+this.skyDome.material.needsUpdate = true;
+const nextRT = this.pmrem.fromEquirectangular(skyTex);
+if (this.envRT) this.envRT.dispose();
+this.envRT = nextRT;
+this.scene.environment = nextRT.texture;
+const th = {
+dawn:     { fog:[0x8eb4cc,.013], amb:[0xdbeafe,0x6b5b45,.94], sun:[0xfff4d4,1.9,[15,19,14]], rim:[0x7dd3fc,.52], wat:0x0d82b5, flr:0x1f362c, mt:0x456058, mot:[0xfef3c7,.6], win:1.05, hrt:.9, face:.82 },
+desert:   { fog:[0xd9b98c,.012], amb:[0xe0f2fe,0x9c6e38,.98], sun:[0xfffbeb,2.2,[6,27,10]], rim:[0xfde68a,.45], wat:0x1384a8, flr:0x73522b, mt:0x8c653e, mot:[0xfde68a,.72], win:.8, hrt:.6, face:.7 },
+sunset:   { fog:[0x91584b,.015], amb:[0xfed7aa,0x451a03,.86], sun:[0xff9e57,2.1,[20,10,13]], rim:[0xa78bfa,.65], wat:0x155273, flr:0x3b231d, mt:0x5c3632, mot:[0xfbbf24,.82], win:2.0, hrt:1.9, face:1.1 },
+twilight: { fog:[0x2c3c5c,.019], amb:[0x93c5fd,0x1e293b,.66], sun:[0xbfd9ff,1.1,[-14,18,-10]], rim:[0x60a5fa,.72], wat:0x0b395c, flr:0x141d2e, mt:0x27364f, mot:[0xbae6fd,.75], win:2.5, hrt:2.4, face:1.55 },
+prestorm: { fog:[0x38465c,.021], amb:[0x94a3b8,0x1e293b,.7], sun:[0xcbd5e1,1.18,[12,20,12]], rim:[0x38bdf8,.68], wat:0x0b486b, flr:0x132030, mt:0x2c3a4f, mot:[0xcbeafe,.45], win:2.2, hrt:2.2, face:1.4 },
+storm:    { fog:[0x0c1322,.026], amb:[0x64748b,0x0f172a,.52], sun:[0x93c5fd,.46,[12,22,14]], rim:[0x38bdf8,.76], wat:0x0a3d62, flr:0x0c1424, mt:0x1a2436, mot:[0x93c5fd,.3], win:2.6, hrt:2.8, face:1.65 }
+}[mode] || {};
+this.scene.fog = new THREE.FogExp2(th.fog[0], th.fog[1]);
+this.ambientLight.color.setHex(th.amb[0]); this.ambientLight.groundColor.setHex(th.amb[1]); this.ambientLight.intensity = th.amb[2];
+this.sunLight.color.setHex(th.sun[0]); this.sunLight.intensity = th.sun[1]; this.sunLight.position.set(...th.sun[2]);
+this.rimLight.color.setHex(th.rim[0]); this.rimLight.intensity = th.rim[1];
+this.waterMesh.material.color.setHex(th.wat);
+this.valleyFloor.material.color.setHex(th.flr);
+this.mountainMat.color.setHex(th.mt);
+this.ambientMotes.material.color.setHex(th.mot[0]); this.ambientMotes.material.opacity = th.mot[1];
+this.mats.windowGlow.emissiveIntensity = th.win;
+if (this.hearthLight) this.hearthLight.intensity = th.hrt;
+if (this.faceLight) this.faceLight.intensity = th.face;
+document.getElementById('vignette').classList.toggle('vignette-storm', mode === 'storm' || mode === 'twilight');
+},
+cycleAtmosphere() {
+if (this.isSimulating) { ui.showToast('Không thể đổi ánh sáng lúc bão!'); return; }
+const ord = [['dawn','🌅','Bình Minh'],['desert','☀️','Sa Mạc'],['sunset','🌇','Hoàng Hôn'],['twilight','🌙','Chạng Vạng'],['prestorm','🌩️','Giông Tố']];
+const i = (ord.findIndex(o => o[0] === this.atmosphereMode) + 1) % ord.length;
+this.atmosphereMode = ord[i][0];
+document.getElementById('atmos-icon').textContent = ord[i][1];
+this.applyAtmosphere(this.atmosphereMode);
+ui.showToast(`Ánh sáng: ${ord[i][2]}`);
+},
+resetCamera() {
+this.camAnim = {
+t: 0, dur: 0.55,
+from: { theta: this.camTheta, phi: this.camPhi, r: this.camRadius, tx: this.camTarget.x, ty: this.camTarget.y, tz: this.camTarget.z },
+to:   { theta: 0.42, phi: 1.13, r: 15.6, tx: 0.25, ty: 2.25, tz: 0.25 }
+};
+},
+initPhysics() {
+this.world = new CANNON.World();
+this.world.gravity.set(0, -14, 0);
+this.world.broadphase = new CANNON.NaiveBroadphase();
+this.world.solver.iterations = IS_MOBILE ? 10 : 16;
+this.world.solver.tolerance = 0.001;
+const m = new CANNON.Material('d'), cm = new CANNON.ContactMaterial(m, m, { friction: 0.85, restitution: 0.05 });
+this.world.addContactMaterial(cm); this.world.defaultContactMaterial = cm;
+},
+loadLevel(i) {
+this.currentLevelIndex = i;
+this.isSimulating = this.stormFinished = this.isCollapsing = false;
+this.builderMood = 'build';
+clearTimeout(this.collapseTimer);
+this.stormTime = 0;
+this.updateLevelButtons();
+const lvl = this.levels[i];
+this.maxBudget = this.budget = lvl.budget;
+this.houseInitialY = lvl.houseY;
+this.atmosphereMode = lvl.biome;
+document.getElementById('atmos-icon').textContent = lvl.icon;
+this.clearScene();
+this.initPhysics();
+this.buildTerrain(lvl);
+this.buildLevelEnvironment(lvl.biome);
+this.buildTargetHouse(lvl.houseY);
+this.resetStormVisuals();
+this.updateHUD();
+ui.showToast(`Màn ${i + 1} (${lvl.label}): ${lvl.desc}`);
+},
+updateLevelButtons() {
+this.levels.forEach((lvl, i) => {
+const b = document.getElementById(`lvl-btn-${i}`); if (!b) return;
+b.textContent = lvl.name + (this.completedLevels.has(i) ? ' ✓' : '');
+b.className = i === this.currentLevelIndex
+? 'px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-bold bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow whitespace-nowrap'
+: this.completedLevels.has(i)
+? 'px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-semibold bg-emerald-900/60 text-emerald-300 border border-emerald-500/40 whitespace-nowrap'
+: 'px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-semibold bg-slate-800/85 text-slate-300 hover:bg-slate-700 border border-slate-700/60 whitespace-nowrap';
+});
+},
+clearScene() {
+this.terrainCells.forEach(c => this.scene.remove(c.mesh)); this.terrainCells = [];
+this.userBlocks.forEach(b => this.scene.remove(b.mesh)); this.userBlocks = [];
+if (this.houseGroup) { this.scene.remove(this.houseGroup); this.houseGroup = null; }
+this.houseBodies = []; this.hearthLight = null; this.smokePuffs = [];
+},
+buildTerrain(lvl) {
+const bg = new THREE.BoxGeometry(0.99, 0.99, 0.99);
+const rMats = [this.mats.rockSide, this.mats.rockSide, this.mats.rockTop, this.mats.rockDeep, this.mats.rockSide, this.mats.rockSide];
+for (let gx = -4; gx <= 4; gx++) for (let gz = -2; gz <= 2; gz++) {
+const sp = lvl.terrainGen(gx, gz), isRock = sp.type === 'rock';
+for (let gy = -2; gy <= sp.topY; gy++) {
+const surf = gy === sp.topY;
+const mat = isRock ? (surf ? rMats : this.mats.rockDeep) : (surf ? this.mats.sandTop : this.mats.sandDeep);
+const mesh = new THREE.Mesh(bg, mat);
+mesh.position.set(gx, gy, gz); mesh.castShadow = mesh.receiveShadow = true;
+this.scene.add(mesh);
+const body = new CANNON.Body({ mass: 0, shape: new CANNON.Box(new CANNON.Vec3(.49, .49, .49)), position: new CANNON.Vec3(gx, gy, gz) });
+this.world.addBody(body);
+this.terrainCells.push({ gx, gy, gz, type: sp.type, isSurface: surf, mesh, body, initialPos: new THREE.Vector3(gx, gy, gz), eroded: false });
+}
+}
+},
+buildTargetHouse(houseY) {
+this.houseGroup = new THREE.Group();
+this.scene.add(this.houseGroup);
+const u = new THREE.Group();
+const floor = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.42, 3.2), this.mats.woodDark);
+floor.castShadow = floor.receiveShadow = true; u.add(floor);
+for (let j = -1.2; j <= 1.21; j += 0.6) {
+const joist = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 3.42), this.mats.wood);
+joist.position.set(j, -0.14, 0); u.add(joist);
+}
+const walls = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.56, 2.8), this.mats.stucco);
+walls.position.y = 0.98; walls.castShadow = walls.receiveShadow = true; u.add(walls);
+const cGeo = new THREE.BoxGeometry(0.16, 1.58, 0.16);
+[[-1.36,-1.36],[1.36,-1.36],[-1.36,1.36],[1.36,1.36]].forEach(([cx, cz]) => {
+const p = new THREE.Mesh(cGeo, this.mats.woodDark); p.position.set(cx, 0.98, cz); p.castShadow = true; u.add(p);
+});
+const belt = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.1, 2.9), this.mats.woodDark);
+belt.position.y = 1.72; u.add(belt);
+const dFrame = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.08, 0.12), this.mats.woodDark); dFrame.position.set(0, 0.72, 1.38);
+const door = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.96, 0.14), this.mats.wood); door.position.set(0, 0.68, 1.39);
+const step = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.1, 0.28), this.mats.pillar); step.position.set(0, 0.23, 1.48);
+const knob = new THREE.Mesh(new THREE.SphereGeometry(0.042, 8, 8), this.mats.bronze); knob.position.set(0.18, 0.68, 1.48);
+u.add(dFrame, door, step, knob);
+const win = (x, y, z, ry) => {
+const wg = new THREE.Group(); wg.position.set(x, y, z); wg.rotation.y = ry;
+const fr = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.58, 0.08), this.mats.woodDark);
+const pn = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.44, 0.1), this.mats.windowGlow);
+const mh = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.05, 0.12), this.mats.woodDark);
+const mv = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.46, 0.12), this.mats.woodDark);
+const sl = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.08, 0.16), this.mats.pillar); sl.position.y = -0.31;
+wg.add(fr, pn, mh, mv, sl); u.add(wg);
+};
+win(-0.84, 0.98, 1.4, 0); win(0.84, 0.98, 1.4, 0); win(1.4, 0.98, 0, Math.PI / 2); win(-1.4, 0.98, 0, -Math.PI / 2);
+this.hearthLight = new THREE.PointLight(0xffb74d, 1.0, 7.5, 1.8);
+this.hearthLight.position.set(0, 1.15, 1.9); u.add(this.hearthLight);
+const roof = new THREE.Mesh(new THREE.ConeGeometry(2.5, 1.46, 4), this.mats.roof);
+roof.position.y = 2.46; roof.rotation.y = Math.PI / 4; roof.castShadow = roof.receiveShadow = true; u.add(roof);
+const finial = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), this.mats.bronze);
+finial.position.y = 3.22; u.add(finial);
+const chim = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.92, 0.42), this.mats.foundation);
+chim.position.set(0.76, 2.55, -0.55); chim.castShadow = true;
+const cap = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.1, 0.52), this.mats.pillar);
+cap.position.set(0.76, 3.04, -0.55); u.add(chim, cap);
+const sMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.34, depthWrite: false });
+for (let i = 0; i < (IS_MOBILE ? 3 : 5); i++) {
+const p = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 6), sMat.clone());
+p.position.set(0.76, 3.2 + i * 0.32, -0.55);
+u.add(p); this.smokePuffs.push({ mesh: p, phase: i * 0.2 });
+}
+u.position.set(0, houseY - 0.3, 0);
+this.houseGroup.add(u);
+const hb = new CANNON.Body({ mass: 14, position: new CANNON.Vec3(0, houseY - 0.3, 0), linearDamping: 0.15, angularDamping: 0.25 });
+hb.addShape(new CANNON.Box(new CANNON.Vec3(1.5, 0.2, 1.5)), new CANNON.Vec3(0, 0, 0));
+hb.addShape(new CANNON.Box(new CANNON.Vec3(1.35, 0.75, 1.35)), new CANNON.Vec3(0, 0.95, 0));
+this.world.addBody(hb);
+this.houseBodies.push({ mesh: u, body: hb, initialY: houseY - 0.3 });
+},
+selectTool(t) {
+if (this.isSimulating) { ui.showToast('Dừng bão trước khi sửa!'); return; }
+this.currentTool = t;
+['foundation', 'pillar', 'beam', 'brace', 'delete'].forEach(k => {
+const el = document.getElementById(`tool-${k}`); if (!el) return;
+el.classList.remove('active', 'active-del');
+if (k === t) el.classList.add(k === 'delete' ? 'active-del' : 'active');
+});
+},
+createBlockMesh(type, gx, gy, gz) {
+const g = new THREE.Group(); g.position.set(gx, gy, gz);
+const hb = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ visible: false }));
+g.add(hb);
+const add = (m, y = 0, x = 0, z = 0) => { m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
+if (type === 'foundation') {
+add(new THREE.Mesh(new THREE.BoxGeometry(.95, .95, .95), this.mats.foundation));
+add(new THREE.Mesh(new THREE.BoxGeometry(.99, .16, .99), this.mats.bronze), -.34);
+add(new THREE.Mesh(new THREE.BoxGeometry(.98, .08, .98), this.mats.iron), .42);
+} else if (type === 'pillar') {
+add(new THREE.Mesh(new THREE.CylinderGeometry(.31, .35, .76, 14), this.mats.pillar));
+add(new THREE.Mesh(new THREE.BoxGeometry(.88, .14, .88), this.mats.pillar), .42);
+add(new THREE.Mesh(new THREE.BoxGeometry(.88, .14, .88), this.mats.pillar), -.42);
+add(new THREE.Mesh(new THREE.CylinderGeometry(.38, .34, .07, 14), this.mats.bronze), .32);
+add(new THREE.Mesh(new THREE.CylinderGeometry(.36, .4, .07, 14), this.mats.bronze), -.32);
+} else if (type === 'beam') {
+const pg = new THREE.BoxGeometry(.2, .96, .2);
+[[-.36,-.36],[.36,-.36],[-.36,.36],[.36,.36]].forEach(([ox, oz]) => add(new THREE.Mesh(pg, this.mats.wood), 0, ox, oz));
+add(new THREE.Mesh(new THREE.BoxGeometry(.96, .18, .96), this.mats.woodDark), .4);
+add(new THREE.Mesh(new THREE.BoxGeometry(.98, .07, .98), this.mats.iron), .29);
+} else if (type === 'brace') {
+const dg = new THREE.BoxGeometry(.15, 1.24, .15);
+[['z',.785],['z',-.785],['x',.785],['x',-.785]].forEach(([ax, a]) => { const d = add(new THREE.Mesh(dg, this.mats.braceWood)); d.rotation[ax] = a; });
+add(new THREE.Mesh(new THREE.BoxGeometry(.28, .28, .28), this.mats.iron));
+add(new THREE.Mesh(new THREE.BoxGeometry(.94, .13, .94), this.mats.woodDark), .43);
+add(new THREE.Mesh(new THREE.BoxGeometry(.94, .13, .94), this.mats.woodDark), -.43);
+}
+return g;
+},
+placeBlockAt(gx, gy, gz) {
+if (this.isSimulating) return;
+if (gy >= this.houseInitialY - 0.4) { ui.showToast('Không thể đặt đè lên ngôi nhà!'); return; }
+if (Math.abs(gx) > 4 || Math.abs(gz) > 2 || gy < -1) { ui.showToast('Ngoài vùng xây dựng!'); return; }
+if (this.terrainCells.some(c => c.gx === gx && c.gy === gy && c.gz === gz)) { ui.showToast('Đã có địa hình!'); return; }
+if (this.userBlocks.some(b => b.gx === gx && b.gy === gy && b.gz === gz)) { ui.showToast('Ô đã có khối!'); return; }
+const sp = this.catalog[this.currentTool]; if (!sp) return;
+if (this.budget < sp.cost) { ui.showToast(`Cần ${sp.cost}T — không đủ ngân sách!`); return; }
+this.budget -= sp.cost;
+const mesh = this.createBlockMesh(this.currentTool, gx, gy, gz);
+this.scene.add(mesh);
+const body = new CANNON.Body({ mass: sp.mass, shape: new CANNON.Box(new CANNON.Vec3(.48, .48, .48)), position: new CANNON.Vec3(gx, gy, gz), linearDamping: .12, angularDamping: .2 });
+this.world.addBody(body);
+this.userBlocks.push({ gx, gy, gz, type: this.currentTool, mesh, body });
+sfx.place(this.currentTool);
+this.updateHUD();
+},
+removeBlockAt(gx, gy, gz) {
+if (this.isSimulating) return;
+const idx = this.userBlocks.findIndex(b => b.gx === gx && b.gy === gy && b.gz === gz);
+if (idx === -1) return;
+const b = this.userBlocks[idx];
+this.budget += this.catalog[b.type].cost;
+this.scene.remove(b.mesh); this.world.removeBody(b.body);
+this.userBlocks.splice(idx, 1);
+sfx.remove(); this.updateHUD();
+},
+clearUserBlocks() {
+if (this.isSimulating) this.stopSimulation();
+this.userBlocks.forEach(b => { this.scene.remove(b.mesh); this.world.removeBody(b.body); });
+this.userBlocks = []; this.budget = this.maxBudget;
+this.updateHUD(); ui.showToast('Đã xóa hết và hoàn ngân sách.');
+},
+buildJoints() {
+while (this.world.constraints.length) this.world.removeConstraint(this.world.constraints[0]);
+const dirs = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+for (let i = 0; i < this.userBlocks.length; i++) {
+const a = this.userBlocks[i], sa = this.catalog[a.type];
+dirs.forEach(([dx, dy, dz]) => {
+const nx = a.gx + dx, ny = a.gy + dy, nz = a.gz + dz;
+const j = this.userBlocks.findIndex(b => b.gx === nx && b.gy === ny && b.gz === nz);
+if (j > i) {
+const b = this.userBlocks[j], sb = this.catalog[b.type];
+const bonus = (a.type === 'brace' || b.type === 'brace') ? 1.45 : 1.0;
+this.world.addConstraint(new CANNON.LockConstraint(a.body, b.body, { maxForce: Math.min(sa.strength, sb.strength) * bonus }));
+}
+const tc = this.terrainCells.find(t => t.gx === nx && t.gy === ny && t.gz === nz);
+if (tc) this.world.addConstraint(new CANNON.LockConstraint(a.body, tc.body, { maxForce: tc.type === 'rock' ? (sa.anchorRock ? 3800 : 650) : 140 }));
+});
+if (Math.abs(a.gy - (this.houseInitialY - 1)) < 0.3 && Math.abs(a.gx) <= 1 && Math.abs(a.gz) <= 1) {
+const hu = this.houseBodies[0];
+if (hu) this.world.addConstraint(new CANNON.LockConstraint(a.body, hu.body, { maxForce: sa.strength * 1.3 }));
+}
+}
+},
+toggleSimulation() { this.isSimulating ? this.stopSimulation() : this.startSimulation(); },
+startSimulation() {
+if (!this.userBlocks.length) ui.showToast('⚠️ Chưa có móng đỡ ngôi nhà!');
+this.isSimulating = true; this.stormFinished = this.isCollapsing = false;
+this.builderMood = 'storm';
+clearTimeout(this.collapseTimer);
+this.stormTime = 0; this.hoverGhost.visible = false; this.camAnim = null;
+this.userBlocks.forEach(b => {
+b.body.position.set(b.gx, b.gy, b.gz); b.body.quaternion.set(0, 0, 0, 1);
+b.body.velocity.set(0, 0, 0); b.body.angularVelocity.set(0, 0, 0); b.body.wakeUp();
+});
+this.houseBodies.forEach(h => {
+h.body.position.set(0, h.initialY, 0); h.body.quaternion.set(0, 0, 0, 1);
+h.body.velocity.set(0, 0, 0); h.body.angularVelocity.set(0, 0, 0); h.body.wakeUp();
+});
+this.buildJoints();
+this.applyAtmosphere('storm');
+this.rainSystem.visible = true;
+document.getElementById('storm-telemetry').classList.remove('hidden');
+document.getElementById('sim-btn-icon').textContent = '⏹️';
+document.getElementById('sim-btn-text').textContent = 'DỪNG';
+document.getElementById('btn-simulate').className = 'btn-stop px-3.5 sm:px-4 py-2 rounded-xl text-white font-extrabold text-[11px] sm:text-xs flex items-center gap-1.5 shrink-0 active:scale-95';
+document.getElementById('status-label').textContent = 'Thử thách';
+const sv = document.getElementById('status-value'); sv.textContent = 'Bão đổ bộ'; sv.className = 'font-bold text-[11px] text-sky-400 animate-pulse';
+playVoice('storm'); sfx.thunder(); this.triggerLightning();
+},
+stopSimulation() {
+this.isSimulating = this.stormFinished = this.isCollapsing = false;
+this.builderMood = 'build';
+clearTimeout(this.collapseTimer); this.stormTime = 0;
+while (this.world.constraints.length) this.world.removeConstraint(this.world.constraints[0]);
+this.terrainCells.forEach(t => {
+t.eroded = false; t.body.type = CANNON.Body.STATIC; t.body.mass = 0; t.body.updateMassProperties();
+t.body.position.copy(t.initialPos); t.body.quaternion.set(0, 0, 0, 1);
+t.body.velocity.set(0, 0, 0); t.body.angularVelocity.set(0, 0, 0);
+t.mesh.position.copy(t.initialPos); t.mesh.quaternion.set(0, 0, 0, 1); t.mesh.visible = true;
+});
+this.userBlocks.forEach(b => {
+b.body.position.set(b.gx, b.gy, b.gz); b.body.quaternion.set(0, 0, 0, 1);
+b.body.velocity.set(0, 0, 0); b.body.angularVelocity.set(0, 0, 0);
+b.mesh.position.set(b.gx, b.gy, b.gz); b.mesh.quaternion.set(0, 0, 0, 1);
+});
+this.houseBodies.forEach(h => {
+h.body.position.set(0, h.initialY, 0); h.body.quaternion.set(0, 0, 0, 1);
+h.body.velocity.set(0, 0, 0); h.body.angularVelocity.set(0, 0, 0);
+h.mesh.position.set(0, h.initialY, 0); h.mesh.quaternion.set(0, 0, 0, 1);
+});
+this.resetStormVisuals(); this.updateHUD();
+},
+resetStormVisuals() {
+this.applyAtmosphere(this.atmosphereMode);
+this.rainSystem.visible = false;
+this.waterMesh.position.y = -0.8;
+document.getElementById('storm-telemetry').classList.add('hidden');
+document.getElementById('sim-btn-icon').textContent = '⛈️';
+document.getElementById('sim-btn-text').textContent = 'GỌI BÃO';
+document.getElementById('btn-simulate').className = 'btn-cta px-3.5 sm:px-4 py-2 rounded-xl text-slate-950 font-extrabold text-[11px] sm:text-xs flex items-center gap-1.5 shrink-0 active:scale-95';
+document.getElementById('status-label').textContent = 'Trạng thái';
+const sv = document.getElementById('status-value'); sv.textContent = 'Sẵn sàng'; sv.className = 'font-bold text-[11px] text-emerald-400';
+},
+triggerLightning() {
+const fl = document.getElementById('lightning-overlay');
+fl.style.opacity = '.55'; this.sunLight.intensity = 4.4;
+setTimeout(() => { fl.style.opacity = '0'; if (this.isSimulating) this.sunLight.intensity = 0.46; }, 105);
+},
+updateBuilder(dt) {
+const B = this.builder; if (!B) return;
+const t = this.clockTime;
+const wp = new THREE.Vector3(); B.root.getWorldPosition(wp);
+const dx = this.camera.position.x - wp.x, dz = this.camera.position.z - wp.z;
+const targetYaw = Math.atan2(dx, dz);
+B.root.rotation.y += (targetYaw - B.root.rotation.y) * Math.min(1, dt * 3.8);
+this.blinkTimer -= dt;
+const blinking = this.blinkTimer <= 0.11;
+if (this.blinkTimer <= 0) this.blinkTimer = 2.6 + Math.random() * 2.4;
+B.eyelids.forEach(l => { l.scale.y = blinking ? 4.4 : 1.0; });
+if (this.builderMood === 'storm') {
+B.body.position.y = Math.sin(t * 9) * 0.015 - 0.04;
+B.body.rotation.x = 0.14 + Math.sin(t * 6) * 0.04;
+B.rArm.rotation.x = -0.85 + Math.sin(t * 5) * 0.08;
+B.lArm.rotation.x = -0.35;
+B.brows[0].rotation.z = -0.26; B.brows[1].rotation.z = 0.26;
+B.mouth.rotation.z = 0.1; B.mouth.position.y = -0.135; // worried frown
+} else if (this.builderMood === 'victory') {
+B.body.position.y = Math.abs(Math.sin(t * 6.5)) * 0.12;
+B.body.rotation.x = 0;
+B.rArm.rotation.x = -2.45 + Math.sin(t * 8) * 0.22;
+B.lArm.rotation.x = -0.65;
+B.brows[0].rotation.z = 0.16; B.brows[1].rotation.z = -0.16;
+B.mouth.rotation.z = Math.PI; B.mouth.position.y = -0.105; // joyful smile
+} else if (this.builderMood === 'fail') {
+B.body.position.y = -0.05;
+B.body.rotation.x = 0.2;
+B.head.rotation.y = Math.sin(t * 2.2) * 0.22;
+B.rArm.rotation.x = 0.05; B.lArm.rotation.x = 0.05;
+B.brows[0].rotation.z = -0.28; B.brows[1].rotation.z = 0.28;
+B.mouth.rotation.z = 0.15; B.mouth.position.y = -0.138;
+} else {
+B.body.position.y = Math.sin(t * 2.1) * 0.018;
+B.body.rotation.x = 0;
+B.head.rotation.y = Math.sin(t * 0.7) * 0.08;
+B.rArm.rotation.x = -0.24 + Math.sin(t * 1.8) * 0.1;
+B.lArm.rotation.x = -0.18 + Math.cos(t * 1.5) * 0.04;
+B.brows[0].rotation.z = 0.08; B.brows[1].rotation.z = -0.08;
+B.mouth.rotation.z = Math.PI; B.mouth.position.y = -0.108;
+}
+},
+updateAmbient(dt) {
+this.clockTime += dt;
+if (this.camAnim) {
+const a = this.camAnim; a.t = Math.min(1, a.t + dt / a.dur);
+const e = 1 - Math.pow(1 - a.t, 3);
+this.camTheta = a.from.theta + (a.to.theta - a.from.theta) * e;
+this.camPhi = a.from.phi + (a.to.phi - a.from.phi) * e;
+this.camRadius = a.from.r + (a.to.r - a.from.r) * e;
+this.camTarget.set(
+a.from.tx + (a.to.tx - a.from.tx) * e,
+a.from.ty + (a.to.ty - a.from.ty) * e,
+a.from.tz + (a.to.tz - a.from.tz) * e
+);
+this.updateCameraPosition();
+if (a.t >= 1) this.camAnim = null;
+}
+const amp = this.isSimulating ? 0.24 : 0.05, spd = this.isSimulating ? 3.8 : 1.3;
+const pos = this.waterMesh.geometry.attributes.position, arr = pos.array, base = this.waterBasePos;
+for (let i = 0; i < arr.length; i += 3) {
+arr[i + 2] = Math.sin(base[i] * .35 + this.clockTime * spd) * amp + Math.cos(base[i + 1] * .3 + this.clockTime * spd * .85) * amp * .7;
+}
+pos.needsUpdate = true;
+this.tex.waterB.offset.x += dt * (this.isSimulating ? 0.3 : 0.04);
+this.tex.waterB.offset.y += dt * (this.isSimulating ? 0.16 : 0.02);
+this.ambientMotes.rotation.y = this.clockTime * 0.03;
+this.ambientMotes.position.y = Math.sin(this.clockTime * 0.7) * 0.16;
+this.smokePuffs.forEach(p => {
+p.mesh.visible = !this.isSimulating;
+if (!this.isSimulating) {
+const ph = (this.clockTime * 0.28 + p.phase) % 1;
+p.mesh.position.set(0.76 + Math.sin(ph * 6) * 0.12 + ph * 0.35, 3.12 + ph * 1.55, -0.55);
+p.mesh.scale.setScalar(0.55 + ph * 1.35);
+p.mesh.material.opacity = (1 - ph) * 0.36;
+}
+});
+if (this.hearthLight) {
+const baseI = this.isSimulating ? 2.8 : ({ dawn:.9, desert:.6, sunset:1.9, twilight:2.4, prestorm:2.2 }[this.atmosphereMode] || .9);
+this.hearthLight.intensity = baseI + Math.sin(this.clockTime * 9.5) * 0.16;
+}
+this.updateBuilder(dt);
+},
+updateSimulation(dt) {
+this.updateAmbient(dt);
+if (!this.isSimulating || this.stormFinished) return;
+if (!this.isCollapsing) this.stormTime += dt;
+const prog = Math.min(this.stormTime / this.stormDuration, 1.0);
+const lvl = this.levels[this.currentLevelIndex];
+const surge = Math.sin(this.stormTime * 4.2) * 0.22 + Math.cos(this.stormTime * 8.5) * 0.1;
+const targetWaterY = -0.8 + Math.pow(prog, 0.85) * (lvl.floodMax + 0.8);
+this.waterMesh.position.y = targetWaterY + surge;
+this.terrainCells.forEach(t => {
+if (t.type === 'sand' && !t.eroded && targetWaterY >= t.initialPos.y - 0.5 && Math.random() < 0.085) {
+t.eroded = true; t.body.type = CANNON.Body.DYNAMIC; t.body.mass = 1.5; t.body.updateMassProperties();
+t.body.applyImpulse(new CANNON.Vec3((Math.random() - .3) * 4.5, -2.5, 4 + Math.random() * 3), new CANNON.Vec3(0, 0, 0));
+}
+if (t.eroded) {
+t.mesh.position.copy(t.body.position); t.mesh.quaternion.copy(t.body.quaternion);
+if (t.body.position.y < -3) t.mesh.visible = false;
+}
+});
+const gust = 0.75 + 0.45 * Math.sin(this.stormTime * 4.5) + 0.35 * Math.cos(this.stormTime * 9.3);
+const windDir = Math.sin(this.stormTime * 1.1) >= -0.35 ? 1 : -0.75;
+const wx = lvl.windForce * gust * windDir * (0.5 + prog * 0.85);
+const wz = Math.sin(this.stormTime * 2.9) * (lvl.windForce * 0.48);
+const house = this.houseBodies[0];
+if (house) house.body.applyForce(new CANNON.Vec3(wx * 3.8, -Math.abs(wx) * 0.35, wz * 2.6), new CANNON.Vec3(house.body.position.x, house.body.position.y + 0.6, house.body.position.z));
+this.userBlocks.forEach(b => {
+if (b.body.position.y < targetWaterY) {
+const p = (b.type === 'foundation' || b.type === 'pillar' ? 24 : 48) * (1 + 0.4 * Math.sin(this.stormTime * 6));
+b.body.applyForce(new CANNON.Vec3(p * (0.3 + prog), 5.5, p * 0.55), b.body.position);
+} else {
+b.body.applyForce(new CANNON.Vec3(wx * 0.72, 0, wz * 0.55), b.body.position);
+}
+});
+for (let i = this.world.constraints.length - 1; i >= 0; i--) {
+const c = this.world.constraints[i];
+if (c.equations && c.equations.length) {
+let sum = 0; for (const eq of c.equations) sum += Math.abs(eq.multiplier || 0);
+if (sum > (c.maxForce || 1000) * 0.11) this.world.removeConstraint(c);
+}
+}
+this.world.step(1 / 60, dt, 3);
+this.userBlocks.forEach(b => { b.mesh.position.copy(b.body.position); b.mesh.quaternion.copy(b.body.quaternion); });
+if (house) { house.mesh.position.copy(house.body.position); house.mesh.quaternion.copy(house.body.quaternion); }
+const rp = this.rainSystem.geometry.attributes.position.array, dx = dt * 8.5, dy = -dt * 28;
+for (let i = 0; i < rp.length; i += 6) {
+rp[i] += dx; rp[i + 1] += dy; rp[i + 3] += dx; rp[i + 4] += dy;
+if (rp[i + 1] < -1.5) {
+const nx = (Math.random() - .5) * 32, ny = 19 + Math.random() * 4, nz = (Math.random() - .5) * 32;
+rp[i] = nx; rp[i + 1] = ny; rp[i + 2] = nz; rp[i + 3] = nx + .22; rp[i + 4] = ny - .78; rp[i + 5] = nz + .08;
+}
+}
+this.rainSystem.geometry.attributes.position.needsUpdate = true;
+if (Math.random() < 0.015) {
+this.triggerLightning(); sfx.thunder();
+if (house) house.body.applyImpulse(new CANNON.Vec3((Math.random() - .5) * 18, -6, (Math.random() - .5) * 14), house.body.position);
+}
+if (!this.isCollapsing) {
+document.getElementById('storm-countdown').textContent = `${Math.max(0, this.stormDuration - this.stormTime).toFixed(1)}s`;
+document.getElementById('storm-progress-bar').style.width = `${prog * 100}%`;
+document.getElementById('wind-readout').textContent = `💨 ${Math.round(80 + gust * 115)}km/h`;
+document.getElementById('water-readout').textContent = `🌊 +${(targetWaterY + 0.8).toFixed(1)}m`;
+}
+if (house && !this.isCollapsing) {
+const drop = house.initialY - house.body.position.y;
+const tilt = Math.abs(house.body.quaternion.x) + Math.abs(house.body.quaternion.z);
+const ig = document.getElementById('house-integrity');
+if (drop > 0.85 || tilt > 0.30 || house.body.position.y < targetWaterY + 0.35) {
+this.isCollapsing = true; this.builderMood = 'fail';
+ig.textContent = 'ĐANG SẬP!'; ig.className = 'text-[10px] sm:text-[11px] text-rose-400 font-bold animate-pulse whitespace-nowrap';
+const sv = document.getElementById('status-value'); sv.textContent = 'Đã sập!'; sv.className = 'font-bold text-[11px] text-rose-400';
+this.triggerLightning(); sfx.thunder();
+ui.showToast('💥 Kết cấu không chịu nổi bão lũ!');
+for (let i = this.world.constraints.length - 1; i >= 0; i--) {
+const c = this.world.constraints[i];
+if (c.bodyA === house.body || c.bodyB === house.body) this.world.removeConstraint(c);
+}
+this.collapseTimer = setTimeout(() => { if (this.isSimulating && !this.stormFinished) this.finishStorm(false); }, 2500);
+return;
+} else if (drop > 0.28 || tilt > 0.12) {
+ig.textContent = 'Rung lắc!'; ig.className = 'text-[10px] sm:text-[11px] text-amber-400 font-bold whitespace-nowrap';
+} else {
+ig.textContent = 'Vững vàng'; ig.className = 'text-[10px] sm:text-[11px] text-emerald-400 font-bold whitespace-nowrap';
+}
+}
+if (!this.isCollapsing && this.stormTime >= this.stormDuration) this.finishStorm(true);
+},
+finishStorm(survived) {
+this.stormFinished = true;
+this.builderMood = survived ? 'victory' : 'fail';
+const h = this.houseBodies[0], drop = h ? Math.max(0, h.initialY - h.body.position.y) : 1;
+const pct = survived ? Math.max(65, Math.round(100 - drop * 35)) : 0;
+const ic = document.getElementById('result-icon'), ti = document.getElementById('result-title'), ds = document.getElementById('result-desc'), nb = document.getElementById('btn-next-level');
+if (survived) {
+this.completedLevels.add(this.currentLevelIndex); this.updateLevelButtons();
+ic.textContent = '🏛️✨'; ti.textContent = 'NGÔI NHÀ ĐỨNG VỮNG!'; ti.className = 'font-title text-xl font-bold text-amber-300 mb-1.5';
+ds.textContent = '“Không sập, vì đã cất trên vầng đá.” (Ma-thi-ơ 7:25)';
+nb.classList.remove('hidden'); playVoice('victory');
+} else {
+ic.textContent = '🌊🏚️'; ti.textContent = 'NGÔI NHÀ ĐÃ SẬP!'; ti.className = 'font-title text-xl font-bold text-rose-400 mb-1.5';
+ds.textContent = 'Hãy neo Đá Móng trên vầng đá và thêm Giằng Chéo chống bão!';
+nb.classList.add('hidden'); playVoice('fail');
+}
+document.getElementById('result-budget').textContent = `${this.budget}T`;
+document.getElementById('result-score').textContent = `${pct}%`;
+ui.toggleModal('result-modal', true);
+},
+nextLevel() { ui.toggleModal('result-modal', false); this.loadLevel((this.currentLevelIndex + 1) % this.levels.length); },
+updateHUD() {
+const el = document.getElementById('budget-display');
+el.textContent = this.budget;
+el.className = (this.budget < 60 ? 'text-rose-400' : 'text-amber-300') + ' font-extrabold text-sm sm:text-base tabular-nums';
+},
+updateCameraPosition() {
+const s = Math.sin(this.camPhi);
+this.camera.position.set(
+this.camTarget.x + this.camRadius * s * Math.sin(this.camTheta),
+this.camTarget.y + this.camRadius * Math.cos(this.camPhi),
+this.camTarget.z + this.camRadius * s * Math.cos(this.camTheta)
+);
+this.camera.lookAt(this.camTarget);
+},
+getPlacementTarget(cx, cy) {
+const r = this.renderer.domElement.getBoundingClientRect();
+this.mouse.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+this.raycaster.setFromCamera(this.mouse, this.camera);
+const targets = [...this.terrainCells.map(c => c.mesh), ...this.userBlocks.map(b => b.mesh.children[0])];
+const hits = this.raycaster.intersectObjects(targets, false).filter(i => i.object && i.object.isMesh && i.face);
+if (!hits.length) return null;
+let obj = hits[0].object; while (obj.parent && obj.parent !== this.scene) obj = obj.parent;
+const p = obj.position, n = hits[0].face.normal.clone().transformDirection(hits[0].object.matrixWorld);
+if (Math.abs(n.x) >= Math.abs(n.y) && Math.abs(n.x) >= Math.abs(n.z)) n.set(Math.sign(n.x), 0, 0);
+else if (Math.abs(n.y) >= Math.abs(n.x) && Math.abs(n.y) >= Math.abs(n.z)) n.set(0, Math.sign(n.y), 0);
+else n.set(0, 0, Math.sign(n.z));
+return {
+ex: { x: Math.round(p.x), y: Math.round(p.y), z: Math.round(p.z) },
+ad: { x: Math.round(p.x + n.x), y: Math.round(p.y + n.y), z: Math.round(p.z + n.z) }
+};
+},
+updateHoverGhost(cx, cy) {
+if (this.isSimulating) { this.hoverGhost.visible = false; return null; }
+const t = this.getPlacementTarget(cx, cy);
+if (!t) { this.hoverGhost.visible = false; return null; }
+if (this.currentTool === 'delete') {
+const hit = this.userBlocks.some(b => b.gx === t.ex.x && b.gy === t.ex.y && b.gz === t.ex.z);
+this.hoverGhost.visible = hit;
+if (hit) { this.hoverGhost.position.set(t.ex.x, t.ex.y, t.ex.z); this.hoverGhost.material.color.setHex(0xf43f5e); }
+} else {
+const p = t.ad;
+const ok = p.y < this.houseInitialY - 0.4 && Math.abs(p.x) <= 4 && Math.abs(p.z) <= 2 && p.y >= -1 &&
+!this.terrainCells.some(c => c.gx === p.x && c.gy === p.y && c.gz === p.z) &&
+!this.userBlocks.some(b => b.gx === p.x && b.gy === p.y && b.gz === p.z);
+this.hoverGhost.visible = ok;
+if (ok) { this.hoverGhost.position.set(p.x, p.y, p.z); this.hoverGhost.material.color.setHex(0x34d399); }
+}
+return t;
+},
+bindEvents() {
+const dom = this.renderer.domElement;
+window.addEventListener('resize', () => {
+const c = document.getElementById('canvas-container');
+this.camera.aspect = c.clientWidth / c.clientHeight;
+this.camera.updateProjectionMatrix();
+this.renderer.setSize(c.clientWidth, c.clientHeight);
+});
+dom.addEventListener('pointerdown', e => {
+this.camAnim = null;
+this.activePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+if (this.activePtrs.size === 2) {
+const pts = [...this.activePtrs.values()];
+this.lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+this.dragMoved = true; return;
+}
+this.isDragging = true; this.dragMoved = false;
+this.prevPtr = this.downPtr = { x: e.clientX, y: e.clientY };
+this.lockedTarget = this.getPlacementTarget(e.clientX, e.clientY);
+});
+dom.addEventListener('pointermove', e => {
+if (this.activePtrs.has(e.pointerId)) this.activePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+if (this.activePtrs.size === 2) {
+const pts = [...this.activePtrs.values()];
+const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+if (this.lastPinchDist > 0) {
+this.camRadius = Math.max(2.6, Math.min(26, this.camRadius - (d - this.lastPinchDist) * 0.045));
+this.updateCameraPosition();
+}
+this.lastPinchDist = d; return;
+}
+if (this.isDragging) {
+if (Math.hypot(e.clientX - this.downPtr.x, e.clientY - this.downPtr.y) > 8) this.dragMoved = true;
+if (this.dragMoved) {
+this.camTheta -= (e.clientX - this.prevPtr.x) * 0.0075;
+this.camPhi = Math.max(0.3, Math.min(1.48, this.camPhi - (e.clientY - this.prevPtr.y) * 0.0075));
+this.updateCameraPosition();
+this.hoverGhost.visible = false;
+}
+this.prevPtr = { x: e.clientX, y: e.clientY }; return;
+}
+if (!IS_MOBILE) this.updateHoverGhost(e.clientX, e.clientY);
+});
+const endPtr = e => {
+this.activePtrs.delete(e.pointerId);
+if (this.activePtrs.size < 2) this.lastPinchDist = 0;
+if (!this.isDragging) return;
+if (!this.dragMoved && !this.isSimulating) {
+const t = this.lockedTarget || this.getPlacementTarget(e.clientX, e.clientY);
+if (t) {
+if (this.currentTool === 'delete' || e.button === 2) this.removeBlockAt(t.ex.x, t.ex.y, t.ex.z);
+else this.placeBlockAt(t.ad.x, t.ad.y, t.ad.z);
+if (!IS_MOBILE) this.updateHoverGhost(e.clientX, e.clientY);
+}
+}
+this.isDragging = false; this.lockedTarget = null;
+};
+dom.addEventListener('pointerup', endPtr);
+dom.addEventListener('pointercancel', endPtr);
+dom.addEventListener('contextmenu', e => e.preventDefault());
+dom.addEventListener('wheel', e => {
+e.preventDefault(); this.camAnim = null;
+this.camRadius = Math.max(2.6, Math.min(26, this.camRadius + e.deltaY * 0.01));
+this.updateCameraPosition();
+}, { passive: false });
+}
+};
+let lastTime = performance.now();
+function animate(now) {
+requestAnimationFrame(animate);
+const dt = Math.min((now - lastTime) / 1000, 0.05); lastTime = now;
+game.updateSimulation(dt);
+game.renderer.render(game.scene, game.camera);
+}
+let voiceEnabled = true, voiceAudio = null, voiceToken = 0, pendingVoice = null, lastVoiceTrack = 'intro';
+function stopVoice() { voiceToken++; if (voiceAudio) { try { voiceAudio.pause(); voiceAudio.src = ''; } catch (e) {} voiceAudio = null; } }
+function playVoice(track, onEnd) {
+lastVoiceTrack = track; if (!voiceEnabled) { if (onEnd) onEnd(); return; }
+stopVoice(); pendingVoice = null;
+const tk = voiceToken, a = new Audio('Voise/xaynha/' + track + '.mp3'); voiceAudio = a;
+const done = () => { if (tk !== voiceToken) return; voiceAudio = null; if (onEnd) onEnd(); };
+a.onended = done; a.onerror = done;
+a.play().catch(() => { if (tk === voiceToken) { voiceAudio = null; pendingVoice = { track, onEnd }; } });
+}
+function toggleVoice() {
+voiceEnabled = !voiceEnabled;
+document.getElementById('voice-icon').textContent = voiceEnabled ? '🎙️' : '🔇';
+if (voiceEnabled) playVoice(lastVoiceTrack); else { stopVoice(); pendingVoice = null; }
+}
+['pointerdown', 'keydown', 'touchstart'].forEach(ev => window.addEventListener(ev, () => {
+if (pendingVoice) { const p = pendingVoice; pendingVoice = null; playVoice(p.track, p.onEnd); }
+}, { capture: true }));
+window.onload = () => { game.init(); requestAnimationFrame(animate); playVoice('intro'); };
+</script>
+</body>
+</html>

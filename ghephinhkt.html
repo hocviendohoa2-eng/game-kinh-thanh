@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Minigame Ghép Hình Kinh Thánh - Merry Christmas & Happy New Year</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tone.js for festive Web Audio sound effects (no external audio URLs) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <!-- Google Fonts with full Vietnamese diacritics support -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,800;1,700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --gold: #f5c542;
+      --gold-light: #fde68a;
+      --crimson: #b91c1c;
+      --pine: #14532d;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background: radial-gradient(circle at top center, #1e3a34 0%, #0f1d2e 45%, #1c0c14 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-festive {
+      font-family: 'Playfair Display', serif;
+    }
+
+    /* Snow & Confetti Background Canvas */
+    #snow-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Twinkling Christmas Lights String */
+    .light-bulb {
+      width: 12px;
+      height: 16px;
+      border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+      animation: twinkle 1.8s infinite alternate;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.45; transform: scale(0.92); filter: brightness(0.8); }
+      100% { opacity: 1; transform: scale(1.08); filter: brightness(1.35); }
+    }
+
+    /* Puzzle Board Container */
+    .puzzle-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 1.25rem;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 0 4px rgba(245, 197, 66, 0.75), 0 0 25px rgba(245, 197, 66, 0.3);
+      background-color: #0b1320;
+    }
+
+    /* Tile Styling & 3D Reveal Animation */
+    .puzzle-tile {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      border: 1px solid rgba(253, 230, 138, 0.35);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  opacity 0.65s ease,
+                  box-shadow 0.25s ease,
+                  filter 0.25s ease;
+      overflow: hidden;
+    }
+
+    .puzzle-tile:hover:not(.revealed) {
+      transform: scale(0.96);
+      z-index: 10;
+      box-shadow: inset 0 0 18px rgba(253, 230, 138, 0.65), 0 0 15px rgba(245, 197, 66, 0.5);
+      filter: brightness(1.15);
+    }
+
+    .puzzle-tile:active:not(.revealed) {
+      transform: scale(0.92);
+    }
+
+    .puzzle-tile.revealed {
+      opacity: 0;
+      transform: scale(0.5) rotateY(90deg);
+      pointer-events: none;
+    }
+
+    /* Tile Color Variants */
+    .tile-red {
+      background: linear-gradient(135deg, #991b1b 0%, #dc2626 55%, #7f1d1d 100%);
+    }
+
+    .tile-green {
+      background: linear-gradient(135deg, #14532d 0%, #166534 55%, #052e16 100%);
+    }
+
+    .tile-gold {
+      background: linear-gradient(135deg, #92400e 0%, #b45309 55%, #78350f 100%);
+    }
+
+    .tile-navy {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 55%, #172554 100%);
+    }
+
+    /* Subtle shimmer on unopened tiles */
+    .puzzle-tile::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 25%, rgba(255, 255, 255, 0.14) 50%, transparent 75%);
+      transform: translateX(-100%);
+      transition: transform 0.6s ease;
+    }
+
+    .puzzle-tile:hover:not(.revealed)::before {
+      transform: translateX(100%);
+    }
+
+    /* Festive Button Styles */
+    .btn-festive {
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .btn-festive:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(245, 197, 66, 0.3);
+    }
+
+    .btn-festive:active {
+      transform: translateY(1px);
+    }
+
+    /* Modal Entrance Animation */
+    @keyframes modalPop {
+      0% { opacity: 0; transform: scale(0.88) translateY(16px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-animate {
+      animation: modalPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Fun Gift Bounce */
+    @keyframes giftBounce {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-8px) rotate(-4deg); }
+      75% { transform: translateY(-5px) rotate(4deg); }
+    }
+
+    .gift-bounce {
+      animation: giftBounce 1.4s ease-in-out infinite;
+    }
+
+    /* Zoom Mode: Full-screen Focus on Puzzle Board & Compact Scoreboard */
+    body.zoom-mode #christmas-lights,
+    body.zoom-mode header {
+      display: none !important;
+    }
+    body.zoom-mode #main-container {
+      max-width: 100vw;
+      height: 100vh;
+      padding: 0.5rem 0.75rem;
+      gap: 0.5rem;
+      justify-content: space-between;
+    }
+    body.zoom-mode #top-controls {
+      gap: 0.35rem;
+    }
+    body.zoom-mode #top-controls button {
+      padding: 0.35rem 0.65rem;
+      font-size: 0.75rem;
+    }
+    body.zoom-mode #game-layout {
+      flex: 1;
+      min-height: 0;
+      gap: 0.5rem;
+    }
+    body.zoom-mode #game-layout main {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+    }
+    body.zoom-mode #puzzle-frame {
+      height: 100%;
+      width: 100%;
+      aspect-ratio: auto;
+      box-shadow: 0 25px 65px rgba(0, 0, 0, 0.85), 0 0 0 4px rgba(245, 197, 66, 0.95), 0 0 35px rgba(245, 197, 66, 0.45);
+    }
+    body.zoom-mode #scoreboard-section {
+      padding: 0.5rem 0.75rem;
+    }
+    body.zoom-mode #scoreboard-header {
+      margin-bottom: 0.35rem;
+    }
+    body.zoom-mode .tile-icon {
+      font-size: 1.35rem;
+    }
+    body.zoom-mode .tile-num {
+      font-size: 2.35rem;
+    }
+    @media (min-width: 640px) {
+      body.zoom-mode .tile-num {
+        font-size: 3.35rem;
+      }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(245, 197, 66, 0.45);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(245, 197, 66, 0.75);
+    }
+  </style>
+  <style id="mobile-perf-patch">
+    html, body {
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, a, input, select, textarea, [role="button"] {
+      touch-action: manipulation;
+    }
+    canvas {
+      touch-action: none;
+    }
+    @media (max-width: 900px), (hover: none) and (pointer: coarse) {
+      * {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+    }
+    @media (max-width: 640px) {
+      .modal-card, .modal-content, .game-modal, [role="dialog"] {
+        max-width: calc(100vw - 16px) !important;
+        max-height: 90dvh !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
+  </style>
+  <script id="mobile-webgl-perf">
+    window.__IS_MOBILE_PERF__ = window.innerWidth <= 900 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  </script>
+</head>
+<body class="relative antialiased selection:bg-amber-400 selection:text-slate-900">
+
+  <!-- Animated Falling Snow & Celebration Confetti Canvas -->
+  <canvas id="snow-canvas"></canvas>
+
+  <!-- Twinkling Christmas Lights Banner -->
+  <div id="christmas-lights" class="relative z-10 w-full flex justify-around items-center py-1.5 px-2 bg-slate-950/60 border-b border-amber-400/20 overflow-hidden" aria-hidden="true">
+    <!-- Generated via JS for responsive count -->
+  </div>
+
+  <!-- Main Content Container -->
+  <div id="main-container" class="relative z-10 max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col gap-5 transition-all duration-300">
+
+    <!-- Header Section -->
+    <header class="text-center flex flex-col items-center gap-2">
+      <div class="w-full flex justify-start">
+        <a href="ketnoi.html" class="btn-festive inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-amber-400/40 text-amber-200 font-semibold text-xs sm:text-sm">
+          <span>⬅️</span>
+          <span>Quay về Trang Chủ</span>
+        </a>
+      </div>
+
+      <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-gradient-to-r from-red-900/80 via-emerald-900/80 to-red-900/80 border border-amber-400/50 text-amber-200 text-xs sm:text-sm font-semibold tracking-wide shadow-lg">
+        <span>🎄</span>
+        <span>MERRY CHRISTMAS &amp; HAPPY NEW YEAR</span>
+        <span>✨</span>
+      </div>
+
+      <h1 class="font-festive text-2xl sm:text-4xl lg:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-200 drop-shadow-md">
+        Lật Ô Mở Tranh
+      </h1>
+
+      <p class="text-slate-300 text-xs sm:text-sm max-w-2xl">
+        <span id="header-tile-count">36</span> ô bí mật chờ được khám phá để mở ra bức tranh phía sau!
+      </p>
+    </header>
+
+    <!-- Top Control Bar (Outside the Game Canvas/Board) -->
+    <div id="top-controls" class="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+      <button id="btn-drive-settings" class="btn-festive inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 font-bold text-xs sm:text-sm">
+        <span>🖼️</span>
+        <span>Cài Đặt Ảnh Google Drive</span>
+      </button>
+
+      <button id="btn-question-settings" class="btn-festive inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-amber-400/50 text-amber-200 font-semibold text-xs sm:text-sm">
+        <span>⚙️</span>
+        <span>Cài Đặt Câu Hỏi</span>
+      </button>
+
+      <button id="btn-shuffle" class="btn-festive inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-800/90 hover:bg-emerald-700 border border-emerald-400/40 text-white font-semibold text-xs sm:text-sm">
+        <span>🔀</span>
+        <span>Xáo Trộn Các Ô</span>
+      </button>
+
+      <button id="btn-reveal-all" class="btn-festive inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-indigo-800/90 hover:bg-indigo-700 border border-indigo-400/40 text-white font-semibold text-xs sm:text-sm">
+        <span>👁️</span>
+        <span>Mở Hết Tranh</span>
+      </button>
+
+      <button id="btn-reset" class="btn-festive inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-red-800/90 hover:bg-red-700 border border-red-400/40 text-white font-semibold text-xs sm:text-sm">
+        <span>🔄</span>
+        <span>Chơi Lại</span>
+      </button>
+
+      <button id="btn-zoom-ui" class="btn-festive inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-amber-400/30 text-slate-100 font-semibold text-xs sm:text-sm">
+        <span>🔍</span>
+        <span id="zoom-label">Phóng To Bàn Chơi</span>
+      </button>
+    </div>
+
+    <!-- Main Layout: Top Puzzle Board + Bottom Scoreboard -->
+    <div id="game-layout" class="flex flex-col gap-5 items-center w-full">
+
+      <!-- Puzzle Board Section -->
+      <main class="w-full flex flex-col items-center gap-3">
+        <!-- Puzzle Board Frame -->
+        <div class="puzzle-frame" id="puzzle-frame">
+          <!-- Underneath Layer 1: Default Festive Christmas/New Year SVG Artwork (Always crisp fallback) -->
+          <div id="default-artwork" class="absolute inset-0 w-full h-full flex items-center justify-center bg-gradient-to-b from-[#0b1938] via-[#13294b] to-[#1d1128]">
+            <svg viewBox="0 0 1200 750" class="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="starGlow" cx="50%" cy="22%" r="45%">
+                  <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95"/>
+                  <stop offset="30%" stop-color="#f59e0b" stop-opacity="0.35"/>
+                  <stop offset="100%" stop-color="#0b1938" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="hillGrad1" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#1e3a5f"/>
+                  <stop offset="100%" stop-color="#0f172a"/>
+                </linearGradient>
+                <linearGradient id="hillGrad2" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#14532d"/>
+                  <stop offset="100%" stop-color="#052e16"/>
+                </linearGradient>
+                <linearGradient id="goldText" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#fde68a"/>
+                  <stop offset="50%" stop-color="#f59e0b"/>
+                  <stop offset="100%" stop-color="#fef08a"/>
+                </linearGradient>
+              </defs>
+
+              <!-- Night Sky Glow -->
+              <rect width="1200" height="750" fill="url(#starGlow)"/>
+
+              <!-- Star of Bethlehem -->
+              <g transform="translate(600, 155)">
+                <polygon points="0,-95 14,-18 90,0 14,18 0,115 -14,18 -90,0 -14,-18" fill="#fef08a" opacity="0.95"/>
+                <polygon points="0,-55 10,-10 55,0 10,10 0,55 -10,10 -55,0 -10,-10" fill="#ffffff"/>
+              </g>
+
+              <!-- Small Decorative Stars -->
+              <circle cx="150" cy="110" r="3" fill="#fef08a" opacity="0.8"/>
+              <circle cx="280" cy="70" r="2.5" fill="#fff" opacity="0.7"/>
+              <circle cx="420" cy="140" r="3" fill="#fde68a" opacity="0.8"/>
+              <circle cx="790" cy="120" r="3" fill="#fef08a" opacity="0.85"/>
+              <circle cx="940" cy="80" r="2.5" fill="#fff" opacity="0.75"/>
+              <circle cx="1060" cy="150" r="3.5" fill="#fde68a" opacity="0.8"/>
+              <circle cx="210" cy="240" r="2" fill="#fff" opacity="0.6"/>
+              <circle cx="980" cy="230" r="2.5" fill="#fef08a" opacity="0.65"/>
+
+              <!-- Distant Hills -->
+              <path d="M0,540 Q300,430 600,510 T1200,480 L1200,750 L0,750 Z" fill="url(#hillGrad1)"/>
+              <path d="M0,610 Q380,520 760,590 T1200,560 L1200,750 L0,750 Z" fill="url(#hillGrad2)"/>
+
+              <!-- Stylized Pine Trees Left -->
+              <g fill="#064e3b" opacity="0.9">
+                <polygon points="110,430 55,590 165,590"/>
+                <polygon points="110,380 68,510 152,510"/>
+                <polygon points="210,470 165,610 255,610"/>
+              </g>
+
+              <!-- Stylized Pine Trees Right -->
+              <g fill="#064e3b" opacity="0.9">
+                <polygon points="1080,420 1020,590 1140,590"/>
+                <polygon points="1080,370 1035,500 1125,500"/>
+                <polygon points="970,480 925,615 1015,615"/>
+              </g>
+
+              <!-- Bethlehem Silhouette / Manger Roof Center -->
+              <g transform="translate(600, 560)">
+                <path d="M-110,20 L0,-65 L110,20" fill="none" stroke="#fde68a" stroke-width="6" stroke-linecap="round"/>
+                <line x1="-85" y1="2" x2="-85" y2="75" stroke="#fde68a" stroke-width="5"/>
+                <line x1="85" y1="2" x2="85" y2="75" stroke="#fde68a" stroke-width="5"/>
+                <!-- Warm glowing halo inside manger -->
+                <circle cx="0" cy="35" r="38" fill="#fef08a" opacity="0.28"/>
+                <circle cx="0" cy="35" r="18" fill="#fde68a" opacity="0.75"/>
+              </g>
+
+              <!-- Festive Typography -->
+              <text x="600" y="340" text-anchor="middle" font-family="Playfair Display, serif" font-size="68" font-weight="800" fill="url(#goldText)">
+                Merry Christmas
+              </text>
+              <text x="600" y="405" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-size="34" font-weight="700" fill="#fef3c7" letter-spacing="4">
+                &amp; HAPPY NEW YEAR
+              </text>
+              <text x="600" y="452" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-size="22" font-weight="500" fill="#cbd5e1">
+                "Em-ma-nu-ên, nghĩa là: Đức Chúa Trời ở cùng chúng ta" — Ma-thi-ơ 1:23
+              </text>
+            </svg>
+          </div>
+
+          <!-- Underneath Layer 2: User's Google Drive / Custom Image -->
+          <img
+            id="hidden-picture"
+            src=""
+            alt="Bức tranh bí mật"
+            class="absolute inset-0 w-full h-full object-cover hidden transition-opacity duration-500"
+          />
+
+          <!-- Top Layer: 6 x 6 Grid of 36 Interactive Tiles -->
+          <div id="puzzle-grid" class="absolute inset-0 grid grid-cols-6 grid-rows-6 z-20">
+            <!-- 36 tiles generated dynamically by JS -->
+          </div>
+        </div>
+
+      </main>
+
+      <!-- Bottom Panel: Team Scoreboard (Tổ 1 Left, Tổ 2 Right) -->
+      <section id="scoreboard-section" class="w-full bg-slate-900/80 backdrop-blur-md border border-amber-400/35 rounded-2xl p-3 sm:p-3.5 shadow-xl">
+        <div id="scoreboard-header" class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+            <span>🏆</span>
+            <span>Bảng Điểm Các Tổ</span>
+            <span class="text-[11px] font-normal normal-case text-slate-400 hidden sm:inline">(Bấm vào ô tổ để chọn lượt)</span>
+          </h2>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-next-turn" class="text-xs px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/40 font-semibold transition">
+              Đổi lượt ➔
+            </button>
+            <button id="btn-add-team" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold border border-slate-600/50 transition">
+              + Thêm Tổ
+            </button>
+            <button id="btn-reset-scores" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-rose-300 font-semibold border border-slate-600/50 transition">
+              Đặt lại điểm
+            </button>
+          </div>
+        </div>
+
+        <div id="teams-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+          <!-- Teams rendered dynamically: Left = Tổ 1, Right = Tổ 2 -->
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ==================== QUESTION & FUN CARD MODAL ==================== -->
+  <div id="question-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-sm">
+    <div class="modal-animate relative w-full max-w-2xl max-h-[92vh] overflow-y-auto bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-amber-400/70 rounded-3xl shadow-2xl p-5 sm:p-7">
+
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between gap-3 pb-4 border-b border-slate-700/80">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="modal-tile-number" class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 font-extrabold text-sm">
+            Ô số 1
+          </span>
+          <span id="modal-category-badge" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-emerald-800 text-emerald-100 border border-emerald-400/40">
+            Câu hỏi
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <!-- Question Countdown Timer Pill -->
+          <div id="modal-timer-badge" class="hidden items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 border border-amber-400/50 text-amber-300 font-extrabold text-sm tabular-nums shadow-inner">
+            <span>⏱️</span>
+            <span id="modal-timer-text">30s</span>
+          </div>
+
+          <button id="btn-close-modal" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center font-bold transition" title="Đóng">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Visual Progress Bar -->
+      <div id="modal-timer-bar-wrap" class="hidden w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-3">
+        <div id="modal-timer-bar" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-1000 linear" style="width: 100%;"></div>
+      </div>
+
+      <!-- Modal Body -->
+      <div id="modal-body" class="py-5">
+        <!-- Dynamic content injected here -->
+      </div>
+
+      <!-- Modal Footer -->
+      <div id="modal-footer" class="pt-4 border-t border-slate-700/80 flex flex-wrap items-center justify-between gap-3">
+        <!-- Dynamic actions injected here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== GOOGLE DRIVE IMAGE SETTINGS MODAL ==================== -->
+  <div id="drive-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-sm">
+    <div class="modal-animate relative w-full max-w-lg bg-slate-900 border-2 border-amber-400/70 rounded-3xl shadow-2xl p-5 sm:p-7">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-700">
+        <h3 class="text-lg font-bold text-amber-300 flex items-center gap-2">
+          <span>🖼️</span>
+          <span>Cài Đặt Ảnh Google Drive</span>
+        </h3>
+        <button id="btn-close-drive" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div class="py-4 flex flex-col gap-3 text-sm text-slate-300">
+        <p>Dán đường liên kết chia sẻ ảnh từ <strong>Google Drive</strong> (nhớ bật quyền <em>"Bất kỳ ai có đường liên kết đều có thể xem"</em>):</p>
+        <input id="drive-url-input" type="text" placeholder="https://drive.google.com/file/d/..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none text-white" />
+        <p id="drive-status-msg" class="text-xs text-amber-300 hidden"></p>
+      </div>
+
+      <div class="pt-3 border-t border-slate-700 flex flex-wrap justify-end gap-2">
+        <button id="btn-reset-drive" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm">Dùng Ảnh Mặc Định</button>
+        <button id="btn-save-drive" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 font-bold text-xs sm:text-sm">Lưu &amp; Áp Dụng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== QUESTION CUSTOMIZER MODAL ==================== -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-sm">
+    <div class="modal-animate relative w-full max-w-4xl max-h-[90vh] flex flex-col bg-slate-900 border-2 border-amber-400/70 rounded-3xl shadow-2xl p-5 sm:p-7">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-700">
+        <h3 class="text-lg font-bold text-amber-300 flex items-center gap-2">
+          <span>⚙️</span>
+          <span>Tùy Chỉnh 36 Ô Câu Hỏi &amp; Quà Bí Mật</span>
+        </h3>
+        <button id="btn-close-settings" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div id="settings-list" class="py-4 overflow-y-auto flex-1 flex flex-col gap-3 pr-1">
+        <!-- Generated dynamically -->
+      </div>
+
+      <div class="pt-3 border-t border-slate-700 flex flex-wrap justify-between gap-2">
+        <button id="btn-restore-default-questions" class="px-4 py-2 rounded-xl bg-rose-900/80 hover:bg-rose-800 text-rose-100 font-semibold text-xs sm:text-sm">Khôi Phục Câu Hỏi Gốc</button>
+        <div class="flex gap-2">
+          <button id="btn-cancel-settings" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm">Hủy</button>
+          <button id="btn-save-settings" class="px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-bold text-xs sm:text-sm">Lưu Thay Đổi</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-2.5 rounded-full bg-slate-900/95 border border-amber-400 text-amber-200 font-semibold text-xs sm:text-sm shadow-2xl"></div>
+
+  <script>
+    // ==================== DEFAULT 36 CHALLENGING ITEMS (ZEPHANIAH TO MATTHEW + FUN CARDS) ====================
+    const DEFAULT_ITEMS = [
+      // 11 True/False Questions (10 points each)
+      { type: 'tf', question: 'Tiên tri Sô-phô-ni là chắt của vua Ê-xê-chia và thi hành chức vụ trong triều đại vua Giô-si-a.', answer: true, ref: 'Sô-phô-ni 1:1' },
+      { type: 'tf', question: 'Tiên tri A-ghê quở trách dân sự vì họ mải lo lợp ván cho nhà riêng mình trong khi Đền Thờ của Đức Giê-hô-va vẫn còn hoang vu.', answer: true, ref: 'A-ghê 1:4' },
+      { type: 'tf', question: 'Trong khải tượng của Xa-cha-ri, Thầy Tế Lễ Thượng Phẩm Giô-suê mặc áo bẩn đứng trước Thiên Sứ của Đức Giê-hô-va và có Sa-tan đứng bên hữu để tố cáo người.', answer: true, ref: 'Xa-cha-ri 3:1-3' },
+      { type: 'tf', question: 'Tiên tri Ma-la-chi cho biết Đức Chúa Trời chấp nhận mọi của lễ dâng lên, kể cả con vật què quặt hay đau ốm miễn là người dâng có lòng thành.', answer: false, ref: 'Ma-la-chi 1:8' },
+      { type: 'tf', question: 'Chúa Giê-xu dạy các môn đồ khi kiêng ăn phải làm ra vẻ buồn rầu, nhăn nhó mặt mày để người ta biết mình đang kiêng ăn vì Chúa.', answer: false, ref: 'Ma-thi-ơ 6:16-18 (Ngài dạy hãy xức dầu trên đầu và rửa mặt để người ta không biết mình kiêng ăn)' },
+      { type: 'tf', question: 'Trong gia phổ mở đầu sách Ma-thi-ơ, vua Sa-lô-môn được chép là do vua Đa-vít sanh ra bởi người vợ cũ của U-ri.', answer: true, ref: 'Ma-thi-ơ 1:6' },
+      { type: 'tf', question: 'Giăng Báp-tít mặc áo bằng lông chiên, thắt lưng bằng dây da cá sấu, và ăn châu chấu cùng mật ong rừng.', answer: false, ref: 'Ma-thi-ơ 3:4 (Áo bằng lông lạc đà, thắt lưng bằng dây da)' },
+      { type: 'tf', question: 'Trong lần cám dỗ thứ hai tại đồng vắng, ma quỷ đã đưa Chúa Giê-xu lên một ngọn núi rất cao và chỉ cho Ngài thấy mọi nước thế gian.', answer: false, ref: 'Ma-thi-ơ 4:5-8 (Lần 2 là nóc Đền Thờ; lần 3 mới là núi rất cao)' },
+      { type: 'tf', question: 'Chúa Giê-xu dạy rằng nếu người nào ép ngươi đi một dặm đường, thì hãy đi với họ về nhà.', answer: false, ref: 'Ma-thi-ơ 5:41 (Hãy đi với họ hai dặm)' },
+      { type: 'tf', question: 'Trong khải tượng đầu tiên của tiên tri Xa-cha-ri, ông thấy một người cưỡi ngựa sắc đỏ đứng giữa những cây sim dưới trũng, theo sau là những con ngựa sắc đỏ, hồng và trắng.', answer: true, ref: 'Xa-cha-ri 1:8' },
+      { type: 'tf', question: 'A-ghê nói tiên tri rằng sự vinh hiển sau rốt của Đền Thờ mới được xây lại sẽ kém hơn nhiều so với sự vinh hiển trước kia của Đền Thờ Sa-lô-mô.', answer: false, ref: 'A-ghê 2:9 (Sự vinh hiển sau rốt của nhà nầy sẽ lớn hơn sự vinh hiển trước)' },
+
+      // 12 Multiple Choice Questions (4 Options, 10 points each)
+      {
+        type: 'mc',
+        question: 'Trong khải tượng về cuộn sách bay của tiên tri Xa-cha-ri, cuộn sách ấy có kích thước chiều dài và chiều rộng bao nhiêu cu-đê?',
+        options: ['Dài 10 cu-đê, rộng 5 cu-đê', 'Dài 20 cu-đê, rộng 10 cu-đê', 'Dài 30 cu-đê, rộng 15 cu-đê', 'Dài 40 cu-đê, rộng 20 cu-đê'],
+        answer: 1,
+        ref: 'Xa-cha-ri 5:2'
+      },
+      {
+        type: 'mc',
+        question: 'Tiên tri nào cảnh báo rằng việc dân sự giữ lại phần mười và các của dâng chính là đang "ăn trộm Đức Chúa Trời"?',
+        options: ['Sô-phô-ni', 'A-ghê', 'Xa-cha-ri', 'Ma-la-chi'],
+        answer: 3,
+        ref: 'Ma-la-chi 3:8'
+      },
+      {
+        type: 'mc',
+        question: 'Trong khải tượng chân đèn bằng vàng của tiên tri Xa-cha-ri, hai cây ô-li-ve đứng hai bên chân đèn tượng trưng cho điều gì?',
+        options: ['Hai giao ước cũ và mới', 'Hai người được xức dầu đứng trước Chúa', 'Hai vương quốc Giu-đa và Y-sơ-ra-ên', 'Hai thiên sứ hộ vệ Đền Thờ'],
+        answer: 1,
+        ref: 'Xa-cha-ri 4:3'
+      },
+      {
+        type: 'mc',
+        question: 'Tiên tri A-ghê được Đức Giê-hô-va sai đến để khích lệ hai nhà lãnh đạo nào tái thiết Đền Thờ tại Giê-ru-sa-lem?',
+        options: ['Ê-xơ-ra và Nê-hê-mi', 'Xô-rô-ba-bên và Thầy Tế Lễ Giô-suê', 'Đa-ni-ên và Ê-xê-chi-ên', 'Mạc-đô-chê và Ê-xơ-tê'],
+        answer: 1,
+        ref: 'A-ghê 1:1'
+      },
+      {
+        type: 'mc',
+        question: 'Theo gia phổ đầu sách Tân Ước, từ Áp-ra-ham đến Đa-vít, từ Đa-vít đến kỳ bị đày sang Ba-by-lôn, và từ đó đến Đấng Christ mỗi giai đoạn có bao nhiêu đời?',
+        options: ['12 đời', '14 đời', '7 đời', '40 đời'],
+        answer: 1,
+        ref: 'Ma-thi-ơ 1:17'
+      },
+      {
+        type: 'mc',
+        question: 'Khi Hê-rốt ra lệnh giết các con trẻ từ hai tuổi trở xuống ở Bết-lê-hem, lời tiên tri nào về bà Ra-chên khóc con mình đã được ứng nghiệm?',
+        options: ['Tiên tri Ê-sai', 'Tiên tri Giê-rê-mi', 'Tiên tri Mi-chê', 'Tiên tri Ô-sê'],
+        answer: 1,
+        ref: 'Ma-thi-ơ 2:17-18'
+      },
+      {
+        type: 'mc',
+        question: 'Trong danh sách mười hai sứ đồ, sứ đồ nào có biệt danh là Ca-na-nê?',
+        options: ['Si-môn', 'Tha-đê', 'Ba-thê-lê-my', 'Gia-cơ con của A-phê'],
+        answer: 0,
+        ref: 'Ma-thi-ơ 10:4'
+      },
+      {
+        type: 'mc',
+        question: 'Chúa Giê-xu đã dùng phép lạ nào để đóng thuế Đền Thờ (nửa siếc-lơ) cho cả Ngài và Phi-e-rơ tại thành Ca-bê-na-um?',
+        options: ['Hóa nước thành bạc', 'Tìm thấy đồng bạc trong miệng con cá đầu tiên câu được', 'Bán năm chiếc bánh và hai con cá', 'Nhận lễ vật từ các thầy tế lễ'],
+        answer: 1,
+        ref: 'Ma-thi-ơ 17:27'
+      },
+      {
+        type: 'mc',
+        question: 'Trên núi Hóa Hình, hai nhân vật Cựu Ước nào đã hiện ra đàm đạo cùng Chúa Giê-xu trước mặt Phi-e-rơ, Gia-cơ và Giăng?',
+        options: ['Áp-ra-ham và Đa-vít', 'Môi-se và Ê-li', 'Ê-sai và Giê-rê-mi', 'Nô-ê và Hê-nóc'],
+        answer: 1,
+        ref: 'Ma-thi-ơ 17:3'
+      },
+      {
+        type: 'mc',
+        question: 'Ai là người đã đến gặp tổng đốc Phi-lát để xin xác Chúa Giê-xu, liệm bằng tấm vải gai sạch và đặt trong phần mộ mới đục trong vầng đá?',
+        options: ['Ni-cô-đem', 'Giô-sép, người thành A-ri-ma-thê', 'Si-môn người thành Sy-ren', 'La-xa-rơ ở Bê-tha-ni'],
+        answer: 1,
+        ref: 'Ma-thi-ơ 27:57-60'
+      },
+      {
+        type: 'mc',
+        question: 'Theo lời hứa cuối sách Ma-la-chi, đối với những người kính sợ danh Đức Chúa Trời thì điều gì sẽ mọc lên với sự chữa lành trong cánh nó?',
+        options: ['Ngôi sao mai sáng chói', 'Mặt trời công bình', 'Cột mây và cột lửa', 'Ánh sáng của Đền Thờ mới'],
+        answer: 1,
+        ref: 'Ma-la-chi 4:2'
+      },
+      {
+        type: 'mc',
+        question: 'Theo lời tiên tri Sô-phô-ni, trong ngày Đức Giê-hô-va đoán phạt các dân tộc xung quanh Giu-đa, hai thành phố lớn nào của dân Phi-li-tin sẽ bị bỏ hoang và không còn dân cư?',
+        options: ['Ga-xa và Ách-kê-lôn', 'Ách-đốt và Éc-rôn', 'Gát và Ách-đốt', 'Ga-xa và Éc-rôn'],
+        answer: 0,
+        ref: 'Sô-phô-ni 2:4'
+      },
+
+      // 5 Fill-in-the-blank Questions (20 points each)
+      {
+        type: 'fill',
+        points: 20,
+        question: '"Hỡi kẻ rất yêu dấu, vì anh em đã được biết trước, vậy hãy giữ cho cẩn thận, e anh em cũng bị ______ của những người ác ấy dẫn dụ, mất sự vững vàng của mình chăng."',
+        answer: 'sự mê hoặc',
+        acceptable: ['sự mê hoặc'],
+        ref: 'II Phi-e-rơ 3:17'
+      },
+      {
+        type: 'fill',
+        points: 20,
+        question: '"Vậy, hỡi con, hãy _____ trong Đức Chúa Jêsus Christ mà làm cho mình mạnh mẽ."',
+        answer: 'cậy ân điển',
+        acceptable: ['cậy ân điển'],
+        ref: 'II Ti-mô-thê 2:1'
+      },
+      {
+        type: 'fill',
+        points: 20,
+        question: '"Bởi chúng tôi là kẻ sống, vì cớ Đức Chúa Jêsus mà hằng bị nộp cho sự chết, hầu cho sự sống của Đức Chúa Jêsus _____ trong xác thịt hay chết của chúng tôi;"',
+        answer: 'cũng được tỏ ra',
+        acceptable: ['cũng được tỏ ra'],
+        ref: 'II Cô-rinh-tô 4:11'
+      },
+      {
+        type: 'fill',
+        points: 20,
+        question: '"Hãy cầm giữ ______ về điều trông cậy chúng ta chẳng chuyển lay, vì Đấng đã hứa cùng chúng ta là thành tín."',
+        answer: 'sự làm chứng',
+        acceptable: ['sự làm chứng'],
+        ref: 'Hê-bơ-rơ 10:23'
+      },
+      {
+        type: 'fill',
+        points: 20,
+        question: '"Ta đến ____ ; hãy giữ lấy điều ngươi có, hầu cho không ai cất lấy mão triều thiên của ngươi."',
+        answer: 'mau kíp',
+        acceptable: ['mau kíp'],
+        ref: 'Khải huyền 3:11'
+      },
+
+      // 8 Fun / Gift Tiles
+      { type: 'fun', title: 'Ô May Mắn & Thử Thách #1', text: 'Rất tiếc! Bạn bị mất lượt! 😅', badge: 'Mất lượt', pointsDelta: 0 },
+      { type: 'fun', title: 'Hộp Quà Giáng Sinh #2', text: 'Chúc mừng! Bạn được cộng ngay 20 điểm! 🎁✨', badge: '+20 Điểm', pointsDelta: 20 },
+      { type: 'fun', title: 'Thử Thách Vận Động #3', text: 'Tất cả tổ hãy lên trên và thụt xì dầu 5 cái! 💪😄', badge: '+10 Điểm', pointsDelta: 10 },
+      { type: 'fun', title: 'Hộp Quà Năm Mới #5', text: 'Tuyệt vời! Bạn được cộng ngay 10 điểm! 🎄⭐', badge: '+10 Điểm', pointsDelta: 10 },
+      { type: 'fun', title: 'Ô May Mắn & Thử Thách #6', text: 'Ôi không! Bạn bị mất lượt! 🙈', badge: 'Mất lượt', pointsDelta: 0 },
+      { type: 'fun', title: 'Siêu Quà Bí Mật #7', text: 'Đỉnh của chóp! Bạn được cộng ngay 30 điểm! 🏆🎉', badge: '+30 Điểm', pointsDelta: 30 },
+      { type: 'fun', title: 'Sân Khấu Giáng Sinh #8', text: 'Cả tổ hãy đứng lên và hát một bài hát! 🎤🎶', badge: '+10 Điểm', pointsDelta: 10 },
+      { type: 'fun', title: 'Góc Thú Nhận #9', text: 'Hãy kể một bí mật của tổ bạn mà tổ kia không biết! 🤫✨', badge: '+10 Điểm', pointsDelta: 10 }
+    ];
+
+    // ==================== GAME STATE ====================
+    let items = [];
+    let tileOrder = [];
+    let revealedTiles = new Set();
+    let teams = [
+      { id: 1, name: 'Tổ 1', score: 0 },
+      { id: 2, name: 'Tổ 2', score: 0 }
+    ];
+    let currentTeamIndex = 0;
+    let activeTileSlot = null;
+    let timerInterval = null;
+    let timeLeft = 30;
+    let isZoomed = false;
+
+    const TILE_COLORS = ['tile-red', 'tile-green', 'tile-gold', 'tile-navy'];
+    const TILE_ICONS = ['🎄', '⭐', '❄️', '🎁', '🔔', '🕯️', '⛄', '🦌', '✨', '🎀'];
+
+    // ==================== SOUND EFFECTS (TONE.JS) ====================
+    function playTone(notes, duration = '8n') {
+      try {
+        if (typeof Tone === 'undefined') return;
+        if (Tone.context.state !== 'running') Tone.start();
+        const synth = new Tone.PolySynth(Tone.Synth, {
+          oscillator: { type: 'triangle' },
+          envelope: { attack: 0.02, decay: 0.2, sustain: 0.1, release: 0.5 }
+        }).toDestination();
+        synth.volume.value = -8;
+        const now = Tone.now();
+        notes.forEach((n, idx) => synth.triggerAttackRelease(n, duration, now + idx * 0.11));
+      } catch (e) {}
+    }
+
+    // ==================== STORAGE & INITIALIZATION ====================
+    function loadSavedData() {
+      try {
+        const savedQuestions = localStorage.getItem('bible_puzzle_36_items_v3');
+        if (savedQuestions) {
+          const parsed = JSON.parse(savedQuestions);
+          if (Array.isArray(parsed) && parsed.length === 36) {
+            items = parsed;
+            if (!localStorage.getItem('bible_puzzle_fill_20pts_v1')) {
+              items.forEach(it => {
+                if (it.type === 'fill') it.points = 20;
+              });
+              localStorage.setItem('bible_puzzle_36_items_v3', JSON.stringify(items));
+              localStorage.setItem('bible_puzzle_fill_20pts_v1', '1');
+            }
+          } else {
+            items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+          }
+        } else {
+          items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+        }
+
+        const DEFAULT_DRIVE_URL = 'https://drive.google.com/file/d/1LS8i06K8ZCuvPAq-z3TgnMSYzhUhWnlM/view?usp=drive_link';
+        const savedDrive = localStorage.getItem('bible_puzzle_drive_url_v4') || DEFAULT_DRIVE_URL;
+        if (savedDrive) {
+          applyDriveImage(savedDrive, false);
+          document.getElementById('drive-url-input').value = savedDrive;
+        }
+      } catch (e) {
+        items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+      }
+      tileOrder = items.map((_, idx) => idx);
+      for (let i = tileOrder.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [tileOrder[i], tileOrder[j]] = [tileOrder[j], tileOrder[i]];
+      }
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(box._timeout);
+      box._timeout = setTimeout(() => box.classList.add('hidden'), 2800);
+    }
+
+    // ==================== CHRISTMAS LIGHTS & SNOW CANVAS ====================
+    function initChristmasLights() {
+      const container = document.getElementById('christmas-lights');
+      const colors = ['#ef4444', '#22c55e', '#facc15', '#38bdf8', '#f472b6'];
+      const count = Math.max(16, Math.floor(window.innerWidth / 42));
+      container.innerHTML = '';
+      for (let i = 0; i < count; i++) {
+        const bulb = document.createElement('div');
+        bulb.className = 'light-bulb';
+        const c = colors[i % colors.length];
+        bulb.style.backgroundColor = c;
+        bulb.style.boxShadow = `0 0 10px ${c}, 0 0 18px ${c}`;
+        bulb.style.animationDelay = `${(i % 5) * 0.35}s`;
+        container.appendChild(bulb);
+      }
+    }
+
+    function initSnowCanvas() {
+      const canvas = document.getElementById('snow-canvas');
+      const ctx = canvas.getContext('2d');
+      let flakes = [];
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      for (let i = 0; i < 65; i++) {
+        flakes.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: Math.random() * 2.8 + 1,
+          speedY: Math.random() * 0.9 + 0.35,
+          speedX: (Math.random() - 0.5) * 0.4,
+          opacity: Math.random() * 0.6 + 0.25
+        });
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        flakes.forEach(f => {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+          ctx.fill();
+          f.y += f.speedY;
+          f.x += f.speedX;
+          if (f.y > canvas.height) { f.y = -5; f.x = Math.random() * canvas.width; }
+          if (f.x > canvas.width) f.x = 0;
+          if (f.x < 0) f.x = canvas.width;
+        });
+        requestAnimationFrame(animate);
+      }
+      animate();
+    }
+
+    // ==================== RENDER 36-TILE PUZZLE GRID ====================
+    function renderGrid() {
+      const grid = document.getElementById('puzzle-grid');
+      grid.innerHTML = '';
+
+      for (let slot = 0; slot < 36; slot++) {
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        const colorClass = TILE_COLORS[(slot + Math.floor(slot / 6)) % TILE_COLORS.length];
+        const icon = TILE_ICONS[slot % TILE_ICONS.length];
+        const isRevealed = revealedTiles.has(slot);
+
+        tile.className = `puzzle-tile ${colorClass} ${isRevealed ? 'revealed' : ''}`;
+        tile.setAttribute('aria-label', `Ô số ${slot + 1}`);
+        tile.innerHTML = `
+          <span class="tile-icon text-xs sm:text-sm opacity-85 mb-0.5 transition-all">${icon}</span>
+          <span class="tile-num text-lg sm:text-2xl md:text-3xl font-extrabold text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.75)] transition-all">${slot + 1}</span>
+        `;
+
+        tile.addEventListener('click', () => openTileModal(slot));
+        grid.appendChild(tile);
+      }
+
+    }
+
+    // ==================== RENDER TEAMS SCOREBOARD (LEFT = TỔ 1, RIGHT = TỔ 2) ====================
+    function renderTeams() {
+      const list = document.getElementById('teams-list');
+      list.innerHTML = '';
+
+      teams.forEach((team, idx) => {
+        const isActive = idx === currentTeamIndex;
+        const card = document.createElement('div');
+        card.className = `flex items-center justify-between gap-2 px-3 py-2 rounded-xl border-2 cursor-pointer transition-all ${
+          isActive
+            ? 'bg-gradient-to-r from-amber-500/20 via-amber-400/10 to-slate-900 border-amber-400 shadow-[0_0_14px_rgba(245,197,66,0.22)]'
+            : 'bg-slate-950/75 border-slate-700/70 hover:border-slate-500'
+        }`;
+
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('button') || e.target.tagName === 'INPUT') return;
+          currentTeamIndex = idx;
+          renderTeams();
+        });
+
+        card.innerHTML = `
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-full flex-shrink-0 ${isActive ? 'bg-emerald-400 animate-pulse shadow-[0_0_8px_#34d399]' : 'bg-slate-600'}"></span>
+            <div class="flex flex-col min-w-0">
+              <input
+                type="text"
+                value="${team.name}"
+                aria-label="Tên tổ"
+                class="bg-transparent font-bold text-sm sm:text-base text-white focus:outline-none focus:border-b focus:border-amber-400 truncate max-w-[100px] sm:max-w-[130px]"
+              />
+              <span class="text-[10px] font-semibold ${isActive ? 'text-amber-300' : 'text-slate-400'}">
+                ${isActive ? '★ Đang lượt' : 'Chọn lượt'}
+              </span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 flex-shrink-0">
+            <button type="button" class="btn-minus w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-rose-700/90 hover:bg-rose-600 active:scale-95 text-white font-extrabold text-base flex items-center justify-center shadow-md transition" title="Trừ 10 điểm">−</button>
+            <div class="min-w-[46px] sm:min-w-[54px] text-center px-1.5 py-0.5 rounded-lg bg-slate-900 border border-amber-400/30">
+              <span class="text-lg sm:text-xl font-extrabold text-amber-300 tabular-nums">${team.score}</span>
+            </div>
+            <button type="button" class="btn-plus w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 active:scale-95 text-white font-extrabold text-base flex items-center justify-center shadow-md transition" title="Cộng 10 điểm">+</button>
+          </div>
+        `;
+
+        const nameInput = card.querySelector('input');
+        nameInput.addEventListener('change', (e) => {
+          team.name = e.target.value.trim() || `Tổ ${idx + 1}`;
+          renderTeams();
+        });
+
+        card.querySelector('.btn-minus').addEventListener('click', () => {
+          team.score -= 10;
+          playTone(['G3', 'Eb3'], '16n');
+          renderTeams();
+        });
+
+        card.querySelector('.btn-plus').addEventListener('click', () => {
+          team.score += 10;
+          playTone(['C5', 'E5'], '16n');
+          renderTeams();
+        });
+
+        list.appendChild(card);
+      });
+    }
+
+    // ==================== QUESTION COUNTDOWN TIMER ====================
+    function startQuestionTimer(durationSeconds = 30) {
+      stopQuestionTimer();
+      timeLeft = durationSeconds;
+      const badge = document.getElementById('modal-timer-badge');
+      const text = document.getElementById('modal-timer-text');
+      const barWrap = document.getElementById('modal-timer-bar-wrap');
+      const bar = document.getElementById('modal-timer-bar');
+
+      badge.classList.remove('hidden', 'border-rose-500', 'text-rose-400', 'bg-rose-950/60');
+      badge.classList.add('inline-flex', 'border-amber-400/50', 'text-amber-300', 'bg-slate-800');
+      barWrap.classList.remove('hidden');
+
+      text.textContent = `${durationSeconds}s`;
+      bar.style.transition = 'none';
+      bar.style.width = '100%';
+      void bar.offsetWidth;
+      bar.style.transition = 'width 1s linear';
+
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        if (timeLeft >= 0) {
+          text.textContent = `${timeLeft}s`;
+          bar.style.width = `${(timeLeft / durationSeconds) * 100}%`;
+          if (timeLeft <= 5 && timeLeft > 0) {
+            badge.classList.remove('border-amber-400/50', 'text-amber-300', 'bg-slate-800');
+            badge.classList.add('border-rose-500', 'text-rose-400', 'bg-rose-950/60');
+            playTone(['A4'], '32n');
+          }
+        }
+        if (timeLeft <= 0) {
+          stopQuestionTimer();
+          text.textContent = 'Hết giờ!';
+          badge.classList.remove('border-amber-400/50', 'text-amber-300', 'bg-slate-800');
+          badge.classList.add('border-rose-500', 'text-rose-400', 'bg-rose-950/60');
+          playTone(['C4', 'G3'], '8n');
+        }
+      }, 1000);
+    }
+
+    function stopQuestionTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function hideQuestionTimer() {
+      stopQuestionTimer();
+      document.getElementById('modal-timer-badge').classList.add('hidden');
+      document.getElementById('modal-timer-badge').classList.remove('inline-flex');
+      document.getElementById('modal-timer-bar-wrap').classList.add('hidden');
+    }
+
+    // ==================== OPEN TILE MODAL (NO BIBLE CITATION SHOWN IN QUESTION) ====================
+    function openTileModal(slot) {
+      activeTileSlot = slot;
+      const item = items[tileOrder[slot]];
+      const modal = document.getElementById('question-modal');
+      const tileNumEl = document.getElementById('modal-tile-number');
+      const catBadgeEl = document.getElementById('modal-category-badge');
+      const bodyEl = document.getElementById('modal-body');
+      const footerEl = document.getElementById('modal-footer');
+
+      tileNumEl.textContent = `Ô số ${slot + 1}`;
+      const activeTeam = teams[currentTeamIndex];
+
+      if (item.type === 'fun') {
+        hideQuestionTimer();
+        catBadgeEl.textContent = `🎁 ${item.badge || 'Hộp Quà Bí Mật'}`;
+        catBadgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-amber-600/30 text-amber-200 border border-amber-400/50';
+        playTone(['C5', 'E5', 'G5', 'C6'], '16n');
+
+        bodyEl.innerHTML = `
+          <div class="text-center py-4 flex flex-col items-center gap-4">
+            <div class="text-6xl gift-bounce">🎁</div>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-amber-300">${item.title}</h3>
+            <p class="text-lg sm:text-2xl font-bold text-white bg-slate-800/80 border border-amber-400/40 rounded-2xl px-5 py-4 leading-relaxed">
+              ${item.text}
+            </p>
+            ${item.pointsDelta ? `<span class="text-sm font-bold text-emerald-300">Tự động gợi ý: ${activeTeam.name} ${item.pointsDelta > 0 ? '+' + item.pointsDelta : item.pointsDelta} điểm</span>` : ''}
+          </div>
+        `;
+
+        footerEl.innerHTML = `
+          <span class="text-xs sm:text-sm text-slate-400">Lượt hiện tại: <strong class="text-amber-300">${activeTeam.name}</strong></span>
+          <button id="btn-confirm-fun" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 font-extrabold text-sm shadow-lg hover:brightness-110 transition">
+            Mở Ô Tranh &amp; Tiếp Tục ➔
+          </button>
+        `;
+
+        document.getElementById('btn-confirm-fun').addEventListener('click', () => {
+          if (item.pointsDelta) {
+            activeTeam.score += item.pointsDelta;
+          }
+          revealTileAndAdvance(slot);
+        });
+
+      } else if (item.type === 'tf') {
+        catBadgeEl.textContent = 'ĐÚNG HAY SAI';
+        catBadgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-sky-800/80 text-sky-100 border border-sky-400/40';
+        startQuestionTimer(30);
+
+        bodyEl.innerHTML = `
+          <div class="flex flex-col gap-5">
+            <p class="text-lg sm:text-xl font-bold text-white leading-relaxed">${item.question}</p>
+            <div class="grid grid-cols-2 gap-3 sm:gap-4">
+              <button type="button" data-val="true" class="tf-btn py-4 px-4 rounded-2xl bg-emerald-900/50 hover:bg-emerald-700/70 border-2 border-emerald-500/50 text-emerald-100 font-extrabold text-lg sm:text-xl transition">
+                ⭕ ĐÚNG
+              </button>
+              <button type="button" data-val="false" class="tf-btn py-4 px-4 rounded-2xl bg-rose-900/50 hover:bg-rose-700/70 border-2 border-rose-500/50 text-rose-100 font-extrabold text-lg sm:text-xl transition">
+                ❌ SAI
+              </button>
+            </div>
+            <div id="answer-feedback" class="hidden p-4 rounded-2xl text-sm sm:text-base font-semibold"></div>
+          </div>
+        `;
+
+        footerEl.innerHTML = `
+          <span class="text-xs sm:text-sm text-slate-400">Lượt hiện tại: <strong class="text-amber-300">${activeTeam.name}</strong></span>
+          <div id="post-answer-actions" class="flex gap-2"></div>
+        `;
+
+        bodyEl.querySelectorAll('.tf-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            stopQuestionTimer();
+            const chosen = btn.getAttribute('data-val') === 'true';
+            const isCorrect = chosen === item.answer;
+            bodyEl.querySelectorAll('.tf-btn').forEach(b => b.disabled = true);
+            handleQuizResult(isCorrect, item.answer ? 'ĐÚNG' : 'SAI', slot);
+          });
+        });
+
+      } else if (item.type === 'mc') {
+        catBadgeEl.textContent = 'TRẮC NGHIỆM 4 ĐÁP ÁN';
+        catBadgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-emerald-800/80 text-emerald-100 border border-emerald-400/40';
+        startQuestionTimer(30);
+
+        const letters = ['A', 'B', 'C', 'D'];
+        bodyEl.innerHTML = `
+          <div class="flex flex-col gap-4">
+            <p class="text-lg sm:text-xl font-bold text-white leading-relaxed">${item.question}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${item.options.map((opt, idx) => `
+                <button type="button" data-idx="${idx}" class="mc-btn flex items-center gap-3 p-3.5 rounded-2xl bg-slate-800/85 hover:bg-slate-700/90 border border-slate-600/80 text-left text-white font-semibold text-sm sm:text-base transition">
+                  <span class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 font-extrabold flex items-center justify-center flex-shrink-0">${letters[idx]}</span>
+                  <span>${opt}</span>
+                </button>
+              `).join('')}
+            </div>
+            <div id="answer-feedback" class="hidden p-4 rounded-2xl text-sm sm:text-base font-semibold"></div>
+          </div>
+        `;
+
+        footerEl.innerHTML = `
+          <span class="text-xs sm:text-sm text-slate-400">Lượt hiện tại: <strong class="text-amber-300">${activeTeam.name}</strong></span>
+          <div id="post-answer-actions" class="flex gap-2"></div>
+        `;
+
+        bodyEl.querySelectorAll('.mc-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            stopQuestionTimer();
+            const chosenIdx = parseInt(btn.getAttribute('data-idx'), 10);
+            const isCorrect = chosenIdx === item.answer;
+            bodyEl.querySelectorAll('.mc-btn').forEach((b, i) => {
+              b.disabled = true;
+              if (i === item.answer) {
+                b.classList.remove('bg-slate-800/85', 'border-slate-600/80');
+                b.classList.add('bg-emerald-800/80', 'border-emerald-400');
+              } else if (i === chosenIdx && !isCorrect) {
+                b.classList.remove('bg-slate-800/85', 'border-slate-600/80');
+                b.classList.add('bg-rose-900/80', 'border-rose-400');
+              }
+            });
+            handleQuizResult(isCorrect, `${letters[item.answer]}. ${item.options[item.answer]}`, slot);
+          });
+        });
+
+      } else if (item.type === 'fill') {
+        catBadgeEl.textContent = 'ĐIỀN VÀO CHỖ TRỐNG';
+        catBadgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-purple-800/80 text-purple-100 border border-purple-400/40';
+        startQuestionTimer(40);
+
+        bodyEl.innerHTML = `
+          <div class="flex flex-col gap-4">
+            <p class="text-lg sm:text-xl font-bold text-white leading-relaxed">${item.question}</p>
+            <div id="fill-reveal-wrap" class="flex justify-center">
+              <button id="btn-show-fill-result" type="button" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 font-extrabold text-base hover:brightness-110 transition shadow-lg">
+                👁️ Kết Quả
+              </button>
+            </div>
+            <div id="fill-result-box" class="hidden flex-col gap-3 p-4 rounded-2xl bg-slate-800/90 border border-amber-400/50 text-center">
+              <div class="text-xs uppercase tracking-wider text-slate-400 font-bold">Đáp án đúng</div>
+              <div class="text-xl sm:text-2xl font-extrabold text-amber-300">${item.answer}</div>
+              <div class="grid grid-cols-2 gap-3 pt-2">
+                <button id="btn-fill-correct" type="button" class="py-3 px-4 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 text-white font-extrabold text-base transition">
+                  ⭕ ĐÚNG
+                </button>
+                <button id="btn-fill-wrong" type="button" class="py-3 px-4 rounded-xl bg-rose-700/90 hover:bg-rose-600 text-white font-extrabold text-base transition">
+                  ❌ SAI
+                </button>
+              </div>
+            </div>
+            <div id="answer-feedback" class="hidden p-4 rounded-2xl text-sm sm:text-base font-semibold"></div>
+          </div>
+        `;
+
+        footerEl.innerHTML = `
+          <span class="text-xs sm:text-sm text-slate-400">Lượt hiện tại: <strong class="text-amber-300">${activeTeam.name}</strong></span>
+          <div id="post-answer-actions" class="flex gap-2"></div>
+        `;
+
+        document.getElementById('btn-show-fill-result').addEventListener('click', () => {
+          stopQuestionTimer();
+          document.getElementById('fill-reveal-wrap').classList.add('hidden');
+          const box = document.getElementById('fill-result-box');
+          box.classList.remove('hidden');
+          box.classList.add('flex');
+        });
+
+        document.getElementById('btn-fill-correct').addEventListener('click', () => {
+          document.getElementById('fill-result-box').classList.add('hidden');
+          handleQuizResult(true, item.answer, slot);
+        });
+
+        document.getElementById('btn-fill-wrong').addEventListener('click', () => {
+          document.getElementById('fill-result-box').classList.add('hidden');
+          handleQuizResult(false, item.answer, slot);
+        });
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function handleQuizResult(isCorrect, correctText, slot) {
+      const feedback = document.getElementById('answer-feedback');
+      const actions = document.getElementById('post-answer-actions');
+      const activeTeam = teams[currentTeamIndex];
+      const item = items[tileOrder[slot]];
+      const pts = typeof item.points === 'number' ? item.points : (item.type === 'fill' ? 20 : 10);
+
+      feedback.classList.remove('hidden');
+
+      const refHtml = item.ref ? `<div class="mt-2 text-xs sm:text-sm text-amber-200/90 font-normal">📖 <em>Giải thích / Tham chiếu:</em> ${item.ref}</div>` : '';
+
+      if (isCorrect) {
+        playTone(['C5', 'E5', 'G5', 'B5'], '16n');
+        feedback.className = 'p-4 rounded-2xl bg-emerald-950/90 border border-emerald-400 text-emerald-200 text-sm sm:text-base font-semibold';
+        feedback.innerHTML = `🎉 <strong>Chính xác!</strong> Đáp án đúng là: <span class="text-amber-300 underline">${correctText}</span>. ${activeTeam.name} được cộng <strong>+${pts} điểm</strong>!${refHtml}`;
+
+        actions.innerHTML = `
+          <button id="btn-reveal-after-correct" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-extrabold text-sm shadow-lg hover:brightness-110 transition">
+            +${pts} Điểm &amp; Mở Ô Tranh ➔
+          </button>
+        `;
+
+        document.getElementById('btn-reveal-after-correct').addEventListener('click', () => {
+          activeTeam.score += pts;
+          revealTileAndAdvance(slot);
+        });
+      } else {
+        playTone(['E4', 'C4'], '8n');
+        feedback.className = 'p-4 rounded-2xl bg-rose-950/90 border border-rose-400 text-rose-200 text-sm sm:text-base font-semibold';
+        feedback.innerHTML = `❌ <strong>Chưa chính xác!</strong> Đáp án đúng là: <span class="text-amber-300 underline">${correctText}</span>.${refHtml}`;
+
+        actions.innerHTML = `
+          <button id="btn-reveal-after-wrong" class="px-5 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-sm hover:brightness-110 transition">
+            Mở Ô Tranh &amp; Đổi Lượt ➔
+          </button>
+        `;
+
+        document.getElementById('btn-reveal-after-wrong').addEventListener('click', () => {
+          revealTileAndAdvance(slot);
+        });
+      }
+    }
+
+    function revealTileAndAdvance(slot) {
+      revealedTiles.add(slot);
+      closeModal();
+      renderGrid();
+      currentTeamIndex = (currentTeamIndex + 1) % teams.length;
+      renderTeams();
+      if (revealedTiles.size === 36) {
+        playTone(['C5', 'E5', 'G5', 'C6', 'E6'], '8n');
+      }
+    }
+
+    function closeModal() {
+      stopQuestionTimer();
+      const modal = document.getElementById('question-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      activeTileSlot = null;
+    }
+
+    // ==================== GOOGLE DRIVE LINK CONVERTER ====================
+    function convertDriveLink(url) {
+      const trimmed = url.trim();
+      if (!trimmed) return '';
+      const fileMatch = trimmed.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+      const idParamMatch = trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      const fileId = (fileMatch && fileMatch[1]) || (idParamMatch && idParamMatch[1]);
+      if (fileId) {
+        return `https://lh3.googleusercontent.com/d/${fileId}=w1600`;
+      }
+      return trimmed;
+    }
+
+    function applyDriveImage(rawUrl, notify = true) {
+      const img = document.getElementById('hidden-picture');
+      const converted = convertDriveLink(rawUrl);
+      if (!converted) {
+        img.classList.add('hidden');
+        img.src = '';
+        localStorage.removeItem('bible_puzzle_drive_url_v4');
+        if (notify) showToast('Đã quay về bức tranh Giáng Sinh mặc định!');
+        return;
+      }
+      img.onload = () => {
+        img.classList.remove('hidden');
+        localStorage.setItem('bible_puzzle_drive_url_v4', rawUrl);
+        if (notify) showToast('Đã cập nhật bức tranh bí mật thành công!');
+      };
+      img.onerror = () => {
+        img.classList.add('hidden');
+        if (notify) showToast('Không tải được ảnh. Hãy kiểm tra quyền chia sẻ công khai trên Google Drive!');
+      };
+      img.src = converted;
+    }
+
+    // ==================== QUESTION CUSTOMIZER MODAL ====================
+    function openSettingsModal() {
+      const list = document.getElementById('settings-list');
+      list.innerHTML = '';
+
+      items.forEach((it, idx) => {
+        const card = document.createElement('div');
+        card.className = 'p-3.5 rounded-2xl bg-slate-950/90 border border-slate-700/80 flex flex-col gap-2 text-xs sm:text-sm';
+        const typeLabel = it.type === 'tf' ? 'Đúng / Sai' : it.type === 'mc' ? '4 Đáp Án' : it.type === 'fill' ? 'Điền Khuyết' : 'Ô Quà / Vui';
+
+        const ptsVal = typeof it.points === 'number' ? it.points : (typeof it.pointsDelta === 'number' ? it.pointsDelta : (it.type === 'fill' ? 20 : 10));
+        const pointsInputHtml = `
+          <div class="flex items-center gap-1.5">
+            <span class="text-slate-400 text-xs">Điểm:</span>
+            <input type="number" data-field="points" value="${ptsVal}" class="w-20 px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-amber-300 font-bold text-center" />
+          </div>
+        `;
+
+        if (it.type === 'fun') {
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-amber-300">Câu #${idx + 1} • ${typeLabel}</span>
+              ${pointsInputHtml}
+            </div>
+            <input type="text" data-field="text" value="${it.text.replace(/"/g, '&quot;')}" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white" />
+          `;
+        } else if (it.type === 'tf') {
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="font-bold text-sky-300">Câu #${idx + 1} • ${typeLabel}</span>
+              <div class="flex items-center gap-2">
+                ${pointsInputHtml}
+                <select data-field="answer" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-amber-300 font-bold">
+                  <option value="true" ${it.answer ? 'selected' : ''}>Đáp án: ĐÚNG</option>
+                  <option value="false" ${!it.answer ? 'selected' : ''}>Đáp án: SAI</option>
+                </select>
+              </div>
+            </div>
+            <input type="text" data-field="question" value="${it.question.replace(/"/g, '&quot;')}" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white" />
+          `;
+        } else if (it.type === 'mc') {
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="font-bold text-emerald-300">Câu #${idx + 1} • ${typeLabel}</span>
+              <div class="flex items-center gap-2">
+                ${pointsInputHtml}
+                <select data-field="answer" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-amber-300 font-bold">
+                  ${['A', 'B', 'C', 'D'].map((l, i) => `<option value="${i}" ${it.answer === i ? 'selected' : ''}>Đáp án đúng: ${l}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <input type="text" data-field="question" value="${it.question.replace(/"/g, '&quot;')}" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${it.options.map((opt, i) => `
+                <input type="text" data-opt="${i}" value="${opt.replace(/"/g, '&quot;')}" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-200" />
+              `).join('')}
+            </div>
+          `;
+        } else if (it.type === 'fill') {
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-purple-300">Câu #${idx + 1} • ${typeLabel}</span>
+              ${pointsInputHtml}
+            </div>
+            <input type="text" data-field="question" value="${it.question.replace(/"/g, '&quot;')}" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white" />
+            <div class="flex items-center gap-2">
+              <span class="text-slate-400">Đáp án:</span>
+              <input type="text" data-field="answer" value="${it.answer.replace(/"/g, '&quot;')}" class="flex-1 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-amber-300 font-bold" />
+            </div>
+          `;
+        }
+
+        card.dataset.idx = idx;
+        list.appendChild(card);
+      });
+
+      const modal = document.getElementById('settings-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function saveSettingsFromModal() {
+      const cards = document.querySelectorAll('#settings-list > div');
+      cards.forEach(card => {
+        const idx = parseInt(card.dataset.idx, 10);
+        const it = items[idx];
+        const parsedPts = parseInt(card.querySelector('[data-field="points"]').value, 10);
+        if (!Number.isNaN(parsedPts)) {
+          if (it.type === 'fun') {
+            it.pointsDelta = parsedPts;
+          } else {
+            it.points = parsedPts;
+          }
+        }
+        if (it.type === 'fun') {
+          it.text = card.querySelector('[data-field="text"]').value.trim() || it.text;
+        } else if (it.type === 'tf') {
+          it.question = card.querySelector('[data-field="question"]').value.trim() || it.question;
+          it.answer = card.querySelector('[data-field="answer"]').value === 'true';
+        } else if (it.type === 'mc') {
+          it.question = card.querySelector('[data-field="question"]').value.trim() || it.question;
+          it.answer = parseInt(card.querySelector('[data-field="answer"]').value, 10);
+          card.querySelectorAll('[data-opt]').forEach(inp => {
+            const optIdx = parseInt(inp.dataset.opt, 10);
+            it.options[optIdx] = inp.value.trim() || it.options[optIdx];
+          });
+        } else if (it.type === 'fill') {
+          it.question = card.querySelector('[data-field="question"]').value.trim() || it.question;
+          it.answer = card.querySelector('[data-field="answer"]').value.trim() || it.answer;
+          it.acceptable = [it.answer.toLowerCase()];
+        }
+      });
+
+      localStorage.setItem('bible_puzzle_36_items_v3', JSON.stringify(items));
+      closeSettingsModal();
+      showToast('Đã lưu danh sách câu hỏi mới!');
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById('settings-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // ==================== EVENT LISTENERS & BOOTSTRAP ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSavedData();
+      initChristmasLights();
+      initSnowCanvas();
+      renderGrid();
+      renderTeams();
+
+      window.addEventListener('resize', initChristmasLights);
+
+      // Top Control Buttons
+      document.getElementById('btn-drive-settings').addEventListener('click', () => {
+        const m = document.getElementById('drive-modal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      });
+      document.getElementById('btn-close-drive').addEventListener('click', () => {
+        const m = document.getElementById('drive-modal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      });
+      document.getElementById('btn-save-drive').addEventListener('click', () => {
+        const url = document.getElementById('drive-url-input').value;
+        applyDriveImage(url, true);
+        const m = document.getElementById('drive-modal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      });
+      document.getElementById('btn-reset-drive').addEventListener('click', () => {
+        document.getElementById('drive-url-input').value = '';
+        applyDriveImage('', true);
+        const m = document.getElementById('drive-modal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      });
+
+      document.getElementById('btn-question-settings').addEventListener('click', openSettingsModal);
+      document.getElementById('btn-close-settings').addEventListener('click', closeSettingsModal);
+      document.getElementById('btn-cancel-settings').addEventListener('click', closeSettingsModal);
+      document.getElementById('btn-save-settings').addEventListener('click', saveSettingsFromModal);
+      document.getElementById('btn-restore-default-questions').addEventListener('click', () => {
+        items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+        localStorage.removeItem('bible_puzzle_36_items_v3');
+        openSettingsModal();
+        showToast('Đã khôi phục bộ 36 câu hỏi mặc định!');
+      });
+
+      document.getElementById('btn-shuffle').addEventListener('click', () => {
+        for (let i = tileOrder.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [tileOrder[i], tileOrder[j]] = [tileOrder[j], tileOrder[i]];
+        }
+        playTone(['C5', 'G5'], '16n');
+        showToast('Đã xáo trộn vị trí 36 ô câu hỏi!');
+      });
+
+      document.getElementById('btn-reveal-all').addEventListener('click', () => {
+        for (let i = 0; i < 36; i++) revealedTiles.add(i);
+        renderGrid();
+        playTone(['C5', 'E5', 'G5', 'C6'], '8n');
+      });
+
+      document.getElementById('btn-reset').addEventListener('click', () => {
+        revealedTiles.clear();
+        renderGrid();
+        showToast('Đã đóng lại toàn bộ 36 ô ghép hình!');
+      });
+
+      document.getElementById('btn-zoom-ui').addEventListener('click', () => {
+        isZoomed = !isZoomed;
+        document.body.classList.toggle('zoom-mode', isZoomed);
+        document.getElementById('zoom-label').textContent = isZoomed ? 'Thu Nhỏ Bàn Chơi' : 'Phóng To Bàn Chơi';
+        if (isZoomed) {
+          if (document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen().catch(() => {});
+          }
+        } else {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+          }
+        }
+      });
+
+      // Scoreboard Controls
+      document.getElementById('btn-next-turn').addEventListener('click', () => {
+        currentTeamIndex = (currentTeamIndex + 1) % teams.length;
+        renderTeams();
+      });
+
+      document.getElementById('btn-add-team').addEventListener('click', () => {
+        const nextNum = teams.length + 1;
+        teams.push({ id: Date.now(), name: `Tổ ${nextNum}`, score: 0 });
+        renderTeams();
+      });
+
+      document.getElementById('btn-reset-scores').addEventListener('click', () => {
+        teams.forEach(t => t.score = 0);
+        currentTeamIndex = 0;
+        renderTeams();
+        showToast('Đã đặt lại điểm các tổ về 0!');
+      });
+
+      document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Đa-vít Gảy Đàn Hạc — Xoa Dịu Cơn Giận Vua Sau-lơ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: radial-gradient(circle at 50% 15%, #2d1b4e 0%, #140c24 55%, #090512 100%);
+            color: #f8fafc;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+            transition: background 1.2s ease-in-out;
+        }
+        /* Giao diện ánh sáng & nền 3 vòng chơi */
+        body.stage-theme-1 {
+            background: radial-gradient(circle at 50% 12%, #451a1a 0%, #240c18 52%, #0d050c 100%);
+        }
+        body.stage-theme-2 {
+            background: radial-gradient(circle at 50% 12%, #1e1b4b 0%, #0f172a 55%, #050814 100%);
+        }
+        body.stage-theme-3 {
+            background: radial-gradient(circle at 50% 12%, #423315 0%, #132a2e 55%, #061217 100%);
+        }
+        .font-royal {
+            font-family: 'Cinzel', serif;
+        }
+        @keyframes stringPluck {
+            0% { transform: translateX(0); }
+            20% { transform: translateX(-4px); }
+            40% { transform: translateX(4px); }
+            60% { transform: translateX(-2.5px); }
+            80% { transform: translateX(2.5px); }
+            100% { transform: translateX(0); }
+        }
+        .string-vibrate {
+            animation: stringPluck 0.35s ease-out;
+        }
+        @keyframes floatNote {
+            0% { opacity: 1; transform: translateY(0) scale(0.8); }
+            100% { opacity: 0; transform: translateY(-75px) scale(1.35); }
+        }
+        .note-particle {
+            position: absolute;
+            pointer-events: none;
+            animation: floatNote 1.1s ease-out forwards;
+            font-weight: 700;
+            text-shadow: 0 0 10px rgba(251, 191, 36, 0.9);
+        }
+        @keyframes glowPulse {
+            0%, 100% { filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.45)); }
+            50% { filter: drop-shadow(0 0 18px rgba(251, 191, 36, 0.85)); }
+        }
+        .harp-glow {
+            animation: glowPulse 3s infinite ease-in-out;
+        }
+        .torch-flicker {
+            animation: flicker 2.2s infinite alternate ease-in-out;
+        }
+        @keyframes flicker {
+            0% { opacity: 0.75; transform: scale(0.98); }
+            50% { opacity: 1; transform: scale(1.03); }
+            100% { opacity: 0.82; transform: scale(0.99); }
+        }
+    </style>
+  <style id="mobile-perf-patch">
+    html, body {
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, a, input, select, textarea, [role="button"] {
+      touch-action: manipulation;
+    }
+    canvas {
+      touch-action: none;
+    }
+    @media (max-width: 900px), (hover: none) and (pointer: coarse) {
+      * {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+    }
+    @media (max-width: 640px) {
+      .modal-card, .modal-content, .game-modal, [role="dialog"] {
+        max-width: calc(100vw - 16px) !important;
+        max-height: 90dvh !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
+  </style>
+  <script id="mobile-webgl-perf">
+    window.__IS_MOBILE_PERF__ = window.innerWidth <= 900 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  </script>
+</head>
+<body class="stage-theme-1 min-h-screen flex flex-col items-center justify-between p-3 sm:p-5 relative">
+
+    <!-- Ánh sáng đuốc cung điện trang trí (thay đổi màu theo từng vòng) -->
+    <div id="ambient-glow-1" class="fixed top-10 left-4 sm:left-12 w-32 h-32 rounded-full bg-amber-500/25 blur-3xl pointer-events-none torch-flicker transition-colors duration-1000"></div>
+    <div id="ambient-glow-2" class="fixed top-10 right-4 sm:right-12 w-32 h-32 rounded-full bg-amber-500/25 blur-3xl pointer-events-none torch-flicker transition-colors duration-1000"></div>
+    <div id="ambient-glow-center" class="fixed top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 rounded-full bg-rose-500/10 blur-3xl pointer-events-none transition-colors duration-1000"></div>
+
+    <!-- HEADER: Tiêu đề & Trích dẫn Kinh Thánh -->
+    <header id="main-header" class="w-full max-w-4xl flex flex-col sm:flex-row items-center justify-between gap-2 bg-slate-900/70 backdrop-blur-md border border-amber-500/30 rounded-2xl px-4 py-3 shadow-xl z-10 transition-colors duration-700">
+        <div class="text-center sm:text-left">
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                <h1 class="font-royal text-lg sm:text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-500 tracking-wide">
+                    ĐA-VÍT GẢY ĐÀN HẠC
+                </h1>
+                <span id="stage-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/40">
+                    Vòng 1/3 • Ánh Đuốc Hoàng Hôn
+                </span>
+            </div>
+            <p class="text-xs sm:text-sm text-amber-200/80 font-medium mt-0.5">
+                Xoa Dịu Cơn Giận Vua Sau-lơ • <span class="text-amber-300 font-semibold">1 Sa-mu-ên 16:14–23</span>
+            </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <a href="giaoduc.html" title="Quay về Thư mục Game Giáo Dục" class="px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/90 border border-slate-600/60 text-slate-200 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                <span>←</span> Quay về
+            </a>
+            <button id="btn-voice" title="Bật / Tắt giọng đọc" class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                <span id="voice-icon">🎙️</span>
+            </button>
+            <button id="btn-verse" class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                <span>📜</span> Lời Kinh Thánh
+            </button>
+        </div>
+    </header>
+
+    <!-- KHU VỰC TRUNG TÂM: VUA SAU-LƠ & THANH CĂNG THẲNG -->
+    <main class="w-full max-w-4xl flex-1 flex flex-col items-center justify-center gap-3 my-2 z-10">
+
+        <!-- Thẻ trạng thái Vua Sau-lơ -->
+        <div class="w-full bg-slate-900/75 backdrop-blur-md border border-amber-500/25 rounded-2xl p-3 sm:p-4 shadow-2xl">
+            <div class="flex flex-col sm:flex-row items-center gap-4">
+                <!-- Biểu cảm Vua Sau-lơ (SVG Động) -->
+                <div id="saul-avatar-box" class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-b from-red-950/90 to-slate-900 border-2 border-red-500/50 flex items-center justify-center shrink-0 shadow-inner transition-all duration-500">
+                    <svg id="saul-svg" viewBox="0 0 120 120" class="w-16 h-16 sm:w-20 sm:h-20">
+                        <!-- Hào quang tâm trạng -->
+                        <circle id="saul-aura" cx="60" cy="62" r="46" fill="rgba(239, 68, 68, 0.25)" />
+                        <!-- Vương miện -->
+                        <path d="M32 36 L38 18 L50 30 L60 14 L70 30 L82 18 L88 36 Z" fill="#fbbf24" stroke="#b45309" stroke-width="2"/>
+                        <rect x="32" y="35" width="56" height="7" rx="2" fill="#f59e0b"/>
+                        <!-- Khuôn mặt -->
+                        <path d="M36 42 C36 42, 34 78, 60 88 C86 78, 84 42, 84 42 Z" fill="#f3c69f"/>
+                        <!-- Râu vua -->
+                        <path d="M36 62 C36 86, 48 98, 60 102 C72 98, 84 86, 84 62 C78 72, 70 75, 60 75 C50 75, 42 72, 36 62 Z" fill="#475569"/>
+                        <!-- Lông mày (thay đổi góc nghiêng theo mức độ giận dữ) -->
+                        <line id="brow-left" x1="42" y1="50" x2="55" y2="55" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+                        <line id="brow-right" x1="78" y1="50" x2="65" y2="55" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+                        <!-- Mắt -->
+                        <circle cx="48" cy="58" r="3.5" fill="#0f172a"/>
+                        <circle cx="72" cy="58" r="3.5" fill="#0f172a"/>
+                        <!-- Miệng (thay đổi từ cau có sang mỉm cười) -->
+                        <path id="saul-mouth" d="M50 74 Q60 67 70 74" fill="none" stroke="#7f1d1d" stroke-width="3" stroke-linecap="round"/>
+                    </svg>
+                    <span id="saul-status-emoji" class="absolute -bottom-2 -right-2 text-xl bg-slate-900 rounded-full p-1 border border-amber-500/40">😠</span>
+                </div>
+
+                <!-- Thanh Căng Thẳng & Tiến Trình Giai Điệu -->
+                <div class="flex-1 w-full">
+                    <div class="flex items-center justify-between mb-1">
+                        <div class="flex items-center gap-2">
+                            <span class="font-royal font-bold text-sm sm:text-base text-amber-200">Tâm Trí Vua Sau-lơ</span>
+                            <span id="saul-mood-text" class="text-xs px-2 py-0.5 rounded-full bg-red-500/20 text-red-300 border border-red-500/30 font-semibold">
+                                Bất an & Giận dữ
+                            </span>
+                        </div>
+                        <span id="round-indicator" class="text-xs sm:text-sm font-bold text-amber-300">
+                            Khúc 1 / 5
+                        </span>
+                    </div>
+
+                    <!-- Thanh Căng Thẳng -->
+                    <div class="mb-2.5">
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-rose-300 font-semibold">Mức độ Căng Thẳng</span>
+                            <span id="tension-value" class="font-bold text-rose-200">45%</span>
+                        </div>
+                        <div class="w-full h-3.5 bg-slate-950 rounded-full overflow-hidden border border-slate-700/80 p-0.5">
+                            <div id="tension-bar" class="h-full rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-red-600 transition-all duration-300" style="width: 45%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Lời bài hát theo từng vòng -->
+                    <div id="lyric-box" class="bg-slate-950/70 border border-amber-500/20 rounded-xl px-3 py-2 flex items-center justify-between gap-2 transition-colors duration-700">
+                        <div>
+                            <div id="song-title" class="text-[11px] uppercase tracking-wider text-amber-400/90 font-bold">Vòng 1 • Bài 1: ĐA-VÍT TIN CẬY CHÚA</div>
+                            <div id="song-lyric" class="text-xs sm:text-sm text-amber-100 font-medium italic">
+                                “Đa-vít tin cậy Chúa, lòng bình an khôn nguôi...”
+                            </div>
+                        </div>
+                        <button id="btn-replay-melody" disabled class="shrink-0 px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 disabled:opacity-40 disabled:pointer-events-none border border-amber-400/40 text-amber-200 text-xs font-bold transition flex items-center gap-1">
+                            <span>👂</span> Nghe lại
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bảng hiển thị chuỗi nốt cần lặp lại -->
+        <div class="w-full bg-slate-900/65 backdrop-blur-md border border-amber-500/20 rounded-2xl px-4 py-2.5 flex flex-col items-center">
+            <div id="turn-banner" class="text-xs sm:text-sm font-bold tracking-wide text-amber-300 mb-2 flex items-center gap-2">
+                <span>✨</span> Nhấn “Bắt Đầu Gảy Đàn” để lắng nghe giai điệu đầu tiên
+            </div>
+            <div id="sequence-slots" class="flex flex-wrap items-center justify-center gap-2 min-h-[38px]">
+                <!-- Các ô nốt nhạc sẽ được tạo động -->
+            </div>
+        </div>
+
+        <!-- CÂY ĐÀN HẠC 7 DÂY NGŨ CUNG CỦA ĐA-VÍT -->
+        <div id="harp-container" class="relative w-full max-w-2xl bg-gradient-to-b from-amber-950/40 via-slate-900/80 to-slate-950/90 border-2 border-amber-500/40 rounded-3xl p-4 sm:p-6 shadow-2xl harp-glow">
+            <!-- Khung gỗ & trang trí đàn hạc phía trên -->
+            <div class="flex items-center justify-between text-xs text-amber-300/80 mb-3 px-2">
+                <span class="font-royal font-bold tracking-wider">⚜️ ĐÀN HẠC NGŨ CUNG 7 DÂY</span>
+                <span class="hidden sm:inline">Chạm / Vuốt dây đàn hoặc nhấn phím <kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-600 text-amber-200">1</kbd>–<kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-600 text-amber-200">7</kbd></span>
+            </div>
+
+            <!-- Vùng tương tác 7 dây đàn -->
+            <div id="strings-board" class="relative grid grid-cols-7 gap-2 sm:gap-3 h-52 sm:h-64 px-1 sm:px-4 pt-3 pb-2 bg-gradient-to-b from-amber-900/20 to-amber-950/40 rounded-2xl border-t-4 border-b-8 border-amber-500/70 shadow-inner touch-none">
+                <!-- 7 dây đàn sẽ được render bằng JS -->
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER: Các nút điều khiển bên ngoài vùng chơi -->
+    <footer class="w-full max-w-4xl flex flex-wrap items-center justify-center gap-3 pt-1 pb-2 z-10">
+        <button id="btn-start-game" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-amber-500/30 border border-yellow-200 transition transform active:scale-95 flex items-center gap-2">
+            <span>🎶</span> <span id="btn-start-text">Bắt Đầu Gảy Đàn</span>
+        </button>
+    </footer>
+
+    <!-- MODAL THÔNG BÁO (Kinh Thánh / Chiến thắng / Thất bại) -->
+    <div id="modal-overlay" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-4">
+        <div class="bg-gradient-to-b from-slate-900 to-indigo-950 border-2 border-amber-400/50 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl transform transition-all">
+            <div id="modal-icon" class="text-5xl mb-3">🕊️</div>
+            <h2 id="modal-title" class="font-royal text-xl sm:text-2xl font-bold text-amber-300 mb-2">
+                Tâm Hồn Vua Được Bình An
+            </h2>
+            <p id="modal-body" class="text-sm sm:text-base text-slate-200 leading-relaxed mb-5">
+                Mỗi khi thần dữ nhập vào Sau-lơ, Đa-vít lấy đàn hạc và gảy; Sau-lơ bèn được nhẹ nhàng, khoan khoái, và thần dữ lìa khỏi người.
+            </p>
+            <div id="modal-verse-ref" class="text-xs font-bold text-amber-400 uppercase tracking-wider mb-5">
+                — 1 Sa-mu-ên 16:23 —
+            </div>
+            <div class="flex flex-wrap justify-center gap-3">
+                <button id="modal-primary-btn" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 font-bold text-sm shadow-lg hover:brightness-110 transition">
+                    Chơi Lại
+                </button>
+                <button id="modal-close-btn" class="hidden px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm border border-slate-600 transition">
+                    Đóng
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * ĐA-VÍT GẢY ĐÀN HẠC — XOA DỊU CƠN GIẬN VUA SAU-LƠ (1 Sa-mu-ên 16:14–23)
+         * ============================================================================
+         * Thang âm ngũ cung 7 dây (C4, D4, E4, G4, A4, C5, D5)
+         * Cơ chế: Lắng nghe giai điệu mẫu bài hát "Đa-vít Tin Cậy Chúa" và lặp lại chính xác
+         * để hạ thanh Căng Thẳng của vua Sau-lơ về 0%.
+         */
+
+        // Cấu hình 7 dây đàn ngũ cung
+        const HARP_STRINGS = [
+            { id: 0, note: 'C4', solfege: 'Đồ', key: '1', color: 'from-amber-200 via-yellow-400 to-amber-600', heightClass: 'h-full' },
+            { id: 1, note: 'D4', solfege: 'Rê', key: '2', color: 'from-amber-200 via-yellow-400 to-amber-600', heightClass: 'h-[96%]' },
+            { id: 2, note: 'E4', solfege: 'Mi', key: '3', color: 'from-amber-200 via-yellow-400 to-amber-600', heightClass: 'h-[92%]' },
+            { id: 3, note: 'G4', solfege: 'Sol', key: '4', color: 'from-amber-200 via-yellow-400 to-amber-600', heightClass: 'h-[88%]' },
+            { id: 4, note: 'A4', solfege: 'La', key: '5', color: 'from-amber-200 via-yellow-400 to-amber-600', heightClass: 'h-[84%]' },
+            { id: 5, note: 'C5', solfege: 'Đố', key: '6', color: 'from-yellow-100 via-amber-300 to-amber-500', heightClass: 'h-[80%]' },
+            { id: 6, note: 'D5', solfege: 'Rế', key: '7', color: 'from-yellow-100 via-amber-300 to-amber-500', heightClass: 'h-[76%]' }
+        ];
+
+        // 3 Vòng chơi — 3 Bài nhạc khác nhau cùng giao diện nền & ánh sáng riêng biệt
+        const STAGES = [
+            {
+                stageNum: 1,
+                stageName: 'Ánh Đuốc Hoàng Hôn',
+                songTitle: 'ĐA-VÍT TIN CẬY CHÚA',
+                themeClass: 'stage-theme-1',
+                glowSide: 'bg-amber-500/25',
+                glowCenter: 'bg-rose-500/15',
+                headerBorder: 'border-amber-500/35',
+                badgeClass: 'bg-amber-500/20 text-amber-200 border-amber-400/40',
+                harpBorder: 'border-amber-500/45',
+                tensionRate: 1.0,
+                phrases: [
+                    {
+                        lyric: '“Đa-vít tin cậy Chúa, lòng bình an khôn nguôi...”',
+                        notes: [0, 2, 3], // Đồ - Mi - Sol
+                        tempoMs: 650
+                    },
+                    {
+                        lyric: '“...tiếng đàn vang cung điện, xua tan cơn u sầu.”',
+                        notes: [4, 3, 2, 0], // La - Sol - Mi - Đồ
+                        tempoMs: 600
+                    }
+                ]
+            },
+            {
+                stageNum: 2,
+                stageName: 'Đêm Khuya Cung Điện',
+                songTitle: 'CHÚA LÀ ĐẤNG CHĂN GIỮ TÔI',
+                themeClass: 'stage-theme-2',
+                glowSide: 'bg-indigo-400/25',
+                glowCenter: 'bg-sky-500/15',
+                headerBorder: 'border-indigo-400/40',
+                badgeClass: 'bg-indigo-500/25 text-indigo-200 border-indigo-400/40',
+                harpBorder: 'border-indigo-400/45',
+                tensionRate: 1.35,
+                phrases: [
+                    {
+                        lyric: '“Đức Giê-hô-va là Đấng chăn giữ tôi, tôi chẳng thiếu thốn gì...”',
+                        notes: [3, 4, 5, 4, 3], // Sol - La - Đố - La - Sol
+                        tempoMs: 560
+                    },
+                    {
+                        lyric: '“...Ngài dẫn tôi đến mé nước bình tịnh, bổ lại linh hồn tôi.”',
+                        notes: [5, 6, 5, 3, 2, 0], // Đố - Rế - Đố - Sol - Mi - Đồ
+                        tempoMs: 530
+                    }
+                ]
+            },
+            {
+                stageNum: 3,
+                stageName: 'Bình Minh Thánh Khiết',
+                songTitle: 'NGỢI KHEN VUA BÌNH AN',
+                themeClass: 'stage-theme-3',
+                glowSide: 'bg-emerald-400/25',
+                glowCenter: 'bg-yellow-400/15',
+                headerBorder: 'border-emerald-400/40',
+                badgeClass: 'bg-emerald-500/25 text-emerald-200 border-emerald-400/40',
+                harpBorder: 'border-emerald-400/50',
+                tensionRate: 1.65,
+                phrases: [
+                    {
+                        lyric: '“Hỡi linh hồn ta, hãy ngợi khen Đức Giê-hô-va...”',
+                        notes: [0, 3, 4, 5, 6, 5], // Đồ - Sol - La - Đố - Rế - Đố
+                        tempoMs: 500
+                    },
+                    {
+                        lyric: '“...sự bình an thiên thượng tuôn tràn trên tâm trí vua!”',
+                        notes: [6, 5, 4, 3, 2, 3, 0], // Rế - Đố - La - Sol - Mi - Sol - Đồ
+                        tempoMs: 470
+                    }
+                ]
+            }
+        ];
+
+        let voiceEnabled = true, currentVoiceAudio = null, currentVoiceTrack = 'intro', voicePlayToken = 0, introVoiceHooked = false;
+        function stopVoice() {
+            voicePlayToken++;
+            if (currentVoiceAudio) { try { currentVoiceAudio.pause(); currentVoiceAudio.src = ''; } catch {} currentVoiceAudio = null; }
+        }
+        function playVoice(trackName, retryOnAutoplayBlock = false, onEndCallback = null) {
+            currentVoiceTrack = trackName;
+            if (!voiceEnabled) { if (onEndCallback) onEndCallback(); return; }
+            stopVoice();
+            const token = voicePlayToken;
+            const audio = new Audio(`Voise/davitdan/${trackName}.mp3`);
+            audio.playbackRate = 1;
+            currentVoiceAudio = audio;
+            audio.onended = () => {
+                if (token === voicePlayToken) { currentVoiceAudio = null; if (onEndCallback) onEndCallback(); }
+            };
+            audio.onerror = () => {
+                if (token === voicePlayToken) { currentVoiceAudio = null; if (onEndCallback) onEndCallback(); }
+            };
+            audio.play().catch(() => {
+                if (token === voicePlayToken) {
+                    currentVoiceAudio = null;
+                    if (retryOnAutoplayBlock && !introVoiceHooked) {
+                        introVoiceHooked = true;
+                        const resumeIntro = () => {
+                            window.removeEventListener('pointerdown', resumeIntro);
+                            window.removeEventListener('keydown', resumeIntro);
+                            setTimeout(() => {
+                                if (voiceEnabled && !currentVoiceAudio && currentVoiceTrack === trackName && gameState.mode === 'IDLE') {
+                                    playVoice(trackName, false, onEndCallback);
+                                }
+                            }, 0);
+                        };
+                        window.addEventListener('pointerdown', resumeIntro, { once: true });
+                        window.addEventListener('keydown', resumeIntro, { once: true });
+                    }
+                }
+            });
+        }
+
+        // Trạng thái trò chơi
+        const gameState = {
+            mode: 'IDLE', // 'IDLE' | 'LISTENING' | 'PLAYER_TURN' | 'ROUND_TRANSITION' | 'VICTORY' | 'GAME_OVER' | 'FULL_PLAYBACK'
+            currentStageIndex: 0,
+            currentPhraseIndex: 0,
+            playerInputIndex: 0,
+            tension: 45, // 0 -> 100 (100 là thua, 0 là hoàn toàn bình an)
+            tensionInterval: null,
+            playbackTimeouts: [],
+            audioInitialized: false,
+            harpSynth: null,
+            reverb: null,
+            isPointerDown: false,
+            lastSwipedString: -1
+        };
+
+        // Tham chiếu DOM
+        const dom = {
+            body: document.body,
+            mainHeader: document.getElementById('main-header'),
+            stageBadge: document.getElementById('stage-badge'),
+            ambientGlow1: document.getElementById('ambient-glow-1'),
+            ambientGlow2: document.getElementById('ambient-glow-2'),
+            ambientGlowCenter: document.getElementById('ambient-glow-center'),
+            stringsBoard: document.getElementById('strings-board'),
+            sequenceSlots: document.getElementById('sequence-slots'),
+            turnBanner: document.getElementById('turn-banner'),
+            tensionBar: document.getElementById('tension-bar'),
+            tensionValue: document.getElementById('tension-value'),
+            roundIndicator: document.getElementById('round-indicator'),
+            songTitle: document.getElementById('song-title'),
+            songLyric: document.getElementById('song-lyric'),
+            saulAvatarBox: document.getElementById('saul-avatar-box'),
+            saulMoodText: document.getElementById('saul-mood-text'),
+            saulStatusEmoji: document.getElementById('saul-status-emoji'),
+            saulAura: document.getElementById('saul-aura'),
+            browLeft: document.getElementById('brow-left'),
+            browRight: document.getElementById('brow-right'),
+            saulMouth: document.getElementById('saul-mouth'),
+            btnStartGame: document.getElementById('btn-start-game'),
+            btnStartText: document.getElementById('btn-start-text'),
+            btnReplayMelody: document.getElementById('btn-replay-melody'),
+            btnVerse: document.getElementById('btn-verse'),
+            modalOverlay: document.getElementById('modal-overlay'),
+            modalIcon: document.getElementById('modal-icon'),
+            modalTitle: document.getElementById('modal-title'),
+            modalBody: document.getElementById('modal-body'),
+            modalVerseRef: document.getElementById('modal-verse-ref'),
+            modalPrimaryBtn: document.getElementById('modal-primary-btn'),
+            modalCloseBtn: document.getElementById('modal-close-btn'),
+            harpContainer: document.getElementById('harp-container')
+        };
+
+        /**
+         * Áp dụng giao diện ánh sáng & nền tương ứng với vòng chơi hiện tại
+         */
+        function applyStageTheme(stageIndex) {
+            const stage = STAGES[stageIndex] || STAGES[0];
+
+            // Đổi màu nền chính
+            dom.body.classList.remove('stage-theme-1', 'stage-theme-2', 'stage-theme-3');
+            dom.body.classList.add(stage.themeClass);
+
+            // Đổi luồng ánh sáng nền
+            dom.ambientGlow1.className = `fixed top-10 left-4 sm:left-12 w-32 h-32 rounded-full ${stage.glowSide} blur-3xl pointer-events-none torch-flicker transition-colors duration-1000`;
+            dom.ambientGlow2.className = `fixed top-10 right-4 sm:right-12 w-32 h-32 rounded-full ${stage.glowSide} blur-3xl pointer-events-none torch-flicker transition-colors duration-1000`;
+            dom.ambientGlowCenter.className = `fixed top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 rounded-full ${stage.glowCenter} blur-3xl pointer-events-none transition-colors duration-1000`;
+
+            // Đổi viền tiêu đề, huy hiệu vòng chơi và khung đàn hạc
+            dom.mainHeader.className = `w-full max-w-4xl flex flex-col sm:flex-row items-center justify-between gap-2 bg-slate-900/70 backdrop-blur-md border ${stage.headerBorder} rounded-2xl px-4 py-3 shadow-xl z-10 transition-colors duration-700`;
+            dom.stageBadge.className = `text-[11px] font-bold px-2.5 py-0.5 rounded-full border transition-colors duration-700 ${stage.badgeClass}`;
+            dom.stageBadge.textContent = `Vòng ${stage.stageNum}/${STAGES.length} • ${stage.stageName}`;
+            dom.harpContainer.className = `relative w-full max-w-2xl bg-gradient-to-b from-slate-900/60 via-slate-900/80 to-slate-950/90 border-2 ${stage.harpBorder} rounded-3xl p-4 sm:p-6 shadow-2xl harp-glow transition-colors duration-700`;
+        }
+
+        /**
+         * Khởi tạo bộ tổng hợp âm thanh đàn hạc bằng Tone.js
+         */
+        async function initAudio() {
+            if (gameState.audioInitialized) return;
+            await Tone.start();
+
+            gameState.reverb = new Tone.Reverb({
+                decay: 2.8,
+                preDelay: 0.02,
+                wet: 0.42
+            }).toDestination();
+
+            gameState.harpSynth = new Tone.PolySynth(Tone.Synth, {
+                oscillator: {
+                    type: 'triangle'
+                },
+                envelope: {
+                    attack: 0.012,
+                    decay: 1.4,
+                    sustain: 0.08,
+                    release: 1.8
+                },
+                volume: -4
+            }).connect(gameState.reverb);
+
+            gameState.audioInitialized = true;
+        }
+
+        /**
+         * Dựng giao diện 7 dây đàn hạc ngũ cung
+         */
+        function renderHarpStrings() {
+            dom.stringsBoard.innerHTML = '';
+            HARP_STRINGS.forEach((str) => {
+                const wrapper = document.createElement('div');
+                wrapper.dataset.stringId = str.id;
+                wrapper.className = 'harp-string-zone relative flex flex-col items-center justify-end cursor-pointer group h-full';
+
+                wrapper.innerHTML = `
+                    <!-- Chốt lên dây đàn phía trên -->
+                    <div class="w-4 h-4 rounded-full bg-gradient-to-br from-amber-300 to-amber-700 border border-amber-200 shadow-md z-10 mb-1"></div>
+                    
+                    <!-- Sợi dây đàn -->
+                    <div class="flex-1 w-full flex items-center justify-center relative">
+                        <div id="string-line-${str.id}" class="w-1.5 sm:w-2 ${str.heightClass} rounded-full bg-gradient-to-b ${str.color} shadow-[0_0_10px_rgba(251,191,36,0.65)] group-hover:w-2.5 group-hover:brightness-125 transition-all"></div>
+                    </div>
+
+                    <!-- Nhãn nốt nhạc & phím tắt -->
+                    <div class="mt-2 flex flex-col items-center bg-slate-950/90 border border-amber-500/40 rounded-xl px-2 py-1 w-full shadow">
+                        <span class="text-xs sm:text-sm font-extrabold text-amber-200 leading-tight">${str.solfege}</span>
+                        <span class="text-[10px] font-bold text-amber-400/75">${str.key}</span>
+                    </div>
+                `;
+
+                // Sự kiện chạm/nhấn trực tiếp từng dây
+                wrapper.addEventListener('pointerdown', (e) => {
+                    e.preventDefault();
+                    gameState.isPointerDown = true;
+                    gameState.lastSwipedString = str.id;
+                    handleStringPluck(str.id, true);
+                });
+
+                dom.stringsBoard.appendChild(wrapper);
+            });
+
+            // Hỗ trợ vuốt ngang qua các dây đàn trên màn hình cảm ứng hoặc chuột
+            dom.stringsBoard.addEventListener('pointermove', (e) => {
+                if (!gameState.isPointerDown) return;
+                const el = document.elementFromPoint(e.clientX, e.clientY);
+                const zone = el ? el.closest('.harp-string-zone') : null;
+                if (zone) {
+                    const id = parseInt(zone.dataset.stringId, 10);
+                    if (id !== gameState.lastSwipedString) {
+                        gameState.lastSwipedString = id;
+                        handleStringPluck(id, true);
+                    }
+                }
+            });
+
+            window.addEventListener('pointerup', () => {
+                gameState.isPointerDown = false;
+                gameState.lastSwipedString = -1;
+            });
+        }
+
+        /**
+         * Tạo hiệu ứng rung dây & nốt nhạc bay lên khi gảy đàn
+         */
+        async function pluckVisualAndSound(stringId, highlightColor = 'text-amber-300') {
+            await initAudio();
+            const str = HARP_STRINGS[stringId];
+            if (!str) return;
+
+            // Phát âm thanh đàn hạc
+            if (gameState.harpSynth) {
+                gameState.harpSynth.triggerAttackRelease(str.note, '2n');
+            }
+
+            // Rung dây đàn
+            const lineEl = document.getElementById(`string-line-${stringId}`);
+            if (lineEl) {
+                lineEl.classList.remove('string-vibrate', 'brightness-150', 'scale-x-150');
+                void lineEl.offsetWidth; // Force reflow
+                lineEl.classList.add('string-vibrate', 'brightness-150', 'scale-x-150');
+                setTimeout(() => {
+                    lineEl.classList.remove('brightness-150', 'scale-x-150');
+                }, 320);
+            }
+
+            // Tạo hiệu ứng hạt nốt nhạc bay lên
+            const zoneEl = dom.stringsBoard.children[stringId];
+            if (zoneEl) {
+                const particle = document.createElement('div');
+                particle.className = `note-particle text-base sm:text-lg ${highlightColor}`;
+                particle.textContent = `♪ ${str.solfege}`;
+                particle.style.left = '50%';
+                particle.style.top = '45%';
+                particle.style.transform = 'translateX(-50%)';
+                zoneEl.appendChild(particle);
+                setTimeout(() => particle.remove(), 1100);
+            }
+        }
+
+        /**
+         * Xử lý khi người chơi gảy 1 dây đàn
+         */
+        async function handleStringPluck(stringId, isUserAction = false) {
+            await pluckVisualAndSound(stringId);
+
+            // Chỉ chấm điểm khi đang ở lượt người chơi lặp lại giai điệu
+            if (!isUserAction || gameState.mode !== 'PLAYER_TURN') {
+                return;
+            }
+
+            const currentStage = STAGES[gameState.currentStageIndex];
+            const currentPhrase = currentStage.phrases[gameState.currentPhraseIndex];
+            const expectedNote = currentPhrase.notes[gameState.playerInputIndex];
+
+            if (stringId === expectedNote) {
+                // Đánh dấu nốt đúng trên giao diện
+                markSlotCompleted(gameState.playerInputIndex, stringId);
+                gameState.playerInputIndex++;
+
+                // Giảm nhẹ căng thẳng sau mỗi nốt đúng
+                updateTension(-4);
+
+                // Kiểm tra đã hoàn thành cả khúc nhạc chưa
+                if (gameState.playerInputIndex >= currentPhrase.notes.length) {
+                    completeCurrentPhrase();
+                }
+            } else {
+                // Gảy sai nốt -> Rung nhẹ, tăng căng thẳng và phát lại mẫu cho người chơi nghe lại
+                if (gameState.harpSynth) {
+                    gameState.harpSynth.triggerAttackRelease(['C3', 'Db3'], '8n');
+                }
+                updateTension(+12);
+                setTurnBanner('⚠️ Chưa đúng nốt rồi! Hãy lắng nghe lại khúc nhạc nhé...', 'text-rose-400');
+
+                gameState.mode = 'LISTENING';
+                gameState.playerInputIndex = 0;
+
+                const timeoutId = setTimeout(() => {
+                    if (gameState.mode === 'LISTENING') {
+                        playCurrentPhraseMelody();
+                    }
+                }, 950);
+                gameState.playbackTimeouts.push(timeoutId);
+            }
+        }
+
+        /**
+         * Hoàn thành 1 khúc nhạc hoặc chuyển sang vòng chơi tiếp theo
+         */
+        function completeCurrentPhrase() {
+            gameState.mode = 'ROUND_TRANSITION';
+            dom.btnReplayMelody.disabled = true;
+
+            const currentStage = STAGES[gameState.currentStageIndex];
+            // Giảm mạnh căng thẳng của vua Sau-lơ
+            updateTension(-14);
+
+            if (gameState.currentPhraseIndex < currentStage.phrases.length - 1) {
+                // Chuyển sang câu nhạc thứ 2 trong cùng vòng
+                setTurnBanner('✨ Tuyệt vời! Tiếp tục câu nhạc tiếp theo của bài hát...', 'text-emerald-300');
+                const nextTimeout = setTimeout(() => {
+                    gameState.currentPhraseIndex++;
+                    startPhrase();
+                }, 1250);
+                gameState.playbackTimeouts.push(nextTimeout);
+            } else if (gameState.currentStageIndex < STAGES.length - 1) {
+                // Hoàn thành bài hát của vòng hiện tại -> Chuyển sang Vòng mới với ánh sáng & bài hát mới
+                const nextStage = STAGES[gameState.currentStageIndex + 1];
+                setTurnBanner(`🌟 Hoàn thành Vòng ${currentStage.stageNum}! Đang chuyển sang Vòng ${nextStage.stageNum}: ${nextStage.stageName}...`, 'text-amber-300');
+                if (gameState.harpSynth) {
+                    gameState.harpSynth.triggerAttackRelease(['C4', 'E4', 'G4'], '4n');
+                }
+                const nextStageTimeout = setTimeout(() => {
+                    gameState.currentStageIndex++;
+                    gameState.currentPhraseIndex = 0;
+                    applyStageTheme(gameState.currentStageIndex);
+                    playVoice(`stage${gameState.currentStageIndex + 1}`);
+                    startPhrase();
+                }, 1700);
+                gameState.playbackTimeouts.push(nextStageTimeout);
+            } else {
+                // Hoàn thành cả 3 vòng (3 bài hát) -> Chiến thắng!
+                endGameVictory();
+            }
+        }
+
+        /**
+         * Bắt đầu một câu nhạc trong vòng hiện tại
+         */
+        function startPhrase() {
+            clearAllTimeouts();
+            const stageData = STAGES[gameState.currentStageIndex];
+            const phraseData = stageData.phrases[gameState.currentPhraseIndex];
+            gameState.playerInputIndex = 0;
+
+            dom.roundIndicator.textContent = `Vòng ${stageData.stageNum}/3 • Câu ${gameState.currentPhraseIndex + 1}/${stageData.phrases.length}`;
+            dom.songTitle.textContent = `Vòng ${stageData.stageNum} • Bài ${stageData.stageNum}: ${stageData.songTitle}`;
+            dom.songLyric.textContent = phraseData.lyric;
+
+            renderSequenceSlots(phraseData.notes);
+            playCurrentPhraseMelody();
+        }
+
+        /**
+         * Phát giai điệu mẫu cho người chơi lắng nghe & ghi nhớ
+         */
+        function playCurrentPhraseMelody() {
+            clearAllTimeouts();
+            gameState.mode = 'LISTENING';
+            gameState.playerInputIndex = 0;
+            dom.btnReplayMelody.disabled = true;
+
+            const stageData = STAGES[gameState.currentStageIndex];
+            const phraseData = stageData.phrases[gameState.currentPhraseIndex];
+            renderSequenceSlots(phraseData.notes);
+            setTurnBanner(`👂 Vòng ${stageData.stageNum} — Hãy lắng nghe giai điệu bài “${stageData.songTitle}”...`, 'text-amber-300');
+
+            phraseData.notes.forEach((noteId, index) => {
+                const t = setTimeout(() => {
+                    pluckVisualAndSound(noteId, 'text-yellow-300');
+                    highlightSlotDuringDemo(index, noteId);
+                }, 450 + index * phraseData.tempoMs);
+                gameState.playbackTimeouts.push(t);
+            });
+
+            // Kết thúc phát mẫu -> Chuyển sang lượt người chơi
+            const endDemoTimeout = setTimeout(() => {
+                gameState.mode = 'PLAYER_TURN';
+                dom.btnReplayMelody.disabled = false;
+                renderSequenceSlots(phraseData.notes); // Ẩn gợi ý để người chơi tự nhớ
+                setTurnBanner('🎹 Tới lượt bạn! Hãy gảy lại chính xác giai điệu vừa nghe', 'text-sky-300');
+            }, 450 + phraseData.notes.length * phraseData.tempoMs + 300);
+
+            gameState.playbackTimeouts.push(endDemoTimeout);
+        }
+
+        /**
+         * Vẽ các ô hiển thị chuỗi nốt nhạc
+         */
+        function renderSequenceSlots(notes) {
+            dom.sequenceSlots.innerHTML = '';
+            notes.forEach((_, idx) => {
+                const slot = document.createElement('div');
+                slot.id = `seq-slot-${idx}`;
+                slot.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-xl border border-amber-500/35 bg-slate-950/80 flex flex-col items-center justify-center text-xs font-bold text-slate-400 transition-all';
+                slot.innerHTML = `<span>?</span>`;
+                dom.sequenceSlots.appendChild(slot);
+            });
+        }
+
+        function highlightSlotDuringDemo(slotIdx, noteId) {
+            const slot = document.getElementById(`seq-slot-${slotIdx}`);
+            if (!slot) return;
+            const str = HARP_STRINGS[noteId];
+            slot.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-xl border-2 border-yellow-300 bg-amber-500/30 flex flex-col items-center justify-center text-xs font-extrabold text-yellow-200 scale-110 shadow-lg shadow-amber-500/30 transition-all';
+            slot.innerHTML = `<span>${str.solfege}</span><span class="text-[9px] text-amber-300">${str.key}</span>`;
+        }
+
+        function markSlotCompleted(slotIdx, noteId) {
+            const slot = document.getElementById(`seq-slot-${slotIdx}`);
+            if (!slot) return;
+            const str = HARP_STRINGS[noteId];
+            slot.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-xl border-2 border-emerald-400 bg-emerald-500/25 flex flex-col items-center justify-center text-xs font-extrabold text-emerald-200 scale-105 transition-all';
+            slot.innerHTML = `<span>${str.solfege}</span><span class="text-[9px] text-emerald-300">✓</span>`;
+        }
+
+        function setTurnBanner(text, colorClass = 'text-amber-300') {
+            dom.turnBanner.className = `text-xs sm:text-sm font-bold tracking-wide mb-2 text-center ${colorClass}`;
+            dom.turnBanner.textContent = text;
+        }
+
+        /**
+         * Cập nhật thanh Căng Thẳng & biểu cảm Vua Sau-lơ
+         */
+        function updateTension(delta) {
+            gameState.tension = Math.max(0, Math.min(100, gameState.tension + delta));
+            const pct = Math.round(gameState.tension);
+
+            dom.tensionBar.style.width = `${pct}%`;
+            dom.tensionValue.textContent = `${pct}%`;
+
+            // Thay đổi màu thanh căng thẳng & khuôn mặt vua Sau-lơ
+            if (pct >= 70) {
+                dom.tensionBar.className = 'h-full rounded-full bg-gradient-to-r from-red-600 to-rose-500 transition-all duration-300';
+                dom.saulAvatarBox.className = 'relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-b from-red-950 to-slate-900 border-2 border-red-500 flex items-center justify-center shrink-0 shadow-lg shadow-red-500/30 transition-all duration-500';
+                dom.saulMoodText.className = 'text-xs px-2 py-0.5 rounded-full bg-red-500/25 text-red-300 border border-red-500/40 font-semibold';
+                dom.saulMoodText.textContent = 'Cơn giận dâng cao!';
+                dom.saulStatusEmoji.textContent = '😡';
+                dom.saulAura.setAttribute('fill', 'rgba(239, 68, 68, 0.35)');
+                dom.browLeft.setAttribute('y1', '48');
+                dom.browLeft.setAttribute('y2', '56');
+                dom.browRight.setAttribute('y1', '48');
+                dom.browRight.setAttribute('y2', '56');
+                dom.saulMouth.setAttribute('d', 'M48 76 Q60 66 72 76');
+            } else if (pct >= 35) {
+                dom.tensionBar.className = 'h-full rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 transition-all duration-300';
+                dom.saulAvatarBox.className = 'relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-b from-amber-950/80 to-slate-900 border-2 border-amber-500/60 flex items-center justify-center shrink-0 transition-all duration-500';
+                dom.saulMoodText.className = 'text-xs px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-500/30 font-semibold';
+                dom.saulMoodText.textContent = 'Đang lắng nghe...';
+                dom.saulStatusEmoji.textContent = '😟';
+                dom.saulAura.setAttribute('fill', 'rgba(245, 158, 11, 0.25)');
+                dom.browLeft.setAttribute('y1', '51');
+                dom.browLeft.setAttribute('y2', '53');
+                dom.browRight.setAttribute('y1', '51');
+                dom.browRight.setAttribute('y2', '53');
+                dom.saulMouth.setAttribute('d', 'M50 73 Q60 71 70 73');
+            } else {
+                dom.tensionBar.className = 'h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-300';
+                dom.saulAvatarBox.className = 'relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-b from-sky-900/70 to-slate-900 border-2 border-sky-400 flex items-center justify-center shrink-0 shadow-lg shadow-sky-400/25 transition-all duration-500';
+                dom.saulMoodText.className = 'text-xs px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/40 font-semibold';
+                dom.saulMoodText.textContent = 'Nhẹ nhàng, khoan khoái';
+                dom.saulStatusEmoji.textContent = '😌';
+                dom.saulAura.setAttribute('fill', 'rgba(56, 189, 248, 0.3)');
+                dom.browLeft.setAttribute('y1', '52');
+                dom.browLeft.setAttribute('y2', '50');
+                dom.browRight.setAttribute('y1', '52');
+                dom.browRight.setAttribute('y2', '50');
+                dom.saulMouth.setAttribute('d', 'M49 70 Q60 79 71 70');
+            }
+
+            // Kiểm tra điều kiện thua nếu thanh căng thẳng chạm 100%
+            if (pct >= 100 && (gameState.mode === 'PLAYER_TURN' || gameState.mode === 'LISTENING')) {
+                endGameDefeat();
+            }
+        }
+
+        /**
+         * Bộ đếm tăng căng thẳng từ từ theo thời gian khi đang chơi
+         */
+        function startTensionTimer() {
+            stopTensionTimer();
+            gameState.tensionInterval = setInterval(() => {
+                if (gameState.mode === 'PLAYER_TURN') {
+                    const currentStage = STAGES[gameState.currentStageIndex];
+                    updateTension(currentStage.tensionRate);
+                }
+            }, 500);
+        }
+
+        function stopTensionTimer() {
+            if (gameState.tensionInterval) {
+                clearInterval(gameState.tensionInterval);
+                gameState.tensionInterval = null;
+            }
+        }
+
+        function clearAllTimeouts() {
+            gameState.playbackTimeouts.forEach(id => clearTimeout(id));
+            gameState.playbackTimeouts = [];
+        }
+
+        /**
+         * Bắt đầu / Chơi lại từ đầu
+         */
+        async function startNewGame() {
+            await initAudio();
+            hideModal();
+            clearAllTimeouts();
+
+            gameState.currentStageIndex = 0;
+            gameState.currentPhraseIndex = 0;
+            gameState.tension = 45;
+            applyStageTheme(0);
+            updateTension(0);
+
+            dom.btnStartText.textContent = 'Chơi Lại Từ Đầu';
+            startTensionTimer();
+            startPhrase();
+        }
+
+        /**
+         * Phát lại toàn bộ 3 bài nhạc của 3 vòng chơi sau khi hoàn thành
+         */
+        async function playFullSong() {
+            await initAudio();
+            hideModal();
+            clearAllTimeouts();
+            stopTensionTimer();
+
+            gameState.mode = 'FULL_PLAYBACK';
+            dom.btnReplayMelody.disabled = true;
+            setTurnBanner('🎶 Đang tấu lên liên khúc 3 bài thánh ca của Đa-vít...', 'text-emerald-300');
+
+            let currentOffsetMs = 400;
+            const noteSpacingMs = 420;
+            const phrasePauseMs = 450;
+
+            STAGES.forEach((stageData, sIdx) => {
+                stageData.phrases.forEach((phraseData, pIdx) => {
+                    const startPhraseTimeout = setTimeout(() => {
+                        applyStageTheme(sIdx);
+                        dom.roundIndicator.textContent = `Liên Khúc • Vòng ${stageData.stageNum}/3`;
+                        dom.songTitle.textContent = `Bài ${stageData.stageNum}: ${stageData.songTitle}`;
+                        dom.songLyric.textContent = phraseData.lyric;
+                        renderSequenceSlots(phraseData.notes);
+                    }, currentOffsetMs);
+                    gameState.playbackTimeouts.push(startPhraseTimeout);
+
+                    phraseData.notes.forEach((noteId, idx) => {
+                        const noteTimeout = setTimeout(() => {
+                            pluckVisualAndSound(noteId, 'text-emerald-300');
+                            highlightSlotDuringDemo(idx, noteId);
+                        }, currentOffsetMs + 150 + idx * noteSpacingMs);
+                        gameState.playbackTimeouts.push(noteTimeout);
+                    });
+
+                    currentOffsetMs += 150 + phraseData.notes.length * noteSpacingMs + phrasePauseMs;
+                });
+            });
+
+            // Kết thúc toàn bộ bài nhạc với hợp âm trưởng bình an
+            const finishSongTimeout = setTimeout(() => {
+                if (gameState.harpSynth) {
+                    gameState.harpSynth.triggerAttackRelease(['C4', 'E4', 'G4', 'C5'], '1n');
+                }
+                setTurnBanner('🕊️ Tâm hồn vua Sau-lơ hoàn toàn bình an qua 3 khúc ca! Nhấn “Chơi Lại Từ Đầu” để chơi lại.', 'text-sky-300');
+                gameState.mode = 'VICTORY';
+            }, currentOffsetMs);
+            gameState.playbackTimeouts.push(finishSongTimeout);
+        }
+
+        /**
+         * Kết thúc chiến thắng
+         */
+        function endGameVictory() {
+            gameState.mode = 'VICTORY';
+            stopTensionTimer();
+            clearAllTimeouts();
+            playVoice('victory');
+            updateTension(-100); // Đưa căng thẳng về 0%
+
+            // Đánh hợp âm trưởng bình an
+            if (gameState.harpSynth) {
+                gameState.harpSynth.triggerAttackRelease(['C4', 'E4', 'G4', 'C5'], '1n');
+            }
+
+            showModal({
+                icon: '🕊️',
+                title: 'Tâm Hồn Vua Được Bình An!',
+                body: 'Bạn đã hoàn thành cả 3 vòng chơi với 3 bài ca chữa lành! “Mỗi khi thần dữ nhập vào Sau-lơ, Đa-vít lấy đàn hạc và gảy; Sau-lơ bèn được nhẹ nhàng, khoan khoái.”',
+                verse: '— 1 Sa-mu-ên 16:23 —',
+                primaryText: '🎶 Nghe Lại Toàn Bộ 3 Bài Nhạc',
+                onPrimary: playFullSong,
+                showClose: true,
+                closeText: 'Chơi Lại Từ Đầu',
+                onClose: startNewGame
+            });
+        }
+
+        /**
+         * Kết thúc thất bại khi thanh Căng Thẳng đầy
+         */
+        function endGameDefeat() {
+            gameState.mode = 'GAME_OVER';
+            stopTensionTimer();
+            clearAllTimeouts();
+            dom.btnReplayMelody.disabled = true;
+
+            showModal({
+                icon: '🔥',
+                title: 'Cơn Giận Của Vua Đã Bùng Phát',
+                body: 'Thanh căng thẳng đã dâng đầy! Hãy giữ bình tĩnh, lắng nghe kỹ từng nốt ngũ cung và gảy thật nhịp nhàng để xoa dịu tâm trí vua Sau-lơ nhé.',
+                verse: '— 1 Sa-mu-ên 16:14–16 —',
+                primaryText: 'Thử Lại Ngay',
+                onPrimary: startNewGame,
+                showClose: false
+            });
+        }
+
+        /**
+         * Hiển thị hộp thoại thông báo
+         */
+        function showModal({ icon, title, body, verse, primaryText, onPrimary, showClose, closeText = 'Đóng', onClose = null }) {
+            dom.modalIcon.textContent = icon;
+            dom.modalTitle.textContent = title;
+            dom.modalBody.textContent = body;
+            dom.modalVerseRef.textContent = verse;
+            dom.modalPrimaryBtn.textContent = primaryText;
+
+            dom.modalPrimaryBtn.onclick = () => {
+                hideModal();
+                if (onPrimary) onPrimary();
+            };
+
+            if (showClose) {
+                dom.modalCloseBtn.textContent = closeText;
+                dom.modalCloseBtn.classList.remove('hidden');
+                dom.modalCloseBtn.onclick = () => {
+                    hideModal();
+                    if (onClose) onClose();
+                };
+            } else {
+                dom.modalCloseBtn.classList.add('hidden');
+            }
+
+            dom.modalOverlay.classList.remove('hidden');
+            dom.modalOverlay.classList.add('flex');
+        }
+
+        function hideModal() {
+            dom.modalOverlay.classList.add('hidden');
+            dom.modalOverlay.classList.remove('flex');
+        }
+
+        // Gắn sự kiện các nút điều khiển
+        dom.btnStartGame.addEventListener('click', () => { stopVoice(); startNewGame(); });
+
+        document.getElementById('btn-voice').addEventListener('click', () => {
+            voiceEnabled = !voiceEnabled;
+            document.getElementById('voice-icon').textContent = voiceEnabled ? '🎙️' : '🔇';
+            if (voiceEnabled) playVoice(currentVoiceTrack);
+            else stopVoice();
+        });
+
+        dom.btnReplayMelody.addEventListener('click', () => {
+            if (gameState.mode === 'PLAYER_TURN') {
+                playCurrentPhraseMelody();
+            }
+        });
+
+        dom.btnVerse.addEventListener('click', () => {
+            showModal({
+                icon: '📜',
+                title: 'Trích Dẫn Kinh Thánh',
+                body: '“Vậy, mỗi khi thần dữ từ Đức Chúa Trời nhập vào Sau-lơ, thì Đa-vít lấy đàn hạc và gảy; Sau-lơ bèn được nhẹ nhàng, khoan khoái, và thần dữ lìa khỏi người.”',
+                verse: '— 1 Sa-mu-ên 16:23 (Cựu Ước) —',
+                primaryText: 'Tiếp Tục',
+                onPrimary: () => {},
+                showClose: false
+            });
+        });
+
+        // Hỗ trợ bàn phím số 1-7 để gảy đàn trên máy tính
+        window.addEventListener('keydown', (e) => {
+            if (e.repeat) return;
+            const keyNum = parseInt(e.key, 10);
+            if (keyNum >= 1 && keyNum <= 7) {
+                handleStringPluck(keyNum - 1, true);
+            }
+        });
+
+        // Khởi tạo giao diện ban đầu khi tải trang
+        window.onload = function () {
+            renderHarpStrings();
+            applyStageTheme(0);
+            updateTension(0);
+            playVoice('intro', true, () => {
+                if (gameState.mode === 'IDLE') startNewGame();
+            });
+        };
+    </script>
+</body>
+</html>

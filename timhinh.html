@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Tìm Hình Giống Nhau — Chủ Đề Kinh Thánh</title>
+  <script src="image-url-helper.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #141222;
+      --surface: rgba(30, 27, 48, 0.92);
+      --border: rgba(255, 209, 102, 0.28);
+      --gold: #ffd166;
+      --amber: #f4a261;
+      --text: #fffdf7;
+      --muted: #b8c0d9;
+      --green: #10b981;
+      --red: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100vh;
+      overflow: hidden;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background: radial-gradient(circle at top center, #2a213d 0%, #141222 65%, #0b0d17 100%);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Header (Compact) */
+    .top-bar {
+      flex-shrink: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.55rem 1.5rem;
+      background: rgba(16, 14, 28, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ffd166, #e76f51);
+      color: #1c1308;
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .brand h1 {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .brand small {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.44rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      background: rgba(255, 209, 102, 0.18);
+      border-color: var(--gold);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ffd166, #f4a261);
+      color: #1c1305;
+      border: none;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #ffe082, #f7b267);
+    }
+
+    /* Main Container: Fits Remaining Viewport Without Scrolling */
+    .container {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0.65rem 1.25rem 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    /* HUD Bar (Compact) */
+    .hud-bar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.55rem 1.15rem;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .hud-stats {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: baseline;
+      gap: 0.45rem;
+    }
+
+    .stat-item span {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .stat-item strong {
+      font-size: 1.05rem;
+      color: var(--gold);
+    }
+
+    /* Card Grid: Fills remaining height evenly with NO scroll */
+    .cards-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-rows: repeat(4, minmax(0, 1fr));
+      gap: 0.65rem;
+      perspective: 1100px;
+    }
+
+    .memory-card {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      border: none;
+      background: transparent;
+      padding: 0;
+      font-family: inherit;
+    }
+
+    .memory-card.flipped,
+    .memory-card.matched {
+      transform: rotateY(180deg);
+    }
+
+    .memory-card.matched {
+      cursor: default;
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Back of Card (Face Down with Big Clear Number) */
+    .card-back {
+      background: linear-gradient(145deg, #272e4f, #171c33);
+      border: 2px solid rgba(255, 209, 102, 0.38);
+      color: var(--gold);
+      gap: 0.2rem;
+      padding: 0.4rem;
+    }
+
+    .card-back:hover {
+      border-color: var(--gold);
+      box-shadow: 0 0 18px rgba(255, 209, 102, 0.28);
+    }
+
+    .card-order-num {
+      font-size: clamp(1.35rem, 2.5vw, 2rem);
+      font-weight: 800;
+      line-height: 1;
+      color: var(--gold);
+      text-shadow: 0 2px 10px rgba(255, 209, 102, 0.35);
+    }
+
+    .card-back small {
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+
+    /* Front of Card (Face Up with Image + Corner Number) */
+    .card-front {
+      transform: rotateY(180deg);
+      background: #1d233a;
+      border: 2px solid #60a5fa;
+      padding: 0.38rem;
+      gap: 0.25rem;
+    }
+
+    .card-front-num {
+      position: absolute;
+      top: 0.35rem;
+      left: 0.35rem;
+      z-index: 3;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: rgba(15, 20, 36, 0.85);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-size: 0.72rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+    }
+
+    .memory-card.matched .card-front {
+      border-color: var(--green);
+      background: rgba(16, 185, 129, 0.16);
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.3);
+    }
+
+    .card-img-wrap {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 9px;
+    }
+
+    .card-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+      flex-shrink: 0;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(8, 10, 20, 0.82);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+    }
+
+    .modal-backdrop.hidden {
+      display: none !important;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 860px;
+      max-height: 88vh;
+      border-radius: 22px;
+      background: #1b1930;
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 25px 65px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.4rem;
+      background: rgba(0, 0, 0, 0.25);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .modal-header h2 {
+      font-size: 1.15rem;
+      color: var(--gold);
+    }
+
+    .modal-body {
+      padding: 1.25rem 1.4rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    /* Settings List */
+    .settings-note {
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .image-items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .image-config-row {
+      display: grid;
+      grid-template-columns: 60px 1fr auto;
+      gap: 0.75rem;
+      align-items: start;
+      padding: 0.8rem;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .cfg-fields-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .cfg-top-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 0.5rem;
+    }
+
+    .thumb-preview {
+      width: 60px;
+      height: 60px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 209, 102, 0.3);
+    }
+
+    .cfg-input {
+      width: 100%;
+      padding: 0.5rem 0.7rem;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(12, 15, 28, 0.85);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.83rem;
+    }
+
+    .cfg-input:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .btn-delete {
+      padding: 0.5rem 0.75rem;
+      border-radius: 10px;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-delete:hover {
+      background: rgba(239, 68, 68, 0.3);
+    }
+
+    .modal-footer {
+      padding: 0.9rem 1.4rem;
+      background: rgba(0, 0, 0, 0.25);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    /* Bible Question Popup Modal */
+    .question-box {
+      max-width: 540px;
+      text-align: center;
+      padding: 1.75rem 2rem;
+    }
+
+    .q-matched-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin: 0 auto 0.9rem;
+    }
+
+    .q-matched-thumb {
+      width: 82px;
+      height: 82px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 2px solid var(--gold);
+      margin: 0 auto 0.9rem;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+    }
+
+    .q-text-display {
+      font-size: 1.18rem;
+      font-weight: 700;
+      line-height: 1.6;
+      color: var(--text);
+      margin-bottom: 1.4rem;
+      padding: 1rem;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px dashed rgba(255, 209, 102, 0.35);
+    }
+
+    /* Win Modal */
+    .win-box {
+      max-width: 440px;
+      text-align: center;
+      padding: 2rem;
+    }
+
+    @media (max-width: 720px) {
+      .cfg-top-inputs {
+        grid-template-columns: 1fr;
+      }
+      .image-config-row {
+        grid-template-columns: 52px 1fr;
+      }
+      .btn-delete {
+        grid-column: 1 / -1;
+      }
+      .hud-hint-text {
+        display: none;
+      }
+    }
+  </style>
+  <style id="mobile-perf-patch">
+    html, body {
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, a, input, select, textarea, [role="button"] {
+      touch-action: manipulation;
+    }
+    canvas {
+      touch-action: none;
+    }
+    @media (max-width: 900px), (hover: none) and (pointer: coarse) {
+      * {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+    }
+    @media (max-width: 640px) {
+      .modal-card, .modal-content, .game-modal, [role="dialog"] {
+        max-width: calc(100vw - 16px) !important;
+        max-height: 90dvh !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
+  </style>
+  <script id="mobile-webgl-perf">
+    window.__IS_MOBILE_PERF__ = window.innerWidth <= 900 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  </script>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="top-bar">
+    <div class="brand">
+      <div class="brand-icon">🖼️</div>
+      <div>
+        <h1>TÌM HÌNH GIỐNG NHAU — CHỦ ĐỀ KINH THÁNH</h1>
+        <small>Thư Mục 01 • Game Kết Nối</small>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <a href="ketnoi.html" class="btn">← Quay lại Game Kết Nối</a>
+      <button type="button" class="btn" id="openSettingsBtn">⚙️ Cài Đặt Hình &amp; Câu Hỏi</button>
+      <button type="button" class="btn btn-primary" id="restartGameBtn">🔄 Chơi Lại</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HUD -->
+    <div class="hud-bar">
+      <div class="hud-stats">
+        <div class="stat-item">
+          <span>Cặp đã tìm:</span>
+          <strong id="matchedCounter">0 / 10</strong>
+        </div>
+        <div class="stat-item">
+          <span>Lượt lật:</span>
+          <strong id="movesCounter">0</strong>
+        </div>
+        <div class="stat-item">
+          <span>Thời gian:</span>
+          <strong id="timerDisplay">00:00</strong>
+        </div>
+      </div>
+
+      <div class="hud-hint-text" style="font-size: 0.8rem; color: var(--muted);">
+        💡 Tìm đúng cặp hình sẽ hiện <strong>Câu Hỏi Kinh Thánh</strong>! Chỉnh ảnh &amp; câu hỏi tại <strong>⚙️ Cài Đặt</strong>.
+      </div>
+    </div>
+
+    <!-- Memory Cards Board (Fits 100% in main screen) -->
+    <div class="cards-grid" id="cardsGrid"></div>
+  </main>
+
+  <!-- Bible Question Modal (Appears when a pair is matched) -->
+  <div class="modal-backdrop hidden" id="questionModal" role="dialog" aria-modal="true">
+    <div class="modal-box question-box">
+      <div class="q-matched-badge" id="qMatchedBadge">✅ Đã ghép đúng cặp!</div>
+      <img class="q-matched-thumb" id="qMatchedThumb" src="" alt="Hình vừa ghép" />
+      <h2 style="color: var(--gold); font-size: 1.1rem; margin-bottom: 0.7rem;" id="qMatchedTitle">Câu Hỏi Kinh Thánh</h2>
+      <div class="q-text-display" id="qTextDisplay">...</div>
+      <button type="button" class="btn btn-primary" id="closeQuestionBtn" style="align-self: center; padding: 0.65rem 1.8rem; font-size: 0.95rem;">
+        ✓ Đã Trả Lời &amp; Tiếp Tục
+      </button>
+    </div>
+  </div>
+
+  <!-- Settings Modal: Add / Remove / Edit Image URLs & Bible Questions -->
+  <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>⚙️ Cài Đặt Hình Ảnh &amp; Câu Hỏi Kinh Thánh</h2>
+        <button type="button" class="btn" id="closeSettingsBtn">✕ Đóng</button>
+      </div>
+      <div class="modal-body">
+        <p class="settings-note">
+          Mặc định có <strong>10 hình &amp; 10 câu hỏi Kinh Thánh</strong>. Bạn có thể dán link ảnh (URL), sửa câu hỏi Kinh Thánh tương ứng cho từng cặp hình, nhấn <strong>+ Thêm hình mới</strong> hoặc <strong>Xóa</strong> bớt (tối thiểu 2 hình).
+        </p>
+
+        <div class="image-items-list" id="imageItemsList"></div>
+
+        <button type="button" class="btn" id="addImageRowBtn" style="align-self: flex-start; border-style: dashed;">
+          ➕ Thêm hình &amp; câu hỏi mới
+        </button>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="restoreDefaultsBtn">↺ Khôi phục 10 hình mặc định</button>
+        <div style="display:flex; gap:0.6rem;">
+          <button type="button" class="btn" id="cancelSettingsBtn">Hủy</button>
+          <button type="button" class="btn btn-primary" id="saveSettingsBtn">💾 Lưu &amp; Chơi Ngay</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Win Modal -->
+  <div class="modal-backdrop hidden" id="winModal" role="dialog" aria-modal="true">
+    <div class="modal-box win-box">
+      <div style="font-size: 3.2rem; margin-bottom: 0.5rem;">🏆</div>
+      <h2 style="color: var(--gold); font-size: 1.5rem; margin-bottom: 0.6rem;">Tuyệt Vời! Bạn Đã Hoàn Thành!</h2>
+      <p id="winSummaryText" style="color: var(--muted); line-height: 1.6; margin-bottom: 1.5rem;"></p>
+      <div style="display:flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
+        <button type="button" class="btn btn-primary" id="playAgainFromWinBtn">🔄 Chơi Lại Ván Mới</button>
+        <a href="ketnoi.html" class="btn">🏠 Về Thư Mục Kết Nối</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'tinlanh_timhinh_images_v2';
+
+      // Helper to generate crisp Bible-themed SVG Data URI images so defaults always load offline & online
+      function makeBibleSvgUrl(bg1, bg2, emoji, title) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+          <defs>
+            <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${bg1}"/>
+              <stop offset="100%" stop-color="${bg2}"/>
+            </linearGradient>
+          </defs>
+          <rect width="200" height="200" rx="24" fill="url(#g)"/>
+          <circle cx="100" cy="86" r="54" fill="rgba(255,255,255,0.16)"/>
+          <text x="100" y="106" font-size="64" text-anchor="middle">${emoji}</text>
+          <text x="100" y="172" font-size="18" font-family="sans-serif" font-weight="bold" fill="#ffffff" text-anchor="middle">${title}</text>
+        </svg>`;
+        return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+      }
+
+      // 10 Default Bible-Themed Images + 10 Bible Questions
+      const DEFAULT_IMAGES = [
+        {
+          id: 1,
+          name: 'Thập Tự Giá',
+          url: makeBibleSvgUrl('#b45309', '#78350f', '✝️', 'Thập Tự Giá'),
+          question: 'Theo Giăng 3:16, vì sao Đức Chúa Trời đã ban Con Một của Ngài chịu chết trên thập tự giá?',
+        },
+        {
+          id: 2,
+          name: 'Kinh Thánh',
+          url: makeBibleSvgUrl('#1d4ed8', '#1e3a8a', '📖', 'Lời Chúa'),
+          question: 'Hãy đọc hoặc thuật lại một câu Kinh Thánh (Câu Gốc) mà bạn yêu thích nhất và ý nghĩa của nó!',
+        },
+        {
+          id: 3,
+          name: 'Tàu Nô-ê',
+          url: makeBibleSvgUrl('#0369a1', '#0c4a6e', '⛵', 'Tàu Nô-ê'),
+          question: 'Trong câu chuyện Tàu Nô-ê (Sáng Thế Ký 6–8), điều gì khiến Nô-ê được Chúa cứu khỏi trận đại hồng thủy?',
+        },
+        {
+          id: 4,
+          name: 'Bồ Câu Thánh Linh',
+          url: makeBibleSvgUrl('#0f766e', '#134e4a', '🕊️', 'Bồ Câu'),
+          question: 'Kể tên ít nhất 3 trong 9 trái của Đức Thánh Linh được chép trong Ga-la-ti 5:22-23.',
+        },
+        {
+          id: 5,
+          name: 'Cầu Vồng Giao Ước',
+          url: makeBibleSvgUrl('#7c3aed', '#4c1d95', '🌈', 'Giao Ước'),
+          question: 'Cầu vồng trong Sáng Thế Ký đoạn 9 là dấu hiệu giao ước nào mà Đức Chúa Trời lập với loài người?',
+        },
+        {
+          id: 6,
+          name: 'Ngọn Đèn Lời Chúa',
+          url: makeBibleSvgUrl('#d97706', '#92400e', '🪔', 'Ngọn Đèn'),
+          question: 'Thi Thiên 119:105 ví Lời Chúa như ngọn đèn cho chân tôi và điều gì cho đường lối tôi?',
+        },
+        {
+          id: 7,
+          name: 'Chiên Con',
+          url: makeBibleSvgUrl('#059669', '#065f46', '🐑', 'Chiên Con'),
+          question: 'Trong Thi Thiên 23:1, tác giả xưng nhận: "Đức Giê-hô-va là Đấng chăn giữ tôi, tôi sẽ..." như thế nào?',
+        },
+        {
+          id: 8,
+          name: 'Vương Miện Vinh Hiển',
+          url: makeBibleSvgUrl('#ca8a04', '#713f12', '👑', 'Vua Muôn Vua'),
+          question: 'Khi Đa-vít còn nhỏ, ông đã chiến thắng người khổng lồ nào nhờ cậy danh Đức Giê-hô-va?',
+        },
+        {
+          id: 9,
+          name: 'Cá & Bánh',
+          url: makeBibleSvgUrl('#0284c7', '#075985', '🐟', '5 Bánh 2 Cá'),
+          question: 'Chúa Giê-xu đã dùng 5 cái bánh và 2 con cá để nuôi ăn cho bao nhiêu người (chỉ tính đàn ông)?',
+        },
+        {
+          id: 10,
+          name: 'Cây Nho Thật',
+          url: makeBibleSvgUrl('#6d28d9', '#3b0764', '🍇', 'Cây Nho Thật'),
+          question: 'Trong Giăng 15:5, Chúa Giê-xu phán: "Ta là gốc nho, các ngươi là..." gì?',
+        },
+      ];
+
+      let activeImages = [];
+      let deck = [];
+      let flippedCards = [];
+      let matchedIds = new Set();
+      let moves = 0;
+      let lockBoard = false;
+      let timerInterval = null;
+      let secondsElapsed = 0;
+      let timerStarted = false;
+      let pendingWinAfterQuestion = false;
+
+      // DOM
+      const cardsGrid = document.getElementById('cardsGrid');
+      const matchedCounter = document.getElementById('matchedCounter');
+      const movesCounter = document.getElementById('movesCounter');
+      const timerDisplay = document.getElementById('timerDisplay');
+      const restartGameBtn = document.getElementById('restartGameBtn');
+
+      const questionModal = document.getElementById('questionModal');
+      const qMatchedBadge = document.getElementById('qMatchedBadge');
+      const qMatchedThumb = document.getElementById('qMatchedThumb');
+      const qMatchedTitle = document.getElementById('qMatchedTitle');
+      const qTextDisplay = document.getElementById('qTextDisplay');
+      const closeQuestionBtn = document.getElementById('closeQuestionBtn');
+
+      const settingsModal = document.getElementById('settingsModal');
+      const openSettingsBtn = document.getElementById('openSettingsBtn');
+      const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+      const cancelSettingsBtn = document.getElementById('cancelSettingsBtn');
+      const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+      const addImageRowBtn = document.getElementById('addImageRowBtn');
+      const restoreDefaultsBtn = document.getElementById('restoreDefaultsBtn');
+      const imageItemsList = document.getElementById('imageItemsList');
+
+      const winModal = document.getElementById('winModal');
+      const winSummaryText = document.getElementById('winSummaryText');
+      const playAgainFromWinBtn = document.getElementById('playAgainFromWinBtn');
+
+      // Audio Chime
+      let audioCtx = null;
+      function playMatchTone(isWin = false) {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const notes = isWin ? [523.25, 659.25, 783.99, 1046.5] : [659.25, 880];
+          notes.forEach((f, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            const t = audioCtx.currentTime + idx * 0.08;
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, t);
+            gain.gain.setValueAtTime(0.15, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(t);
+            osc.stop(t + 0.24);
+          });
+        } catch (_) {}
+      }
+
+      function loadImages() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length >= 2) {
+              activeImages = parsed;
+              return;
+            }
+          }
+        } catch (_) {}
+        activeImages = DEFAULT_IMAGES.map((item) => ({ ...item }));
+      }
+
+      function saveImages(list) {
+        activeImages = list;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(activeImages));
+        } catch (_) {}
+      }
+
+      function formatTime(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return `${m}:${s}`;
+      }
+
+      function stopTimer() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+
+      function startTimerIfNeeded() {
+        if (timerStarted) return;
+        timerStarted = true;
+        timerInterval = setInterval(() => {
+          secondsElapsed++;
+          timerDisplay.textContent = formatTime(secondsElapsed);
+        }, 1000);
+      }
+
+      function updateGridDimensions() {
+        const total = deck.length;
+        const isMobile = window.innerWidth <= 650;
+        let cols = 5;
+        if (total <= 6) cols = 3;
+        else if (total <= 12) cols = 4;
+        else if (total <= 16) cols = 4;
+        else if (total <= 20) cols = isMobile ? 4 : 5;
+        else if (total <= 24) cols = isMobile ? 4 : 6;
+        else cols = isMobile ? 5 : 6;
+
+        const rows = Math.ceil(total / cols);
+        cardsGrid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+        cardsGrid.style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
+      }
+
+      function initGame() {
+        stopTimer();
+        secondsElapsed = 0;
+        timerStarted = false;
+        timerDisplay.textContent = '00:00';
+        moves = 0;
+        movesCounter.textContent = '0';
+        matchedIds.clear();
+        flippedCards = [];
+        lockBoard = false;
+        pendingWinAfterQuestion = false;
+        winModal.classList.add('hidden');
+        questionModal.classList.add('hidden');
+
+        // Build pairs deck
+        deck = [];
+        activeImages.forEach((img, index) => {
+          const pairKey = img.id || `img-${index}`;
+          deck.push({
+            pairKey,
+            name: img.name || `Hình ${index + 1}`,
+            url: img.url,
+            question: img.question || `Hãy chia sẻ một bài học hoặc câu gốc Kinh Thánh liên quan đến chủ đề "${img.name || 'Đức Tin'}"!`,
+          });
+          deck.push({
+            pairKey,
+            name: img.name || `Hình ${index + 1}`,
+            url: img.url,
+            question: img.question || `Hãy chia sẻ một bài học hoặc câu gốc Kinh Thánh liên quan đến chủ đề "${img.name || 'Đức Tin'}"!`,
+          });
+        });
+        deck.sort(() => Math.random() - 0.5);
+
+        matchedCounter.textContent = `0 / ${activeImages.length}`;
+        updateGridDimensions();
+        renderBoard();
+      }
+
+      function renderBoard() {
+        cardsGrid.innerHTML = '';
+
+        deck.forEach((card, idx) => {
+          const cardNumber = idx + 1;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'memory-card';
+          btn.dataset.index = String(idx);
+          btn.setAttribute('aria-label', `Ô số ${cardNumber}`);
+
+          btn.innerHTML = `
+            <div class="card-face card-back">
+              <span class="card-order-num">${cardNumber}</span>
+              <small>✝ KINH THÁNH</small>
+            </div>
+            <div class="card-face card-front">
+              <span class="card-front-num">${cardNumber}</span>
+              <div class="card-img-wrap">
+                <img alt="${escapeAttr(card.name)}" loading="lazy" />
+              </div>
+              <span class="card-label">${escapeHtml(card.name)}</span>
+            </div>
+          `;
+
+          const cardImg = btn.querySelector('.card-img-wrap img');
+          if (cardImg) {
+            if (window.ImageUrlHelper) {
+              window.ImageUrlHelper.setImageWithUniversalFallback(cardImg, card.url);
+            } else {
+              cardImg.src = card.url;
+            }
+          }
+
+          btn.addEventListener('click', () => handleCardClick(btn, idx));
+          cardsGrid.appendChild(btn);
+        });
+      }
+
+      function showMatchedQuestionModal(card) {
+        qMatchedBadge.textContent = `✅ Ghép đúng cặp: ${card.name}`;
+        if (window.ImageUrlHelper) {
+          window.ImageUrlHelper.setImageWithUniversalFallback(qMatchedThumb, card.url);
+        } else {
+          qMatchedThumb.src = card.url;
+        }
+        qMatchedTitle.textContent = `📖 Câu Hỏi Kinh Thánh — ${card.name}`;
+        qTextDisplay.textContent = card.question;
+        questionModal.classList.remove('hidden');
+      }
+
+      function handleCardClick(cardEl, idx) {
+        if (lockBoard) return;
+        if (cardEl.classList.contains('flipped') || cardEl.classList.contains('matched')) return;
+
+        startTimerIfNeeded();
+        cardEl.classList.add('flipped');
+        flippedCards.push({ el: cardEl, card: deck[idx] });
+
+        if (flippedCards.length === 2) {
+          moves++;
+          movesCounter.textContent = String(moves);
+          const [first, second] = flippedCards;
+
+          if (first.card.pairKey === second.card.pairKey) {
+            first.el.classList.add('matched');
+            second.el.classList.add('matched');
+            matchedIds.add(first.card.pairKey);
+            flippedCards = [];
+            matchedCounter.textContent = `${matchedIds.size} / ${activeImages.length}`;
+
+            const isAllMatched = matchedIds.size === activeImages.length;
+            if (isAllMatched) {
+              stopTimer();
+              pendingWinAfterQuestion = true;
+              playMatchTone(true);
+            } else {
+              playMatchTone(false);
+            }
+
+            // Show Bible question when matching a pair!
+            setTimeout(() => {
+              showMatchedQuestionModal(first.card);
+            }, 350);
+          } else {
+            lockBoard = true;
+            setTimeout(() => {
+              first.el.classList.remove('flipped');
+              second.el.classList.remove('flipped');
+              flippedCards = [];
+              lockBoard = false;
+            }, 850);
+          }
+        }
+      }
+
+      closeQuestionBtn.addEventListener('click', () => {
+        questionModal.classList.add('hidden');
+        if (pendingWinAfterQuestion) {
+          pendingWinAfterQuestion = false;
+          winSummaryText.innerHTML = `Bạn đã tìm thấy tất cả <strong>${activeImages.length} cặp hình Kinh Thánh</strong> và trả lời xong các câu hỏi trong <strong>${moves} lượt lật</strong> (${formatTime(secondsElapsed)})!`;
+          winModal.classList.remove('hidden');
+        }
+      });
+
+      // ====================================================================
+      // SETTINGS MODAL (Change URL, Bible Question, Add, Remove, Restore)
+      // ====================================================================
+      function createConfigRow(name = '', url = '', question = '') {
+        const row = document.createElement('div');
+        row.className = 'image-config-row';
+
+        const safeUrl = url || makeBibleSvgUrl('#334155', '#1e293b', '🖼️', 'Ảnh mới');
+
+        row.innerHTML = `
+          <img class="thumb-preview" src="${escapeAttr(safeUrl)}" alt="Xem trước" />
+          <div class="cfg-fields-col">
+            <div class="cfg-top-inputs">
+              <input type="text" class="cfg-input cfg-name" placeholder="Tên hình (VD: Đức Tin)" value="${escapeAttr(name)}" />
+              <input type="url" class="cfg-input cfg-url" placeholder="Dán link ảnh URL (https://...)" value="${escapeAttr(url)}" />
+            </div>
+            <input type="text" class="cfg-input cfg-question" placeholder="Nhập câu hỏi Kinh Thánh khi tìm đúng cặp hình này..." value="${escapeAttr(question)}" />
+          </div>
+          <button type="button" class="btn-delete" title="Bỏ hình này">🗑️ Bỏ</button>
+        `;
+
+        const imgPreview = row.querySelector('.thumb-preview');
+        const urlInput = row.querySelector('.cfg-url');
+        const delBtn = row.querySelector('.btn-delete');
+
+        if (imgPreview && url) {
+          if (window.ImageUrlHelper) {
+            window.ImageUrlHelper.setImageWithUniversalFallback(imgPreview, safeUrl);
+          } else {
+            imgPreview.src = safeUrl;
+          }
+        }
+
+        urlInput.addEventListener('input', () => {
+          const val = urlInput.value.trim();
+          if (val) {
+            if (window.ImageUrlHelper) {
+              window.ImageUrlHelper.setImageWithUniversalFallback(imgPreview, val);
+            } else {
+              imgPreview.src = val;
+            }
+          }
+        });
+
+        delBtn.addEventListener('click', () => {
+          if (imageItemsList.children.length <= 2) {
+            alert('Cần giữ lại ít nhất 2 hình để tạo thành trò chơi tìm cặp!');
+            return;
+          }
+          row.remove();
+        });
+
+        return row;
+      }
+
+      function openSettings() {
+        imageItemsList.innerHTML = '';
+        activeImages.forEach((item) => {
+          imageItemsList.appendChild(createConfigRow(item.name, item.url, item.question || ''));
+        });
+        settingsModal.classList.remove('hidden');
+      }
+
+      function closeSettings() {
+        settingsModal.classList.add('hidden');
+      }
+
+      openSettingsBtn.addEventListener('click', openSettings);
+      closeSettingsBtn.addEventListener('click', closeSettings);
+      cancelSettingsBtn.addEventListener('click', closeSettings);
+
+      addImageRowBtn.addEventListener('click', () => {
+        const newRow = createConfigRow(`Hình ${imageItemsList.children.length + 1}`, '', '');
+        imageItemsList.appendChild(newRow);
+        newRow.querySelector('.cfg-url').focus();
+      });
+
+      restoreDefaultsBtn.addEventListener('click', () => {
+        imageItemsList.innerHTML = '';
+        DEFAULT_IMAGES.forEach((item) => {
+          imageItemsList.appendChild(createConfigRow(item.name, item.url, item.question));
+        });
+      });
+
+      saveSettingsBtn.addEventListener('click', () => {
+        const rows = imageItemsList.querySelectorAll('.image-config-row');
+        const updated = [];
+        rows.forEach((row, idx) => {
+          const name = row.querySelector('.cfg-name').value.trim() || `Hình ${idx + 1}`;
+          const url = row.querySelector('.cfg-url').value.trim();
+          const question = row.querySelector('.cfg-question').value.trim();
+          if (url) {
+            updated.push({
+              id: `custom-${Date.now()}-${idx}`,
+              name,
+              url,
+              question: question || `Hãy chia sẻ một câu gốc hoặc bài học liên quan đến "${name}"!`,
+            });
+          }
+        });
+
+        if (updated.length < 2) {
+          alert('Vui lòng nhập link hợp lệ cho ít nhất 2 hình ảnh!');
+          return;
+        }
+
+        saveImages(updated);
+        closeSettings();
+        initGame();
+      });
+
+      settingsModal.addEventListener('click', (e) => {
+        if (e.target === settingsModal) closeSettings();
+      });
+
+      window.addEventListener('resize', updateGridDimensions);
+      restartGameBtn.addEventListener('click', initGame);
+      playAgainFromWinBtn.addEventListener('click', initGame);
+
+      function escapeHtml(s) {
+        return String(s || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function escapeAttr(s) {
+        return String(s || '').replace(/"/g, '&quot;');
+      }
+
+      // Bootstrap
+      loadImages();
+      initGame();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>GAME TIN LÀNH — Ánh Sáng Lời Chúa | Cổng Game Kinh Thánh &amp; Thông Công</title>
+  <meta name="description" content="GAME TIN LÀNH — Cổng trò chơi Cơ Đốc, Game Kinh Thánh kết nối và giáo dục giúp sinh hoạt thông công Hội Thánh thêm gắn kết, vui tươi và ý nghĩa." />
+  <meta name="keywords" content="GAME TIN LÀNH, Game Tin Lành, Web Game Tin Lành, Game Kinh Thánh, Game Cơ Đốc, Game Thông Công, Game Kết Nối, Game Giáo Dục, Ánh Sáng Lời Chúa" />
+  <meta name="robots" content="index, follow" />
+  <meta name="author" content="GAME TIN LÀNH — Ánh Sáng Lời Chúa" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:site_name" content="GAME TIN LÀNH" />
+  <meta property="og:title" content="GAME TIN LÀNH — Ánh Sáng Lời Chúa | Cổng Game Kinh Thánh &amp; Thông Công" />
+  <meta property="og:description" content="GAME TIN LÀNH — Cổng trò chơi Cơ Đốc, Game Kinh Thánh kết nối và giáo dục cho buổi sinh hoạt thông công Hội Thánh." />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="GAME TIN LÀNH — Ánh Sáng Lời Chúa" />
+  <meta name="twitter:description" content="GAME TIN LÀNH — Cổng Game Kinh Thánh kết nối &amp; giáo dục dành cho Hội Thánh và nhóm thông công." />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "GAME TIN LÀNH",
+      "alternateName": ["Game Tin Lành", "Ánh Sáng Lời Chúa — Web Game Tin Lành"],
+      "inLanguage": "vi",
+      "description": "GAME TIN LÀNH — Cổng trò chơi Cơ Đốc, Game Kinh Thánh kết nối và giáo dục giúp sinh hoạt thông công Hội Thánh thêm gắn kết."
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Great+Vibes&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="lamp-on" data-lamp="on">
+  <!-- Background Ambient Elements -->
+  <div class="room-ambient" id="roomAmbient">
+    <div class="stars-layer" id="starsLayer"></div>
+    <div class="light-cone-bg" id="lightConeBg"></div>
+  </div>
+
+  <!-- Top Utility Bar -->
+  <header class="top-bar">
+    <div class="brand-logo" id="brandHomeBtn" title="Về trang đèn ngủ / Sảnh chính">
+      <span class="cross-icon" aria-hidden="true">
+        <svg viewBox="0 0 100 100" width="40" height="40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Khớp tròn bên trái -->
+          <circle cx="19" cy="56" r="5.5" fill="currentColor" />
+          <!-- Thân dưới -->
+          <path d="M22.5 64.5 L35.2 86" stroke="currentColor" stroke-width="5" stroke-linecap="butt" />
+          <!-- Thân trên -->
+          <path d="M24 48.5 L43.5 27.5" stroke="currentColor" stroke-width="4.5" stroke-linecap="butt" />
+          <!-- Đầu đèn & chụp đèn nghiêng -->
+          <g transform="translate(61, 30) rotate(-31)">
+            <!-- Cổ đèn hình trụ -->
+            <rect x="-9" y="-17" width="16" height="12" rx="1" fill="currentColor" />
+            <!-- Chụp đèn vòm -->
+            <path d="M-24 14 C-22 -4, -10 -10, 0 -10 C12 -10, 24 -2, 26 14 C10 8, -8 8, -24 14 Z" fill="currentColor" />
+            <!-- Bóng đèn nhô ra dưới chụp -->
+            <path d="M-6 13.5 A6.5 6.5 0 0 0 7 13.5 Z" fill="currentColor" />
+          </g>
+          <!-- Dây giật thẳng đứng & quả chuông tròn -->
+          <line x1="68" y1="50" x2="68" y2="75" stroke="currentColor" stroke-width="2.4" />
+          <circle cx="68" cy="78" r="3.4" fill="currentColor" />
+        </svg>
+      </span>
+      <div class="brand-text">
+        <span class="brand-title">ÁNH SÁNG LỜI CHÚA</span>
+        <span class="brand-subtitle">Cổng Game Tin Lành & Thông Công</span>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <!-- Returning User Quick Bar (Moved next to User Badge) -->
+      <div class="returning-user-bar hidden" id="returningUserBar">
+        <span>Đã đăng ký trước đó với tên <strong id="returningUserName"></strong></span>
+        <button type="button" class="link-btn" id="continueAsReturningBtn">Vào thẳng Sảnh Game →</button>
+      </div>
+
+      <!-- Current Player Badge (Clickable to enter Game Hub) -->
+      <button type="button" class="user-badge hidden" id="currentUserBadge" title="Nhấn để vào Sảnh Game">
+        <span class="user-avatar" id="userAvatarInitial">A</span>
+        <div class="user-info-mini">
+          <strong id="userNameDisplay">Người chơi</strong>
+          <small id="userPhoneDisplay"></small>
+        </div>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================================================================= -->
+  <!-- VIEW 1: INTERACTIVE BEDSIDE LAMP & REGISTRATION SCREEN            -->
+  <!-- ================================================================= -->
+  <main class="main-stage" id="lampRegistrationScreen">
+    <div class="stage-grid">
+      
+      <!-- LEFT COLUMN: INTERACTIVE BEDSIDE LAMP WITH PULL CORD -->
+      <section class="lamp-showcase" aria-label="Đèn ngủ tương tác kéo dây">
+        <h1 class="lamp-neon-title" aria-label="GAME TIN LÀNH — Game Tin Lành">Game Tin Lành</h1>
+
+        <div class="lamp-stage-container" id="lampStageContainer">
+          <!-- Soft Ambient Radial Halo Behind Lamp -->
+          <div class="lamp-halo-glow" id="lampHaloGlow"></div>
+
+          <!-- Interactive SVG Articulated Dome Lamp & Physics Pull Cord -->
+          <svg class="bedside-lamp-svg" id="bedsideLampSvg" viewBox="0 0 420 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Đèn ngủ khớp gập có dây giật">
+            <defs>
+              <!-- Glossy Black Metal Arm & Dome Gradient -->
+              <linearGradient id="blackMetalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#3a3f4b" />
+                <stop offset="35%" stop-color="#1b1e26" />
+                <stop offset="100%" stop-color="#0b0d12" />
+              </linearGradient>
+
+              <linearGradient id="domeOuterGrad" x1="15%" y1="0%" x2="85%" y2="100%">
+                <stop offset="0%" stop-color="#454c5c" />
+                <stop offset="30%" stop-color="#1d2028" />
+                <stop offset="85%" stop-color="#0e1015" />
+                <stop offset="100%" stop-color="#1c1f26" />
+              </linearGradient>
+
+              <!-- Dome Interior Gradient OFF -->
+              <radialGradient id="domeInnerOff" cx="50%" cy="45%" r="60%">
+                <stop offset="0%" stop-color="#4b4536" />
+                <stop offset="70%" stop-color="#2c2820" />
+                <stop offset="100%" stop-color="#1e1b16" />
+              </radialGradient>
+
+              <!-- Dome Interior Gradient ON -->
+              <radialGradient id="domeInnerOn" cx="50%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#fffef2" />
+                <stop offset="35%" stop-color="#ffe58f" />
+                <stop offset="75%" stop-color="#d49b35" />
+                <stop offset="100%" stop-color="#9e6d1c" />
+              </radialGradient>
+
+              <!-- Warm Inner Bulb Glow -->
+              <radialGradient id="bulbGlowGrad" cx="50%" cy="50%" r="55%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+                <stop offset="45%" stop-color="#ffe066" stop-opacity="0.92" />
+                <stop offset="100%" stop-color="#ff9f1c" stop-opacity="0" />
+              </radialGradient>
+
+              <!-- Natural Feathered Light Beam Gradient -->
+              <linearGradient id="lightBeamGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+                <stop offset="0%" stop-color="#ffe58f" stop-opacity="0.52" />
+                <stop offset="42%" stop-color="#ffd166" stop-opacity="0.24" />
+                <stop offset="78%" stop-color="#f4a261" stop-opacity="0.07" />
+                <stop offset="100%" stop-color="#f4a261" stop-opacity="0" />
+              </linearGradient>
+
+              <filter id="lightBeamBlur" x="-40%" y="-20%" width="180%" height="160%">
+                <feGaussianBlur stdDeviation="16" />
+              </filter>
+
+              <!-- Gold Brass Joint Gradient -->
+              <radialGradient id="brassJointGrad" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#fce38a" />
+                <stop offset="55%" stop-color="#c99738" />
+                <stop offset="100%" stop-color="#785415" />
+              </radialGradient>
+
+              <!-- Gold Pull Cord & Drop Gradient -->
+              <linearGradient id="goldCordGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#b5862b" />
+                <stop offset="50%" stop-color="#ffe28a" />
+                <stop offset="100%" stop-color="#8c6218" />
+              </linearGradient>
+
+              <radialGradient id="cordKnobGrad" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#fff0b3" />
+                <stop offset="55%" stop-color="#d49b35" />
+                <stop offset="100%" stop-color="#7c5215" />
+              </radialGradient>
+            </defs>
+
+            <!-- Soft Ground Shadow under Base -->
+            <ellipse cx="165" cy="462" rx="115" ry="15" fill="#05070c" opacity="0.72" />
+            <!-- Warm Light Reflection on Table when ON -->
+            <ellipse class="table-light-reflection" id="tableLightReflection" cx="245" cy="458" rx="125" ry="18" fill="#ffd166" opacity="0" />
+
+            <!-- Lamp Flat Black Circular Base -->
+            <ellipse cx="165" cy="450" rx="88" ry="13" fill="url(#blackMetalGrad)" stroke="#3c4250" stroke-width="1.2" />
+            <ellipse cx="165" cy="447" rx="84" ry="10" fill="#181b22" />
+
+            <!-- Upper Articulated Arm (Middle Joint to Head Neck) -->
+            <line id="upperArmLine" x1="114" y1="248" x2="190" y2="122" stroke="url(#blackMetalGrad)" stroke-width="7.5" stroke-linecap="round" />
+
+            <!-- Lower Articulated Arm (Base Joint to Middle Joint) -->
+            <line id="lowerArmLine" x1="154" y1="444" x2="114" y2="248" stroke="url(#blackMetalGrad)" stroke-width="13" stroke-linecap="round" />
+            <!-- Subtle highlight along lower arm -->
+            <line id="lowerArmHighlight" x1="151" y1="442" x2="112" y2="250" stroke="#4c5363" stroke-width="2" stroke-linecap="round" opacity="0.6" />
+
+            <!-- Base Gold Pivot Joint -->
+            <g id="baseJointGroup" class="lamp-joint-fixed">
+              <circle cx="154" cy="443" r="14" fill="url(#brassJointGrad)" />
+              <circle cx="154" cy="443" r="5" fill="#16181f" />
+            </g>
+
+            <!-- Middle Gold Pivot Joint (Interactive Draggable) -->
+            <g id="midJointHandle" class="lamp-joint-handle" transform="translate(114, 248)" tabindex="0" role="button" aria-label="Khớp giữa của đèn — Kéo để di chuyển khớp">
+              <circle class="joint-hover-ring" cx="0" cy="0" r="20" fill="none" stroke="rgba(255, 209, 102, 0.38)" stroke-width="1.5" stroke-dasharray="3 3" />
+              <circle cx="0" cy="0" r="14" fill="url(#brassJointGrad)" />
+              <circle cx="0" cy="0" r="5" fill="#16181f" />
+              <circle cx="0" cy="0" r="28" fill="transparent" />
+            </g>
+
+            <!-- Tilted Dome Lampshade Group (Balanced Symmetric Dome + Steadily Rotatable) -->
+            <g class="lamp-shade-group" id="lampHeadGroup" transform="translate(190, 122)">
+              <g id="domeGeometry" transform="rotate(18) translate(48, 34)">
+                <!-- Natural Feathered Light Beam Cone Anchored Symmetrically Inside Dome -->
+                <g class="svg-light-cone-wrap" id="svgLightConeWrap">
+                  <path class="svg-light-cone"
+                    d="M -78,12 L 78,12 L 155,345 L -155,345 Z"
+                    fill="url(#lightBeamGrad)"
+                    filter="url(#lightBeamBlur)" />
+                </g>
+
+                <!-- Symmetric Outer Dome Shell -->
+                <path class="shade-body" id="shadeBodyPath"
+                  d="M -84,10 C -84,-46 -46,-74 0,-74 C 46,-74 84,-46 84,10 A 84,22 0 0,1 -84,10 Z"
+                  fill="url(#domeOuterGrad)" stroke="#3d4352" stroke-width="1.4" />
+
+                <!-- Subtle Specular Highlight on Dome Crown -->
+                <path d="M -48,-40 C -22,-62 18,-64 46,-44" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="3" stroke-linecap="round" />
+
+                <!-- Inner Rim / Bowl Opening (Pixel-flush with outer dome) -->
+                <ellipse class="shade-inner-opening" cx="0" cy="10" rx="84" ry="22" fill="url(#domeInnerOff)" stroke="#c99738" stroke-width="2.2" />
+
+                <!-- Glowing Bulb Inside Dome -->
+                <circle class="lamp-bulb-glow" cx="0" cy="4" r="52" fill="url(#bulbGlowGrad)" opacity="0" />
+                <circle class="lamp-bulb-core" cx="0" cy="2" r="14" fill="#464b59" />
+              </g>
+
+              <!-- Gold Neck Swivel Joint where upper arm attaches -->
+              <circle cx="0" cy="0" r="8" fill="url(#brassJointGrad)" />
+              <circle cx="0" cy="0" r="3" fill="#16181f" />
+            </g>
+
+            <!-- =================================================== -->
+            <!-- INTERACTIVE PULL CORD GROUP (Gravity-aligned)       -->
+            <!-- =================================================== -->
+            <g id="pullCordGroup" class="pull-cord-group">
+              <!-- Small Gold Socket Eyelet under Bulb -->
+              <circle id="cordSocketDot" cx="244" cy="138" r="4" fill="#d4af37" />
+
+              <!-- Dynamic SVG Cord Line -->
+              <line id="cordLine" x1="244" y1="138" x2="244" y2="262" stroke="url(#goldCordGrad)" stroke-width="3.2" stroke-linecap="round" />
+              <line id="cordInnerThread" x1="244" y1="138" x2="244" y2="262" stroke="#ffe599" stroke-width="1" opacity="0.65" />
+
+              <!-- Interactive Pull Handle (Gold Teardrop + Halo Circle + Hit Area) -->
+              <g id="cordHandle" class="cord-handle" transform="translate(244, 262)" tabindex="0" role="button" aria-label="Dây giật công tắc đèn ngủ">
+                <!-- Soft golden circle halo like Image 2 -->
+                <circle cx="0" cy="12" r="21" fill="rgba(212, 162, 56, 0.25)" />
+                <circle class="cord-pulse-ring" cx="0" cy="12" r="22" fill="none" stroke="#ffd166" stroke-width="1.8" />
+                <!-- Brass Cap -->
+                <path d="M-4,0 L4,0 L5.5,5 L-5.5,5 Z" fill="#d4af37" />
+                <!-- Acorn / Tear-drop Gold Pull Knob -->
+                <path d="M-7,5 C-9,15 -5,24 0,27 C5,24 9,15 7,5 Z" fill="url(#cordKnobGrad)" stroke="#fcefb4" stroke-width="0.9" />
+                <!-- Label tag next to cord -->
+                <g class="pull-me-tag" transform="translate(24, 0)">
+                  <rect x="0" y="0" width="76" height="24" rx="12" fill="#ffd166" />
+                  <text x="38" y="16" text-anchor="middle" fill="#1d160b" font-size="11" font-weight="700" font-family="Be Vietnam Pro, sans-serif">GIẬT DÂY</text>
+                </g>
+                <!-- Extra invisible hit target for easy dragging on touch/mouse -->
+                <circle cx="0" cy="14" r="38" fill="transparent" />
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Bible Verse Card under the Lamp -->
+        <blockquote class="scripture-quote-card" id="scriptureQuoteCard">
+          <p class="verse-text">“Lời Chúa là ngọn đèn cho chân tôi, Ánh sáng cho đường lối tôi.”</p>
+          <footer class="verse-ref">— Thi Thiên 119:105</footer>
+        </blockquote>
+      </section>
+
+      <!-- RIGHT COLUMN: AUTH CARD (Lamp OFF = Login, Lamp ON = Register) -->
+      <section class="registration-column" aria-label="Mục đăng nhập và đăng ký người chơi">
+        <div class="registration-card" id="registrationCard">
+
+          <!-- Auth Mode Switcher (Login / Register) -->
+          <div class="auth-mode-tabs" role="tablist" aria-label="Chuyển đổi Đăng Nhập và Đăng Ký">
+            <button type="button" class="auth-tab-btn" id="loginTabBtn" role="tab" aria-selected="false">
+              🌙 Đăng Nhập
+            </button>
+            <button type="button" class="auth-tab-btn" id="registerTabBtn" role="tab" aria-selected="true">
+              💡 Đăng Ký
+            </button>
+          </div>
+
+          <!-- Login Content (Active when Lamp is OFF) -->
+          <div class="login-content" id="loginContent">
+            <div class="reg-header">
+              <span class="reg-badge">🌙 Đèn Đang Tắt — Chế Độ Đăng Nhập</span>
+              <h2>Đăng Nhập Vào Sảnh Game</h2>
+              <p>Nhập tên đăng nhập và mật khẩu của bạn, hoặc kéo dây bật đèn để chuyển sang <strong>Đăng Ký</strong>.</p>
+            </div>
+
+            <form id="loginForm" class="reg-form" novalidate>
+              <div class="form-group">
+                <label for="loginUsernameInput">Tên Đăng Nhập <span class="req">*</span></label>
+                <div class="input-wrapper">
+                  <span class="input-icon">👤</span>
+                  <input
+                    type="text"
+                    id="loginUsernameInput"
+                    name="loginUsername"
+                    placeholder="Nhập tên đăng nhập"
+                    autocomplete="username"
+                    required
+                  />
+                </div>
+                <small class="error-msg" id="loginUsernameError"></small>
+              </div>
+
+              <div class="form-group">
+                <label for="loginPasswordInput">Mật Khẩu <span class="req">*</span></label>
+                <div class="input-wrapper">
+                  <span class="input-icon">🔒</span>
+                  <input
+                    type="password"
+                    id="loginPasswordInput"
+                    name="loginPassword"
+                    placeholder="Nhập mật khẩu"
+                    autocomplete="current-password"
+                    required
+                  />
+                </div>
+                <small class="error-msg" id="loginPasswordError"></small>
+              </div>
+
+              <button type="submit" class="submit-reg-btn submit-login-btn" id="submitLoginBtn">
+                <span>🔑 Đăng Nhập &amp; Vào Game</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Registration Content (Active when Lamp is ON) -->
+          <div class="registration-content" id="registrationContent">
+            <div class="reg-header">
+              <span class="reg-badge">✨ Chào Mừng Bạn Đến Với Buổi Thông Công</span>
+              <h2>Đăng Ký Vào Sảnh Game</h2>
+              <p>Điền thông tin ngắn gọn để lưu danh sách thành viên và mở khóa 2 thư mục <strong>Game Kết Nối</strong> &amp; <strong>Game Giáo Dục</strong>.</p>
+            </div>
+
+            <form id="registrationForm" class="reg-form" novalidate>
+              <!-- Username -->
+              <div class="form-group">
+                <label for="fullNameInput">Tên Đăng Nhập <span class="req">*</span></label>
+                <div class="input-wrapper">
+                  <span class="input-icon">👤</span>
+                  <input
+                    type="text"
+                    id="fullNameInput"
+                    name="fullName"
+                    placeholder="Ví dụ: nguyenvanan"
+                    autocomplete="username"
+                    required
+                  />
+                </div>
+                <small class="error-msg" id="fullNameError"></small>
+              </div>
+
+              <!-- Phone Number -->
+              <div class="form-group">
+                <label for="phoneInput">Số Điện Thoại <span class="req">*</span></label>
+                <div class="input-wrapper">
+                  <span class="input-icon">📞</span>
+                  <input
+                    type="tel"
+                    id="phoneInput"
+                    name="phone"
+                    placeholder="Ví dụ: 0901234567"
+                    autocomplete="tel"
+                    required
+                  />
+                </div>
+                <small class="error-msg" id="phoneError"></small>
+              </div>
+
+              <!-- Email -->
+              <div class="form-group">
+                <label for="emailInput">Địa Chỉ Email <span class="req">*</span></label>
+                <div class="input-wrapper">
+                  <span class="input-icon">✉️</span>
+                  <input
+                    type="email"
+                    id="emailInput"
+                    name="email"
+                    placeholder="Ví dụ: an.nguyen@tinlanh.vn"
+                    autocomplete="email"
+                    required
+                  />
+                </div>
+                <small class="error-msg" id="emailError"></small>
+              </div>
+
+              <!-- Password -->
+              <div class="form-group">
+                <label for="passwordInput">Mật Khẩu <span class="req">*</span></label>
+                <div class="input-wrapper">
+                  <span class="input-icon">🔒</span>
+                  <input
+                    type="password"
+                    id="passwordInput"
+                    name="password"
+                    placeholder="Nhập mật khẩu (tối thiểu 4 ký tự)"
+                    autocomplete="new-password"
+                    required
+                  />
+                </div>
+                <small class="error-msg" id="passwordError"></small>
+              </div>
+
+              <button type="submit" class="submit-reg-btn" id="submitRegBtn">
+                <span>🚀 Hoàn Tất Đăng Ký &amp; Vào Game</span>
+              </button>
+            </form>
+          </div>
+
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ================================================================= -->
+  <!-- VIEW 2: GAME HUB (2 FOLDERS: GAME KẾT NỐI & GAME GIÁO DỤC)        -->
+  <!-- ================================================================= -->
+  <section class="game-hub-screen hidden" id="gameHubScreen" aria-label="Sảnh chính Web Game Tin Lành">
+    <div class="hub-container">
+      
+      <!-- Welcome Hero Banner with Mini Interactive Articulated Lamp -->
+      <div class="hub-hero-banner">
+        <div class="hub-hero-left">
+          <div class="hub-welcome-text">
+            <div class="welcome-tag">🕊️ Chào mừng thành viên Hội Thánh</div>
+            <h2>Xin chào, <span id="hubWelcomeName">Bạn</span>!</h2>
+            <p>Chúc bạn có giờ thông công vui vẻ và học lời Chúa thật phước hạnh. Hãy chọn một trong <strong>2 thư mục game</strong> bên dưới để bắt đầu:</p>
+          </div>
+
+          <div class="hub-mini-lamp-card">
+            <button type="button" class="mini-pull-btn" id="hubMiniPullBtn">
+              🔗 Giật Dây Đèn
+            </button>
+            <button type="button" class="back-to-lamp-btn" id="backToLampScreenBtn">
+              🛏️ Xem Đèn Ngủ Lớn
+            </button>
+          </div>
+        </div>
+
+        <!-- Mini Interactive Lamp in Right Slot -->
+        <div class="hub-hero-lamp-slot" aria-label="Đèn ngủ thu nhỏ có thể di chuyển khớp và xoay đầu">
+          <div class="lamp-stage-container hub-lamp-stage" id="hubLampStageContainer">
+            <div class="lamp-halo-glow hub-lamp-halo-glow" id="hubLampHaloGlow"></div>
+
+            <svg class="bedside-lamp-svg hub-bedside-lamp-svg" id="hubBedsideLampSvg" viewBox="0 0 420 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Đèn ngủ thu nhỏ khớp gập có dây giật">
+              <defs>
+                <linearGradient id="hubBlackMetalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#3a3f4b" />
+                  <stop offset="35%" stop-color="#1b1e26" />
+                  <stop offset="100%" stop-color="#0b0d12" />
+                </linearGradient>
+
+                <linearGradient id="hubDomeOuterGrad" x1="15%" y1="0%" x2="85%" y2="100%">
+                  <stop offset="0%" stop-color="#454c5c" />
+                  <stop offset="30%" stop-color="#1d2028" />
+                  <stop offset="85%" stop-color="#0e1015" />
+                  <stop offset="100%" stop-color="#1c1f26" />
+                </linearGradient>
+
+                <radialGradient id="hubDomeInnerOff" cx="50%" cy="45%" r="60%">
+                  <stop offset="0%" stop-color="#4b4536" />
+                  <stop offset="70%" stop-color="#2c2820" />
+                  <stop offset="100%" stop-color="#1e1b16" />
+                </radialGradient>
+
+                <radialGradient id="hubBulbGlowGrad" cx="50%" cy="50%" r="55%">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+                  <stop offset="45%" stop-color="#ffe066" stop-opacity="0.92" />
+                  <stop offset="100%" stop-color="#ff9f1c" stop-opacity="0" />
+                </radialGradient>
+
+                <linearGradient id="hubLightBeamGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+                  <stop offset="0%" stop-color="#ffe58f" stop-opacity="0.52" />
+                  <stop offset="42%" stop-color="#ffd166" stop-opacity="0.24" />
+                  <stop offset="78%" stop-color="#f4a261" stop-opacity="0.07" />
+                  <stop offset="100%" stop-color="#f4a261" stop-opacity="0" />
+                </linearGradient>
+
+                <filter id="hubLightBeamBlur" x="-40%" y="-20%" width="180%" height="160%">
+                  <feGaussianBlur stdDeviation="16" />
+                </filter>
+
+                <radialGradient id="hubBrassJointGrad" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#fce38a" />
+                  <stop offset="55%" stop-color="#c99738" />
+                  <stop offset="100%" stop-color="#785415" />
+                </radialGradient>
+
+                <linearGradient id="hubGoldCordGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#b5862b" />
+                  <stop offset="50%" stop-color="#ffe28a" />
+                  <stop offset="100%" stop-color="#8c6218" />
+                </linearGradient>
+
+                <radialGradient id="hubCordKnobGrad" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#fff0b3" />
+                  <stop offset="55%" stop-color="#d49b35" />
+                  <stop offset="100%" stop-color="#7c5215" />
+                </radialGradient>
+              </defs>
+
+              <!-- Soft Ground Shadow under Base -->
+              <ellipse cx="165" cy="462" rx="115" ry="15" fill="#05070c" opacity="0.72" />
+              <!-- Warm Light Reflection on Table when ON -->
+              <ellipse class="table-light-reflection" id="hubTableLightReflection" cx="245" cy="458" rx="125" ry="18" fill="#ffd166" opacity="0" />
+
+              <!-- Lamp Flat Black Circular Base -->
+              <ellipse cx="165" cy="450" rx="88" ry="13" fill="url(#hubBlackMetalGrad)" stroke="#3c4250" stroke-width="1.2" />
+              <ellipse cx="165" cy="447" rx="84" ry="10" fill="#181b22" />
+
+              <!-- Upper Articulated Arm -->
+              <line id="hubUpperArmLine" x1="114" y1="248" x2="190" y2="122" stroke="url(#hubBlackMetalGrad)" stroke-width="7.5" stroke-linecap="round" />
+
+              <!-- Lower Articulated Arm -->
+              <line id="hubLowerArmLine" x1="154" y1="444" x2="114" y2="248" stroke="url(#hubBlackMetalGrad)" stroke-width="13" stroke-linecap="round" />
+              <line id="hubLowerArmHighlight" x1="151" y1="442" x2="112" y2="250" stroke="#4c5363" stroke-width="2" stroke-linecap="round" opacity="0.6" />
+
+              <!-- Base Gold Pivot Joint -->
+              <g class="lamp-joint-fixed">
+                <circle cx="154" cy="443" r="14" fill="url(#hubBrassJointGrad)" />
+                <circle cx="154" cy="443" r="5" fill="#16181f" />
+              </g>
+
+              <!-- Middle Gold Pivot Joint (Interactive Draggable) -->
+              <g id="hubMidJointHandle" class="lamp-joint-handle" transform="translate(114, 248)" tabindex="0" role="button" aria-label="Khớp giữa của đèn — Kéo để di chuyển khớp">
+                <circle class="joint-hover-ring" cx="0" cy="0" r="20" fill="none" stroke="rgba(255, 209, 102, 0.38)" stroke-width="1.5" stroke-dasharray="3 3" />
+                <circle cx="0" cy="0" r="14" fill="url(#hubBrassJointGrad)" />
+                <circle cx="0" cy="0" r="5" fill="#16181f" />
+                <circle cx="0" cy="0" r="28" fill="transparent" />
+              </g>
+
+              <!-- Tilted Dome Lampshade Group -->
+              <g class="lamp-shade-group" id="hubLampHeadGroup" transform="translate(190, 122)">
+                <g transform="rotate(18) translate(48, 34)">
+                  <g class="svg-light-cone-wrap">
+                    <path class="svg-light-cone"
+                      d="M -78,12 L 78,12 L 155,345 L -155,345 Z"
+                      fill="url(#hubLightBeamGrad)"
+                      filter="url(#hubLightBeamBlur)" />
+                  </g>
+
+                  <path class="shade-body"
+                    d="M -84,10 C -84,-46 -46,-74 0,-74 C 46,-74 84,-46 84,10 A 84,22 0 0,1 -84,10 Z"
+                    fill="url(#hubDomeOuterGrad)" stroke="#3d4352" stroke-width="1.4" />
+
+                  <path d="M -48,-40 C -22,-62 18,-64 46,-44" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="3" stroke-linecap="round" />
+
+                  <ellipse class="shade-inner-opening" cx="0" cy="10" rx="84" ry="22" fill="url(#hubDomeInnerOff)" stroke="#c99738" stroke-width="2.2" />
+
+                  <circle class="lamp-bulb-glow" cx="0" cy="4" r="52" fill="url(#hubBulbGlowGrad)" opacity="0" />
+                  <circle class="lamp-bulb-core" cx="0" cy="2" r="14" fill="#464b59" />
+                </g>
+
+                <circle cx="0" cy="0" r="8" fill="url(#hubBrassJointGrad)" />
+                <circle cx="0" cy="0" r="3" fill="#16181f" />
+              </g>
+
+              <!-- Interactive Pull Cord Group -->
+              <g class="pull-cord-group">
+                <circle id="hubCordSocketDot" cx="244" cy="138" r="4" fill="#d4af37" />
+                <line id="hubCordLine" x1="244" y1="138" x2="244" y2="262" stroke="url(#hubGoldCordGrad)" stroke-width="3.2" stroke-linecap="round" />
+                <line id="hubCordInnerThread" x1="244" y1="138" x2="244" y2="262" stroke="#ffe599" stroke-width="1" opacity="0.65" />
+
+                <g id="hubCordHandle" class="cord-handle" transform="translate(244, 262)" tabindex="0" role="button" aria-label="Dây giật công tắc đèn ngủ">
+                  <circle cx="0" cy="12" r="21" fill="rgba(212, 162, 56, 0.25)" />
+                  <circle class="cord-pulse-ring" cx="0" cy="12" r="22" fill="none" stroke="#ffd166" stroke-width="1.8" />
+                  <path d="M-4,0 L4,0 L5.5,5 L-5.5,5 Z" fill="#d4af37" />
+                  <path d="M-7,5 C-9,15 -5,24 0,27 C5,24 9,15 7,5 Z" fill="url(#hubCordKnobGrad)" stroke="#fcefb4" stroke-width="0.9" />
+                  <g class="pull-me-tag" transform="translate(24, 0)">
+                    <rect x="0" y="0" width="76" height="24" rx="12" fill="#ffd166" />
+                    <text x="38" y="16" transform="translate(76, 0) scale(-1, 1)" text-anchor="middle" fill="#1d160b" font-size="11" font-weight="700" font-family="Be Vietnam Pro, sans-serif">GIẬT DÂY</text>
+                  </g>
+                  <circle cx="0" cy="14" r="38" fill="transparent" />
+                </g>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================= -->
+      <!-- 2 MAIN FOLDERS SELECTOR                                       -->
+      <!-- ============================================================= -->
+      <div class="folders-showcase-grid" id="foldersShowcaseGrid">
+        
+        <!-- FOLDER 1: GAME KẾT NỐI -->
+        <article class="game-folder-card folder-connect active-folder" id="folderConnectCard" data-folder="connect" tabindex="0" role="button" aria-expanded="true">
+          <div class="folder-tab-header">
+            <span class="folder-tab-label">THƯ MỤC 01</span>
+            <span class="folder-count-pill">10 Trò Chơi</span>
+          </div>
+          <div class="folder-card-body">
+            <div class="folder-big-icon">🤝</div>
+            <div class="folder-details">
+              <h2>Thư Mục: Game Kết Nối</h2>
+              <p>Các trò chơi phá băng (Ice-breaker), chia sẻ lời chứng, gắn kết tình thân trong nhóm nhỏ, ban Thanh Niên, Thiếu Niên và thông công Hội Thánh.</p>
+              <div class="folder-tags">
+                <span>#ThôngCông</span>
+                <span>#PháBăng</span>
+                <span>#LàmQuen</span>
+                <span>#ĐồngĐội</span>
+              </div>
+            </div>
+          </div>
+          <div class="folder-card-footer">
+            <button type="button" class="open-folder-btn" data-open-folder="connect">
+              📂 Mở Thư Mục Game Kết Nối
+            </button>
+          </div>
+        </article>
+
+        <!-- FOLDER 2: GAME GIÁO DỤC -->
+        <article class="game-folder-card folder-education" id="folderEducationCard" data-folder="education" tabindex="0" role="button">
+          <div class="folder-tab-header">
+            <span class="folder-tab-label">THƯ MỤC 02</span>
+            <span class="folder-count-pill">13 Trò Chơi</span>
+          </div>
+          <div class="folder-card-body">
+            <div class="folder-big-icon">📖</div>
+            <div class="folder-details">
+              <h2>Thư Mục: Game Giáo Dục</h2>
+              <p>Học và ghi nhớ Lời Chúa qua các trò chơi đố vui Kinh Thánh, lật thẻ trí nhớ sự kiện – nhân vật và sắp xếp câu gốc Kinh Thánh vàng.</p>
+              <div class="folder-tags">
+                <span>#KinhThánh</span>
+                <span>#CâuGốc</span>
+                <span>#TrườngChúaNhật</span>
+                <span>#GiáoDục</span>
+              </div>
+            </div>
+          </div>
+          <div class="folder-card-footer">
+            <button type="button" class="open-folder-btn" data-open-folder="education">
+              📂 Mở Thư Mục Game Giáo Dục
+            </button>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================= -->
+  <!-- ACTIVE MINI-GAME PLAY MODAL                                       -->
+  <!-- ================================================================= -->
+  <div class="modal-backdrop hidden" id="gameModalBackdrop" role="dialog" aria-modal="true">
+    <div class="game-modal-window">
+      <div class="game-modal-header">
+        <div class="modal-title-group">
+          <span class="modal-folder-tag" id="gameModalFolderTag">Thư mục</span>
+          <h2 id="gameModalTitle">Tên Trò Chơi</h2>
+        </div>
+        <button type="button" class="close-modal-btn" id="closeGameModalBtn" aria-label="Đóng trò chơi">✕ Đóng</button>
+      </div>
+      <div class="game-modal-body" id="gameModalBody">
+        <!-- Dynamic game content injected by app.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================= -->
+  <!-- REGISTERED MEMBERS LIST MODAL (With CSV Export)                   -->
+  <!-- ================================================================= -->
+  <div class="modal-backdrop hidden" id="membersModalBackdrop" role="dialog" aria-modal="true">
+    <div class="game-modal-window members-modal-window">
+      <div class="game-modal-header">
+        <div class="modal-title-group">
+          <span class="modal-folder-tag">Quản Lý Thành Viên</span>
+          <h2>Danh Sách Đã Đăng Ký Tham Gia</h2>
+        </div>
+        <button type="button" class="close-modal-btn" id="closeMembersModalBtn" aria-label="Đóng danh sách">✕ Đóng</button>
+      </div>
+      <div class="game-modal-body">
+        <div class="members-toolbar">
+          <p>Dữ liệu đăng ký (Họ tên, Số ĐT, Email) được lưu an toàn trên trình duyệt để phục vụ điểm danh và kết nối thông công.</p>
+          <div class="members-actions">
+            <button type="button" class="action-btn export-csv-btn" id="exportCsvBtn">📥 Xuất File Excel / CSV</button>
+            <button type="button" class="action-btn clear-members-btn" id="clearMembersBtn">🗑️ Xóa Danh Sách</button>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="members-table">
+            <thead>
+              <tr>
+                <th>STT</th>
+                <th>Tên Đăng Nhập</th>
+                <th>Số Điện Thoại</th>
+                <th>Email</th>
+                <th>Thời Gian Đăng Ký</th>
+              </tr>
+            </thead>
+            <tbody id="membersTableBody">
+              <!-- Populated by app.js -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="supabase-config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

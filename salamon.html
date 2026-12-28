@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Vua Sa-lô-môn Phân Xử — Cán Cân Công Lý (3D)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{--gold-light:#f8dfa0;--gold-main:#d4a23c;--gold-dark:#8c6118;--ink-dark:#25150c;--panel-bg:rgba(20,13,9,.86);--panel-border:rgba(212,162,60,.45);--emerald:#26916b;--crimson:#b82934;--font-ui:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--font-title:'Lora','Be Vietnam Pro',Georgia,serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100dvh;overflow:hidden;background:#120b07;color:#f5ebd9;font-family:var(--font-ui);user-select:none;overscroll-behavior:none;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3,.serif{font-family:var(--font-title);line-height:1.34}
+button,a,input,select,textarea,[role="button"]{touch-action:manipulation}
+#viewport3d{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#viewport3d:active{cursor:grabbing}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.top-hud{position:fixed;top:max(8px,env(safe-area-inset-top));left:10px;right:10px;z-index:20;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;pointer-events:none}
+.hud-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap;pointer-events:auto}
+.glass-pill{background:var(--panel-bg);border:1px solid var(--panel-border);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:999px;padding:6px 12px;font-size:.8rem;font-weight:600;color:#f4e6cc;display:inline-flex;align-items:center;gap:5px;box-shadow:0 6px 18px rgba(0,0,0,.45);line-height:1.3}
+.glass-pill.warn{border-color:#ff6b6b;background:rgba(120,22,28,.9);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.hud-btn{cursor:pointer;background:var(--panel-bg);border:1px solid var(--panel-border);color:var(--gold-light);border-radius:999px;padding:6px 12px;font-family:var(--font-ui);font-size:.79rem;font-weight:600;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:transform .15s ease,background .2s ease;min-height:35px;text-decoration:none;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.hud-btn:hover{background:rgba(212,162,60,.25)}
+.hud-btn:active{transform:scale(.95)}
+.hud-btn.active-cam{background:rgba(212,162,60,.28);border-color:#ffe69e;color:#fff2cc}
+.world-labels-layer{position:fixed;inset:0;pointer-events:none;z-index:10;overflow:hidden}
+.actor-tag{position:absolute;transform:translate(-50%,-100%);background:rgba(18,12,8,.86);border:1px solid rgba(212,162,60,.62);border-radius:11px;padding:4px 9px;text-align:center;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.5);transition:border-color .2s ease,transform .2s ease}
+.actor-tag.speaking{border-color:#f8dfa0;box-shadow:0 0 16px rgba(248,223,160,.45);transform:translate(-50%,-106%) scale(1.04)}
+.actor-tag.chosen{border-color:#6ce3b8;background:rgba(16,56,42,.9)}
+.actor-name{font-family:var(--font-title);font-size:.78rem;font-weight:700;color:#f8dfa0;line-height:1.25}
+.actor-status{font-size:.67rem;color:#d6c2a0;margin-top:1px;line-height:1.2}
+.prop-tag{position:absolute;transform:translate(-50%,-100%);background:linear-gradient(135deg,rgba(56,35,16,.92),rgba(28,18,10,.92));border:1px solid #d9b052;color:#f8e8be;border-radius:999px;padding:4px 10px;font-size:.72rem;font-weight:600;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.story-dock{position:fixed;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:calc(100% - 20px);max-width:740px;z-index:25;background:linear-gradient(180deg,rgba(24,15,9,.86) 0%,rgba(14,9,5,.92) 100%);border:1px solid var(--panel-border);border-radius:14px;padding:8px 12px;box-shadow:0 10px 26px rgba(0,0,0,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;flex-direction:column;gap:5px}
+.dialogue-header{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.speaker-badge{display:inline-flex;align-items:center;gap:5px;font-family:var(--font-title);font-size:.86rem;font-weight:700;color:var(--gold-light);line-height:1.25}
+.chapter-crumb{font-size:.69rem;color:#cbb595;background:rgba(255,245,224,.08);padding:2px 8px;border-radius:999px;line-height:1.25}
+.narrative-text{font-size:.82rem;line-height:1.42;color:#f4e9d6;min-height:0;max-height:3.1em;overflow-y:auto}
+.narrative-text em{color:#f2d178;font-style:italic}
+.stage-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding-top:5px;border-top:1px solid rgba(212,162,60,.2)}
+.action-buttons{display:flex;flex-wrap:wrap;gap:6px}
+.story-btn{cursor:pointer;border:1px solid rgba(224,180,82,.55);background:linear-gradient(180deg,rgba(72,46,26,.95),rgba(44,27,15,.95));color:#f8ebd0;border-radius:10px;padding:6px 11px;font-family:var(--font-ui);font-size:.77rem;font-weight:600;display:inline-flex;align-items:center;gap:4px;transition:all .16s ease;min-height:32px;line-height:1.25}
+.story-btn:hover:not(:disabled){border-color:#f8dfa0;background:linear-gradient(180deg,rgba(98,64,36,.98),rgba(60,37,20,.98));transform:translateY(-1px)}
+.story-btn:disabled{opacity:.45;cursor:not-allowed}
+.story-btn.primary{background:linear-gradient(180deg,#f5d67c 0%,#cc982c 60%,#9e6f14 100%);color:#291404;border-color:#fff0ba;box-shadow:0 4px 12px rgba(212,162,60,.28)}
+.story-btn.verdict{background:linear-gradient(180deg,#32a87e 0%,#1c7354 60%,#124f39 100%);color:#fff;border-color:#82e3be;box-shadow:0 4px 14px rgba(42,147,112,.4)}
+.camera-hint{font-size:.69rem;color:#c7b08e}
+.toast-msg{position:fixed;top:56px;left:50%;transform:translateX(-50%) translateY(-10px);z-index:40;background:rgba(20,13,8,.92);border:1px solid #d9b052;color:#f8eed8;padding:6px 14px;border-radius:999px;font-size:.78rem;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;box-shadow:0 8px 20px rgba(0,0,0,.5);max-width:92%;text-align:center;line-height:1.35}
+.toast-msg.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast-msg.good{border-color:#6ce3b8;background:rgba(16,62,45,.95)}
+.toast-msg.bad{border-color:#ff7b7b;background:rgba(112,22,28,.95)}
+.modal-overlay{position:fixed;inset:0;z-index:100;background:linear-gradient(180deg,rgba(10,6,3,.06) 0%,rgba(10,6,3,.04) 48%,rgba(10,6,3,.72) 100%);display:flex;align-items:flex-end;justify-content:center;padding:12px 12px max(14px,env(safe-area-inset-bottom));opacity:0;pointer-events:none;transition:opacity .25s ease}
+.modal-overlay.open{opacity:1;pointer-events:auto}
+.modal-card{width:100%;max-width:480px;max-height:42dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:rgba(22,14,9,.88);color:#f5ebd6;border:1.5px solid var(--gold-main);border-radius:16px;padding:13px 16px;text-align:center;box-shadow:0 14px 36px rgba(0,0,0,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;flex-direction:column;gap:8px}
+.modal-verse{background:rgba(212,162,60,.12);border-left:3px solid var(--gold-main);border-radius:6px;padding:6px 10px;font-style:italic;font-size:.78rem;line-height:1.38;color:#f2d896}
+.modal-body{text-align:center;font-size:.79rem;line-height:1.42;color:#ded1ba;display:flex;flex-direction:column;gap:4px}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.stat-card{background:rgba(255,245,220,.08);border:1px solid rgba(212,162,60,.35);border-radius:9px;padding:6px}
+.stat-card strong{display:block;font-size:1.02rem;color:#f8dfa0}
+.stat-card span{font-size:.67rem;color:#d6c6ac}
+@media (max-width:900px),(hover:none) and (pointer:coarse){*{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}}
+@media (max-width:640px){.story-dock{bottom:8px;width:calc(100% - 14px);padding:9px 11px}.narrative-text{font-size:.83rem}.camera-hint{display:none}.stats-row{grid-template-columns:1fr}.hud-btn{padding:5px 10px;font-size:.74rem;min-height:33px}.glass-pill{font-size:.74rem;padding:5px 10px}}
+</style>
+</head>
+<body>
+<div id="viewport3d"></div>
+<div class="world-labels-layer" id="worldLabelsLayer"></div>
+
+<header class="top-hud">
+  <div class="hud-group">
+    <a href="giaoduc.html" class="hud-btn" title="Quay về trang Giáo Dục">🏠 Giáo Dục</a>
+    <div class="glass-pill serif" style="color:#f8dfa0;">⚖️ Sa-lô-môn 3D</div>
+    <div class="glass-pill" id="chapterPill">📜 Chương 1/3</div>
+    <div class="glass-pill" id="prestigePill">👑 <span id="prestigeHearts">👑👑</span></div>
+  </div>
+  <div class="hud-group">
+    <div class="glass-pill" id="timerPill">⏳ <span id="timerDisplay">05:00</span></div>
+    <div class="glass-pill">✨ <span id="scoreDisplay">0</span></div>
+    <button class="hud-btn" id="camModeBtn" type="button" title="Đổi Góc Nhìn (Toàn sảnh / Chân dung rõ mặt / Ngai vàng)">👁 <span id="camLabel">Góc Mặt</span></button>
+    <button class="hud-btn" id="resetCamBtn" type="button" title="Đặt lại góc nhìn 3D">🎥 Đặt Lại</button>
+    <button class="hud-btn" id="hintBtn" type="button">💡 Gợi Ý</button>
+    <button class="hud-btn" id="voiceBtn" type="button" title="Bật/Tắt Giọng Đọc">🎙️ Giọng</button>
+    <button class="hud-btn" id="musicBtn" type="button" title="Bật/Tắt Nhạc Nền">🎵 Nhạc</button>
+    <button class="hud-btn" id="soundBtn" type="button" title="Bật/Tắt Hiệu Ứng">🔊</button>
+  </div>
+</header>
+
+<div class="toast-msg" id="toastMsg"></div>
+
+<section class="story-dock">
+  <div class="dialogue-header">
+    <div class="speaker-badge" id="speakerBadge">👑 Vua Sa-lô-môn</div>
+    <div class="chapter-crumb" id="sceneGoalPill">Chạm vào nhân chứng hoặc vật chứng trong đại sảnh 3D</div>
+  </div>
+  <div class="narrative-text" id="narrativeText">Đại sảnh hoàng cung Giê-ru-sa-lem tĩnh lặng dưới ánh nắng sớm...</div>
+  <div class="stage-actions">
+    <div class="action-buttons" id="actionButtons"></div>
+    <div class="camera-hint">🖱️/👆 Kéo xoay 3D • Nhấn 👁 Góc Mặt để xem rõ mặt nhân vật</div>
+  </div>
+</section>
+
+<div class="modal-overlay open" id="modalOverlay"><div class="modal-card" id="modalCard"></div></div>
+
+<script>
+const isMobile = window.innerWidth <= 900 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+
+/* ===== 1. AUDIO ENGINE & EDGE TTS VOICE ===== */
+class RoyalSoundEngine {
+  constructor() {
+    this.ctx = null; this.enabled = true; this.musicEnabled = true; this.voiceEnabled = true;
+    this.musicGain = null; this.musicTimer = null; this.musicPlaying = false; this.noteIndex = 0;
+    this.voiceAudio = null; this.currentVoiceKey = null;
+  }
+  init() {
+    if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) this.ctx = new AC(); }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+    if (this.musicEnabled && !this.musicPlaying) this.startMusic();
+  }
+  toggle() { this.enabled = !this.enabled; return this.enabled; }
+  toggleMusic() { this.musicEnabled = !this.musicEnabled; if (this.musicEnabled) { this.init(); this.startMusic(); } else this.stopMusic(); return this.musicEnabled; }
+  toggleVoice() { this.voiceEnabled = !this.voiceEnabled; if (!this.voiceEnabled) this.stopVoice(); return this.voiceEnabled; }
+  playVoice(key) {
+    if (!this.voiceEnabled || !key) return;
+    if (this.voiceAudio && !this.voiceAudio.paused && this.currentVoiceKey === key) return;
+    this.stopVoice();
+    try {
+      const a = new Audio(`Voise/salamon/${key}.mp3`); a.volume = 0.92; this.voiceAudio = a; this.currentVoiceKey = key;
+      if (this.musicGain && this.ctx) this.musicGain.gain.setTargetAtTime(0.035, this.ctx.currentTime, 0.25);
+      a.addEventListener('ended', () => { this.currentVoiceKey = null; if (this.musicGain && this.ctx && this.musicEnabled) this.musicGain.gain.setTargetAtTime(0.085, this.ctx.currentTime, 0.4); });
+      a.play().catch(() => {});
+    } catch (e) {}
+  }
+  stopVoice() {
+    this.currentVoiceKey = null;
+    if (this.voiceAudio) { try { this.voiceAudio.pause(); this.voiceAudio.currentTime = 0; } catch (e) {} this.voiceAudio = null; }
+    if (this.musicGain && this.ctx && this.musicEnabled) this.musicGain.gain.setTargetAtTime(0.085, this.ctx.currentTime, 0.3);
+  }
+  startMusic() {
+    if (!this.ctx || this.musicPlaying || !this.musicEnabled) return;
+    this.musicPlaying = true; this.musicGain = this.ctx.createGain(); this.musicGain.gain.value = 0.085; this.musicGain.connect(this.ctx.destination);
+    const mel = [293.66, 349.23, 440, 466.16, 440, 392, 349.23, 329.63, 293.66, 220, 293.66, 349.23, 440, 523.25, 466.16, 440];
+    const tick = () => {
+      if (!this.musicPlaying || !this.musicEnabled || !this.ctx) return;
+      try {
+        const now = this.ctx.currentTime, f = mel[this.noteIndex++ % mel.length];
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain(), fl = this.ctx.createBiquadFilter();
+        o.type = 'triangle'; o.frequency.setValueAtTime(f, now); fl.type = 'lowpass'; fl.frequency.setValueAtTime(950, now);
+        g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.32, now + 0.08); g.gain.exponentialRampToValueAtTime(0.001, now + 1.55);
+        o.connect(fl); fl.connect(g); g.connect(this.musicGain); o.start(now); o.stop(now + 1.6);
+      } catch (e) {}
+      this.musicTimer = setTimeout(tick, 850);
+    };
+    tick();
+  }
+  stopMusic() { this.musicPlaying = false; if (this.musicTimer) { clearTimeout(this.musicTimer); this.musicTimer = null; } }
+  _tone(f1, f2, dur, vol, type = 'sine', delay = 0) {
+    if (!this.enabled) return; this.init(); if (!this.ctx) return;
+    try {
+      const t = this.ctx.currentTime + delay, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = type; o.frequency.setValueAtTime(f1, t);
+      if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur * 0.9);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + dur + 0.02);
+    } catch (e) {}
+  }
+  playStep() { this._tone(320, 160, 0.09, 0.11, 'sine'); }
+  playDiscoveryBell() { [587.33, 880, 1479.98].forEach((f, i) => this._tone(f, 0, 1.2, i === 0 ? 0.15 : 0.06, i === 0 ? 'triangle' : 'sine')); }
+  playScaleClink() { [1174.66, 1760].forEach((f, i) => this._tone(f, 0, 0.45, 0.12, 'sine', i * 0.04)); }
+  playGavel() { [0, 0.24].forEach((d) => this._tone(200, 65, 0.14, 0.28, 'triangle', d)); }
+  playVictoryChord() { [261.63, 329.63, 392, 523.25, 659.25].forEach((f, i) => this._tone(f, 0, 1.45, 0.13, 'triangle', i * 0.08)); }
+  playErrorTone() {
+    if (!this.enabled) return; this.init(); if (!this.ctx) return;
+    try {
+      const now = this.ctx.currentTime;
+      [196, 155.56].forEach((f, i) => {
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain(), fl = this.ctx.createBiquadFilter();
+        o.type = 'sawtooth'; fl.type = 'lowpass'; fl.frequency.value = 500;
+        const t = now + i * 0.18; o.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.14, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+        o.connect(fl); fl.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.45);
+      });
+    } catch (e) {}
+  }
+}
+const sound = new RoyalSoundEngine();
+
+/* ===== 2. STORY CHAPTERS (CONCISE SUMMARY SCRIPT) ===== */
+const STORY_CHAPTERS = [
+  {
+    id: 1, title: 'Chương I: Giỏ Lúa Mạch', voiceIntro: 'ch1_intro', voiceTrial: 'ch1_trial',
+    propType: 'wheat', propLabel: '🌾 Giỏ Lúa Mạch', truthfulId: 'abiram', introSpeaker: '📜 Người Kể Chuyện',
+    introText: 'Sau đêm mưa bão, <em>A-bi-ram</em> và <em>Ma-na-se</em> tranh một giỏ lúa khô. Chạm từng người &amp; giỏ lúa để xét xử.',
+    hint: 'Nghe cả 2 người rồi chạm Giỏ Lúa Mạch.',
+    actors: [
+      { id: 'abiram', name: 'A-bi-ram', role: 'Nông dân', pos: [-2.4, 0, 0.9], robeColor: '#365c44', threadColor: '#1f3b2a', accentColor: 0xd9b04e, skinHex: '#cf9872', hairColor: 0x9b958d, headStyle: 'turban', isMale: true, isElder: true, bpm: 74,
+        storyLines: ['“Thần gặt từ sáng sớm, trước cơn bão.”', '“Thần phủ áo che mưa; đáy giỏ có dây gai đỏ.”'],
+        trialReaction: { mood: 'honest', bpm: 72, text: '“Xin nhường lúa cho người nghèo, chỉ xin giữ dây gai đỏ.”' } },
+      { id: 'manase', name: 'Ma-na-se', role: 'Thương lái', pos: [2.4, 0, 0.9], robeColor: '#6f222d', threadColor: '#451219', accentColor: 0xe2bc58, skinHex: '#d8ab86', hairColor: 0x2c1b12, headStyle: 'cap', isMale: true, isElder: false, bpm: 84,
+        storyLines: ['“Thần gặt nửa đêm qua dưới trăng tròn sáng tỏ!”', '“Thần giàu có, không thèm tranh với kẻ nghèo.”'],
+        trialReaction: { mood: 'panicked', bpm: 126, text: '“Không được! Sao lại đem phát không? Thần không nhường!”' } }
+    ],
+    propTrial: { buttonText: '🌾 Thử Lòng Sẻ Chia', speaker: '👑 Vua Sa-lô-môn',
+      resultText: 'Vua bảo phát lúa cho người nghèo: <em>Ma-na-se</em> phản đối &amp; lộ dối “trăng sáng đêm bão”; <em>A-bi-ram</em> vui lòng nhường.' },
+    winLesson: 'Người ngay thẳng sẵn sàng sẻ chia; kẻ gian dối tự vấp bởi lời bịa đặt.'
+  },
+  {
+    id: 2, title: 'Chương II: Chiếc Nhẫn Ngọc', voiceIntro: 'ch2_intro', voiceTrial: 'ch2_trial',
+    propType: 'ring', propLabel: '💍 Hộp Nhẫn Ngọc', truthfulId: 'tama', introSpeaker: '📜 Người Kể Chuyện',
+    introText: 'Nhẫn ngọc mất trong phòng tắt đèn. Chạm nghe 3 người rồi chạm <em>Hộp Nhẫn Ngọc</em> để kiểm chứng.',
+    hint: 'Nghe cả 3 người rồi chạm Hộp Nhẫn Ngọc.',
+    actors: [
+      { id: 'tama', name: 'Ta-ma', role: 'Hầu gái', pos: [-2.65, 0, 1.05], robeColor: '#2a5a6c', threadColor: '#183743', accentColor: 0xe8cc84, skinHex: '#dda682', hairColor: 0x261810, headStyle: 'veil', isMale: false, isElder: false, bpm: 76,
+        storyLines: ['“Phòng tối om nên thần đặt trà ngoài cửa rồi đi.”', '“Thần nghe tiếng bước chân và nắp hộp gỗ đóng lại.”'],
+        trialReaction: { mood: 'honest', bpm: 74, text: 'Ta-ma giơ hai bàn tay sạch bóng dưới nắng.' } },
+      { id: 'eliezer', name: 'E-li-ê-xe', role: 'Quản gia', pos: [0, 0, -1.25], robeColor: '#52365e', threadColor: '#311e39', accentColor: 0xd8b154, skinHex: '#ce9772', hairColor: 0x3b2a20, headStyle: 'cap', isMale: true, isElder: true, bpm: 88,
+        storyLines: ['“Trong phòng tối om, thần thấy rõ Ta-ma lấy nhẫn!”', '“Ngoài cô ta chẳng ai lại gần.”'],
+        trialReaction: { mood: 'panicked', bpm: 128, text: '“Xin tha mạng! Na-than lấy nhẫn, thuê thần vu oan Ta-ma!”' } },
+      { id: 'nathan', name: 'Na-than', role: 'Thợ bạc', pos: [2.65, 0, 1.05], robeColor: '#724222', threadColor: '#452611', accentColor: 0xd4aa58, skinHex: '#d49f78', hairColor: 0x2b1a10, headStyle: 'turban', isMale: true, isElder: false, bpm: 90,
+        storyLines: ['“Thần chỉ sửa hộp buổi trưa, chiều ở xưởng bạc.”', '“Nhẫn quý thế, kẻ nghèo khó giữ lòng ngay.”'],
+        trialReaction: { mood: 'panicked', bpm: 138, text: 'Na-than vội giấu tay dính đầy bột phấn hương nghệ vàng.' } }
+    ],
+    propTrial: { buttonText: '✨ Soi Phấn Hương Nghệ', speaker: '👑 Vua Sa-lô-môn',
+      resultText: 'Nắng rọi lộ vết <em>phấn hương nghệ</em> trên tay <em>Na-than</em>; <em>E-li-ê-xe</em> thú nhận vu oan cho <em>Ta-ma</em>.' },
+    winLesson: 'Lời vu khống luôn để lại dấu vết; người trung thực thanh thản trước ánh sáng.'
+  },
+  {
+    id: 3, title: 'Chương III: Phán Quyết Sa-lô-môn', voiceIntro: 'ch3_intro', voiceTrial: 'ch3_trial',
+    propType: 'baby', propLabel: '👶 Nôi Đứa Trẻ', truthfulId: 'hana', introSpeaker: '📜 1 Các Vua 3:16–28',
+    introText: 'Hai người mẹ cùng nhận một đứa trẻ còn sống. Nghe cả hai rồi chạm <em>Nôi Đứa Trẻ</em>.',
+    hint: 'Nghe cả Giê-sa và Ha-na rồi chạm Nôi Đứa Trẻ.',
+    actors: [
+      { id: 'giesa', name: 'Giê-sa', role: 'Người mẹ A', pos: [-2.4, 0, 0.9], robeColor: '#752330', threadColor: '#4a121b', accentColor: 0xdab25c, skinHex: '#d9a482', hairColor: 0x2c1b12, headStyle: 'veil', isMale: false, isElder: false, bpm: 82,
+        storyLines: ['“Con tôi còn sống! Bà ta lén đánh tráo khi tôi ngủ.”', '“Tôi không nhường!”'],
+        trialReaction: { mood: 'smirking', bpm: 84, text: '“Cứ chặt đôi đi! Nó không thuộc ai cả!”' } },
+      { id: 'hana', name: 'Ha-na', role: 'Người mẹ B', pos: [2.4, 0, 0.9], robeColor: '#225363', threadColor: '#13333e', accentColor: 0xe8cc84, skinHex: '#e0ad8c', hairColor: 0x2f1d13, headStyle: 'veil', isMale: false, isElder: false, bpm: 96,
+        storyLines: ['“Sáng nhìn kỹ, bé đã mất không phải con tôi.”', '“Đứa trẻ còn sống mới là máu mủ của tôi!”'],
+        trialReaction: { mood: 'weeping', bpm: 148, text: '“Xin đừng giết! Hãy trao con cho bà ấy miễn con được sống!”' } }
+    ],
+    propTrial: { buttonText: '⚔️ Phép Thử Thanh Gươm', speaker: '👑 Vua Sa-lô-môn',
+      resultText: 'Vua phán chặt đôi đứa trẻ: <em>Ha-na</em> khóc xin nhường con để giữ mạng sống cho con mình!' },
+    winLesson: 'Sự khôn ngoan đích thực nhìn thấu tình yêu thương và sự hy sinh thật sự. (1 Các Vua 3:26–28)'
+  }
+];
+
+const state = {
+  chapterIndex: 0, prestige: 2, score: 0, timeLeft: 300, timerId: null, running: false,
+  hintsUsed: 0, firstTryWins: 0, chapterFailedOnce: false, heardActors: {}, trialPerformed: false,
+  activeSpeakerId: null, chosenActorId: null, actorMoods: {}, justiceLight: 0, shakeAmount: 0,
+  camMode: 0 // 0=Hall, 1=Face Close-up, 2=Throne Close-up
+};
+
+/* ===== 3. RENDERER, SCENE, LIGHTING & PROCEDURAL PBR (THREE.JS r128) ===== */
+const viewport = document.getElementById('viewport3d');
+const labelsLayer = document.getElementById('worldLabelsLayer');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x21140d);
+scene.fog = new THREE.FogExp2(0x21140d, 0.028);
+
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 80);
+const renderer = new THREE.WebGLRenderer({ antialias: !isMobile, powerPreference: 'high-performance' });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.75));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.88; // Balanced natural lighting, crisp materials
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = isMobile ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+viewport.appendChild(renderer.domElement);
+
+const maxAniso = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+function makeTex(canvas, rx = 1, ry = 1, srgb = true) {
+  const t = new THREE.CanvasTexture(canvas);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = maxAniso;
+  if (srgb) t.encoding = THREE.sRGBEncoding;
+  return t;
+}
+
+// PBR Marble Floor with warm cream veining + geometric gold tile borders
+function createMarblePBR(rep = 5) {
+  const s = 256, c = document.createElement('canvas'), b = document.createElement('canvas'), r = document.createElement('canvas');
+  c.width = b.width = r.width = s; c.height = b.height = r.height = s;
+  const ctx = c.getContext('2d'), btx = b.getContext('2d'), rtx = r.getContext('2d');
+  ctx.fillStyle = '#bfb096'; ctx.fillRect(0, 0, s, s);
+  btx.fillStyle = '#888'; btx.fillRect(0, 0, s, s);
+  rtx.fillStyle = '#707070'; rtx.fillRect(0, 0, s, s);
+  // Checker dark ochre tiles
+  ctx.fillStyle = '#9c8668';
+  ctx.fillRect(0, 0, 128, 128); ctx.fillRect(128, 128, 128, 128);
+  rtx.fillStyle = '#8c8c8c';
+  rtx.fillRect(0, 0, 128, 128); rtx.fillRect(128, 128, 128, 128);
+  // Subtle marble veins
+  ctx.strokeStyle = 'rgba(240,230,210,.22)'; ctx.lineWidth = 1.6;
+  for (let i = 0; i < 18; i++) {
+    ctx.beginPath(); let vx = Math.random() * s, vy = Math.random() * s; ctx.moveTo(vx, vy);
+    for (let k = 0; k < 5; k++) { vx += (Math.random() - 0.5) * 65; vy += (Math.random() - 0.5) * 45; ctx.lineTo(vx, vy); }
+    ctx.stroke();
+  }
+  // Grout seams
+  ctx.strokeStyle = 'rgba(48,34,20,.45)'; ctx.lineWidth = 3;
+  ctx.strokeRect(0, 0, 128, 128); ctx.strokeRect(128, 128, 128, 128); ctx.strokeRect(0, 0, s, s);
+  btx.strokeStyle = '#333'; btx.lineWidth = 4;
+  btx.strokeRect(0, 0, 128, 128); btx.strokeRect(128, 128, 128, 128);
+  rtx.strokeStyle = '#d8d8d8'; rtx.lineWidth = 4;
+  rtx.strokeRect(0, 0, 128, 128); rtx.strokeRect(128, 128, 128, 128);
+  return { map: makeTex(c, rep, rep, true), bumpMap: makeTex(b, rep, rep, false), roughnessMap: makeTex(r, rep, rep, false) };
+}
+
+function createStonePBR(rep = 2.5) {
+  const s = 256, c = document.createElement('canvas'), b = document.createElement('canvas'), r = document.createElement('canvas');
+  c.width = b.width = r.width = s; c.height = b.height = r.height = s;
+  const ctx = c.getContext('2d'), btx = b.getContext('2d'), rtx = r.getContext('2d');
+  ctx.fillStyle = '#4c3e30'; ctx.fillRect(0, 0, s, s);
+  btx.fillStyle = '#282828'; btx.fillRect(0, 0, s, s);
+  rtx.fillStyle = '#ededed'; rtx.fillRect(0, 0, s, s);
+  const rows = 6, rh = s / rows;
+  for (let row = 0; row < rows; row++) {
+    const off = (row % 2) * 32;
+    for (let col = -1; col < 5; col++) {
+      const x = col * 64 + off + 3, y = row * rh + 3, w = 58, h = rh - 6, sh = 148 + Math.floor(Math.random() * 38);
+      ctx.fillStyle = `rgb(${sh},${sh - 16},${sh - 34})`; ctx.fillRect(x, y, w, h);
+      btx.fillStyle = '#bcbcbc'; btx.fillRect(x, y, w, h);
+      rtx.fillStyle = '#c4c4c4'; rtx.fillRect(x, y, w, h);
+      ctx.fillStyle = 'rgba(255,240,210,.12)'; ctx.fillRect(x, y, w, 3);
+      ctx.fillStyle = 'rgba(24,16,10,.22)'; ctx.fillRect(x, y + h - 3, w, 3);
+    }
+  }
+  return { map: makeTex(c, rep, rep, true), bumpMap: makeTex(b, rep, rep, false), roughnessMap: makeTex(r, rep, rep, false) };
+}
+
+function createWovenPBR(baseHex, threadHex, trimHex = null, rep = 2) {
+  const s = 256, c = document.createElement('canvas'), b = document.createElement('canvas'), r = document.createElement('canvas');
+  c.width = b.width = r.width = s; c.height = b.height = r.height = s;
+  const ctx = c.getContext('2d'), btx = b.getContext('2d'), rtx = r.getContext('2d');
+  ctx.fillStyle = baseHex; ctx.fillRect(0, 0, s, s);
+  btx.fillStyle = '#808080'; btx.fillRect(0, 0, s, s);
+  rtx.fillStyle = '#dadada'; rtx.fillRect(0, 0, s, s);
+  for (let y = 0; y < s; y += 4) {
+    ctx.globalAlpha = 0.14; ctx.fillStyle = y % 8 === 0 ? threadHex : '#fff'; ctx.fillRect(0, y, s, 2);
+    btx.fillStyle = y % 8 === 0 ? '#555' : '#a8a8a8'; btx.fillRect(0, y, s, 2);
+  }
+  for (let x = 0; x < s; x += 5) {
+    ctx.globalAlpha = 0.12; ctx.fillStyle = x % 10 === 0 ? threadHex : '#000'; ctx.fillRect(x, 0, 2, s);
+    btx.globalAlpha = 0.4; btx.fillStyle = x % 10 === 0 ? '#444' : '#b8b8b8'; btx.fillRect(x, 0, 2, s);
+  }
+  ctx.globalAlpha = 1; btx.globalAlpha = 1;
+  if (trimHex) {
+    ctx.fillStyle = trimHex; ctx.fillRect(0, s - 28, s, 16);
+    rtx.fillStyle = '#707070'; rtx.fillRect(0, s - 28, s, 16);
+    btx.fillStyle = '#cfcfcf'; btx.fillRect(0, s - 28, s, 16);
+    ctx.fillStyle = 'rgba(255,244,200,.6)';
+    for (let x = 6; x < s; x += 16) { ctx.fillRect(x, s - 24, 6, 8); }
+  }
+  return { map: makeTex(c, rep, rep, true), bumpMap: makeTex(b, rep, rep, false), roughnessMap: makeTex(r, rep, rep, false) };
+}
+
+function createWoodPBR(baseHex = '#5d3b22', darkHex = '#382212') {
+  const s = 256, c = document.createElement('canvas'), b = document.createElement('canvas');
+  c.width = b.width = s; c.height = b.height = s;
+  const ctx = c.getContext('2d'), btx = b.getContext('2d');
+  ctx.fillStyle = baseHex; ctx.fillRect(0, 0, s, s); btx.fillStyle = '#808080'; btx.fillRect(0, 0, s, s);
+  for (let i = 0; i < 110; i++) {
+    const x = Math.random() * s, w = 1 + Math.random() * 4;
+    ctx.fillStyle = Math.random() > 0.45 ? darkHex : '#7b5233'; ctx.globalAlpha = 0.28; ctx.fillRect(x, 0, w, s);
+    btx.fillStyle = Math.random() > 0.5 ? '#555' : '#aaa'; btx.globalAlpha = 0.35; btx.fillRect(x, 0, w, s);
+  }
+  return { map: makeTex(c, 1, 1, true), bumpMap: makeTex(b, 1, 1, false) };
+}
+
+function createFaceTex(skinBase, lipColor, isMale = false, isElder = false) {
+  const s = 256, c = document.createElement('canvas'); c.width = c.height = s;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = skinBase; ctx.fillRect(0, 0, s, s);
+  const glow = (x, y, rad, col, a) => {
+    const g = ctx.createRadialGradient(x, y, 2, x, y, rad);
+    g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalAlpha = a; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rad, 0, 6.28); ctx.fill();
+  };
+  glow(128, 128, 62, '#ffe0c4', 0.25);
+  glow(98, 142, 22, '#c86a58', isMale ? 0.16 : 0.32);
+  glow(158, 142, 22, '#c86a58', isMale ? 0.16 : 0.32);
+  glow(128, 92, 34, '#f0c4a0', 0.2);
+  glow(128, 124, 15, '#f6d1b2', 0.3);
+  glow(128, 194, 52, '#5e3622', 0.22);
+  glow(105, 118, 16, '#6e432c', 0.24);
+  glow(151, 118, 16, '#6e432c', 0.24);
+
+  // Expressive natural lips
+  ctx.globalAlpha = isMale ? 0.65 : 0.86; ctx.fillStyle = lipColor;
+  ctx.beginPath();
+  ctx.moveTo(111, 163); ctx.quadraticCurveTo(122, 157, 128, 160);
+  ctx.quadraticCurveTo(134, 157, 145, 163); ctx.quadraticCurveTo(128, 173, 111, 163); ctx.fill();
+  ctx.globalAlpha = 0.52; ctx.strokeStyle = '#5c2620'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(112, 163); ctx.quadraticCurveTo(128, 166.5, 144, 163); ctx.stroke();
+  ctx.globalAlpha = 0.26; ctx.fillStyle = '#ffe8dc';
+  ctx.beginPath(); ctx.ellipse(128, 166.5, 7, 2.1, 0, 0, 6.28); ctx.fill();
+
+  // Subtle nostrils & lash lines
+  ctx.globalAlpha = 0.3; ctx.fillStyle = '#6c3e26';
+  ctx.beginPath(); ctx.ellipse(122, 144, 3.2, 2, 0.2, 0, 6.28); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(134, 144, 3.2, 2, -0.2, 0, 6.28); ctx.fill();
+  ctx.globalAlpha = 0.55; ctx.strokeStyle = isElder ? '#6d665f' : '#2a1b12'; ctx.lineWidth = isMale ? 2.4 : 2.1;
+  ctx.beginPath(); ctx.moveTo(95, 117); ctx.quadraticCurveTo(106, 111, 116, 117); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(140, 117); ctx.quadraticCurveTo(150, 111, 161, 117); ctx.stroke();
+
+  if (isElder) {
+    ctx.globalAlpha = 0.22; ctx.strokeStyle = '#5a3a28'; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(106, 100); ctx.quadraticCurveTo(128, 97, 150, 100); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(114, 148); ctx.quadraticCurveTo(108, 158, 110, 168); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(142, 148); ctx.quadraticCurveTo(148, 158, 146, 168); ctx.stroke();
+  }
+  ctx.globalAlpha = 0.04;
+  for (let i = 0; i < 600; i++) { ctx.fillStyle = Math.random() > 0.5 ? '#fff' : '#3a2010'; ctx.fillRect(Math.random() * s, Math.random() * s, 1.5, 1.5); }
+  const t = new THREE.CanvasTexture(c); t.anisotropy = maxAniso; t.encoding = THREE.sRGBEncoding; return t;
+}
+
+const PBR = {
+  marble: createMarblePBR(6),
+  stone: createStonePBR(3),
+  carpet: createWovenPBR('#6b1720', '#420d13', '#cfa145', 1.5),
+  wood: createWoodPBR('#5a3921', '#341e10'),
+  banner: createWovenPBR('#721b26', '#4a1017', '#d8ab4c', 1),
+  kingRobe: createWovenPBR('#4c1426', '#2b0914', '#e5ba56', 1.5),
+  kingFace: createFaceTex('#d29972', '#945246', true, false)
+};
+
+// Lights — warm natural sunlight + cool sky fill + subtle face fill so faces & PBR materials read clearly
+const hemiLight = new THREE.HemisphereLight(0xc2d4ec, 0x4b3826, 0.52);
+scene.add(hemiLight);
+
+const sunLight = new THREE.DirectionalLight(0xffe6bc, 1.38);
+sunLight.position.set(5.2, 11.5, 7.2);
+sunLight.castShadow = true;
+const sRes = isMobile ? 1024 : 2048;
+sunLight.shadow.mapSize.set(sRes, sRes);
+sunLight.shadow.camera.near = 1; sunLight.shadow.camera.far = 30;
+const sD = 8.5;
+sunLight.shadow.camera.left = -sD; sunLight.shadow.camera.right = sD; sunLight.shadow.camera.top = sD; sunLight.shadow.camera.bottom = -sD;
+sunLight.shadow.bias = -0.0005;
+scene.add(sunLight);
+
+const rimLight = new THREE.DirectionalLight(0x9ab8e4, 0.36);
+rimLight.position.set(-8, 7, -10);
+scene.add(rimLight);
+
+const justiceSpot = new THREE.PointLight(0xf8cf70, 0.85, 14, 1.6);
+justiceSpot.position.set(0, 4.6, 0.4);
+scene.add(justiceSpot);
+
+// Soft front fill light keeps actor & king faces legible without blowing out the hall
+const faceFillLight = new THREE.PointLight(0xffe6c4, 0.65, 9.5, 1.5);
+faceFillLight.position.set(0, 2.5, 3.6);
+scene.add(faceFillLight);
+
+const matMarbleFloor = new THREE.MeshStandardMaterial({ map: PBR.marble.map, bumpMap: PBR.marble.bumpMap, bumpScale: 0.04, roughnessMap: PBR.marble.roughnessMap, roughness: 0.62, metalness: 0.08 });
+const matCarpet = new THREE.MeshStandardMaterial({ map: PBR.carpet.map, bumpMap: PBR.carpet.bumpMap, bumpScale: 0.035, roughnessMap: PBR.carpet.roughnessMap, roughness: 0.9, metalness: 0.03 });
+const matGold = new THREE.MeshStandardMaterial({ color: 0xcfa042, roughness: 0.32, metalness: 0.78 });
+const matGoldBright = new THREE.MeshStandardMaterial({ color: 0xe8c468, roughness: 0.24, metalness: 0.85 });
+const matPillar = new THREE.MeshStandardMaterial({ map: PBR.stone.map, bumpMap: PBR.stone.bumpMap, bumpScale: 0.06, roughnessMap: PBR.stone.roughnessMap, roughness: 0.82 });
+const matWall = new THREE.MeshStandardMaterial({ map: PBR.stone.map, bumpMap: PBR.stone.bumpMap, bumpScale: 0.08, roughnessMap: PBR.stone.roughnessMap, roughness: 0.88, side: THREE.BackSide });
+
+// Palace Floor + inlaid golden medallion around the Scales of Justice
+const floorMesh = new THREE.Mesh(new THREE.CylinderGeometry(13.5, 13.5, 0.4, 48), matMarbleFloor);
+floorMesh.position.y = -0.2; floorMesh.receiveShadow = true; scene.add(floorMesh);
+
+const inlayRing = new THREE.Mesh(new THREE.RingGeometry(1.75, 1.98, 40), matGold);
+inlayRing.rotation.x = -Math.PI / 2; inlayRing.position.set(0, 0.012, -0.15); scene.add(inlayRing);
+const inlayRing2 = new THREE.Mesh(new THREE.RingGeometry(3.2, 3.3, 48), matGold);
+inlayRing2.rotation.x = -Math.PI / 2; inlayRing2.position.set(0, 0.011, -0.15); scene.add(inlayRing2);
+
+const carpetMesh = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.03, 11.4), matCarpet);
+carpetMesh.position.set(0, 0.015, 0.4); carpetMesh.receiveShadow = true; scene.add(carpetMesh);
+[-1.38, 1.38].forEach((x) => { const tr = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.036, 11.4), matGold); tr.position.set(x, 0.018, 0.4); scene.add(tr); });
+
+// Palace curved limestone back wall + sky arch backdrop behind throne
+const backWall = new THREE.Mesh(new THREE.CylinderGeometry(12.2, 12.2, 9.2, 36, 1, true, Math.PI * 0.62, Math.PI * 0.76), matWall);
+backWall.position.y = 4.6; scene.add(backWall);
+
+// Warm Jerusalem dawn sky dome glow visible through upper arches
+const skyWindow = new THREE.Mesh(
+  new THREE.PlaneGeometry(16, 6.2),
+  new THREE.MeshBasicMaterial({ color: 0xc29568, transparent: true, opacity: 0.42 })
+);
+skyWindow.position.set(0, 6.4, -10.8); scene.add(skyWindow);
+
+// Faint volumetric sunlight shafts (2 cheap draw calls!)
+const shaftMat = new THREE.MeshBasicMaterial({ color: 0xffe4a8, transparent: true, opacity: 0.055, depthWrite: false, side: THREE.DoubleSide });
+[-2.6, 2.6].forEach((sx, i) => {
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 2.1, 10.5, 12, 1, true), shaftMat);
+  shaft.position.set(sx, 4.6, -1.8); shaft.rotation.z = i === 0 ? -0.22 : 0.22; shaft.rotation.x = 0.28;
+  scene.add(shaft);
+});
+
+// Fluted columns + hanging banners + flickering wall braziers
+const flameMeshes = [], banners = [];
+const pillarCoords = [[-4.8, -3.5], [4.8, -3.5], [-5.6, 0.2], [5.6, 0.2], [-4.6, 3.8], [4.6, 3.8]];
+pillarCoords.forEach(([px, pz], idx) => {
+  const pg = new THREE.Group(); pg.position.set(px, 0, pz);
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.41, 6.2, 16), matPillar);
+  shaft.position.y = 3.1; shaft.castShadow = true; shaft.receiveShadow = true; pg.add(shaft);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.65, 0.36, 16), matGold);
+  base.position.y = 0.18; pg.add(base);
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.64, 0.44, 0.42, 16), matGold);
+  cap.position.y = 6.2; pg.add(cap);
+  // Hanging crimson & gold silk banner on inner 4 pillars
+  if (idx < 4) {
+    const bm = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.75, 2.6),
+      new THREE.MeshStandardMaterial({ map: PBR.banner.map, bumpMap: PBR.banner.bumpMap, bumpScale: 0.02, roughness: 0.85, side: THREE.DoubleSide })
+    );
+    bm.position.set(px > 0 ? -0.58 : 0.58, 4.4, 0.2); pg.add(bm); banners.push(bm);
+  }
+  // Brazier on middle & front pillars
+  if (idx < 4) {
+    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.14, 0.22, 10), matGold);
+    bowl.position.set(px > 0 ? -0.55 : 0.55, 2.65, 0.42); pg.add(bowl);
+    const f1 = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.42, 7), new THREE.MeshBasicMaterial({ color: 0xff8224, transparent: true, opacity: 0.9 }));
+    f1.position.set(px > 0 ? -0.55 : 0.55, 2.94, 0.42); pg.add(f1); flameMeshes.push(f1);
+  }
+  scene.add(pg);
+});
+
+// Reusable sculpted oval head geometry (rotated -PI/2 so UV u=0.5 is exact front +Z)
+function makeHeadGeo() {
+  const g = new THREE.SphereGeometry(0.23, 26, 20);
+  g.rotateY(-Math.PI / 2);
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    if (y < 0) { const t = Math.min(1, -y / 0.23); x *= 1 - t * 0.22; if (z > 0) z += (1 - t) * 0.012 - t * 0.01; }
+    y *= 1.09; x *= 0.9; z *= 0.97; p.setXYZ(i, x, y, z);
+  }
+  g.computeVertexNormals(); return g;
+}
+const SHARED_HEAD_GEO = makeHeadGeo();
+const SHARED_ROBE_GEO = new THREE.LatheGeometry([
+  new THREE.Vector2(0.46, 0.04), new THREE.Vector2(0.40, 0.34), new THREE.Vector2(0.31, 0.72),
+  new THREE.Vector2(0.24, 1.00), new THREE.Vector2(0.28, 1.28), new THREE.Vector2(0.15, 1.46)
+], 24);
+
+// Build realistic articulated character head + face (r128 compatible — no CapsuleGeometry!)
+function buildDetailedHead({ faceTex, skinColor, hairColor, headStyle, robeMat, isElder = false, hasBeard = false }) {
+  const hg = new THREE.Group();
+  const skinMat = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.56, metalness: 0.02 });
+  const faceMat = new THREE.MeshStandardMaterial({ map: faceTex, roughness: 0.54, metalness: 0.02 });
+  const head = new THREE.Mesh(SHARED_HEAD_GEO, faceMat);
+  head.castShadow = true; hg.add(head);
+
+  // Ears
+  const earG = new THREE.SphereGeometry(0.04, 10, 8);
+  [-0.205, 0.205].forEach((ex) => { const e = new THREE.Mesh(earG, skinMat); e.scale.set(0.55, 1.15, 0.8); e.position.set(ex, 0, -0.01); hg.add(e); });
+
+  // Soft sculpted nose pushed clearly outside ellipsoid front surface (z ≈ 0.223)
+  const nBridge = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.024, 0.072, 8), skinMat);
+  nBridge.rotation.x = -0.22; nBridge.position.set(0, 0.008, 0.224);
+  const nTip = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 8), skinMat);
+  nTip.scale.set(1.18, 0.8, 0.9); nTip.position.set(0, -0.028, 0.24);
+  hg.add(nBridge, nTip);
+
+  // Eyes pushed cleanly outside head surface at (x=±0.074, y=0.036, z≈0.209)
+  const scleraMat = new THREE.MeshPhysicalMaterial({ color: 0xf6f0e8, roughness: 0.14, clearcoat: 0.9 });
+  const irisMat = new THREE.MeshPhysicalMaterial({ color: isElder ? 0x4b4036 : 0x482c18, roughness: 0.08, clearcoat: 1 });
+  const pupilMat = new THREE.MeshBasicMaterial({ color: 0x0e0805 });
+  const catchMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const browMat = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.88 });
+  const eyelids = [];
+
+  [-0.074, 0.074].forEach((ex) => {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.033, 12, 10), scleraMat);
+    eye.scale.set(1.15, 0.82, 0.7); eye.position.set(ex, 0.036, 0.198); hg.add(eye);
+    const iris = new THREE.Mesh(new THREE.CircleGeometry(0.0195, 14), irisMat);
+    iris.position.set(ex, 0.036, 0.2225); hg.add(iris);
+    const pup = new THREE.Mesh(new THREE.CircleGeometry(0.01, 10), pupilMat);
+    pup.position.set(ex, 0.036, 0.2235); hg.add(pup);
+    const sp = new THREE.Mesh(new THREE.CircleGeometry(0.0048, 8), catchMat);
+    sp.position.set(ex + 0.007, 0.044, 0.2245); hg.add(sp);
+    const lid = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), skinMat);
+    lid.scale.set(1.18, 0.86, 0.78); lid.position.set(ex, 0.04, 0.198); lid.rotation.x = -0.95;
+    hg.add(lid); eyelids.push(lid);
+    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.014, 0.018), browMat);
+    brow.rotation.z = ex < 0 ? 0.12 : -0.12; brow.position.set(ex, 0.09, 0.206); hg.add(brow);
+  });
+
+  // Sculpted hair & headgear pushed back behind hairline so ENTIRE face is open & visible!
+  const hairMat = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.84 });
+  if (hasBeard) {
+    const beard = new THREE.Mesh(new THREE.ConeGeometry(0.145, 0.23, 14), hairMat);
+    beard.rotation.x = Math.PI; beard.position.set(0, -0.205, 0.11);
+    const stache = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.024, 0.03), hairMat);
+    stache.position.set(0, -0.066, 0.208);
+    hg.add(beard, stache);
+  }
+  if (headStyle === 'turban') {
+    const tBase = new THREE.Mesh(new THREE.SphereGeometry(0.24, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), new THREE.MeshStandardMaterial({ color: 0xe6d9be, roughness: 0.82 }));
+    tBase.position.set(0, 0.08, -0.02); tBase.rotation.x = -0.22; hg.add(tBase);
+    const tWrap = new THREE.Mesh(new THREE.TorusGeometry(0.225, 0.072, 10, 22), new THREE.MeshStandardMaterial({ color: 0xdfd0b2, roughness: 0.82 }));
+    tWrap.rotation.x = Math.PI / 2 - 0.18; tWrap.position.set(0, 0.16, -0.015); hg.add(tWrap);
+  } else if (headStyle === 'cap') {
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.235, 0.15, 18), new THREE.MeshStandardMaterial({ color: 0x451f19, roughness: 0.72 }));
+    cap.position.set(0, 0.21, -0.02); cap.rotation.x = -0.14; hg.add(cap);
+    const band = new THREE.Mesh(new THREE.TorusGeometry(0.228, 0.02, 8, 22), matGold);
+    band.rotation.x = Math.PI / 2 - 0.14; band.position.set(0, 0.15, -0.015); hg.add(band);
+  } else if (headStyle === 'crown') {
+    const hc = new THREE.Mesh(new THREE.SphereGeometry(0.228, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.52), hairMat);
+    hc.position.set(0, 0.04, -0.025); hc.rotation.x = -0.32; hg.add(hc);
+    const cBand = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.205, 0.16, 16), matGoldBright);
+    cBand.position.set(0, 0.2, 0); hg.add(cBand);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * 6.28;
+      const pt = new THREE.Mesh(new THREE.ConeGeometry(0.036, 0.1, 6), matGoldBright);
+      pt.position.set(Math.cos(a) * 0.215, 0.31, Math.sin(a) * 0.215); hg.add(pt);
+    }
+    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.04), new THREE.MeshStandardMaterial({ color: 0xd8283c, emissive: 0x520810, roughness: 0.18 }));
+    gem.position.set(0, 0.21, 0.225); hg.add(gem);
+  } else if (headStyle === 'veil') {
+    const hc = new THREE.Mesh(new THREE.SphereGeometry(0.228, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.52), hairMat);
+    hc.position.set(0, 0.045, -0.03); hc.rotation.x = -0.34; hg.add(hc);
+    const vCap = new THREE.Mesh(new THREE.SphereGeometry(0.252, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.56), robeMat);
+    vCap.position.set(0, 0.03, -0.058); vCap.rotation.x = -0.52;
+    const vDrape = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.36, 0.62, 16, 1, true, Math.PI * 0.52, Math.PI * 0.96), new THREE.MeshStandardMaterial({ color: robeMat.color, map: robeMat.map, roughness: 0.88, side: THREE.DoubleSide }));
+    vDrape.position.set(0, -0.28, -0.09);
+    hg.add(vCap, vDrape);
+  }
+  hg.userData.eyelids = eyelids; hg.userData.blinkTimer = 1.5 + Math.random() * 2.6;
+  return hg;
+}
+
+// Grand Throne of Solomon with King Solomon clearly sculpted & holding royal scepter
+const throneGroup = new THREE.Group(); throneGroup.position.set(0, 0, -4.35);
+const dais1 = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.28, 2.7), matPillar); dais1.position.y = 0.14; dais1.receiveShadow = true; throneGroup.add(dais1);
+const dais2 = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.26, 1.85), matGold); dais2.position.y = 0.41; dais2.receiveShadow = true; throneGroup.add(dais2);
+const throneBack = new THREE.Mesh(new THREE.BoxGeometry(1.48, 2.65, 0.22), matGold); throneBack.position.set(0, 1.82, -0.38); throneBack.castShadow = true; throneGroup.add(throneBack);
+const throneArch = new THREE.Mesh(new THREE.CylinderGeometry(0.74, 0.74, 0.22, 20, 1, false, 0, Math.PI), matGoldBright);
+throneArch.rotation.z = Math.PI / 2; throneArch.rotation.y = Math.PI / 2; throneArch.position.set(0, 3.12, -0.38); throneGroup.add(throneArch);
+const throneSeat = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.45, 0.95), matCarpet); throneSeat.position.set(0, 0.76, 0.05); throneGroup.add(throneSeat);
+[-0.74, 0.74].forEach((ax) => {
+  const arm = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.65, 0.92), matGold);
+  arm.position.set(ax, 1.05, 0.05); arm.castShadow = true; throneGroup.add(arm);
+});
+
+const kingRobeMat = new THREE.MeshStandardMaterial({ map: PBR.kingRobe.map, bumpMap: PBR.kingRobe.bumpMap, bumpScale: 0.04, roughnessMap: PBR.kingRobe.roughnessMap, roughness: 0.86 });
+const kingBody = new THREE.Mesh(SHARED_ROBE_GEO, kingRobeMat);
+kingBody.position.set(0, 0.56, 0.08); kingBody.scale.set(1.05, 0.95, 1.02); kingBody.castShadow = true; throneGroup.add(kingBody);
+const kingCollar = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.04, 8, 18), matGoldBright);
+kingCollar.rotation.x = Math.PI / 2 - 0.1; kingCollar.position.set(0, 1.9, 0.09); throneGroup.add(kingCollar);
+const kingHead = buildDetailedHead({ faceTex: PBR.kingFace, skinColor: 0xd29972, hairColor: 0x2c1b12, headStyle: 'crown', robeMat: kingRobeMat, isElder: false, hasBeard: true });
+kingHead.position.set(0, 2.24, 0.1); kingHead.scale.setScalar(1.08); throneGroup.add(kingHead);
+const scepter = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.032, 1.55, 8), matGoldBright);
+scepter.position.set(0.42, 1.48, 0.36); scepter.rotation.z = -0.14; throneGroup.add(scepter);
+const scepOrb = new THREE.Mesh(new THREE.OctahedronGeometry(0.08), matGoldBright);
+scepOrb.position.set(0.53, 2.24, 0.36); throneGroup.add(scepOrb);
+scene.add(throneGroup);
+
+// Scales of Justice
+const scaleGroup = new THREE.Group(); scaleGroup.position.set(0, 0, -0.15); scene.add(scaleGroup);
+const scaleBase = new THREE.Mesh(new THREE.CylinderGeometry(0.64, 0.82, 0.24, 24), matGold); scaleBase.position.y = 0.12; scaleBase.castShadow = true; scaleGroup.add(scaleBase);
+const scalePillar = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.115, 2.65, 16), matGold); scalePillar.position.y = 1.44; scalePillar.castShadow = true; scaleGroup.add(scalePillar);
+const scaleFinial = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 16), matGoldBright); scaleFinial.position.y = 2.82; scaleGroup.add(scaleFinial);
+const scaleBeamPivot = new THREE.Group(); scaleBeamPivot.position.set(0, 2.48, 0); scaleGroup.add(scaleBeamPivot);
+const scaleBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 2.75, 12), matGoldBright); scaleBeam.rotation.z = Math.PI / 2; scaleBeam.castShadow = true; scaleBeamPivot.add(scaleBeam);
+
+function createScalePan(xOff) {
+  const holder = new THREE.Group(); holder.position.set(xOff, 0, 0);
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * 6.28;
+    const ch = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.95, 6), matGoldBright);
+    ch.position.set(Math.cos(a) * 0.2, -0.45, Math.sin(a) * 0.2); ch.rotation.z = Math.cos(a) * 0.21; ch.rotation.x = -Math.sin(a) * 0.21; holder.add(ch);
+  }
+  const dish = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.28, 0.1, 20), matGold); dish.position.y = -0.9; dish.castShadow = true; holder.add(dish);
+  const seal = new THREE.Group(); seal.position.y = -0.78; seal.visible = false;
+  const sb = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.16, 16), matGoldBright);
+  const sg = new THREE.Mesh(new THREE.OctahedronGeometry(0.12), new THREE.MeshStandardMaterial({ color: 0x2fd193, emissive: 0x0d5c3e, roughness: 0.2 })); sg.position.y = 0.14;
+  seal.add(sb, sg); holder.add(seal); scaleBeamPivot.add(holder);
+  return { holder, seal };
+}
+const leftPan = createScalePan(-1.3), rightPan = createScalePan(1.3);
+const scaleAnim = { angle: 0, targetAngle: 0, velocity: 0 };
+
+// Golden floating dust motes
+const dustCount = isMobile ? 42 : 72;
+const dustGeo = new THREE.BufferGeometry();
+const dustPos = new Float32Array(dustCount * 3);
+for (let i = 0; i < dustCount; i++) { dustPos[i * 3] = (Math.random() - 0.5) * 12; dustPos[i * 3 + 1] = 0.5 + Math.random() * 5.2; dustPos[i * 3 + 2] = (Math.random() - 0.5) * 10; }
+dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+const dustPoints = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xf5d68a, size: 0.075, transparent: true, opacity: 0.55 }));
+scene.add(dustPoints);
+
+const dynamicStageGroup = new THREE.Group(); scene.add(dynamicStageGroup);
+let interactiveMeshes = [], actorObjects = {}, propObject = null;
+
+function clearStageObjects() {
+  while (dynamicStageGroup.children.length > 0) dynamicStageGroup.remove(dynamicStageGroup.children[0]);
+  labelsLayer.innerHTML = ''; interactiveMeshes = []; actorObjects = {}; propObject = null;
+}
+
+function spawnActor3D(a) {
+  const group = new THREE.Group();
+  group.position.set(...a.pos);
+  group.lookAt(0, 0, 2.2); // angled slightly forward so camera clearly sees face!
+
+  const robePBR = createWovenPBR(a.robeColor, a.threadColor, '#' + a.accentColor.toString(16).padStart(6, '0'), 1.5);
+  const robeMat = new THREE.MeshStandardMaterial({ map: robePBR.map, bumpMap: robePBR.bumpMap, bumpScale: 0.035, roughnessMap: robePBR.roughnessMap, roughness: 0.88 });
+  const accentMat = new THREE.MeshStandardMaterial({ color: a.accentColor, roughness: 0.35, metalness: 0.52 });
+  const skinMat = new THREE.MeshStandardMaterial({ color: a.skinHex, roughness: 0.56 });
+
+  const body = new THREE.Mesh(SHARED_ROBE_GEO, robeMat);
+  body.castShadow = true; body.receiveShadow = true; group.add(body);
+  const belt = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.042, 8, 22), accentMat);
+  belt.rotation.x = Math.PI / 2; belt.position.y = 0.99; group.add(belt);
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.025, 8, 18), accentMat);
+  collar.rotation.x = Math.PI / 2 - 0.1; collar.position.set(0, 1.44, 0.01); group.add(collar);
+  // Sculpted neck
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.095, 0.18, 14), skinMat);
+  neck.position.set(0, 1.52, 0.01); group.add(neck);
+  // Arms & hands
+  [-0.27, 0.27].forEach((ax) => {
+    const sl = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.058, 0.52, 10), robeMat);
+    sl.position.set(ax, 1.08, 0.04); sl.rotation.z = ax < 0 ? 0.14 : -0.14; sl.castShadow = true; group.add(sl);
+    const hd = new THREE.Mesh(new THREE.SphereGeometry(0.052, 10, 8), skinMat);
+    hd.position.set(ax * 1.12, 0.81, 0.06); group.add(hd);
+  });
+
+  const faceTex = createFaceTex(a.skinHex, a.isMale ? '#8e5144' : '#b25b50', a.isMale, a.isElder);
+  const headGroup = buildDetailedHead({ faceTex, skinColor: a.skinHex, hairColor: a.hairColor, headStyle: a.headStyle, robeMat, isElder: a.isElder, hasBeard: a.isMale });
+  headGroup.position.set(0, 1.76, 0.025);
+  group.add(headGroup);
+
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.52, 0.65, 32), new THREE.MeshBasicMaterial({ color: 0xe8c468, transparent: true, opacity: 0.45, side: THREE.DoubleSide }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = 0.022; group.add(ring);
+
+  const hitMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 2.3, 12), new THREE.MeshBasicMaterial({ visible: false }));
+  hitMesh.position.y = 1.15; hitMesh.userData = { interactType: 'actor', actorId: a.id };
+  group.add(hitMesh); interactiveMeshes.push(hitMesh);
+  dynamicStageGroup.add(group);
+
+  const tag = document.createElement('div'); tag.className = 'actor-tag';
+  tag.innerHTML = `<div class="actor-name">${a.name}</div><div class="actor-status" id="status_${a.id}">♥ ${a.bpm} BPM • Chạm để nghe</div>`;
+  labelsLayer.appendChild(tag);
+  actorObjects[a.id] = { data: a, group, headGroup, ring, tagEl: tag, statusEl: tag.querySelector(`#status_${a.id}`) };
+}
+
+function spawnChapterProp3D(ch) {
+  const group = new THREE.Group(); group.position.set(0, 0, 1.6);
+  const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.62, 0.5, 24), matPillar); ped.position.y = 0.25; ped.castShadow = true; ped.receiveShadow = true; group.add(ped);
+  const trim = new THREE.Mesh(new THREE.TorusGeometry(0.53, 0.03, 8, 24), matGold); trim.rotation.x = Math.PI / 2; trim.position.y = 0.48; group.add(trim);
+  let swordMesh = null;
+  if (ch.propType === 'wheat') {
+    const basket = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.26, 0.34, 18), new THREE.MeshStandardMaterial({ map: PBR.wood.map, bumpMap: PBR.wood.bumpMap, bumpScale: 0.06, roughness: 0.85 }));
+    basket.position.y = 0.66; basket.castShadow = true; group.add(basket);
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * 6.28, st = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.02, 0.38, 6), matGoldBright);
+      st.position.set(Math.cos(a) * 0.14, 0.88, Math.sin(a) * 0.14); st.rotation.z = Math.cos(a) * 0.26; st.rotation.x = Math.sin(a) * 0.26; group.add(st);
+    }
+  } else if (ch.propType === 'ring') {
+    const box = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.22, 0.36), new THREE.MeshStandardMaterial({ color: 0x561622, roughness: 0.48 })); box.position.y = 0.61; box.castShadow = true; group.add(box);
+    const rt = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.026, 10, 24), matGoldBright); rt.position.set(0, 0.78, 0); group.add(rt);
+    const em = new THREE.Mesh(new THREE.OctahedronGeometry(0.058), new THREE.MeshStandardMaterial({ color: 0x25d48e, emissive: 0x0b6b43, roughness: 0.15 })); em.position.set(0, 0.9, 0); group.add(em);
+  } else if (ch.propType === 'baby') {
+    const cr = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.3, 0.26, 20), new THREE.MeshStandardMaterial({ map: PBR.wood.map, bumpMap: PBR.wood.bumpMap, bumpScale: 0.05, roughness: 0.8 }));
+    cr.scale.set(1.25, 1, 0.82); cr.position.y = 0.62; cr.castShadow = true; group.add(cr);
+    const bl = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 12), new THREE.MeshStandardMaterial({ color: 0xf4ead6, roughness: 0.88 }));
+    bl.scale.set(1.35, 0.55, 0.82); bl.position.y = 0.72; group.add(bl);
+    swordMesh = new THREE.Group(); swordMesh.position.set(0, 1.55, 0); swordMesh.visible = false;
+    swordMesh.add(new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.95, 0.02), new THREE.MeshStandardMaterial({ color: 0xdce6f0, metalness: 0.92, roughness: 0.18 })));
+    const gd = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.06, 0.06), matGoldBright); gd.position.y = 0.45;
+    const hl = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.24, 10), matGold); hl.position.y = 0.58;
+    swordMesh.add(gd, hl); group.add(swordMesh);
+  }
+  const hitP = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 1.3, 12), new THREE.MeshBasicMaterial({ visible: false }));
+  hitP.position.y = 0.65; hitP.userData = { interactType: 'prop' }; group.add(hitP); interactiveMeshes.push(hitP);
+  dynamicStageGroup.add(group);
+  const pt = document.createElement('div'); pt.className = 'prop-tag'; pt.textContent = ch.propLabel; labelsLayer.appendChild(pt);
+  propObject = { group, swordMesh, tagEl: pt };
+}
+
+/* ===== 4. CAMERA ORBIT & FACE CLOSE-UP PRESETS ===== */
+const camOrbit = { theta: 0, phi: 0.26, radius: 8.6, targetTheta: 0, targetPhi: 0.26, targetRadius: 8.6, lookX: 0, lookY: 1.25, lookZ: -0.2, tLookX: 0, tLookY: 1.25, tLookZ: -0.2, isDragging: false, movedDistance: 0, lastX: 0, lastY: 0 };
+
+function applyCameraMode(mode) {
+  state.camMode = mode;
+  const label = document.getElementById('camLabel'), btn = document.getElementById('camModeBtn');
+  if (mode === 1) {
+    // Portrait close-up focusing on active speaker or first actor's face!
+    const ch = STORY_CHAPTERS[state.chapterIndex];
+    const targetId = state.activeSpeakerId || ch.actors[0].id;
+    const obj = actorObjects[targetId];
+    if (obj) {
+      camOrbit.tLookX = obj.group.position.x; camOrbit.tLookY = 1.72; camOrbit.tLookZ = obj.group.position.z;
+      camOrbit.targetTheta = obj.group.position.x * -0.14; camOrbit.targetPhi = 0.08; camOrbit.targetRadius = 2.6;
+    }
+    if (label) label.textContent = 'Ngai Vàng'; if (btn) btn.classList.add('active-cam');
+  } else if (mode === 2) {
+    // Close-up of King Solomon's face & throne
+    camOrbit.tLookX = 0; camOrbit.tLookY = 2.18; camOrbit.tLookZ = -4.25;
+    camOrbit.targetTheta = 0.08; camOrbit.targetPhi = 0.06; camOrbit.targetRadius = 3.1;
+    if (label) label.textContent = 'Toàn Sảnh'; if (btn) btn.classList.add('active-cam');
+  } else {
+    camOrbit.tLookX = 0; camOrbit.tLookY = 1.25; camOrbit.tLookZ = -0.2;
+    camOrbit.targetTheta = 0; camOrbit.targetPhi = 0.26; camOrbit.targetRadius = window.innerWidth < 680 ? 10.2 : 8.5;
+    if (label) label.textContent = 'Góc Mặt'; if (btn) btn.classList.remove('active-cam');
+  }
+}
+function resetCameraView() { applyCameraMode(0); }
+
+/* ===== 5. STORY GAMEPLAY LOGIC ===== */
+let toastTimer = null;
+function showToast(text, type = 'normal') {
+  const el = document.getElementById('toastMsg'); el.textContent = text;
+  el.className = 'toast-msg show' + (type !== 'normal' ? ` ${type}` : '');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+}
+function updateHud() {
+  document.getElementById('chapterPill').textContent = `📜 Chương ${state.chapterIndex + 1}/${STORY_CHAPTERS.length}`;
+  document.getElementById('prestigeHearts').textContent = state.prestige > 0 ? '👑'.repeat(state.prestige) : '💔';
+  document.getElementById('scoreDisplay').textContent = state.score;
+  const m = Math.floor(state.timeLeft / 60), s = state.timeLeft % 60;
+  document.getElementById('timerDisplay').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  document.getElementById('timerPill').classList.toggle('warn', state.timeLeft <= 45);
+}
+function refreshStoryUI() {
+  const ch = STORY_CHAPTERS[state.chapterIndex], box = document.getElementById('actionButtons'); box.innerHTML = '';
+  ch.actors.forEach((a) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'story-btn';
+    b.innerHTML = `${(state.heardActors[a.id] || 0) > 0 ? '💬' : '👤'} Nghe ${a.name.split(' ').slice(-1)[0]}`;
+    b.addEventListener('click', () => interactWithActor(a.id)); box.appendChild(b);
+  });
+  const allHeard = ch.actors.every((a) => (state.heardActors[a.id] || 0) >= 1);
+  const tb = document.createElement('button'); tb.type = 'button';
+  tb.className = 'story-btn' + (allHeard && !state.trialPerformed ? ' primary' : '');
+  tb.innerHTML = state.trialPerformed ? '✓ Đã Thử Tâm Lý' : ch.propTrial.buttonText;
+  tb.addEventListener('click', () => triggerPsychologicalTrial()); box.appendChild(tb);
+  if (state.trialPerformed) {
+    ch.actors.forEach((a) => {
+      const sb = document.createElement('button'); sb.type = 'button'; const isC = state.chosenActorId === a.id;
+      sb.className = 'story-btn' + (isC ? ' primary' : '');
+      sb.innerHTML = `${isC ? '⚖️ Ấn Tín' : '🏅 Trao Ấn Tín'}: ${a.name.split(' ').slice(-1)[0]}`;
+      sb.addEventListener('click', () => placeJusticeSeal(a.id)); box.appendChild(sb);
+    });
+    const vb = document.createElement('button'); vb.type = 'button'; vb.className = 'story-btn verdict'; vb.disabled = !state.chosenActorId;
+    vb.innerHTML = '👑 TUYÊN ÁN'; vb.addEventListener('click', () => executeVerdict()); box.appendChild(vb);
+  }
+}
+function interactWithActor(actorId) {
+  const ch = STORY_CHAPTERS[state.chapterIndex], a = ch.actors.find((x) => x.id === actorId); if (!a) return;
+  sound.playStep(); state.activeSpeakerId = actorId;
+  const count = state.heardActors[actorId] || 0, idx = Math.min(count, a.storyLines.length - 1);
+  if (count < a.storyLines.length) { state.heardActors[actorId] = count + 1; sound.playVoice(`${actorId}_${idx + 1}`); }
+  // Smoothly turn camera toward speaker's face so player sees facial details clearly
+  if (state.camMode === 1) applyCameraMode(1);
+  else { camOrbit.tLookX = a.pos[0] * 0.45; camOrbit.targetTheta = a.pos[0] * 0.08; camOrbit.targetRadius = Math.min(camOrbit.targetRadius, 7.6); }
+  document.getElementById('speakerBadge').textContent = `🗣️ ${a.name} (${a.role})`;
+  document.getElementById('narrativeText').innerHTML = state.trialPerformed ? `${a.storyLines[idx]}<br/><em>${a.trialReaction.text}</em>` : a.storyLines[idx];
+  if (ch.actors.every((x) => (state.heardActors[x.id] || 0) >= 1) && !state.trialPerformed) document.getElementById('sceneGoalPill').textContent = '✨ Đã nghe đủ lời kể! Hãy chạm vật chứng giữa sân khấu để thử tâm lý';
+  refreshStoryUI();
+}
+function triggerPsychologicalTrial() {
+  const ch = STORY_CHAPTERS[state.chapterIndex]; sound.playDiscoveryBell();
+  const first = !state.trialPerformed; if (first) { sound.playVoice(ch.voiceTrial); state.score += 60; }
+  state.trialPerformed = true; state.activeSpeakerId = null; resetCameraView(); updateHud();
+  ch.actors.forEach((a) => {
+    state.actorMoods[a.id] = { mood: a.trialReaction.mood, bpm: a.trialReaction.bpm };
+    const o = actorObjects[a.id]; if (!o) return;
+    const good = a.trialReaction.mood === 'honest' || a.trialReaction.mood === 'weeping';
+    o.statusEl.textContent = `♥ ${a.trialReaction.bpm} BPM • ${good ? 'Tấm lòng chân thật' : 'Lộ vẻ bất an!'}`;
+    o.ring.material.color.setHex(good ? 0x5be3ae : 0xff6b6b);
+  });
+  if (ch.propType === 'baby' && propObject && propObject.swordMesh) propObject.swordMesh.visible = true;
+  document.getElementById('speakerBadge').textContent = ch.propTrial.speaker;
+  document.getElementById('narrativeText').innerHTML = ch.propTrial.resultText;
+  document.getElementById('sceneGoalPill').textContent = '⚖️ Chọn người chân thật để đặt Ấn Tín lên đĩa cân 3D rồi bấm TUYÊN ÁN';
+  showToast('Phép thử tâm lý đã hé lộ tấm lòng thật sự của từng người!', 'good'); refreshStoryUI();
+}
+function placeJusticeSeal(actorId) {
+  const ch = STORY_CHAPTERS[state.chapterIndex], a = ch.actors.find((x) => x.id === actorId); if (!a) return;
+  sound.playScaleClink(); state.chosenActorId = actorId; state.activeSpeakerId = actorId;
+  const L = a.pos[0] < 0, R = a.pos[0] > 0;
+  leftPan.seal.visible = L || (!L && !R); rightPan.seal.visible = R;
+  scaleAnim.targetAngle = L ? 0.24 : R ? -0.24 : 0; scaleAnim.velocity += L ? 0.05 : -0.05;
+  ch.actors.forEach((x) => {
+    const o = actorObjects[x.id]; if (!o) return;
+    if (x.id === actorId) { o.ring.material.color.setHex(0x6ce3b8); o.ring.material.opacity = 0.85; } else o.ring.material.opacity = 0.35;
+  });
+  document.getElementById('speakerBadge').textContent = `⚖️ Cán Cân Nghiêng Về ${a.name}`;
+  document.getElementById('narrativeText').innerHTML = `<em>${a.trialReaction.text}</em><br/>Ấn tín vàng đã đặt lên đĩa cân của <strong>${a.name}</strong>. Bấm <strong>TUYÊN ÁN</strong> để thực thi công lý!`;
+  refreshStoryUI();
+}
+function executeVerdict() {
+  const ch = STORY_CHAPTERS[state.chapterIndex]; if (!state.chosenActorId) return; sound.playGavel();
+  if (state.chosenActorId === ch.truthfulId) {
+    setTimeout(() => sound.playVictoryChord(), 250); state.justiceLight = 1;
+    let bonus = 150; if (!state.chapterFailedOnce) { bonus += 100; state.firstTryWins++; }
+    state.score += bonus; updateHud();
+    if (state.chapterIndex === STORY_CHAPTERS.length - 1) {
+      const tb = state.timeLeft * 2, hb = Math.max(0, 3 - state.hintsUsed) * 50;
+      state.score += tb + hb; stopTimer(); updateHud(); setTimeout(() => openVictoryModal(tb, hb), 750);
+    } else setTimeout(() => openChapterCompleteModal(ch, bonus), 650);
+  } else {
+    setTimeout(() => sound.playErrorTone(), 220); state.chapterFailedOnce = true; state.prestige = Math.max(0, state.prestige - 1); state.shakeAmount = 1; updateHud();
+    if (state.prestige <= 0) { stopTimer(); setTimeout(() => openDefeatModal('Uy Tín Hoàng Cung đã cạn sau 2 lần tuyên án sai!'), 450); }
+    else showToast('Phán quyết chưa đúng! Bạn mất 1 điểm Uy Tín Hoàng Cung. Hãy quan sát kỹ phản ứng tâm lý của từng người!', 'bad');
+  }
+}
+function loadChapter(index, playNarration = true) {
+  state.chapterIndex = index; state.chapterFailedOnce = false; state.heardActors = {}; state.trialPerformed = false;
+  state.activeSpeakerId = null; state.chosenActorId = null; state.actorMoods = {};
+  leftPan.seal.visible = rightPan.seal.visible = false; scaleAnim.targetAngle = 0; scaleAnim.velocity = 0.03;
+  clearStageObjects();
+  const ch = STORY_CHAPTERS[index];
+  ch.actors.forEach((a) => { state.actorMoods[a.id] = { mood: 'neutral', bpm: a.bpm }; spawnActor3D(a); });
+  spawnChapterProp3D(ch);
+  document.getElementById('speakerBadge').textContent = ch.introSpeaker;
+  document.getElementById('narrativeText').innerHTML = ch.introText;
+  document.getElementById('sceneGoalPill').textContent = 'Chạm vào từng nhân chứng hoặc vật chứng trong đại sảnh 3D';
+  resetCameraView(); updateHud(); refreshStoryUI();
+  if (playNarration && ch.voiceIntro) sound.playVoice(ch.voiceIntro);
+}
+
+/* ===== 6. INPUT & RAYCAST ===== */
+const raycaster = new THREE.Raycaster(), pointerNDC = new THREE.Vector2();
+viewport.addEventListener('pointerdown', (e) => { camOrbit.isDragging = true; camOrbit.movedDistance = 0; camOrbit.lastX = e.clientX; camOrbit.lastY = e.clientY; });
+window.addEventListener('pointermove', (e) => {
+  if (!camOrbit.isDragging) return;
+  const dx = e.clientX - camOrbit.lastX, dy = e.clientY - camOrbit.lastY;
+  camOrbit.lastX = e.clientX; camOrbit.lastY = e.clientY; camOrbit.movedDistance += Math.hypot(dx, dy);
+  camOrbit.targetTheta = Math.max(-0.95, Math.min(0.95, camOrbit.targetTheta - dx * 0.0065));
+  camOrbit.targetPhi = Math.max(0.03, Math.min(0.66, camOrbit.targetPhi + dy * 0.0045));
+});
+window.addEventListener('pointerup', (e) => {
+  if (!camOrbit.isDragging) return; camOrbit.isDragging = false;
+  if (camOrbit.movedDistance < 8 && state.running) {
+    const r = renderer.domElement.getBoundingClientRect();
+    pointerNDC.x = ((e.clientX - r.left) / r.width) * 2 - 1; pointerNDC.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+    raycaster.setFromCamera(pointerNDC, camera);
+    const hits = raycaster.intersectObjects(interactiveMeshes, false);
+    if (hits.length > 0) {
+      const d = hits[0].object.userData;
+      if (d.interactType === 'actor') { if (state.trialPerformed) placeJusticeSeal(d.actorId); else interactWithActor(d.actorId); }
+      else if (d.interactType === 'prop') triggerPsychologicalTrial();
+    }
+  }
+});
+viewport.addEventListener('wheel', (e) => {
+  e.preventDefault(); camOrbit.targetRadius = Math.max(2.2, Math.min(12.2, camOrbit.targetRadius + e.deltaY * 0.004));
+}, { passive: false });
+
+/* ===== 7. TIMER, MODALS & RENDER LOOP ===== */
+function startTimer() {
+  stopTimer(); state.running = true;
+  state.timerId = setInterval(() => {
+    if (!state.running) return; state.timeLeft--; updateHud();
+    if (state.timeLeft <= 0) { stopTimer(); sound.playErrorTone(); openDefeatModal('Đồng hồ suy xét đã cạn giờ trước khi hoàn thành cả 3 chương!'); }
+  }, 1000);
+}
+function stopTimer() { state.running = false; if (state.timerId) { clearInterval(state.timerId); state.timerId = null; } }
+function showModal(html) { document.getElementById('modalCard').innerHTML = html; document.getElementById('modalOverlay').classList.add('open'); }
+function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+
+function openIntroModal() {
+  showModal(`
+    <h1 class="serif" style="font-size:1.22rem;color:#f8dfa0;">⚖️ Vua Sa-lô-môn Phân Xử</h1>
+    <div class="modal-verse">“Xin ban cho kẻ tôi tớ Chúa tấm lòng biết lắng nghe để xét đoán.” — <strong>1 Các Vua 3:9</strong></div>
+    <div class="modal-body">Chạm nhân chứng nghe lời khai → chạm vật chứng thử tâm lý → đặt Ấn Tín &amp; tuyên án.</div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+      <button class="story-btn" id="listenGuideBtn" type="button">🎙️ Nghe</button>
+      <button class="story-btn primary" id="startBtn" type="button" style="padding:8px 18px;">👑 Bắt Đầu</button>
+    </div>`);
+  document.getElementById('listenGuideBtn').addEventListener('click', () => { sound.init(); sound.playVoice('intro'); });
+  document.getElementById('startBtn').addEventListener('click', () => { sound.init(); sound.playGavel(); closeModal(); resetGame(); });
+}
+function openChapterCompleteModal(ch, bonus) {
+  showModal(`<h2 class="serif" style="font-size:1.18rem;color:#f8dfa0;">✨ Công Lý Thực Thi (+${bonus})</h2><div class="modal-verse">${ch.winLesson}</div><div><button class="story-btn primary" id="nextChapterBtn" type="button">📜 Chương Tiếp Theo</button></div>`);
+  document.getElementById('nextChapterBtn').addEventListener('click', () => { sound.playStep(); closeModal(); loadChapter(state.chapterIndex + 1, true); });
+}
+function openVictoryModal(tb, hb) {
+  sound.playVoice('victory');
+  showModal(`<h2 class="serif" style="font-size:1.2rem;color:#f8dfa0;">👑 Khúc Khải Hoàn Sự Khôn Ngoan</h2><div class="modal-verse">“Nhìn thấu tấm lòng yêu thương và sự hy sinh thật sự.” (1 Các Vua 3:26–28)</div><div class="stats-row"><div class="stat-card"><strong>${state.score}</strong><span>Điểm</span></div><div class="stat-card"><strong>${state.firstTryWins}/3</strong><span>Đúng lần đầu</span></div><div class="stat-card"><strong>+${tb + hb}</strong><span>Thưởng giờ</span></div></div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;"><a href="giaoduc.html" class="story-btn" style="text-decoration:none;">🏠 Giáo Dục</a><button class="story-btn primary" id="replayBtn" type="button">🔄 Chơi Lại</button></div>`);
+  document.getElementById('replayBtn').addEventListener('click', () => { sound.playGavel(); closeModal(); resetGame(); });
+}
+function openDefeatModal(reason) {
+  sound.playVoice('defeat');
+  showModal(`<h2 class="serif" style="font-size:1.18rem;color:#f8dfa0;">⏳ Phiên Tòa Khép Lại</h2><p style="font-size:.82rem;color:#e6d9c2;">${reason}</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;"><a href="giaoduc.html" class="story-btn" style="text-decoration:none;">🏠 Giáo Dục</a><button class="story-btn primary" id="retryBtn" type="button">🔄 Thử Lại</button></div>`);
+  document.getElementById('retryBtn').addEventListener('click', () => { sound.playGavel(); closeModal(); resetGame(); });
+}
+function resetGame() { state.prestige = 2; state.score = 0; state.timeLeft = 300; state.hintsUsed = 0; state.firstTryWins = 0; loadChapter(0, true); startTimer(); }
+
+function blinkHead(hg, dt) {
+  const ud = hg.userData; if (!ud || !ud.eyelids) return;
+  ud.blinkTimer -= dt; const closed = ud.blinkTimer < 0.14;
+  if (ud.blinkTimer < 0) ud.blinkTimer = 3.0 + Math.random() * 2.8;
+  const tr = closed ? 0.05 : -0.95;
+  for (let i = 0; i < ud.eyelids.length; i++) ud.eyelids[i].rotation.x += (tr - ud.eyelids[i].rotation.x) * Math.min(1, dt * 20);
+}
+
+const tempVec3 = new THREE.Vector3();
+function updateProjectedLabels() {
+  const w = window.innerWidth, h = window.innerHeight;
+  Object.entries(actorObjects).forEach(([id, o]) => {
+    tempVec3.set(o.group.position.x, 2.28, o.group.position.z); tempVec3.project(camera);
+    if (tempVec3.z > 1) o.tagEl.style.display = 'none';
+    else {
+      o.tagEl.style.display = 'block';
+      o.tagEl.style.left = `${(tempVec3.x * 0.5 + 0.5) * w}px`;
+      o.tagEl.style.top = `${(-tempVec3.y * 0.5 + 0.5) * h}px`;
+      o.tagEl.classList.toggle('speaking', state.activeSpeakerId === id);
+      o.tagEl.classList.toggle('chosen', state.chosenActorId === id);
+    }
+  });
+  if (propObject) {
+    tempVec3.set(propObject.group.position.x, 1.28, propObject.group.position.z); tempVec3.project(camera);
+    propObject.tagEl.style.left = `${(tempVec3.x * 0.5 + 0.5) * w}px`;
+    propObject.tagEl.style.top = `${(-tempVec3.y * 0.5 + 0.5) * h}px`;
+  }
+}
+
+let lastTs = 0;
+function animate(ts) {
+  const dt = Math.min((ts - (lastTs || ts)) * 0.001, 0.05); lastTs = ts; const t = ts * 0.001;
+  camOrbit.theta += (camOrbit.targetTheta - camOrbit.theta) * 0.08;
+  camOrbit.phi += (camOrbit.targetPhi - camOrbit.phi) * 0.08;
+  camOrbit.radius += (camOrbit.targetRadius - camOrbit.radius) * 0.08;
+  camOrbit.lookX += (camOrbit.tLookX - camOrbit.lookX) * 0.08;
+  camOrbit.lookY += (camOrbit.tLookY - camOrbit.lookY) * 0.08;
+  camOrbit.lookZ += (camOrbit.tLookZ - camOrbit.lookZ) * 0.08;
+  camera.position.set(
+    camOrbit.lookX + Math.sin(camOrbit.theta) * Math.cos(camOrbit.phi) * camOrbit.radius,
+    camOrbit.lookY + Math.sin(camOrbit.phi) * camOrbit.radius,
+    camOrbit.lookZ + Math.cos(camOrbit.theta) * Math.cos(camOrbit.phi) * camOrbit.radius
+  );
+  camera.lookAt(camOrbit.lookX, camOrbit.lookY, camOrbit.lookZ);
+
+  if (state.shakeAmount > 0) {
+    state.shakeAmount = Math.max(0, state.shakeAmount - 0.035);
+    camera.position.x += (Math.random() - 0.5) * 0.25 * state.shakeAmount;
+    camera.position.y += (Math.random() - 0.5) * 0.25 * state.shakeAmount;
+  }
+  if (state.justiceLight > 0) { state.justiceLight = Math.max(0, state.justiceLight - 0.01); justiceSpot.intensity = 0.85 + state.justiceLight * 2.2; }
+
+  // Gently flicker palace flames & sway banners
+  for (let i = 0; i < flameMeshes.length; i++) { flameMeshes[i].scale.y = 0.9 + Math.sin(t * 11 + i * 1.9) * 0.16; flameMeshes[i].rotation.z = Math.sin(t * 8 + i) * 0.09; }
+  for (let i = 0; i < banners.length; i++) banners[i].rotation.z = Math.sin(t * 1.4 + i) * 0.03;
+
+  // King Solomon natural blink & gentle regal nod
+  blinkHead(kingHead, dt);
+  kingHead.rotation.y = Math.sin(t * 0.55) * 0.08;
+
+  const force = (scaleAnim.targetAngle - scaleAnim.angle) * 0.08;
+  scaleAnim.velocity = (scaleAnim.velocity + force) * 0.85; scaleAnim.angle += scaleAnim.velocity;
+  const ang = scaleAnim.angle + Math.sin(t * 1.5) * 0.012;
+  scaleBeamPivot.rotation.z = ang; leftPan.holder.rotation.z = rightPan.holder.rotation.z = -ang;
+
+  Object.entries(actorObjects).forEach(([id, o], idx) => {
+    const ms = state.actorMoods[id] || { mood: 'neutral', bpm: 78 };
+    o.group.position.y = Math.sin(t * 2.2 + idx) * 0.018;
+    blinkHead(o.headGroup, dt);
+    if (ms.mood === 'panicked') o.headGroup.rotation.y = Math.sin(t * 16) * 0.14;
+    else if (ms.mood === 'weeping') o.headGroup.rotation.x = 0.22 + Math.sin(t * 6) * 0.04;
+    else if (state.activeSpeakerId === id) { o.headGroup.rotation.x = Math.sin(t * 4.5) * 0.05; o.headGroup.rotation.y = 0; }
+    else { o.headGroup.rotation.x = 0; o.headGroup.rotation.y = Math.sin(t * 0.85 + idx) * 0.06; }
+    const rp = 1 + Math.sin(t * 6.283 * (ms.bpm / 60)) * 0.045; o.ring.scale.set(rp, rp, 1);
+  });
+
+  if (propObject) {
+    propObject.group.children[2].rotation.y = t * 0.5;
+    if (propObject.swordMesh && propObject.swordMesh.visible) { propObject.swordMesh.position.y = 1.55 + Math.sin(t * 2.5) * 0.06; propObject.swordMesh.rotation.y = t * 1.2; }
+  }
+  dustPoints.rotation.y = t * 0.025;
+  updateProjectedLabels(); renderer.render(scene, camera); requestAnimationFrame(animate);
+}
+
+document.getElementById('camModeBtn').addEventListener('click', () => {
+  sound.playStep(); const nm = (state.camMode + 1) % 3; applyCameraMode(nm);
+  showToast(['Góc nhìn: Toàn sảnh', 'Góc nhìn: Cận cảnh rõ mặt nhân chứng', 'Góc nhìn: Cận cảnh Vua Sa-lô-môn'][nm], 'normal');
+});
+document.getElementById('resetCamBtn').addEventListener('click', () => { sound.playStep(); resetCameraView(); });
+document.getElementById('hintBtn').addEventListener('click', () => { sound.playStep(); state.hintsUsed++; showToast(STORY_CHAPTERS[state.chapterIndex].hint, 'normal'); });
+document.getElementById('voiceBtn').addEventListener('click', (e) => { const on = sound.toggleVoice(); e.currentTarget.textContent = on ? '🎙️ Giọng' : '🔇 Giọng'; if (on) sound.playStep(); });
+document.getElementById('musicBtn').addEventListener('click', (e) => { const on = sound.toggleMusic(); e.currentTarget.textContent = on ? '🎵 Nhạc' : '🔇 Nhạc'; if (on) sound.playStep(); });
+document.getElementById('soundBtn').addEventListener('click', (e) => { const on = sound.toggle(); e.currentTarget.textContent = on ? '🔊' : '🔇'; if (on) sound.playStep(); });
+window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+window.onload = () => { loadChapter(0, false); stopTimer(); openIntroModal(); requestAnimationFrame(animate); };
+</script>
+</body>
+</html>

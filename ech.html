@@ -1,0 +1,2164 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Ếch Xanh Bắt Ruồi - Trò Chơi Tìm Tên</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js cho hiệu ứng âm thanh tổng hợp vui nhộn -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Font hỗ trợ tiếng Việt đẹp, thân thiện -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Nunito', 'Quicksand', sans-serif;
+            background: #0c4a6e;
+        }
+
+        /* Canvas toàn màn hình */
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+            touch-action: none;
+        }
+
+        /* Nút bấm phong cách game có hiệu ứng nổi 3D */
+        .game-btn {
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, filter 0.15s ease;
+        }
+        .game-btn:hover {
+            filter: brightness(1.06);
+            transform: translateY(-2px);
+        }
+        .game-btn:active {
+            transform: translateY(3px);
+        }
+
+        /* Hiệu ứng chú ếch nhai vui vẻ trong popup */
+        @keyframes chewBounce {
+            0%, 100% { transform: scale(1, 1) translateY(0); }
+            25% { transform: scale(1.07, 0.93) translateY(4px); }
+            50% { transform: scale(0.96, 1.05) translateY(-3px); }
+            75% { transform: scale(1.06, 0.94) translateY(3px); }
+        }
+
+        @keyframes cheekPuffLeft {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.38); }
+            75% { transform: scale(0.9); }
+        }
+
+        @keyframes cheekPuffRight {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(0.9); }
+            75% { transform: scale(1.38); }
+        }
+
+        @keyframes mouthMunch {
+            0%, 100% { transform: scaleY(1) scaleX(1); }
+            50% { transform: scaleY(0.65) scaleX(1.12); }
+        }
+
+        @keyframes floatSparkle {
+            0%, 100% { transform: translateY(0) scale(0.9) rotate(0deg); opacity: 0.7; }
+            50% { transform: translateY(-10px) scale(1.2) rotate(12deg); opacity: 1; }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.65) translateY(20px); opacity: 0; }
+            70% { transform: scale(1.04) translateY(-4px); opacity: 1; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        .frog-chew-body {
+            animation: chewBounce 0.55s ease-in-out infinite;
+            transform-origin: center bottom;
+        }
+
+        .frog-cheek-l {
+            animation: cheekPuffLeft 0.55s ease-in-out infinite;
+            transform-origin: 62px 118px;
+        }
+
+        .frog-cheek-r {
+            animation: cheekPuffRight 0.55s ease-in-out infinite;
+            transform-origin: 158px 118px;
+        }
+
+        .frog-mouth-chew {
+            animation: mouthMunch 0.28s ease-in-out infinite;
+            transform-origin: 110px 125px;
+        }
+
+        .sparkle-float {
+            animation: floatSparkle 1.4s ease-in-out infinite;
+        }
+
+        .modal-pop {
+            animation: popIn 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* Cho phép bôi đen và gõ chữ bình thường trong khung nhập tên */
+        textarea, input {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        /* Thanh cuộn đẹp cho bảng cài đặt */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.06);
+            border-radius: 999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(16, 185, 129, 0.45);
+            border-radius: 999px;
+        }
+    </style>
+  <style id="mobile-perf-patch">
+    html, body {
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, a, input, select, textarea, [role="button"] {
+      touch-action: manipulation;
+    }
+    canvas {
+      touch-action: none;
+    }
+    @media (max-width: 900px), (hover: none) and (pointer: coarse) {
+      * {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+    }
+    @media (max-width: 640px) {
+      .modal-card, .modal-content, .game-modal, [role="dialog"] {
+        max-width: calc(100vw - 16px) !important;
+        max-height: 90dvh !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
+  </style>
+  <script id="mobile-webgl-perf">
+    window.__IS_MOBILE_PERF__ = window.innerWidth <= 900 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  </script>
+</head>
+<body class="relative w-full h-full overflow-hidden">
+
+    <!-- Canvas chính của trò chơi -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Thanh điều khiển phía trên -->
+    <header class="pointer-events-none fixed top-0 left-0 right-0 z-20 flex items-start justify-between p-3 sm:p-5 gap-2">
+        <!-- Góc trái: Nút quay về ketnoi.html + Tiêu đề & số người chơi còn lại + nút âm thanh -->
+        <div class="pointer-events-auto flex flex-wrap items-center gap-2 sm:gap-3">
+            <a href="ketnoi.html" title="Quay về Thư mục Game Kết Nối"
+                class="game-btn bg-white/90 backdrop-blur-md border-2 border-emerald-500/40 shadow-lg rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 text-emerald-900 font-extrabold text-xs sm:text-sm hover:bg-emerald-50 flex items-center gap-1.5"
+                style="text-decoration: none;">
+                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                </svg>
+                <span class="hidden sm:inline">Về Kết Nối</span>
+                <span class="sm:hidden">Quay lại</span>
+            </a>
+
+            <div class="bg-white/90 backdrop-blur-md border-2 border-emerald-500/40 shadow-lg rounded-2xl px-3.5 py-2 flex items-center gap-2.5">
+                <span class="text-2xl sm:text-3xl leading-none" aria-hidden="true">🐸</span>
+                <div>
+                    <h1 class="text-sm sm:text-base font-black text-emerald-900 leading-tight">Ếch Xanh Tìm Tên</h1>
+                    <p class="text-xs font-bold text-emerald-700">
+                        Đang bay: <span id="flyCountBadge" class="inline-block bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded-md">10</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Nút bật/tắt âm thanh -->
+            <button id="soundToggleBtn" type="button" title="Bật/Tắt âm thanh"
+                class="game-btn bg-white/90 backdrop-blur-md border-2 border-emerald-500/40 shadow-lg rounded-2xl p-2.5 sm:p-3 text-emerald-800 hover:bg-emerald-50">
+                <svg id="soundOnIcon" class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H3v6h3l5 4V5z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+                </svg>
+                <svg id="soundOffIcon" class="w-5 h-5 sm:w-6 sm:h-6 hidden text-rose-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H3v6h3l5 4V5z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6"/>
+                </svg>
+            </button>
+
+            <!-- Huy hiệu trạng thái góc camera -->
+            <div id="cameraBadge" class="hidden md:flex items-center gap-1.5 bg-slate-900/65 backdrop-blur-md border border-white/20 text-white text-xs font-bold px-3 py-2 rounded-2xl shadow-lg transition-all duration-300">
+                <span id="cameraBadgeIcon">🎥</span>
+                <span id="cameraBadgeText">Toàn cảnh hồ</span>
+            </div>
+        </div>
+
+        <!-- Góc phải: Nút mở bảng Cài đặt danh sách tên người chơi -->
+        <div class="pointer-events-auto flex items-center gap-2">
+            <button id="openSettingsBtn" type="button"
+                class="game-btn bg-gradient-to-b from-amber-400 to-amber-500 border-2 border-amber-200 text-amber-950 font-extrabold text-sm sm:text-base px-4 py-2.5 sm:px-5 sm:py-3 rounded-2xl shadow-[0_4px_0_#b45309] flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                </svg>
+                <span>Cài Đặt Tên</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Thanh nút điều khiển phía dưới (ngoài khu vực trung tâm để dễ bấm) -->
+    <div class="pointer-events-none fixed bottom-4 left-0 right-0 z-20 flex flex-col items-center gap-2 px-4">
+        <div class="pointer-events-auto flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+            <button id="randomCatchBtn" type="button"
+                class="game-btn bg-gradient-to-b from-emerald-400 to-emerald-600 border-2 border-emerald-200 text-white font-black text-base sm:text-lg px-6 py-3 rounded-full shadow-[0_5px_0_#065f46] flex items-center gap-2">
+                <span>👅</span>
+                <span>Bắt Ngẫu Nhiên!</span>
+            </button>
+
+            <button id="resetPondBtn" type="button"
+                class="game-btn hidden bg-gradient-to-b from-sky-400 to-sky-600 border-2 border-sky-200 text-white font-extrabold text-sm sm:text-base px-5 py-3 rounded-full shadow-[0_5px_0_#075985] flex items-center gap-1.5">
+                <span>🔄</span>
+                <span>Thả Lại Tất Cả</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Bảng Cài Đặt ở góc bên phải (Slide-over Panel) -->
+    <aside id="settingsPanel"
+        class="fixed top-0 right-0 z-40 h-full w-full max-w-sm bg-white/95 backdrop-blur-xl shadow-2xl border-l-4 border-emerald-400 transform translate-x-full transition-transform duration-300 ease-out flex flex-col">
+        <!-- Header cài đặt -->
+        <div class="flex items-center justify-between px-5 py-4 bg-gradient-to-r from-emerald-500 to-teal-500 text-white">
+            <div class="flex items-center gap-2">
+                <span class="text-2xl">📝</span>
+                <div>
+                    <h2 class="text-lg font-black leading-tight">Cài Đặt Người Chơi</h2>
+                    <p class="text-xs text-emerald-100 font-semibold">Mỗi dòng là tên một người trong phòng</p>
+                </div>
+            </div>
+            <button id="closeSettingsBtn" type="button"
+                class="p-2 rounded-xl bg-white/20 hover:bg-white/30 transition text-white" title="Đóng cài đặt">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Nội dung cài đặt -->
+        <div class="flex-1 overflow-y-auto custom-scroll p-5 space-y-4">
+            <div>
+                <div class="flex items-center justify-between mb-1.5">
+                    <label for="namesTextarea" class="text-sm font-extrabold text-slate-700">
+                        Danh sách tên (<span id="editorLineCount" class="text-emerald-600">10</span> người)
+                    </label>
+                    <button id="restoreDefaultBtn" type="button"
+                        class="text-xs font-bold text-amber-600 hover:text-amber-700 underline">
+                        Khôi phục 10 tên mẫu
+                    </button>
+                </div>
+                <textarea id="namesTextarea" rows="10"
+                    placeholder="Nhập tên người chơi, mỗi tên một dòng..."
+                    class="w-full rounded-2xl border-2 border-emerald-200 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100 outline-none p-3.5 text-sm font-bold text-slate-800 bg-emerald-50/40 resize-none leading-relaxed"></textarea>
+            </div>
+
+            <!-- Tùy chọn loại trừ sau khi bắt -->
+            <label class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer hover:bg-emerald-50/50 transition">
+                <div>
+                    <p class="text-sm font-extrabold text-slate-800">Loại tên sau khi bị bắt</p>
+                    <p class="text-xs text-slate-500 font-semibold">Tránh bắt trùng người đã được chọn</p>
+                </div>
+                <input id="removeAfterCatchToggle" type="checkbox" checked
+                    class="w-5 h-5 accent-emerald-500 rounded cursor-pointer">
+            </label>
+
+            <!-- Tùy chọn hiệu ứng camera điện ảnh -->
+            <label class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer hover:bg-emerald-50/50 transition">
+                <div>
+                    <p class="text-sm font-extrabold text-slate-800">Góc camera điện ảnh</p>
+                    <p class="text-xs text-slate-500 font-semibold">Zoom cận ếch khi tìm & mở rộng toàn cảnh</p>
+                </div>
+                <input id="dynamicCameraToggle" type="checkbox" checked
+                    class="w-5 h-5 accent-emerald-500 rounded cursor-pointer">
+            </label>
+
+            <!-- Danh sách những người đã bị bắt -->
+            <div class="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="text-xs font-black uppercase tracking-wider text-amber-800">
+                        Đã bị bắt (<span id="caughtCountText">0</span>)
+                    </h3>
+                    <button id="clearHistoryBtn" type="button"
+                        class="text-xs font-bold text-emerald-700 hover:underline">
+                        Thả lại hồ
+                    </button>
+                </div>
+                <div id="caughtHistoryList" class="flex flex-wrap gap-1.5 text-xs font-bold text-amber-900">
+                    <span class="text-amber-600/70 italic font-semibold">Chưa có ai bị bắt...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Nút lưu ở chân bảng cài đặt -->
+        <div class="p-4 border-t border-slate-200 bg-slate-50 flex gap-2.5">
+            <button id="applyNamesBtn" type="button"
+                class="game-btn flex-1 bg-gradient-to-b from-emerald-500 to-emerald-600 text-white font-black py-3 rounded-2xl shadow-[0_4px_0_#065f46] text-sm sm:text-base">
+                ✅ Áp Dụng Danh Sách
+            </button>
+        </div>
+    </aside>
+
+    <!-- Lớp phủ mờ khi mở bảng cài đặt -->
+    <div id="settingsBackdrop" class="fixed inset-0 z-30 bg-slate-900/35 backdrop-blur-[2px] hidden"></div>
+
+    <!-- Modal hiển thị khi bắt trúng con ruồi: Con ếch đang nhai mặt vui vẻ + Tên người bị bắt -->
+    <div id="catchModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/55 backdrop-blur-sm">
+        <div class="modal-pop relative w-full max-w-md bg-gradient-to-b from-emerald-50 via-white to-amber-50 border-4 border-emerald-400 rounded-[2rem] shadow-2xl p-6 sm:p-7 text-center overflow-hidden">
+            <!-- Trang trí lấp lánh -->
+            <div class="sparkle-float absolute top-4 left-5 text-2xl">✨</div>
+            <div class="sparkle-float absolute top-6 right-6 text-2xl" style="animation-delay: 0.4s;">🌟</div>
+            <div class="sparkle-float absolute bottom-20 left-6 text-xl" style="animation-delay: 0.7s;">💚</div>
+            <div class="sparkle-float absolute bottom-24 right-7 text-xl" style="animation-delay: 0.2s;">🎵</div>
+
+            <!-- Nhãn thông báo -->
+            <div id="modalBadgeText" class="inline-block bg-amber-100 text-amber-800 border border-amber-300 text-xs sm:text-sm font-black uppercase tracking-wider px-4 py-1 rounded-full mb-2">
+                😋 Nhăm nhăm! Đã bắt trúng!
+            </div>
+
+            <!-- Hình SVG Chú Ếch Xanh Đang Nhai Mặt Vui Vẻ -->
+            <div class="relative mx-auto w-48 h-44 sm:w-56 sm:h-48 flex items-center justify-center my-1">
+                <svg viewBox="0 0 220 200" class="w-full h-full drop-shadow-lg overflow-visible" aria-label="Chú ếch xanh đang nhai vui vẻ">
+                    <!-- Lá sen nhỏ bên dưới -->
+                    <ellipse cx="110" cy="176" rx="84" ry="18" fill="#16a34a" opacity="0.35"/>
+                    <ellipse cx="110" cy="173" rx="76" ry="14" fill="#22c55e" opacity="0.55"/>
+
+                    <g class="frog-chew-body">
+                        <!-- Chân sau -->
+                        <ellipse cx="48" cy="158" rx="22" ry="13" fill="#15803d"/>
+                        <ellipse cx="172" cy="158" rx="22" ry="13" fill="#15803d"/>
+
+                        <!-- Thân chú ếch -->
+                        <ellipse cx="110" cy="138" rx="64" ry="44" fill="#22c55e" stroke="#15803d" stroke-width="4"/>
+                        <!-- Bụng màu kem sáng -->
+                        <ellipse cx="110" cy="148" rx="44" ry="28" fill="#dcfce7"/>
+
+                        <!-- Hai tay nhỏ đang giơ lên vui vẻ -->
+                        <path d="M 55 142 Q 36 125 46 112" fill="none" stroke="#16a34a" stroke-width="11" stroke-linecap="round"/>
+                        <path d="M 165 142 Q 184 125 174 112" fill="none" stroke="#16a34a" stroke-width="11" stroke-linecap="round"/>
+
+                        <!-- Đầu chú ếch -->
+                        <ellipse cx="110" cy="102" rx="62" ry="42" fill="#22c55e" stroke="#15803d" stroke-width="4"/>
+
+                        <!-- Ụ mắt trái & phải -->
+                        <circle cx="72" cy="64" r="24" fill="#22c55e" stroke="#15803d" stroke-width="4"/>
+                        <circle cx="148" cy="64" r="24" fill="#22c55e" stroke="#15803d" stroke-width="4"/>
+                        <!-- Tròng trắng mắt -->
+                        <circle cx="72" cy="64" r="17" fill="#ffffff"/>
+                        <circle cx="148" cy="64" r="17" fill="#ffffff"/>
+
+                        <!-- Biểu cảm 1: Đôi mắt cười tít (^ ^) hạnh phúc -->
+                        <g id="modalEyesHappy">
+                            <path d="M 62 67 Q 72 54 82 67" fill="none" stroke="#14532d" stroke-width="4.5" stroke-linecap="round"/>
+                            <path d="M 138 67 Q 148 54 158 67" fill="none" stroke="#14532d" stroke-width="4.5" stroke-linecap="round"/>
+                        </g>
+
+                        <!-- Biểu cảm 2: Đôi mắt trái tim mê mẩn -->
+                        <g id="modalEyesLove" class="hidden">
+                            <path d="M 72 73 C 62 65 60 57 66 55 C 69 54 71 56 72 59 C 73 56 75 54 78 55 C 84 57 82 65 72 73 Z" fill="#f43f5e"/>
+                            <path d="M 148 73 C 138 65 136 57 142 55 C 145 54 147 56 148 59 C 149 56 151 54 154 55 C 160 57 158 65 148 73 Z" fill="#f43f5e"/>
+                        </g>
+
+                        <!-- Biểu cảm 3: Đôi mắt ngôi sao lấp lánh -->
+                        <g id="modalEyesStar" class="hidden">
+                            <polygon points="72,53 75,60 82,61 77,66 78,73 72,69 66,73 67,66 62,61 69,60" fill="#eab308" stroke="#a16207" stroke-width="1.5" stroke-linejoin="round"/>
+                            <polygon points="148,53 151,60 158,61 153,66 154,73 148,69 142,73 143,66 138,61 145,60" fill="#eab308" stroke="#a16207" stroke-width="1.5" stroke-linejoin="round"/>
+                        </g>
+
+                        <!-- Hai bên má phồng hồng hào đang nhai -->
+                        <g class="frog-cheek-l">
+                            <ellipse cx="62" cy="116" rx="16" ry="12" fill="#fda4af" opacity="0.88"/>
+                        </g>
+                        <g class="frog-cheek-r">
+                            <ellipse cx="158" cy="116" rx="16" ry="12" fill="#fda4af" opacity="0.88"/>
+                        </g>
+
+                        <!-- Lỗ mũi nhỏ -->
+                        <circle cx="101" cy="96" r="2.5" fill="#14532d"/>
+                        <circle cx="119" cy="96" r="2.5" fill="#14532d"/>
+
+                        <!-- Miệng cười đang nhai chóp chép -->
+                        <g class="frog-mouth-chew">
+                            <path d="M 78 114 Q 110 138 142 114" fill="#f43f5e" stroke="#14532d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M 93 123 Q 110 132 127 123" fill="#fda4af"/>
+                        </g>
+                    </g>
+
+                    <!-- Bong bóng thoại cảm xúc thay đổi ngẫu nhiên -->
+                    <g transform="translate(134, 16)">
+                        <rect id="modalBubbleRect" x="0" y="0" width="84" height="26" rx="13" fill="#fef08a" stroke="#eab308" stroke-width="2"/>
+                        <text id="modalBubbleText" x="42" y="17" text-anchor="middle" font-size="11" font-weight="900" fill="#854d0e">Ngon quá!</text>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Tên người chơi vừa bị bắt -->
+            <p class="text-sm font-bold text-slate-500 mb-1">Người chơi được chọn là:</p>
+            <div class="bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-500 p-1 rounded-2xl shadow-md mb-5">
+                <div class="bg-white rounded-xl py-3 px-4">
+                    <h2 id="caughtNameDisplay" class="text-2xl sm:text-3xl font-black text-emerald-800 break-words">
+                        Nguyễn Minh Anh
+                    </h2>
+                </div>
+            </div>
+
+            <!-- Nút tiếp tục -->
+            <button id="continueBtn" type="button"
+                class="game-btn w-full bg-gradient-to-b from-amber-400 to-amber-500 border-2 border-amber-200 text-amber-950 font-black text-base sm:text-lg py-3.5 rounded-2xl shadow-[0_5px_0_#b45309]">
+                Tiếp Tục Bắt Ruồi! 🐸
+            </button>
+        </div>
+    </div>
+
+    <!-- Thông báo nhỏ (Toast) thay thế cho alert() -->
+    <div id="toastBox"
+        class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 bg-slate-900/90 text-white text-sm font-bold px-5 py-2.5 rounded-full shadow-xl">
+    </div>
+
+    <script>
+        /* =========================================================
+           CẤU HÌNH MẶC ĐỊNH & TRẠNG THÁI TRÒ CHƠI
+           ========================================================= */
+        const DEFAULT_NAMES = [
+            "Nguyễn Minh Anh",
+            "Trần Bảo Long",
+            "Lê Thảo Vy",
+            "Phạm Quốc Huy",
+            "Hoàng Gia Hân",
+            "Vũ Đức Mạnh",
+            "Đặng Khánh Linh",
+            "Bùi Tuấn Kiệt",
+            "Đỗ Ngọc Diệp",
+            "Ngô Hải Đăng"
+        ];
+
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Phần tử giao diện
+        const flyCountBadge = document.getElementById('flyCountBadge');
+        const soundToggleBtn = document.getElementById('soundToggleBtn');
+        const soundOnIcon = document.getElementById('soundOnIcon');
+        const soundOffIcon = document.getElementById('soundOffIcon');
+        const cameraBadgeIcon = document.getElementById('cameraBadgeIcon');
+        const cameraBadgeText = document.getElementById('cameraBadgeText');
+        const openSettingsBtn = document.getElementById('openSettingsBtn');
+        const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+        const settingsPanel = document.getElementById('settingsPanel');
+        const settingsBackdrop = document.getElementById('settingsBackdrop');
+        const namesTextarea = document.getElementById('namesTextarea');
+        const editorLineCount = document.getElementById('editorLineCount');
+        const applyNamesBtn = document.getElementById('applyNamesBtn');
+        const restoreDefaultBtn = document.getElementById('restoreDefaultBtn');
+        const removeAfterCatchToggle = document.getElementById('removeAfterCatchToggle');
+        const dynamicCameraToggle = document.getElementById('dynamicCameraToggle');
+        const caughtCountText = document.getElementById('caughtCountText');
+        const caughtHistoryList = document.getElementById('caughtHistoryList');
+        const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+        const randomCatchBtn = document.getElementById('randomCatchBtn');
+        const resetPondBtn = document.getElementById('resetPondBtn');
+        const catchModal = document.getElementById('catchModal');
+        const caughtNameDisplay = document.getElementById('caughtNameDisplay');
+        const modalBadgeText = document.getElementById('modalBadgeText');
+        const modalBubbleRect = document.getElementById('modalBubbleRect');
+        const modalBubbleText = document.getElementById('modalBubbleText');
+        const modalEyesHappy = document.getElementById('modalEyesHappy');
+        const modalEyesLove = document.getElementById('modalEyesLove');
+        const modalEyesStar = document.getElementById('modalEyesStar');
+        const continueBtn = document.getElementById('continueBtn');
+        const toastBox = document.getElementById('toastBox');
+
+        // Kích thước logic của màn hình
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+        let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        // Trạng thái danh sách người chơi
+        let allNames = [...DEFAULT_NAMES];
+        let caughtNames = [];
+        let flies = [];
+        let ripples = [];
+        let particles = [];
+        let floatingLotus = [];
+
+        // Trạng thái điều khiển & chuột (theo tọa độ thế giới)
+        let pointer = { x: width / 2, y: height / 3 };
+        let soundEnabled = true;
+        let isModalOpen = false;
+        let isSettingsOpen = false;
+        let toastTimer = null;
+
+        // Hệ thống Camera 2D điện ảnh
+        const camera = {
+            x: width / 2,
+            y: height / 2,
+            zoom: 1,
+            targetX: width / 2,
+            targetY: height / 2,
+            targetZoom: 1,
+            shakeIntensity: 0,
+            lastModeLabel: ''
+        };
+
+        // Trạng thái chú ếch
+        const frog = {
+            x: width / 2,
+            y: height - 130,
+            scale: 1,
+            breathPhase: 0,
+            blinkTimer: 2.5,
+            isBlinking: false,
+            state: 'idle', // 'idle' | 'scanning' | 'shooting' | 'struggling' | 'retracting' | 'chewing'
+            scanTimer: 0,
+            scanDuration: 1.9,
+            scanStepTimer: 0,
+            scanTargetX: width / 2,
+            scanTargetY: height / 3,
+            pendingTargetFly: null,
+            struggleTimer: 0,
+            struggleDuration: 0,
+            struggleSoundTimer: 0,
+            struggleBaseX: 0,
+            struggleBaseY: 0,
+            strugglePhrase: '',
+            chewTimer: 0,
+            chewDuration: 3.0,
+            chewSoundTimer: 0,
+            chewingVictimName: '',
+            chewReaction: null,
+            tongue: {
+                tipX: 0,
+                tipY: 0,
+                targetX: 0,
+                targetY: 0,
+                retractStartX: 0,
+                retractStartY: 0,
+                progress: 0,
+                speed: 2.4,
+                isSlowShot: false,
+                caughtFly: null,
+                lockedFly: null // Dùng cho chế độ Bắt Ngẫu Nhiên
+            }
+        };
+
+        const STRUGGLE_PHRASES = [
+            'Cứu với!!',
+            'Thả tui ra!',
+            'Á á á!!',
+            'Không chịu đâu!',
+            'Đừng ăn tui!'
+        ];
+
+        // Danh sách cảm xúc & lời khen ngẫu nhiên khi chú ếch ăn ruồi
+        const EATING_REACTIONS = [
+            { bubble: 'Ngon quá!', canvasText: 'Ngon quá! 😋', badge: '😋 Nhăm nhăm! Ngon quá đi thôi!', eyes: 'happy', bg: '#fef08a', stroke: '#eab308', text: '#854d0e' },
+            { bubble: 'Rất béo!', canvasText: 'Rất béo luôn! 🤤', badge: '🤤 Chóp chép! Con này rất béo!', eyes: 'love', bg: '#fed7aa', stroke: '#f97316', text: '#9a3412' },
+            { bubble: 'Tuyệt vời!', canvasText: 'Tuyệt vời! ✨', badge: '🤩 Tuyệt vời! Bắt trúng phóc!', eyes: 'star', bg: '#bbf7d0', stroke: '#22c55e', text: '#166534' },
+            { bubble: 'Béo ngậy!', canvasText: 'Béo ngậy! 🐷', badge: '😍 Úi chà! Béo ngậy luôn nha!', eyes: 'love', bg: '#fbcfe8', stroke: '#ec4899', text: '#9d174d' },
+            { bubble: 'Giòn tan!', canvasText: 'Giòn rụm! 😆', badge: '😋 Rộp rộp! Giòn tan trong miệng!', eyes: 'happy', bg: '#fde68a', stroke: '#d97706', text: '#92400e' },
+            { bubble: 'Đỉnh chóp!', canvasText: 'Đỉnh chóp! 🌟', badge: '🌟 Đỉnh chóp! Bữa tiệc thịnh soạn!', eyes: 'star', bg: '#ddd6fe', stroke: '#8b5cf6', text: '#5b21b6' },
+            { bubble: 'Quá đã!', canvasText: 'Quá đã! 🥳', badge: '🥳 Quá đã! Hết nước chấm luôn!', eyes: 'star', bg: '#bae6fd', stroke: '#0ea5e9', text: '#075985' },
+            { bubble: '10 điểm!', canvasText: '10 điểm! 💯', badge: '💯 10 điểm không có nhưng!', eyes: 'love', bg: '#fecdd3', stroke: '#f43f5e', text: '#9f1239' },
+            { bubble: 'Thơm ngon!', canvasText: 'Thơm phức! 🍀', badge: '😋 Nhăm nhăm! Thơm ngon khó cưỡng!', eyes: 'happy', bg: '#d9f99d', stroke: '#65a30d', text: '#3f6212' },
+            { bubble: 'No căng!', canvasText: 'No căng bụng! 💚', badge: '😌 Ợ một cái! No căng luôn rồi!', eyes: 'happy', bg: '#a7f3d0', stroke: '#10b981', text: '#065f46' }
+        ];
+        let lastReactionIndex = -1;
+
+        function pickRandomReaction() {
+            let idx = Math.floor(Math.random() * EATING_REACTIONS.length);
+            if (EATING_REACTIONS.length > 1 && idx === lastReactionIndex) {
+                idx = (idx + 1) % EATING_REACTIONS.length;
+            }
+            lastReactionIndex = idx;
+            return EATING_REACTIONS[idx];
+        }
+
+        function screenToWorld(sx, sy) {
+            return {
+                x: (sx - width / 2) / camera.zoom + camera.x,
+                y: (sy - height / 2) / camera.zoom + camera.y
+            };
+        }
+
+        function setCameraBadge(icon, text) {
+            if (camera.lastModeLabel === text) return;
+            camera.lastModeLabel = text;
+            if (cameraBadgeIcon) cameraBadgeIcon.textContent = icon;
+            if (cameraBadgeText) cameraBadgeText.textContent = text;
+        }
+
+        /* =========================================================
+           HỆ THỐNG ÂM THANH TỔNG HỢP (TONE.JS)
+           ========================================================= */
+        let audioReady = false;
+        let bgmInitialized = false;
+        let bgmPlaying = false;
+        let tongueSynth = null;
+        let chimeSynth = null;
+        let chewSynth = null;
+        let bgmLeadSynth = null;
+        let bgmBassSynth = null;
+        let bgmPercSynth = null;
+        let bgmLeadSeq = null;
+        let bgmBassSeq = null;
+        let bgmPercSeq = null;
+        let lastTongueTime = 0;
+        let lastChewTime = 0;
+
+        function getSafeAudioTime(lastTime) {
+            const now = Tone.now();
+            return Math.max(now, lastTime + 0.02);
+        }
+
+        function setupBackgroundMusic() {
+            if (bgmInitialized) return;
+            try {
+                Tone.Transport.bpm.value = 122;
+
+                // Giai điệu marimba/kalimba vui nhộn
+                bgmLeadSynth = new Tone.Synth({
+                    oscillator: { type: 'triangle' },
+                    envelope: { attack: 0.01, decay: 0.22, sustain: 0.04, release: 0.16 }
+                }).toDestination();
+                bgmLeadSynth.volume.value = -19;
+
+                // Bass nhún nhảy kiểu chú ếch nhảy trên lá sen
+                bgmBassSynth = new Tone.Synth({
+                    oscillator: { type: 'sine' },
+                    envelope: { attack: 0.015, decay: 0.24, sustain: 0.08, release: 0.15 }
+                }).toDestination();
+                bgmBassSynth.volume.value = -21;
+
+                // Nhịp gõ nhẹ vui tai
+                bgmPercSynth = new Tone.MembraneSynth({
+                    pitchDecay: 0.02,
+                    octaves: 1.5,
+                    envelope: { attack: 0.002, decay: 0.07, sustain: 0, release: 0.03 }
+                }).toDestination();
+                bgmPercSynth.volume.value = -25;
+
+                const leadNotes = [
+                    'C5', 'E5', 'G5', 'A5', 'G5', 'E5', 'D5', 'E5',
+                    'C5', 'D5', 'E5', 'G5', 'E5', null, 'D5', null,
+                    'A4', 'C5', 'D5', 'E5', 'G5', 'A5', 'G5', 'E5',
+                    'D5', 'E5', 'G5', 'E5', 'C5', null, 'G4', null
+                ];
+
+                const bassNotes = [
+                    'C3', null, 'G3', null, 'C3', null, 'G3', null,
+                    'F3', null, 'C3', null, 'G3', null, 'G2', null,
+                    'A2', null, 'E3', null, 'F3', null, 'C3', null,
+                    'G3', null, 'D3', null, 'C3', null, 'G2', null
+                ];
+
+                const percNotes = [null, 'G4', null, 'C5'];
+
+                bgmLeadSeq = new Tone.Sequence((time, note) => {
+                    if (note && soundEnabled) {
+                        bgmLeadSynth.triggerAttackRelease(note, '8n', time);
+                    }
+                }, leadNotes, '8n').start(0);
+
+                bgmBassSeq = new Tone.Sequence((time, note) => {
+                    if (note && soundEnabled) {
+                        bgmBassSynth.triggerAttackRelease(note, '8n', time);
+                    }
+                }, bassNotes, '8n').start(0);
+
+                bgmPercSeq = new Tone.Sequence((time, note) => {
+                    if (note && soundEnabled) {
+                        bgmPercSynth.triggerAttackRelease(note, '32n', time);
+                    }
+                }, percNotes, '4n').start(0);
+
+                bgmInitialized = true;
+            } catch (err) {
+                console.warn('Không thể tạo nhạc nền:', err);
+            }
+        }
+
+        function startBackgroundMusic() {
+            if (!soundEnabled) return;
+            initAudio();
+            setupBackgroundMusic();
+            if (bgmInitialized && !bgmPlaying) {
+                try {
+                    if (Tone.Transport.state !== 'started') {
+                        Tone.Transport.start();
+                    }
+                    bgmPlaying = true;
+                } catch (err) {
+                    console.warn('Không thể phát nhạc nền:', err);
+                }
+            }
+        }
+
+        function stopBackgroundMusic() {
+            if (!bgmInitialized) return;
+            try {
+                Tone.Transport.pause();
+                bgmPlaying = false;
+            } catch (err) {
+                console.warn('Không thể tạm dừng nhạc nền:', err);
+            }
+        }
+
+        function initAudio() {
+            if (audioReady) return;
+            try {
+                Tone.start();
+                tongueSynth = new Tone.Synth({
+                    oscillator: { type: 'triangle' },
+                    envelope: { attack: 0.01, decay: 0.14, sustain: 0, release: 0.08 }
+                }).toDestination();
+                tongueSynth.volume.value = -8;
+
+                chimeSynth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: 'sine' },
+                    envelope: { attack: 0.01, decay: 0.35, sustain: 0.1, release: 0.5 }
+                }).toDestination();
+                chimeSynth.volume.value = -10;
+
+                chewSynth = new Tone.MembraneSynth({
+                    pitchDecay: 0.04,
+                    octaves: 2,
+                    envelope: { attack: 0.005, decay: 0.12, sustain: 0, release: 0.05 }
+                }).toDestination();
+                chewSynth.volume.value = -10;
+
+                audioReady = true;
+                setupBackgroundMusic();
+            } catch (err) {
+                console.warn('Không thể khởi tạo âm thanh:', err);
+            }
+        }
+
+        function playTongueSound() {
+            if (!soundEnabled) return;
+            initAudio();
+            if (!tongueSynth) return;
+            try {
+                const now = getSafeAudioTime(lastTongueTime);
+                lastTongueTime = now;
+                tongueSynth.triggerAttackRelease('E4', '16n', now);
+                tongueSynth.frequency.exponentialRampToValueAtTime(680, now + 0.09);
+            } catch (err) {
+                console.warn('Audio scheduling skipped:', err);
+            }
+        }
+
+        function playCatchSuccessSound() {
+            if (!soundEnabled) return;
+            initAudio();
+            if (!chimeSynth || !chewSynth) return;
+            try {
+                const now = getSafeAudioTime(lastChewTime);
+                lastChewTime = now + 0.14;
+                chewSynth.triggerAttackRelease('G3', '16n', now);
+                chewSynth.triggerAttackRelease('B3', '16n', now + 0.14);
+                chimeSynth.triggerAttackRelease(['C5', 'E5', 'G5'], '8n', now + 0.12);
+                chimeSynth.triggerAttackRelease(['E5', 'G5', 'C6'], '4n', now + 0.28);
+            } catch (err) {
+                console.warn('Audio scheduling skipped:', err);
+            }
+        }
+
+        function playMissSound() {
+            if (!soundEnabled) return;
+            initAudio();
+            if (!tongueSynth) return;
+            try {
+                const now = getSafeAudioTime(lastTongueTime);
+                lastTongueTime = now;
+                tongueSynth.triggerAttackRelease('C4', '16n', now);
+                tongueSynth.frequency.exponentialRampToValueAtTime(190, now + 0.1);
+            } catch (err) {
+                console.warn('Audio scheduling skipped:', err);
+            }
+        }
+
+        function playScanTickSound() {
+            if (!soundEnabled) return;
+            initAudio();
+            if (!tongueSynth) return;
+            try {
+                const now = getSafeAudioTime(lastTongueTime);
+                lastTongueTime = now;
+                const notes = ['E5', 'G5', 'A5', 'F5'];
+                const note = notes[Math.floor(Math.random() * notes.length)];
+                tongueSynth.triggerAttackRelease(note, '32n', now);
+            } catch (err) {
+                console.warn('Audio scheduling skipped:', err);
+            }
+        }
+
+        function playStruggleSound() {
+            if (!soundEnabled) return;
+            initAudio();
+            if (!chewSynth) return;
+            try {
+                const now = getSafeAudioTime(lastChewTime);
+                lastChewTime = now;
+                chewSynth.triggerAttackRelease('D3', '32n', now);
+            } catch (err) {
+                console.warn('Audio scheduling skipped:', err);
+            }
+        }
+
+        function playChewMunchSound() {
+            if (!soundEnabled) return;
+            initAudio();
+            if (!chewSynth) return;
+            try {
+                const now = getSafeAudioTime(lastChewTime);
+                lastChewTime = now;
+                chewSynth.triggerAttackRelease('A3', '16n', now);
+            } catch (err) {
+                console.warn('Audio scheduling skipped:', err);
+            }
+        }
+
+        function spawnRipple(x, y) {
+            ripples.push({
+                x,
+                y,
+                radius: 8,
+                maxRadius: 45 + Math.random() * 35,
+                alpha: 0.55
+            });
+        }
+
+        function spawnSplashParticles(x, y, color = '#fde047', count = 14) {
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+                const speed = 70 + Math.random() * 170;
+                particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    size: 2.5 + Math.random() * 4,
+                    color,
+                    life: 0.35 + Math.random() * 0.35,
+                    alpha: 1
+                });
+            }
+        }
+
+        function createDecorativeLotus() {
+            // Bao gồm cả lá sen trong vùng trung tâm và lá sen ở rìa ngoài (lộ rõ khi camera mở góc rộng toàn cảnh)
+            floatingLotus = [
+                { rx: 0.12, ry: 0.22, size: 34, angle: 0.4, hasFlower: true, bobOffset: 0.2 },
+                { rx: 0.88, ry: 0.24, size: 38, angle: 2.3, hasFlower: false, bobOffset: 1.5 },
+                { rx: 0.14, ry: 0.76, size: 44, angle: 1.1, hasFlower: false, bobOffset: 2.8 },
+                { rx: 0.86, ry: 0.78, size: 42, angle: 3.9, hasFlower: true, bobOffset: 4.1 },
+                { rx: 0.28, ry: 0.88, size: 28, angle: 5.0, hasFlower: false, bobOffset: 0.9 },
+                { rx: 0.74, ry: 0.87, size: 30, angle: 2.0, hasFlower: false, bobOffset: 3.4 },
+                // Lá sen & hoa sen vùng ngoại vi cho góc rộng toàn cảnh
+                { rx: -0.09, ry: 0.14, size: 46, angle: 1.6, hasFlower: true, bobOffset: 1.1 },
+                { rx: 1.09, ry: 0.18, size: 50, angle: 3.2, hasFlower: false, bobOffset: 2.3 },
+                { rx: -0.10, ry: 0.56, size: 54, angle: 0.8, hasFlower: false, bobOffset: 3.7 },
+                { rx: 1.11, ry: 0.60, size: 48, angle: 4.4, hasFlower: true, bobOffset: 0.6 },
+                { rx: -0.07, ry: 0.94, size: 42, angle: 2.7, hasFlower: true, bobOffset: 4.5 },
+                { rx: 1.07, ry: 0.95, size: 44, angle: 5.3, hasFlower: false, bobOffset: 1.9 },
+                { rx: 0.50, ry: -0.09, size: 36, angle: 1.2, hasFlower: true, bobOffset: 2.9 },
+                { rx: 0.22, ry: -0.08, size: 32, angle: 3.8, hasFlower: false, bobOffset: 0.4 },
+                { rx: 0.79, ry: -0.07, size: 35, angle: 0.3, hasFlower: false, bobOffset: 3.2 }
+            ];
+        }
+
+        function spawnFlies(namesList) {
+            const tagColors = [
+                '#fef08a', '#bbf7d0', '#bae6fd', '#fbcfe8',
+                '#fed7aa', '#ddd6fe', '#a7f3d0', '#fde68a'
+            ];
+
+            const marginX = Math.max(75, Math.min(120, width * 0.12));
+            const minY = 98;
+            const maxY = Math.max(minY + 100, frog.y - 125 * frog.scale);
+            const spanX = Math.max(80, width - marginX * 2);
+            const spanY = Math.max(80, maxY - minY);
+
+            flies = namesList.map((name, idx) => {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 55 + Math.random() * 55;
+                return {
+                    id: `${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 7)}`,
+                    name,
+                    x: marginX + Math.random() * spanX,
+                    y: minY + Math.random() * spanY,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    speed,
+                    wingPhase: Math.random() * Math.PI * 2,
+                    wobblePhase: Math.random() * Math.PI * 2,
+                    turnTimer: 0.6 + Math.random() * 1.4,
+                    caught: false,
+                    tagBg: tagColors[idx % tagColors.length]
+                };
+            });
+
+            // Đưa chú ếch về trạng thái nghỉ nếu danh sách được làm mới
+            frog.state = 'idle';
+            frog.tongue.caughtFly = null;
+            frog.tongue.lockedFly = null;
+            frog.pendingTargetFly = null;
+
+            updateUIStats();
+        }
+
+        /* =========================================================
+           CẬP NHẬT GIAO DIỆN & THÔNG BÁO
+           ========================================================= */
+        function showToast(message) {
+            toastBox.textContent = message;
+            toastBox.style.opacity = '1';
+            toastBox.style.transform = 'translate(-50%, 0)';
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastBox.style.opacity = '0';
+                toastBox.style.transform = 'translate(-50%, -8px)';
+            }, 2400);
+        }
+
+        function updateUIStats() {
+            flyCountBadge.textContent = flies.length;
+            caughtCountText.textContent = caughtNames.length;
+
+            // Hiển thị nút "Thả lại tất cả" khi đã có người bị bắt
+            if (caughtNames.length > 0) {
+                resetPondBtn.classList.remove('hidden');
+            } else {
+                resetPondBtn.classList.add('hidden');
+            }
+
+            // Cập nhật danh sách người đã bị bắt trong cài đặt
+            caughtHistoryList.innerHTML = '';
+            if (caughtNames.length === 0) {
+                caughtHistoryList.innerHTML = '<span class="text-amber-600/70 italic font-semibold">Chưa có ai bị bắt...</span>';
+            } else {
+                caughtNames.forEach((n, index) => {
+                    const chip = document.createElement('span');
+                    chip.className = 'inline-flex items-center gap-1 bg-white border border-amber-300 px-2.5 py-1 rounded-full shadow-sm';
+                    chip.textContent = `${index + 1}. ${n}`;
+                    caughtHistoryList.appendChild(chip);
+                });
+            }
+        }
+
+        function syncTextareaFromNames() {
+            namesTextarea.value = allNames.join('\n');
+            updateEditorCount();
+        }
+
+        function updateEditorCount() {
+            const parsed = parseTextareaNames();
+            editorLineCount.textContent = parsed.length;
+        }
+
+        function parseTextareaNames() {
+            return namesTextarea.value
+                .split('\n')
+                .map(s => s.trim())
+                .filter(s => s.length > 0);
+        }
+
+        /* =========================================================
+           ĐIỀU KHIỂN CHÚ ẾCH PHÓNG LƯỠI
+           ========================================================= */
+        function shootTongueAt(targetX, targetY, lockedFly = null, isSlow = false) {
+            if (isModalOpen || isSettingsOpen) return;
+            if (frog.state !== 'idle' && frog.state !== 'scanning') return;
+
+            if (flies.length === 0) {
+                showToast('Hết ruồi rồi! Bấm "Thả Lại Tất Cả" để chơi tiếp nhé 🐸');
+                return;
+            }
+
+            // Không bắn xuống phía dưới thân ếch
+            const clampedY = Math.min(targetY, frog.y - 25);
+
+            frog.state = 'shooting';
+            frog.tongue.progress = 0;
+            frog.tongue.isSlowShot = isSlow;
+            // Bắn chậm khi bắt ngẫu nhiên để người xem dễ quan sát
+            frog.tongue.speed = isSlow ? 1.15 : 2.6;
+            frog.tongue.targetX = targetX;
+            frog.tongue.targetY = clampedY;
+            frog.tongue.tipX = frog.x;
+            frog.tongue.tipY = frog.y - 16 * frog.scale;
+            frog.tongue.caughtFly = null;
+            frog.tongue.lockedFly = lockedFly;
+
+            pointer.x = targetX;
+            pointer.y = clampedY;
+            playTongueSound();
+        }
+
+        function triggerRandomCatch() {
+            if (isModalOpen || isSettingsOpen) return;
+            if (frog.state !== 'idle') return;
+            if (flies.length === 0) {
+                showToast('Tất cả mọi người đều đã được chọn! Hãy bấm "Thả Lại Tất Cả".');
+                return;
+            }
+            const randomIndex = Math.floor(Math.random() * flies.length);
+            const chosenFly = flies[randomIndex];
+
+            // Bắt đầu giai đoạn chú ếch nhìn quanh tìm mục tiêu trước khi phóng lưỡi chậm
+            frog.state = 'scanning';
+            frog.scanTimer = 0;
+            frog.scanDuration = 1.8 + Math.random() * 0.5;
+            frog.scanStepTimer = 0.28;
+            frog.pendingTargetFly = chosenFly;
+
+            const firstLookFly = flies[Math.floor(Math.random() * flies.length)];
+            frog.scanTargetX = firstLookFly.x;
+            frog.scanTargetY = firstLookFly.y;
+            playScanTickSound();
+        }
+
+        function openCatchModal(playerName, reaction = null) {
+            isModalOpen = true;
+            const currentReaction = reaction || pickRandomReaction();
+
+            caughtNameDisplay.textContent = playerName;
+            modalBadgeText.textContent = currentReaction.badge;
+            modalBubbleText.textContent = currentReaction.bubble;
+            modalBubbleRect.setAttribute('fill', currentReaction.bg);
+            modalBubbleRect.setAttribute('stroke', currentReaction.stroke);
+            modalBubbleText.setAttribute('fill', currentReaction.text);
+
+            // Chuyển đổi biểu cảm đôi mắt chú ếch trong modal
+            modalEyesHappy.classList.toggle('hidden', currentReaction.eyes !== 'happy');
+            modalEyesLove.classList.toggle('hidden', currentReaction.eyes !== 'love');
+            modalEyesStar.classList.toggle('hidden', currentReaction.eyes !== 'star');
+
+            catchModal.classList.remove('hidden');
+            catchModal.classList.add('flex');
+        }
+
+        function closeCatchModal() {
+            isModalOpen = false;
+            catchModal.classList.add('hidden');
+            catchModal.classList.remove('flex');
+            frog.state = 'idle';
+            frog.chewTimer = 0;
+            frog.chewingVictimName = '';
+        }
+
+        /* =========================================================
+           CẬP NHẬT CAMERA & LOGIC GAME (UPDATE LOOP)
+           ========================================================= */
+        function updateCamera(dt) {
+            let camSpeed = 3.2;
+
+            if (!dynamicCameraToggle.checked) {
+                camera.targetX = width / 2;
+                camera.targetY = height / 2;
+                camera.targetZoom = 1;
+                camera.shakeIntensity = 0;
+                setCameraBadge('🎥', 'Góc cố định');
+            } else if (frog.state === 'scanning') {
+                // Zoom cận chú ếch và liếc nhìn quanh theo hướng mắt ếch
+                const lookDx = frog.scanTargetX - frog.x;
+                const lookDy = frog.scanTargetY - frog.y;
+                const lookDist = Math.hypot(lookDx, lookDy) || 1;
+                const panX = (lookDx / lookDist) * Math.min(48, lookDist * 0.14);
+                const panY = (lookDy / lookDist) * Math.min(28, lookDist * 0.1);
+
+                camera.targetZoom = width < 520 ? 1.65 : 1.92;
+                camera.targetX = frog.x + panX;
+                camera.targetY = frog.y - 34 * frog.scale + panY;
+                camera.shakeIntensity = 0;
+                camSpeed = 4.6;
+                setCameraBadge('🔍', 'Cận cảnh ếch nhìn quanh');
+            } else if (frog.state === 'shooting' || frog.state === 'retracting') {
+                // Sau khi ếch bắn lưỡi -> mở ra góc rộng toàn cảnh hồ nước
+                camera.targetZoom = width < 520 ? 0.78 : 0.76;
+                camera.targetX = width / 2;
+                camera.targetY = height / 2 - 12;
+                camera.shakeIntensity = 0;
+                camSpeed = 3.8;
+                setCameraBadge('🌐', 'Góc rộng toàn cảnh');
+            } else if (frog.state === 'struggling') {
+                // Giữ góc rộng toàn cảnh + rung nhẹ khi ruồi giằng co
+                camera.targetZoom = width < 520 ? 0.80 : 0.78;
+                camera.targetX = width / 2;
+                camera.targetY = height / 2 - 12;
+                camera.shakeIntensity = 3.2;
+                camSpeed = 3.8;
+                setCameraBadge('⚡', 'Toàn cảnh giằng co!');
+            } else if (frog.state === 'chewing') {
+                // Zoom vừa lại gần chú ếch đang nhai vui vẻ
+                camera.targetZoom = width < 520 ? 1.32 : 1.42;
+                camera.targetX = frog.x;
+                camera.targetY = frog.y - 45 * frog.scale;
+                camera.shakeIntensity = 0;
+                camSpeed = 3.4;
+                setCameraBadge('😋', 'Cận cảnh ăn mừng');
+            } else {
+                // Trạng thái nghỉ -> toàn cảnh chuẩn
+                camera.targetZoom = 1;
+                camera.targetX = width / 2;
+                camera.targetY = height / 2;
+                camera.shakeIntensity = 0;
+                camSpeed = 3.0;
+                setCameraBadge('🎥', 'Toàn cảnh hồ');
+            }
+
+            const lerpFactor = 1 - Math.exp(-dt * camSpeed);
+            camera.x += (camera.targetX - camera.x) * lerpFactor;
+            camera.y += (camera.targetY - camera.y) * lerpFactor;
+            camera.zoom += (camera.targetZoom - camera.zoom) * lerpFactor;
+        }
+
+        function update(dt, time) {
+            // 1. Nhịp thở và chớp mắt của chú ếch
+            frog.breathPhase += dt * 3.2;
+            frog.blinkTimer -= dt;
+            if (frog.blinkTimer <= 0) {
+                frog.isBlinking = !frog.isBlinking;
+                frog.blinkTimer = frog.isBlinking ? 0.14 : (2.2 + Math.random() * 2.8);
+            }
+
+            // Tạo gợn sóng nước ngẫu nhiên (kể cả vùng rìa khi mở góc rộng)
+            if (Math.random() < dt * 1.1) {
+                spawnRipple(
+                    (Math.random() * 1.3 - 0.15) * width,
+                    (Math.random() * 1.3 - 0.15) * height
+                );
+            }
+
+            // 2. Cập nhật gợn sóng
+            for (let i = ripples.length - 1; i >= 0; i--) {
+                const r = ripples[i];
+                r.radius += dt * 28;
+                r.alpha -= dt * 0.35;
+                if (r.alpha <= 0 || r.radius >= r.maxRadius) {
+                    ripples.splice(i, 1);
+                }
+            }
+
+            // 3. Cập nhật hạt hiệu ứng
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vx *= 0.94;
+                p.vy *= 0.94;
+                p.life -= dt;
+                p.alpha = Math.max(0, p.life * 2);
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+
+            // 4. Cập nhật đàn ruồi bay lượn tự nhiên
+            const marginX = Math.max(70, Math.min(110, width * 0.1));
+            const minY = 92;
+            const maxY = Math.max(minY + 100, frog.y - 115 * frog.scale);
+
+            flies.forEach(fly => {
+                const isStrugglingFly = fly === frog.tongue.caughtFly && frog.state === 'struggling';
+                fly.wingPhase += dt * (isStrugglingFly ? 95 : 38);
+                fly.wobblePhase += dt * 5;
+
+                if (fly.caught) return;
+
+                // Đổi hướng nhẹ nhàng theo thời gian
+                fly.turnTimer -= dt;
+                if (fly.turnTimer <= 0) {
+                    const currentAngle = Math.atan2(fly.vy, fly.vx);
+                    const deltaAngle = (Math.random() - 0.5) * 1.4;
+                    const newAngle = currentAngle + deltaAngle;
+                    fly.vx = Math.cos(newAngle) * fly.speed;
+                    fly.vy = Math.sin(newAngle) * fly.speed;
+                    fly.turnTimer = 0.7 + Math.random() * 1.5;
+                }
+
+                // Di chuyển + dao động nhẹ
+                fly.x += fly.vx * dt;
+                fly.y += (fly.vy + Math.sin(fly.wobblePhase) * 24) * dt;
+
+                // Giữ ruồi trong vùng hồ đẹp mắt
+                if (fly.x < marginX) {
+                    fly.x = marginX;
+                    fly.vx = Math.abs(fly.vx);
+                } else if (fly.x > width - marginX) {
+                    fly.x = width - marginX;
+                    fly.vx = -Math.abs(fly.vx);
+                }
+
+                if (fly.y < minY) {
+                    fly.y = minY;
+                    fly.vy = Math.abs(fly.vy);
+                } else if (fly.y > maxY) {
+                    fly.y = maxY;
+                    fly.vy = -Math.abs(fly.vy);
+                }
+            });
+
+            // 5. Cập nhật lưỡi chú ếch
+            const mouthX = frog.x;
+            const mouthY = frog.y - 14 * frog.scale;
+
+            if (frog.state === 'scanning') {
+                frog.scanTimer += dt;
+                frog.scanStepTimer -= dt;
+
+                // Liên tục đảo mắt nhìn quanh các con ruồi đang bay
+                if (frog.scanStepTimer <= 0 && flies.length > 0) {
+                    const lookFly = flies[Math.floor(Math.random() * flies.length)];
+                    frog.scanTargetX = lookFly.x;
+                    frog.scanTargetY = lookFly.y;
+                    frog.scanStepTimer = 0.26 + Math.random() * 0.14;
+                    playScanTickSound();
+                }
+
+                // Kết thúc quan sát -> khóa mục tiêu và phóng lưỡi chậm
+                if (frog.scanTimer >= frog.scanDuration) {
+                    const targetFly = (frog.pendingTargetFly && flies.includes(frog.pendingTargetFly))
+                        ? frog.pendingTargetFly
+                        : flies[Math.floor(Math.random() * flies.length)];
+                    frog.pendingTargetFly = null;
+                    if (targetFly) {
+                        shootTongueAt(targetFly.x, targetFly.y, targetFly, true);
+                    } else {
+                        frog.state = 'idle';
+                    }
+                }
+            } else if (frog.state === 'shooting') {
+                // Nếu đang khóa mục tiêu (Bắt Ngẫu Nhiên), cập nhật tọa độ theo con ruồi
+                if (frog.tongue.lockedFly && !frog.tongue.lockedFly.caught) {
+                    frog.tongue.targetX = frog.tongue.lockedFly.x;
+                    frog.tongue.targetY = frog.tongue.lockedFly.y;
+                }
+
+                frog.tongue.progress += dt * frog.tongue.speed;
+                const t = Math.min(1, frog.tongue.progress);
+                // Bắn chậm dùng easeInOutQuad để thấy rõ đường lưỡi bay tới mục tiêu
+                const eased = frog.tongue.isSlowShot
+                    ? (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2)
+                    : (1 - Math.pow(1 - t, 3));
+
+                frog.tongue.tipX = mouthX + (frog.tongue.targetX - mouthX) * eased;
+                frog.tongue.tipY = mouthY + (frog.tongue.targetY - mouthY) * eased;
+
+                // Kiểm tra va chạm với các con ruồi
+                let hitFly = null;
+                if (frog.tongue.lockedFly) {
+                    const d = Math.hypot(
+                        frog.tongue.tipX - frog.tongue.lockedFly.x,
+                        frog.tongue.tipY - frog.tongue.lockedFly.y
+                    );
+                    if (d < 34 || t >= 1) {
+                        hitFly = frog.tongue.lockedFly;
+                    }
+                } else {
+                    for (const fly of flies) {
+                        if (fly.caught) continue;
+                        // Kiểm tra va chạm quanh thân ruồi & thẻ tên gần đó
+                        const dx = frog.tongue.tipX - fly.x;
+                        const dy = frog.tongue.tipY - fly.y;
+                        if (Math.hypot(dx, dy) < 42) {
+                            hitFly = fly;
+                            break;
+                        }
+                    }
+                }
+
+                if (hitFly) {
+                    hitFly.caught = true;
+                    frog.tongue.caughtFly = hitFly;
+                    spawnSplashParticles(hitFly.x, hitFly.y, '#fde047', 22);
+                    spawnRipple(hitFly.x, hitFly.y);
+
+                    // Một số con ruồi (75% tỉ lệ) sẽ cố gắng kéo ngược lại để thoát trong 1 - 5 giây
+                    const willStruggle = Math.random() < 0.75;
+                    if (willStruggle) {
+                        frog.state = 'struggling';
+                        frog.struggleTimer = 0;
+                        frog.struggleDuration = 1 + Math.random() * 4; // Ngẫu nhiên từ 1 đến 5 giây
+                        frog.struggleSoundTimer = 0;
+                        frog.struggleBaseX = hitFly.x;
+                        frog.struggleBaseY = hitFly.y;
+                        frog.strugglePhrase = STRUGGLE_PHRASES[Math.floor(Math.random() * STRUGGLE_PHRASES.length)];
+                        playStruggleSound();
+                    } else {
+                        frog.state = 'retracting';
+                        frog.tongue.retractStartX = hitFly.x;
+                        frog.tongue.retractStartY = hitFly.y;
+                        frog.tongue.progress = 1;
+                    }
+                } else if (t >= 1) {
+                    // Bắn hụt -> thu lưỡi về
+                    frog.state = 'retracting';
+                    frog.tongue.retractStartX = frog.tongue.tipX;
+                    frog.tongue.retractStartY = frog.tongue.tipY;
+                    frog.tongue.progress = 1;
+                    playMissSound();
+                }
+            } else if (frog.state === 'struggling') {
+                frog.struggleTimer += dt;
+                frog.struggleSoundTimer -= dt;
+
+                const fly = frog.tongue.caughtFly;
+                if (fly) {
+                    // Tính hướng kéo ngược ra xa khỏi miệng ếch
+                    const dx = frog.struggleBaseX - mouthX;
+                    const dy = frog.struggleBaseY - mouthY;
+                    const dist = Math.hypot(dx, dy) || 1;
+                    const ux = dx / dist;
+                    const uy = dy / dist;
+
+                    // Giằng co qua lại: ruồi cố kéo ra xa nhưng sức yếu dần ở cuối
+                    const ratio = Math.min(1, frog.struggleTimer / frog.struggleDuration);
+                    const fatigue = ratio > 0.8 ? 1 - ((ratio - 0.8) / 0.2) * 0.55 : 1;
+                    const tugWave = Math.sin(frog.struggleTimer * 16) * 14 + Math.sin(frog.struggleTimer * 7) * 10;
+                    const pullOut = (18 + tugWave) * fatigue;
+                    const jitterX = (Math.random() - 0.5) * 8;
+                    const jitterY = (Math.random() - 0.5) * 8;
+
+                    // Giữ con ruồi trong khung hình khi vùng vẫy
+                    fly.x = Math.max(60, Math.min(width - 60, frog.struggleBaseX + ux * pullOut + jitterX));
+                    fly.y = Math.max(85, Math.min(frog.y - 70, frog.struggleBaseY + uy * pullOut + jitterY));
+
+                    frog.tongue.tipX = fly.x;
+                    frog.tongue.tipY = fly.y;
+
+                    if (frog.struggleSoundTimer <= 0) {
+                        playStruggleSound();
+                        spawnSplashParticles(fly.x, fly.y, '#bae6fd', 4);
+                        frog.struggleSoundTimer = 0.35 + Math.random() * 0.2;
+                    }
+                }
+
+                // Hết thời gian vùng vẫy -> không thoát được, bị kéo tuột về miệng ếch
+                if (frog.struggleTimer >= frog.struggleDuration) {
+                    frog.state = 'retracting';
+                    frog.tongue.retractStartX = fly ? fly.x : frog.tongue.tipX;
+                    frog.tongue.retractStartY = fly ? fly.y : frog.tongue.tipY;
+                    frog.tongue.progress = 1;
+                }
+            } else if (frog.state === 'retracting') {
+                const retractSpeed = frog.tongue.isSlowShot ? 1.7 : 3.2;
+                frog.tongue.progress -= dt * retractSpeed;
+                const t = Math.max(0, frog.tongue.progress);
+
+                frog.tongue.tipX = mouthX + (frog.tongue.retractStartX - mouthX) * t;
+                frog.tongue.tipY = mouthY + (frog.tongue.retractStartY - mouthY) * t;
+
+                // Kéo con ruồi dính trên đầu lưỡi về miệng ếch
+                if (frog.tongue.caughtFly) {
+                    frog.tongue.caughtFly.x = frog.tongue.tipX;
+                    frog.tongue.caughtFly.y = frog.tongue.tipY;
+                }
+
+                if (t <= 0) {
+                    if (frog.tongue.caughtFly) {
+                        const victim = frog.tongue.caughtFly;
+                        frog.tongue.caughtFly = null;
+                        frog.tongue.lockedFly = null;
+                        frog.state = 'chewing';
+                        frog.chewTimer = 0;
+                        frog.chewDuration = 3.0; // Nhai mặt vui vẻ đúng 3 giây rồi mới hiện tên
+                        frog.chewSoundTimer = 0;
+                        frog.chewingVictimName = victim.name;
+                        frog.chewReaction = pickRandomReaction();
+
+                        // Ghi nhận người chơi bị bắt
+                        caughtNames.push(victim.name);
+
+                        if (removeAfterCatchToggle.checked) {
+                            flies = flies.filter(f => f.id !== victim.id);
+                        } else {
+                            // Nếu không loại trừ, thả con ruồi đó bay lại ở vị trí mới
+                            victim.caught = false;
+                            victim.x = 100 + Math.random() * Math.max(100, width - 200);
+                            victim.y = 110 + Math.random() * Math.max(80, height * 0.35);
+                        }
+
+                        updateUIStats();
+                        playChewMunchSound();
+                        spawnSplashParticles(mouthX, mouthY - 10, '#4ade80', 22);
+                    } else {
+                        frog.state = 'idle';
+                    }
+                }
+            } else if (frog.state === 'chewing') {
+                frog.chewTimer += dt;
+                frog.chewSoundTimer -= dt;
+
+                // Phát tiếng nhai chóp chép & hạt vui nhộn trong lúc nhai 3 giây
+                if (!isModalOpen && frog.chewSoundTimer <= 0 && frog.chewTimer < frog.chewDuration) {
+                    playChewMunchSound();
+                    spawnSplashParticles(mouthX + (Math.random() - 0.5) * 40, mouthY - 25, '#fde047', 6);
+                    frog.chewSoundTimer = 0.55;
+                }
+
+                // Đủ 3 giây nhai vui vẻ -> phát nhạc chúc mừng & hiện tên người bị bắt
+                if (!isModalOpen && frog.chewTimer >= frog.chewDuration) {
+                    playCatchSuccessSound();
+                    openCatchModal(frog.chewingVictimName, frog.chewReaction);
+                }
+            }
+
+            // 6. Cập nhật chuyển động camera mượt mà
+            updateCamera(dt);
+        }
+
+        /* =========================================================
+           VẼ ĐỒ HỌA 2D LÊN CANVAS (RENDER LOOP)
+           ========================================================= */
+        function drawPondBackground(time) {
+            // Phủ nền rộng gấp đôi để khi camera thu phóng (góc rộng toàn cảnh) không bị hở viền
+            const padX = width * 0.8;
+            const padY = height * 0.8;
+
+            const grad = ctx.createRadialGradient(
+                width * 0.5, height * 0.42, 30,
+                width * 0.5, height * 0.5, Math.max(width, height) * 1.15
+            );
+            grad.addColorStop(0, '#38bdf8');
+            grad.addColorStop(0.42, '#0ea5e9');
+            grad.addColorStop(0.76, '#0284c7');
+            grad.addColorStop(1, '#0c4a6e');
+            ctx.fillStyle = grad;
+            ctx.fillRect(-padX, -padY, width + padX * 2, height + padY * 2);
+
+            // Ánh nắng lấp lánh trên mặt nước
+            ctx.save();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+            for (let i = 0; i < 8; i++) {
+                const sx = (width * (0.05 + i * 0.13)) + Math.sin(time * 0.7 + i) * 20;
+                const sy = (height * (0.15 + (i % 3) * 0.25)) + Math.cos(time * 0.6 + i) * 14;
+                ctx.beginPath();
+                ctx.ellipse(sx, sy, 48 + i * 5, 14, 0.15, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+
+            // Vẽ gợn sóng nước
+            ripples.forEach(r => {
+                ctx.save();
+                ctx.strokeStyle = `rgba(255, 255, 255, ${r.alpha * 0.45})`;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.ellipse(r.x, r.y, r.radius, r.radius * 0.55, 0, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+            });
+
+            // Vẽ các lá sen & hoa sen trang trí xung quanh (cả vùng trong và vùng rìa)
+            floatingLotus.forEach(item => {
+                const lx = item.rx * width;
+                const ly = item.ry * height + Math.sin(time * 1.4 + item.bobOffset) * 4;
+                drawLilyPad(lx, ly, item.size, item.angle, item.hasFlower);
+            });
+        }
+
+        function drawLilyPad(x, y, radius, notchAngle, hasFlower) {
+            ctx.save();
+            ctx.translate(x, y);
+
+            // Bóng đổ dưới nước
+            ctx.fillStyle = 'rgba(7, 56, 85, 0.25)';
+            ctx.beginPath();
+            ctx.ellipse(4, 7, radius, radius * 0.75, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Lá sen xanh
+            ctx.scale(1, 0.78);
+            ctx.fillStyle = '#16a34a';
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.arc(0, 0, radius, notchAngle + 0.22, notchAngle + Math.PI * 2 - 0.22);
+            ctx.closePath();
+            ctx.fill();
+
+            // Viền sáng & gân lá
+            ctx.strokeStyle = '#4ade80';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.strokeStyle = 'rgba(134, 239, 172, 0.35)';
+            ctx.lineWidth = 1.5;
+            for (let i = 0; i < 6; i++) {
+                const a = notchAngle + 0.7 + i * 0.92;
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(Math.cos(a) * radius * 0.85, Math.sin(a) * radius * 0.85);
+                ctx.stroke();
+            }
+
+            // Hoa sen hồng nhỏ xinh
+            if (hasFlower) {
+                ctx.scale(1, 1 / 0.78);
+                for (let p = 0; p < 6; p++) {
+                    ctx.save();
+                    ctx.rotate((Math.PI * 2 * p) / 6);
+                    ctx.fillStyle = p % 2 === 0 ? '#f472b6' : '#fbcfe8';
+                    ctx.beginPath();
+                    ctx.ellipse(0, -radius * 0.26, radius * 0.14, radius * 0.28, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+                ctx.fillStyle = '#facc15';
+                ctx.beginPath();
+                ctx.arc(0, 0, radius * 0.13, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.restore();
+        }
+
+        function drawFrog(time) {
+            const s = frog.scale;
+            const fx = frog.x;
+            const fy = frog.y;
+
+            // 1. Lá sen lớn làm bệ đứng cho chú ếch
+            drawLilyPad(fx, fy + 26 * s, 98 * s, 0.55, false);
+
+            ctx.save();
+            // Rung nhẹ khi đang kéo giằng co với con ruồi
+            const shakeX = frog.state === 'struggling' ? (Math.random() - 0.5) * 4 : 0;
+            const shakeY = frog.state === 'struggling' ? (Math.random() - 0.5) * 3 : 0;
+            ctx.translate(fx + shakeX, fy + shakeY);
+
+            // Hiệu ứng nhún khi nhai, kéo hoặc thở
+            let scaleX = 1 + Math.sin(frog.breathPhase) * 0.025;
+            let scaleY = 1 - Math.sin(frog.breathPhase) * 0.025;
+            if (frog.state === 'chewing') {
+                scaleX = 1 + Math.sin(time * 18) * 0.09;
+                scaleY = 1 - Math.sin(time * 18) * 0.08;
+            } else if (frog.state === 'struggling') {
+                scaleX = 1.05;
+                scaleY = 0.94;
+            }
+            ctx.scale(s * scaleX, s * scaleY);
+
+            // Chân sau chú ếch
+            ctx.fillStyle = '#15803d';
+            ctx.strokeStyle = '#14532d';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.ellipse(-44, 24, 22, 13, -0.25, 0, Math.PI * 2);
+            ctx.ellipse(44, 24, 22, 13, 0.25, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Thân chú ếch xanh
+            ctx.fillStyle = '#22c55e';
+            ctx.strokeStyle = '#14532d';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.ellipse(0, 6, 52, 38, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Bụng màu xanh kem sáng
+            ctx.fillStyle = '#dcfce7';
+            ctx.beginPath();
+            ctx.ellipse(0, 14, 34, 24, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Hai chân trước đặt trên lá sen
+            ctx.fillStyle = '#16a34a';
+            ctx.strokeStyle = '#14532d';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.ellipse(-28, 30, 12, 8, -0.2, 0, Math.PI * 2);
+            ctx.ellipse(28, 30, 12, 8, 0.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Đầu chú ếch
+            ctx.fillStyle = '#22c55e';
+            ctx.strokeStyle = '#14532d';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.ellipse(0, -18, 48, 30, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Hai má hồng (phồng luân phiên khi đang nhai vui vẻ)
+            const leftCheekR = frog.state === 'chewing' ? 12 + Math.sin(time * 16) * 4 : 9;
+            const rightCheekR = frog.state === 'chewing' ? 12 - Math.sin(time * 16) * 4 : 9;
+            ctx.fillStyle = frog.state === 'chewing' ? 'rgba(251, 113, 133, 0.78)' : 'rgba(251, 113, 133, 0.55)';
+            ctx.beginPath();
+            ctx.ellipse(-32, -8, leftCheekR, leftCheekR * 0.76, 0, 0, Math.PI * 2);
+            ctx.ellipse(32, -8, rightCheekR, rightCheekR * 0.76, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Hai ụ mắt to tròn
+            const eyePositions = [{ x: -24, y: -44 }, { x: 24, y: -44 }];
+            eyePositions.forEach((ep, idx) => {
+                ctx.fillStyle = '#22c55e';
+                ctx.strokeStyle = '#14532d';
+                ctx.lineWidth = 3.5;
+                ctx.beginPath();
+                ctx.arc(ep.x, ep.y, 17, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Tròng trắng
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(ep.x, ep.y, 12.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                if (frog.state === 'chewing') {
+                    // Mắt cười tít (^ ^) khi đang nhai
+                    ctx.strokeStyle = '#14532d';
+                    ctx.lineWidth = 3.4;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.arc(ep.x, ep.y + 3, 6.8, Math.PI * 1.15, Math.PI * 1.85);
+                    ctx.stroke();
+                } else if (frog.state === 'struggling') {
+                    // Mắt nheo gồng sức (> <) khi kéo co với ruồi
+                    ctx.strokeStyle = '#14532d';
+                    ctx.lineWidth = 3.2;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    if (idx === 0) {
+                        ctx.moveTo(ep.x - 5, ep.y - 5);
+                        ctx.lineTo(ep.x + 5, ep.y);
+                        ctx.lineTo(ep.x - 5, ep.y + 5);
+                    } else {
+                        ctx.moveTo(ep.x + 5, ep.y - 5);
+                        ctx.lineTo(ep.x - 5, ep.y);
+                        ctx.lineTo(ep.x + 5, ep.y + 5);
+                    }
+                    ctx.stroke();
+                } else if (frog.isBlinking && frog.state !== 'scanning') {
+                    // Nháy mắt
+                    ctx.strokeStyle = '#14532d';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(ep.x - 8, ep.y);
+                    ctx.lineTo(ep.x + 8, ep.y);
+                    ctx.stroke();
+                } else {
+                    // Con ngươi liếc theo mục tiêu đang quét, đang bắn hoặc con trỏ
+                    let lookX = pointer.x;
+                    let lookY = pointer.y;
+                    if (frog.state === 'scanning') {
+                        lookX = frog.scanTargetX;
+                        lookY = frog.scanTargetY;
+                    } else if (frog.state === 'shooting') {
+                        lookX = frog.tongue.targetX;
+                        lookY = frog.tongue.targetY;
+                    }
+                    const angle = Math.atan2(lookY - (fy + ep.y * s), lookX - (fx + ep.x * s));
+                    const px = ep.x + Math.cos(angle) * 5;
+                    const py = ep.y + Math.sin(angle) * 5;
+
+                    ctx.fillStyle = '#0f172a';
+                    ctx.beginPath();
+                    ctx.arc(px, py, 5.8, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Điểm sáng long lanh trong mắt
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(px - 2, py - 2, 2.2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+
+            // Lỗ mũi nhỏ
+            ctx.fillStyle = '#14532d';
+            ctx.beginPath();
+            ctx.arc(-6, -22, 2, 0, Math.PI * 2);
+            ctx.arc(6, -22, 2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Miệng chú ếch
+            ctx.strokeStyle = '#14532d';
+            ctx.lineWidth = 3.2;
+            ctx.lineCap = 'round';
+
+            if (frog.state === 'shooting' || frog.state === 'struggling' || frog.state === 'retracting') {
+                // Miệng mở tròn khi phóng lưỡi hoặc đang kéo co
+                ctx.fillStyle = '#9f1239';
+                ctx.beginPath();
+                ctx.ellipse(0, -10, 14, 10, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            } else if (frog.state === 'chewing') {
+                // Miệng cười nhai chóp chép sinh động
+                const munchOpen = 8 + Math.abs(Math.sin(time * 14)) * 8;
+                ctx.fillStyle = '#f43f5e';
+                ctx.beginPath();
+                ctx.ellipse(0, -10, 15, munchOpen * 0.65, 0, 0, Math.PI);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            } else if (frog.state === 'scanning') {
+                // Miệng nhỏ tròn tò mò khi đang nhìn quanh chọn ruồi
+                ctx.beginPath();
+                ctx.moveTo(-14, -10);
+                ctx.quadraticCurveTo(0, -6, 14, -10);
+                ctx.stroke();
+            } else {
+                // Nụ cười tươi tắn bình thường
+                ctx.beginPath();
+                ctx.moveTo(-22, -11);
+                ctx.quadraticCurveTo(0, 1, 22, -11);
+                ctx.stroke();
+            }
+
+            // Bong bóng cảm xúc nhỏ trên đầu chú ếch khi đang nhai hoặc đang nhìn quanh
+            if (frog.state === 'chewing' && !isModalOpen) {
+                const reaction = frog.chewReaction || EATING_REACTIONS[0];
+                const floatY = -82 + Math.sin(time * 8) * 4;
+                ctx.font = "800 13px 'Nunito', sans-serif";
+                const bubbleText = reaction.canvasText;
+                const bubbleW = Math.max(116, ctx.measureText(bubbleText).width + 26);
+
+                ctx.fillStyle = reaction.bg;
+                ctx.strokeStyle = reaction.stroke;
+                ctx.lineWidth = 2;
+                roundRect(ctx, -bubbleW / 2, floatY - 14, bubbleW, 28, 14);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = reaction.text;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(bubbleText, 0, floatY);
+            } else if (frog.state === 'scanning') {
+                const floatY = -80 + Math.sin(time * 7) * 3;
+                ctx.fillStyle = '#ffffff';
+                ctx.strokeStyle = '#0ea5e9';
+                ctx.lineWidth = 2;
+                roundRect(ctx, -56, floatY - 14, 112, 28, 14);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#0369a1';
+                ctx.font = "800 13px 'Nunito', sans-serif";
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('Chọn ai đây? 👀', 0, floatY);
+            }
+
+            ctx.restore();
+        }
+
+        function drawTongue() {
+            if (frog.state !== 'shooting' && frog.state !== 'struggling' && frog.state !== 'retracting') return;
+
+            const mouthX = frog.x;
+            const mouthY = frog.y - 10 * frog.scale;
+            const tipX = frog.tongue.tipX;
+            const tipY = frog.tongue.tipY;
+
+            ctx.save();
+            // Đường lưỡi màu hồng đậm viền sáng (căng mảnh hơn một chút khi bị ruồi kéo)
+            const tensionWidth = frog.state === 'struggling' ? 0.85 : 1;
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = '#e11d48';
+            ctx.lineWidth = 14 * frog.scale * tensionWidth;
+            ctx.beginPath();
+            ctx.moveTo(mouthX, mouthY);
+            ctx.lineTo(tipX, tipY);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#fb7185';
+            ctx.lineWidth = 9 * frog.scale * tensionWidth;
+            ctx.beginPath();
+            ctx.moveTo(mouthX, mouthY);
+            ctx.lineTo(tipX, tipY);
+            ctx.stroke();
+
+            // Đầu lưỡi tròn dính
+            ctx.fillStyle = '#f43f5e';
+            ctx.beginPath();
+            ctx.arc(tipX, tipY, 9.5 * frog.scale, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#fda4af';
+            ctx.beginPath();
+            ctx.arc(tipX - 2, tipY - 2, 3.5 * frog.scale, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function drawFlies() {
+            const fontSize = width < 520 ? 12 : 14;
+            ctx.font = `800 ${fontSize}px 'Nunito', sans-serif`;
+
+            flies.forEach(fly => {
+                ctx.save();
+                ctx.translate(fly.x, fly.y);
+
+                const flap = Math.sin(fly.wingPhase) * 0.55;
+                const facing = fly.vx >= 0 ? 1 : -1;
+
+                // 1. Thẻ tên người chơi gắn nổi bật ngay phía trên con ruồi
+                const label = fly.name;
+                const textWidth = ctx.measureText(label).width;
+                const padX = 11;
+                const tagW = textWidth + padX * 2;
+                const tagH = fontSize + 12;
+                const tagX = -tagW / 2;
+                const tagY = -38;
+
+                // Bóng đổ thẻ tên
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+                roundRect(ctx, tagX + 1, tagY + 3, tagW, tagH, 12);
+                ctx.fill();
+
+                // Nền thẻ tên
+                ctx.fillStyle = fly.tagBg;
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 1.8;
+                roundRect(ctx, tagX, tagY, tagW, tagH, 12);
+                ctx.fill();
+                ctx.stroke();
+
+                // Mũi nhọn nhỏ trỏ xuống con ruồi
+                ctx.beginPath();
+                ctx.moveTo(-4, tagY + tagH);
+                ctx.lineTo(4, tagY + tagH);
+                ctx.lineTo(0, tagY + tagH + 5);
+                ctx.closePath();
+                ctx.fillStyle = fly.tagBg;
+                ctx.fill();
+
+                // Chữ tên người chơi
+                ctx.fillStyle = '#0f172a';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(label, 0, tagY + tagH / 2 + 0.5);
+
+                // 2. Vẽ hình con ruồi dễ thương
+                ctx.save();
+                ctx.scale(facing, 1);
+
+                // Đôi cánh rung mờ trong suốt
+                ctx.save();
+                ctx.translate(-2, -6);
+                ctx.rotate(-0.4 + flap);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.9)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.ellipse(-4, -8, 11, 6, -0.3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+
+                ctx.save();
+                ctx.translate(2, -6);
+                ctx.rotate(0.4 - flap);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.85)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.ellipse(4, -7, 10, 5.5, 0.3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+
+                // Thân ruồi tròn đen bóng
+                ctx.fillStyle = '#1e293b';
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 12, 8.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Vệt sáng trên lưng
+                ctx.fillStyle = '#475569';
+                ctx.beginPath();
+                ctx.ellipse(-2, -2.5, 6, 3, -0.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Mắt to dễ thương của con ruồi
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(8, -2, 4.3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.arc(9.2, -2, 2.1, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.restore();
+
+                // Nếu con ruồi đang cố kéo để thoát -> vẽ bong bóng kêu cứu
+                if (fly === frog.tongue.caughtFly && frog.state === 'struggling') {
+                    ctx.fillStyle = '#fee2e2';
+                    ctx.strokeStyle = '#ef4444';
+                    ctx.lineWidth = 1.8;
+                    roundRect(ctx, -46, 16, 92, 22, 11);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#b91c1c';
+                    ctx.font = "800 11px 'Nunito', sans-serif";
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(frog.strugglePhrase || 'Cứu với!!', 0, 27);
+                }
+
+                ctx.restore();
+            });
+        }
+
+        function drawParticles() {
+            particles.forEach(p => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, Math.min(1, p.alpha));
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+        }
+
+        // Hàm tiện ích vẽ hình chữ nhật bo góc tương thích mọi trình duyệt
+        function roundRect(context, x, y, w, h, r) {
+            context.beginPath();
+            context.moveTo(x + r, y);
+            context.lineTo(x + w - r, y);
+            context.quadraticCurveTo(x + w, y, x + w, y + r);
+            context.lineTo(x + w, y + h - r);
+            context.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            context.lineTo(x + r, y + h);
+            context.quadraticCurveTo(x, y + h, x, y + h - r);
+            context.lineTo(x, y + r);
+            context.quadraticCurveTo(x, y, x + r, y);
+            context.closePath();
+        }
+
+        /* =========================================================
+           VÒNG LẶP CHÍNH & XỬ LÝ THAY ĐỔI KÍCH THƯỚC MÀN HÌNH
+           ========================================================= */
+        let lastTimestamp = 0;
+
+        function resizeCanvas() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(width * dpr);
+            canvas.height = Math.floor(height * dpr);
+            canvas.style.width = `${width}px`;
+            canvas.style.height = `${height}px`;
+
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            // Căn vị trí chú ếch hài hòa theo màn hình điện thoại & máy tính
+            frog.scale = width < 520 ? 0.82 : 1.02;
+            frog.x = width / 2;
+            frog.y = height - (width < 520 ? 150 : 162);
+
+            if (frog.state === 'idle') {
+                camera.x = width / 2;
+                camera.y = height / 2;
+                camera.targetX = width / 2;
+                camera.targetY = height / 2;
+            }
+        }
+
+        function gameLoop(timestamp) {
+            if (!lastTimestamp) lastTimestamp = timestamp;
+            const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+            lastTimestamp = timestamp;
+            const timeSec = timestamp / 1000;
+
+            update(dt, timeSec);
+
+            ctx.clearRect(0, 0, width, height);
+
+            // Áp dụng phép biến đổi Camera 2D
+            ctx.save();
+            const shakeX = camera.shakeIntensity > 0 ? (Math.random() - 0.5) * camera.shakeIntensity * 2 : 0;
+            const shakeY = camera.shakeIntensity > 0 ? (Math.random() - 0.5) * camera.shakeIntensity * 2 : 0;
+            ctx.translate(width / 2 + shakeX, height / 2 + shakeY);
+            ctx.scale(camera.zoom, camera.zoom);
+            ctx.translate(-camera.x, -camera.y);
+
+            drawPondBackground(timeSec);
+            drawFrog(timeSec);
+            drawTongue();
+            drawFlies();
+            drawParticles();
+
+            ctx.restore();
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        /* =========================================================
+           SỰ KIỆN TƯƠNG TÁC (CHUỘT, CẢM ỨNG, BÀN PHÍM, CÀI ĐẶT)
+           ========================================================= */
+        function openSettings() {
+            isSettingsOpen = true;
+            syncTextareaFromNames();
+            settingsPanel.classList.remove('translate-x-full');
+            settingsBackdrop.classList.remove('hidden');
+        }
+
+        function closeSettings() {
+            isSettingsOpen = false;
+            settingsPanel.classList.add('translate-x-full');
+            settingsBackdrop.classList.add('hidden');
+        }
+
+        // Nhấn chuột hoặc chạm vào canvas để phóng lưỡi (quy đổi tọa độ màn hình -> thế giới)
+        canvas.addEventListener('pointerdown', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const worldPos = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+            pointer.x = worldPos.x;
+            pointer.y = worldPos.y;
+            shootTongueAt(worldPos.x, worldPos.y, null);
+        });
+
+        // Di chuyển chuột để mắt ếch dõi theo
+        canvas.addEventListener('pointermove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const worldPos = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+            pointer.x = worldPos.x;
+            pointer.y = worldPos.y;
+        });
+
+        // Bật / Tắt âm thanh
+        soundToggleBtn.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            soundOnIcon.classList.toggle('hidden', !soundEnabled);
+            soundOffIcon.classList.toggle('hidden', soundEnabled);
+            if (soundEnabled) {
+                startBackgroundMusic();
+                showToast('🔊 Đã bật nhạc & âm thanh');
+            } else {
+                stopBackgroundMusic();
+                showToast('🔇 Đã tắt nhạc & âm thanh');
+            }
+        });
+
+        // Tự động phát nhạc nền vui nhộn ngay khi người chơi chạm/nhấn lần đầu
+        function unlockAudioAndMusic() {
+            if (soundEnabled && !bgmPlaying) {
+                startBackgroundMusic();
+            }
+        }
+        window.addEventListener('pointerdown', unlockAudioAndMusic, { passive: true });
+        window.addEventListener('keydown', unlockAudioAndMusic, { passive: true });
+
+        // Mở / Đóng bảng cài đặt góc phải
+        openSettingsBtn.addEventListener('click', openSettings);
+        closeSettingsBtn.addEventListener('click', closeSettings);
+        settingsBackdrop.addEventListener('click', closeSettings);
+
+        namesTextarea.addEventListener('input', updateEditorCount);
+
+        // Áp dụng danh sách tên người chơi mới
+        applyNamesBtn.addEventListener('click', () => {
+            const newNames = parseTextareaNames();
+            if (newNames.length === 0) {
+                showToast('⚠️ Vui lòng nhập ít nhất 1 tên người chơi!');
+                return;
+            }
+            allNames = newNames;
+            caughtNames = [];
+            spawnFlies(allNames);
+            closeSettings();
+            showToast(`✅ Đã cập nhật ${allNames.length} người chơi vào hồ!`);
+        });
+
+        // Khôi phục 10 tên tiếng Việt mặc định
+        restoreDefaultBtn.addEventListener('click', () => {
+            namesTextarea.value = DEFAULT_NAMES.join('\n');
+            updateEditorCount();
+            showToast('✨ Đã điền lại 10 tên tiếng Việt mặc định');
+        });
+
+        // Thả lại tất cả người chơi vào hồ
+        function resetAllFliesToPond() {
+            caughtNames = [];
+            spawnFlies(allNames);
+            showToast('🐸 Đã thả lại tất cả người chơi vào hồ!');
+        }
+
+        clearHistoryBtn.addEventListener('click', resetAllFliesToPond);
+        resetPondBtn.addEventListener('click', resetAllFliesToPond);
+
+        // Nút Bắt Ngẫu Nhiên
+        randomCatchBtn.addEventListener('click', triggerRandomCatch);
+
+        // Đóng modal kết quả để tiếp tục chơi
+        continueBtn.addEventListener('click', closeCatchModal);
+
+        // Phím tắt: Space để bắt ngẫu nhiên hoặc đóng bảng kết quả, Esc để đóng cài đặt
+        window.addEventListener('keydown', (e) => {
+            if (isSettingsOpen) {
+                if (e.key === 'Escape') closeSettings();
+                return;
+            }
+            if (e.code === 'Space') {
+                e.preventDefault();
+                if (isModalOpen) {
+                    closeCatchModal();
+                } else {
+                    triggerRandomCatch();
+                }
+            } else if (e.key === 'Escape' && isModalOpen) {
+                closeCatchModal();
+            }
+        });
+
+        window.addEventListener('resize', resizeCanvas);
+
+        // Đảm bảo hàm tạo lá sen & hoa sen trang trí luôn sẵn sàng khi khởi chạy
+        function initPondDecorations() {
+            if (typeof createDecorativeLotus === 'function') {
+                createDecorativeLotus();
+            }
+        }
+
+        // Khởi chạy game khi trang tải xong
+        window.onload = function () {
+            try {
+                resizeCanvas();
+                initPondDecorations();
+                syncTextareaFromNames();
+                spawnFlies(allNames);
+                requestAnimationFrame(gameLoop);
+            } catch (err) {
+                console.error('Lỗi khởi chạy trò chơi:', err);
+            }
+        };
+    </script>
+</body>
+</html>

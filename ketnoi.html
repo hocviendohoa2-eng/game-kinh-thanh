@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Thư Mục: Game Kết Nối — Ánh Sáng Lời Chúa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .explorer-right-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    /* =====================================================================
+       3-COLUMN GAME PILL LAYOUT (Matching giaoduc.html)
+       ===================================================================== */
+    .bible-poster-board {
+      position: relative;
+      padding: 0.25rem 0 0.5rem;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+    }
+
+    .poster-columns-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.9rem;
+    }
+
+    .poster-column {
+      display: flex;
+      flex-direction: column;
+      gap: 0.62rem;
+      background: transparent;
+      padding: 0;
+      border: none;
+    }
+
+    .poster-pill {
+      --pill-border: rgba(255, 255, 255, 0.25);
+      --pill-glow: rgba(255, 255, 255, 0.14);
+      --pill-inner: rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      gap: 0.68rem;
+      padding: 0.52rem 0.95rem 0.52rem 0.78rem;
+      border-radius: 999px;
+      text-decoration: none;
+      background: linear-gradient(135deg, rgba(28, 28, 38, 0.92) 0%, rgba(16, 16, 24, 0.96) 100%);
+      border: 1.5px solid var(--pill-border);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42), 0 0 12px var(--pill-glow), inset 0 0 14px var(--pill-inner);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      color: #f8fafc;
+    }
+
+    .poster-pill:hover {
+      transform: translateY(-2px) scale(1.015);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.52), 0 0 18px var(--pill-glow), inset 0 0 18px var(--pill-inner);
+    }
+
+    .poster-pill-emoji {
+      flex-shrink: 0;
+      font-size: 1.55rem;
+      line-height: 1;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+    }
+
+    .poster-pill-text {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .poster-pill-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #f8fafc;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .poster-pill-sub {
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: rgba(226, 232, 240, 0.74);
+      line-height: 1.28;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pill-tone-0 { --pill-border: rgba(148, 163, 184, 0.35); --pill-glow: rgba(148, 163, 184, 0.12); --pill-inner: rgba(148, 163, 184, 0.08); }
+    .pill-tone-1 { --pill-border: rgba(103, 212, 255, 0.78); --pill-glow: rgba(56, 189, 248, 0.28); --pill-inner: rgba(56, 189, 248, 0.12); }
+    .pill-tone-2 { --pill-border: rgba(245, 200, 92, 0.78); --pill-glow: rgba(234, 179, 8, 0.25); --pill-inner: rgba(234, 179, 8, 0.11); }
+    .pill-tone-3 { --pill-border: rgba(192, 132, 252, 0.82); --pill-glow: rgba(168, 85, 247, 0.32); --pill-inner: rgba(168, 85, 247, 0.14); }
+    .pill-tone-4 { --pill-border: rgba(110, 231, 183, 0.8); --pill-glow: rgba(52, 211, 153, 0.28); --pill-inner: rgba(52, 211, 153, 0.12); }
+    .pill-tone-5 { --pill-border: rgba(244, 143, 177, 0.78); --pill-glow: rgba(244, 114, 182, 0.26); --pill-inner: rgba(244, 114, 182, 0.12); }
+    .pill-tone-6 { --pill-border: rgba(246, 173, 85, 0.78); --pill-glow: rgba(245, 158, 11, 0.25); --pill-inner: rgba(245, 158, 11, 0.11); }
+
+    @media (max-width: 1024px) {
+      .poster-columns-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      .poster-columns-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <style id="mobile-perf-patch">
+    html, body {
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, a, input, select, textarea, [role="button"] {
+      touch-action: manipulation;
+    }
+    canvas {
+      touch-action: none;
+    }
+    @media (max-width: 900px), (hover: none) and (pointer: coarse) {
+      * {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+    }
+    @media (max-width: 640px) {
+      .modal-card, .modal-content, .game-modal, [role="dialog"] {
+        max-width: calc(100vw - 16px) !important;
+        max-height: 90dvh !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
+  </style>
+  <script id="mobile-webgl-perf">
+    window.__IS_MOBILE_PERF__ = window.innerWidth <= 900 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  </script>
+</head>
+<body class="lamp-on" data-lamp="on">
+  <!-- Background Ambient Elements -->
+  <div class="room-ambient" id="roomAmbient">
+    <div class="stars-layer" id="starsLayer"></div>
+    <div class="light-cone-bg" id="lightConeBg"></div>
+  </div>
+
+  <!-- Top Utility Bar -->
+  <header class="top-bar">
+    <a class="brand-logo" href="index.html#hub" style="text-decoration: none;" title="Quay lại Sảnh Game">
+      <span class="cross-icon">✝</span>
+      <div class="brand-text">
+        <span class="brand-title">ÁNH SÁNG LỜI CHÚA</span>
+        <span class="brand-subtitle">Thư Mục 01 • Game Kết Nối</span>
+      </div>
+    </a>
+
+    <div class="top-actions">
+      <a href="index.html#hub" class="pill-btn" style="text-decoration: none;">
+        ← Quay lại Sảnh Game
+      </a>
+      <a href="giaoduc.html" class="pill-btn" style="text-decoration: none;">
+        📖 Sang Game Giáo Dục
+      </a>
+
+      <!-- Current Player Badge -->
+      <a href="index.html#hub" class="user-badge hidden" id="currentUserBadge" style="text-decoration: none;" title="Quay lại Sảnh Game">
+        <span class="user-avatar" id="userAvatarInitial">A</span>
+        <div class="user-info-mini">
+          <strong id="userNameDisplay">Người chơi</strong>
+          <small id="userPhoneDisplay"></small>
+        </div>
+      </a>
+    </div>
+  </header>
+
+  <main class="game-hub-screen" aria-label="Thư mục Game Kết Nối">
+    <div class="hub-container">
+      <div class="folder-explorer-panel">
+        <div class="explorer-toolbar">
+          <div class="breadcrumb-nav">
+            <a href="index.html#hub" class="crumb-root" style="text-decoration: none;">🏠 Sảnh Game</a>
+            <span class="crumb-sep">/</span>
+            <strong class="crumb-current">🤝 Thư Mục: Game Kết Nối</strong>
+          </div>
+
+          <div class="explorer-right-controls">
+            <div class="folder-switch-tabs">
+              <a href="ketnoi.html" class="folder-tab-btn active" style="text-decoration: none;">
+                🤝 Game Kết Nối (13)
+              </a>
+              <a href="giaoduc.html" class="folder-tab-btn" style="text-decoration: none;">
+                📖 Game Giáo Dục (47)
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3-COLUMN GAME PILL LAYOUT (Matching giaoduc.html) -->
+        <section class="bible-poster-board" id="connectPosterBoard" aria-label="Danh sách 13 trò chơi kết nối">
+          <div class="poster-columns-grid">
+            <!-- CỘT 1 -->
+            <div class="poster-column">
+              <a href="caysuthat.html" class="poster-pill pill-tone-2">
+                <span class="poster-pill-emoji">🌳</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Cây Sự Thật</span>
+                  <span class="poster-pill-sub">Khám Phá Sự Thật &amp; Lời Hứa</span>
+                </span>
+              </a>
+              <a href="timhinh.html" class="poster-pill pill-tone-1">
+                <span class="poster-pill-emoji">🖼️</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Tìm Hình Giống Nhau</span>
+                  <span class="poster-pill-sub">Rèn Trí Nhớ &amp; Quan Sát</span>
+                </span>
+              </a>
+              <a href="keoco.html" class="poster-pill pill-tone-3">
+                <span class="poster-pill-emoji">🪢</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Kéo Co Kinh Thánh</span>
+                  <span class="poster-pill-sub">Đoàn Kết &amp; Sức Mạnh Chung</span>
+                </span>
+              </a>
+              <a href="ghephinh.html" class="poster-pill pill-tone-4">
+                <span class="poster-pill-emoji">🧩</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Ghép Hình (9 Trái Thánh Linh)</span>
+                  <span class="poster-pill-sub">Hoàn Thiện Bông Trái Yêu Thương</span>
+                </span>
+              </a>
+              <a href="ghephinhkt.html" class="poster-pill pill-tone-5">
+                <span class="poster-pill-emoji">🎄</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Ghép Hình Kinh Thánh Bí Mật</span>
+                  <span class="poster-pill-sub">36 Ô Bí Mật • Sô-phô-ni đến Ma-thi-ơ</span>
+                </span>
+              </a>
+            </div>
+
+            <!-- CỘT 2 -->
+            <div class="poster-column">
+              <a href="tranhKT.html" class="poster-pill pill-tone-6">
+                <span class="poster-pill-emoji">🎨</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Đoán Tranh Kinh Thánh</span>
+                  <span class="poster-pill-sub">Nhận Biết Câu Chuyện Qua Tranh</span>
+                </span>
+              </a>
+              <a href="matthu.html" class="poster-pill pill-tone-1">
+                <span class="poster-pill-emoji">📜</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Mật Thư Câu Gốc</span>
+                  <span class="poster-pill-sub">Giải Mã Lời Chúa Bí Ẩn</span>
+                </span>
+              </a>
+              <a href="khacbiet.html" class="poster-pill pill-tone-5">
+                <span class="poster-pill-emoji">🔍</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Tìm Điểm Khác Biệt</span>
+                  <span class="poster-pill-sub">Tinh Mắt Khám Phá Chi Tiết</span>
+                </span>
+              </a>
+              <a href="caythong.html" class="poster-pill pill-tone-4">
+                <span class="poster-pill-emoji">🎄</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">GIÁNG SINH</span>
+                  <span class="poster-pill-sub">Cây Thông Giáng Sinh &amp; Câu Hỏi</span>
+                </span>
+              </a>
+            </div>
+
+            <!-- CỘT 3 -->
+            <div class="poster-column">
+              <a href="thap.html" class="poster-pill pill-tone-3">
+                <span class="poster-pill-emoji">🗼</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Xây Tháp Ba-bên</span>
+                  <span class="poster-pill-sub">Phối Hợp Nhịp Nhàng &amp; Khéo Léo</span>
+                </span>
+              </a>
+              <a href="tienggoi.html" class="poster-pill pill-tone-4">
+                <span class="poster-pill-emoji">📖</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Tiếng Gọi Giê-xu</span>
+                  <span class="poster-pill-sub">Lắng Nghe &amp; Đáp Lời Kêu Gọi</span>
+                </span>
+              </a>
+              <a href="taodang.html" class="poster-pill pill-tone-2">
+                <span class="poster-pill-emoji">🤸</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Tạo Dáng Người Que</span>
+                  <span class="poster-pill-sub">Vận Động Vui Nhộn Cùng Nhau</span>
+                </span>
+              </a>
+              <a href="ech.html" class="poster-pill pill-tone-4">
+                <span class="poster-pill-emoji">🐸</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Ếch Xanh Bắt Ruồi</span>
+                  <span class="poster-pill-sub">Tìm Tên Ngẫu Nhiên &amp; Góc Camera Vui Nhộn</span>
+                </span>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <!-- Hidden reference grid for app.js compatibility -->
+        <div class="compact-games-grid hidden" id="connectGamesGrid">
+          <!-- Game 1: Cây Sự Thật -->
+          <a href="caysuthat.html" class="compact-game-card">
+            <div class="compact-card-banner connect-theme-2">
+              <div class="compact-emoji">🌳</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Cây Sự Thật</h3>
+            </div>
+          </a>
+
+          <!-- Game 2: Tìm Hình Giống Nhau -->
+          <a href="timhinh.html" class="compact-game-card">
+            <div class="compact-card-banner connect-theme-1">
+              <div class="compact-emoji">🖼️</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Tìm Hình Giống Nhau</h3>
+            </div>
+          </a>
+
+          <!-- Game 3: Kéo Co Kinh Thánh -->
+          <a href="keoco.html" class="compact-game-card">
+            <div class="compact-card-banner connect-theme-3">
+              <div class="compact-emoji">🪢</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Kéo Co Kinh Thánh</h3>
+            </div>
+          </a>
+
+          <!-- Game 4: Ghép Hình 9 Trái Thánh Linh -->
+          <a href="ghephinh.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-1">
+              <div class="compact-emoji">🧩</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Ghép Hình (9 Trái Thánh Linh)</h3>
+            </div>
+          </a>
+
+          <!-- Game 4b: Ghép Hình Kinh Thánh Bí Mật -->
+          <a href="ghephinhkt.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-2">
+              <div class="compact-emoji">🎄</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Ghép Hình Kinh Thánh Bí Mật</h3>
+            </div>
+          </a>
+
+          <!-- Game 5: Đoán Tranh Kinh Thánh -->
+          <a href="tranhKT.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-3">
+              <div class="compact-emoji">🎨</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Đoán Tranh Kinh Thánh</h3>
+            </div>
+          </a>
+
+          <!-- Game 6: Mật Thư Câu Gốc -->
+          <a href="matthu.html" class="compact-game-card">
+            <div class="compact-card-banner connect-theme-1">
+              <div class="compact-emoji">📜</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Mật Thư Câu Gốc</h3>
+            </div>
+          </a>
+
+          <!-- Game 7: Tìm Điểm Khác Biệt -->
+          <a href="khacbiet.html" class="compact-game-card">
+            <div class="compact-card-banner connect-theme-2">
+              <div class="compact-emoji">🔍</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Tìm Điểm Khác Biệt</h3>
+            </div>
+          </a>
+
+          <!-- Game 8: Xây Tháp Ba-bên -->
+          <a href="thap.html" class="compact-game-card">
+            <div class="compact-card-banner connect-theme-3">
+              <div class="compact-emoji">🗼</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Xây Tháp Ba-bên</h3>
+            </div>
+          </a>
+
+          <!-- Game 9: Tiếng Gọi Giê-xu -->
+          <a href="tienggoi.html" class="compact-game-card">
+            <div class="compact-card-banner connect-theme-1">
+              <div class="compact-emoji">📖</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Tiếng Gọi Giê-xu</h3>
+            </div>
+          </a>
+
+          <!-- Game 10: Studio Tạo Dáng Người Que -->
+          <a href="taodang.html" class="compact-game-card">
+            <div class="compact-card-banner connect-theme-2">
+              <div class="compact-emoji">🤸</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Tạo Dáng Người Que</h3>
+            </div>
+          </a>
+
+          <!-- Game 11: GIÁNG SINH -->
+          <a href="caythong.html" class="compact-game-card">
+            <div class="compact-card-banner connect-theme-1">
+              <div class="compact-emoji">🎄</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>GIÁNG SINH</h3>
+            </div>
+          </a>
+
+          <!-- Game 12: Ếch Xanh Bắt Ruồi -->
+          <a href="ech.html" class="compact-game-card">
+            <div class="compact-card-banner connect-theme-2">
+              <div class="compact-emoji">🐸</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Ếch Xanh Bắt Ruồi</h3>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="supabase-config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

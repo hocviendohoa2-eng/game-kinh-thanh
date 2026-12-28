@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+<title>Đa-ni-ên: Đức Tin Giữa Triều Đình Ba-by-lôn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{--bg-glass:rgba(12,15,24,.78);--bg-strong:rgba(10,13,21,.9);--border-gold:rgba(232,172,56,.42);--gold:#e8a830;--gold-light:#f5cf72;--text-main:#f3f4f6;--text-muted:#cbd5e1}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#080a10;font-family:'Be Vietnam Pro','Segoe UI',system-ui,-apple-system,sans-serif;color:var(--text-main);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overscroll-behavior:none}
+button,a{touch-action:manipulation;font-family:inherit}
+#canvas-container{position:fixed;inset:0;width:100%;height:100%;z-index:1;touch-action:none;cursor:grab}
+#canvas-container:active{cursor:grabbing}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#hotspots-layer{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.hotspot-marker{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;transition:opacity .32s,transform .2s}
+.hotspot-marker:hover .hotspot-ring{transform:scale(1.16);border-color:#fde68a}
+.hotspot-ring{width:34px;height:34px;border-radius:50%;border:2px solid var(--gold-light);background:rgba(232,168,48,.18);box-shadow:0 0 16px rgba(232,168,48,.6);display:flex;align-items:center;justify-content:center;animation:pulseRing 2s infinite ease-in-out;transition:transform .2s}
+.hotspot-ring::after{content:'';width:10px;height:10px;border-radius:50%;background:#fef3c7;box-shadow:0 0 10px #fbbf24}
+@keyframes pulseRing{0%,100%{box-shadow:0 0 0 0 rgba(245,207,114,.65),0 0 14px rgba(232,168,48,.55)}50%{box-shadow:0 0 0 12px rgba(245,207,114,0),0 0 22px rgba(232,168,48,.85)}}
+.hotspot-label{background:rgba(10,12,20,.9);border:1px solid var(--border-gold);color:#fef3c7;font-size:12px;font-weight:600;line-height:1.38;padding:4px 10px;border-radius:999px;white-space:nowrap;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 4px 12px rgba(0,0,0,.5)}
+#top-hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;z-index:15;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:7px;pointer-events:none;opacity:0;transform:translateY(-12px);transition:opacity .45s,transform .45s}
+#top-hud.visible{opacity:1;transform:translateY(0)}
+.hud-group{display:flex;align-items:center;gap:6px;background:var(--bg-glass);border:1px solid var(--border-gold);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:6px 10px;border-radius:14px;pointer-events:auto;box-shadow:0 8px 22px rgba(0,0,0,.45)}
+.chapter-title-badge{font-size:13.5px;font-weight:700;line-height:1.38;color:var(--gold-light);padding-right:8px;border-right:1px solid rgba(255,255,255,.14);white-space:nowrap}
+.chap-btn{width:28px;height:28px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:var(--text-muted);font-size:12px;font-weight:700;cursor:pointer;transition:all .2s}
+.chap-btn:hover{border-color:var(--gold);color:#fff}
+.chap-btn.active{background:var(--gold);color:#0b0d14;border-color:var(--gold-light);box-shadow:0 0 10px rgba(232,168,48,.48)}
+.hud-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:var(--text-main);font-size:12px;font-weight:600;line-height:1.35;cursor:pointer;transition:all .2s;white-space:nowrap;text-decoration:none}
+.hud-btn:hover{background:rgba(232,168,48,.2);border-color:var(--gold)}
+.hud-btn.active-mode{background:rgba(232,168,48,.22);border-color:var(--gold-light);color:#fef3c7}
+.hud-btn.muted-off{opacity:.52}
+#camera-hint-pill{position:fixed;top:max(58px,calc(env(safe-area-inset-top) + 48px));left:50%;transform:translateX(-50%);z-index:12;background:rgba(10,12,20,.72);border:1px solid rgba(232,168,48,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:rgba(254,243,199,.88);font-size:11.5px;line-height:1.38;padding:4px 12px;border-radius:999px;pointer-events:none;white-space:nowrap;opacity:0;transition:opacity .45s}
+#camera-hint-pill.visible{opacity:1}
+#story-box{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(24px);width:calc(100% - 22px);max-width:740px;z-index:15;background:var(--bg-strong);border:1px solid var(--border-gold);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:18px;padding:13px 16px;box-shadow:0 12px 34px rgba(0,0,0,.62);opacity:0;pointer-events:none;transition:opacity .4s,transform .4s}
+#story-box.visible{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+.story-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px;margin-bottom:6px}
+.story-step-tag{font-size:11px;font-weight:700;letter-spacing:.08em;line-height:1.38;text-transform:uppercase;color:var(--gold-light)}
+.story-header-right{display:flex;align-items:center;gap:7px}
+.voice-replay-btn{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;line-height:1.38;color:#fde68a;background:rgba(232,168,48,.14);border:1px solid rgba(232,168,48,.35);padding:3px 9px;border-radius:999px;cursor:pointer;transition:all .2s}
+.voice-replay-btn:hover{background:rgba(232,168,48,.28)}
+.voice-replay-btn.speaking{background:rgba(232,168,48,.34);border-color:#fde68a;animation:pulseVoice 1.2s infinite ease-in-out}
+@keyframes pulseVoice{0%,100%{box-shadow:0 0 0 0 rgba(245,207,114,.4)}50%{box-shadow:0 0 0 6px rgba(245,207,114,0)}}
+.story-hint{font-size:11.5px;font-weight:500;line-height:1.38;color:#fde68a;background:rgba(232,168,48,.16);border:1px solid rgba(232,168,48,.32);padding:3px 10px;border-radius:999px}
+#story-text{font-size:14px;line-height:1.58;color:var(--text-main);font-weight:400}
+.story-actions{margin-top:11px;display:flex;justify-content:flex-end;gap:10px}
+.primary-btn{background:linear-gradient(135deg,#eab308,#ca8a04);color:#0b0d14;border:none;border-radius:12px;padding:10px 20px;font-size:14px;font-weight:700;line-height:1.35;cursor:pointer;box-shadow:0 6px 20px rgba(232,168,48,.36);transition:transform .18s,box-shadow .18s;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.primary-btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(232,168,48,.52)}
+.secondary-btn{background:rgba(255,255,255,.08);color:var(--text-main);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:10px 18px;font-size:13.5px;font-weight:600;line-height:1.35;cursor:pointer;transition:all .2s;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.secondary-btn:hover{border-color:var(--gold);background:rgba(232,168,48,.14)}
+.back-link{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;line-height:1.38;color:#fde68a;text-decoration:none;margin-bottom:13px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(232,168,48,.28)}
+.back-link:hover{background:rgba(232,168,48,.18);color:#fff}
+.overlay-screen{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle at center,rgba(10,12,20,.46) 0%,rgba(5,7,12,.88) 100%);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);transition:opacity .5s,visibility .5s}
+.overlay-screen.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.overlay-card{max-width:530px;width:100%;background:var(--bg-strong);border:1px solid var(--border-gold);border-radius:24px;padding:26px 24px 28px;text-align:center;box-shadow:0 24px 58px rgba(0,0,0,.78);max-height:90dvh;overflow-y:auto}
+.overlay-eyebrow{font-size:11px;font-weight:700;letter-spacing:.14em;line-height:1.4;text-transform:uppercase;color:var(--gold-light);margin-bottom:10px}
+.overlay-title{font-size:clamp(22px,4.8vw,32px);font-weight:800;line-height:1.32;color:#fef3c7;margin-bottom:12px}
+.overlay-desc{font-size:14px;line-height:1.62;color:var(--text-muted);margin-bottom:18px}
+.overlay-tips{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.tip-pill{font-size:12px;font-weight:500;line-height:1.38;color:#fde68a;background:rgba(232,168,48,.12);border:1px solid rgba(232,168,48,.28);padding:5px 12px;border-radius:999px}
+#toast{position:fixed;top:66px;left:50%;transform:translateX(-50%) translateY(-10px);z-index:25;background:rgba(12,15,24,.94);border:1px solid var(--gold);color:#fef3c7;font-size:12.5px;line-height:1.38;padding:7px 14px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#screen-flash{position:fixed;inset:0;z-index:20;background:#fffbeb;opacity:0;pointer-events:none;transition:opacity .12s ease-out}
+@media (max-width:900px),(hover:none) and (pointer:coarse){*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+@media (max-width:640px){.chapter-title-badge,.hud-btn span.btn-text{display:none}#camera-hint-pill{font-size:10.5px;padding:3px 10px}#story-box{padding:11px 13px}#story-text{font-size:13px}}
+</style>
+<script id="mobile-webgl-perf">
+window.__IS_MOBILE_PERF__=window.innerWidth<=900||(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches);
+</script>
+</head>
+<body>
+<div id="canvas-container"></div>
+<div id="hotspots-layer"></div>
+<div id="screen-flash"></div>
+<div id="toast"></div>
+<div id="camera-hint-pill">🔄 Kéo để xoay 360° • Cuộn/Chụm để thu phóng</div>
+<div id="top-hud">
+<div class="hud-group">
+<a href="giaoduc.html" class="hud-btn" title="Về trang Giáo Dục">← <span class="btn-text">Giáo Dục</span></a>
+<div id="hud-chapter-title" class="chapter-title-badge">Chương 1: Bàn Tiệc Hoàng Gia</div>
+<button class="chap-btn active" data-chap="0" title="Chương 1">1</button>
+<button class="chap-btn" data-chap="1" title="Chương 2">2</button>
+<button class="chap-btn" data-chap="2" title="Chương 3">3</button>
+<button class="chap-btn" data-chap="3" title="Chương 4">4</button>
+</div>
+<div class="hud-group">
+<button id="btn-cave-depth" class="hud-btn active-mode" style="display:none" title="Di chuyển camera xuống hang / lên miệng hang">⬇️ <span class="btn-text">Xuống hang</span></button>
+<button id="btn-cam-reset" class="hud-btn active-mode" title="Đặt lại góc nhìn điện ảnh">🎯 <span class="btn-text">Góc nhìn</span></button>
+<button id="btn-voice" class="hud-btn active-mode" title="Bật/Tắt Giọng đọc dẫn chuyện">🗣️ <span class="btn-text">Thoại</span></button>
+<button id="btn-audio" class="hud-btn active-mode" title="Bật/Tắt Nhạc & Âm thanh">🔊 <span class="btn-text">Nhạc</span></button>
+</div>
+</div>
+<div id="story-box">
+<div class="story-header">
+<span id="story-step-tag" class="story-step-tag">CHƯƠNG 1 • ĐA-NI-ÊN 1</span>
+<div class="story-header-right">
+<button id="btn-replay-voice" class="voice-replay-btn" title="Nghe lại lời dẫn">🔊 Nghe lại</button>
+<span id="story-hint" class="story-hint">Chạm vào điểm sáng</span>
+</div>
+</div>
+<p id="story-text"></p>
+<div id="story-actions" class="story-actions" style="display:none"></div>
+</div>
+<div id="start-screen" class="overlay-screen">
+<div class="overlay-card">
+<a href="giaoduc.html" class="back-link">← Về Trang Giáo Dục</a>
+<div class="overlay-eyebrow">Trải Nghiệm Kể Chuyện Tương Tác 3D</div>
+<h1 class="overlay-title">Đa-ni-ên: Đức Tin Giữa Triều Đình Ba-by-lôn</h1>
+<p class="overlay-desc">Bước vào 4 chương lịch sử kinh điển của tiên tri Đa-ni-ên với giọng đọc dẫn chuyện truyền cảm và bối cảnh Ba-by-lôn chân thật. Chạm vào các vật thể và nhân vật phát sáng để khám phá câu chuyện.</p>
+<div class="overlay-tips"><span class="tip-pill">🗣️ Giọng nam dẫn chuyện</span><span class="tip-pill">🔄 Xoay 360° mọi lúc</span><span class="tip-pill">✨ Chạm điểm sáng 3D</span></div>
+<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button id="btn-intro-voice" class="secondary-btn">🎧 Nghe giới thiệu</button><button id="btn-start" class="primary-btn">Bắt đầu hành trình</button></div>
+</div>
+</div>
+<div id="end-screen" class="overlay-screen hidden">
+<div class="overlay-card">
+<div class="overlay-eyebrow">Hoàn Thành Hành Trình</div>
+<h1 class="overlay-title">Đức Tin Vững Bền Qua Mọi Triều Đại</h1>
+<p class="overlay-desc">Từ bàn tiệc hoàng gia Ba-by-lôn, giấc mộng pho tượng bốn đế quốc, dòng chữ trên vách đá cho đến đêm bình an giữa hang sư tử — lòng trung tín của Đa-ni-ên đã chiếu sáng qua suốt các triều đại.</p>
+<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a href="danien02.html" id="btn-next-chapter" class="primary-btn">Tiếp Chương 2</a><a href="giaoduc.html" class="secondary-btn">← Về Giáo Dục</a></div>
+</div>
+</div>
+
+<script>
+const IS_MOB = !!window.__IS_MOBILE_PERF__;
+const $ = id => document.getElementById(id);
+const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+
+class SoundEngine {
+  constructor() { this.ctx = null; this.muted = false; this.masterGain = null; this.musicGain = null; this.sfxGain = null; this.ambientOscs = []; this.arpTimer = null; this.baseMusicVol = 0.24; }
+  init() {
+    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    this.ctx = new AC();
+    this.masterGain = this.ctx.createGain(); this.masterGain.gain.value = this.muted ? 0 : 0.72; this.masterGain.connect(this.ctx.destination);
+    this.musicGain = this.ctx.createGain(); this.musicGain.gain.value = this.baseMusicVol; this.musicGain.connect(this.masterGain);
+    this.sfxGain = this.ctx.createGain(); this.sfxGain.gain.value = 0.75; this.sfxGain.connect(this.masterGain);
+    this.setMood(currentChapterIdx || 0);
+  }
+  setDuck(d) { if (this.musicGain && this.ctx) this.musicGain.gain.setTargetAtTime(d ? this.baseMusicVol * 0.28 : this.baseMusicVol, this.ctx.currentTime, 0.25); }
+  toggleMute() { this.muted = !this.muted; if (this.masterGain && this.ctx) this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 0.72, this.ctx.currentTime, 0.12); return this.muted; }
+  stopMusic() { this.ambientOscs.forEach(o => { try { o.stop(); o.disconnect(); } catch (e) {} }); this.ambientOscs = []; if (this.arpTimer) { clearInterval(this.arpTimer); this.arpTimer = null; } }
+  _tone(type, f0, f1, dur, vol, delay = 0) {
+    if (!this.ctx || this.muted) return; const t = this.ctx.currentTime + delay, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+    g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(0.04, dur * 0.2)); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(this.sfxGain); o.start(t); o.stop(t + dur + 0.05);
+  }
+  playLyrePluck(freq, vol = 0.11) {
+    if (!this.ctx || this.muted) return;
+    const now = this.ctx.currentTime, o = this.ctx.createOscillator(), ov = this.ctx.createOscillator(), fl = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+    o.type = 'triangle'; o.frequency.value = freq; ov.type = 'sine'; ov.frequency.value = freq * 2;
+    fl.type = 'lowpass'; fl.frequency.setValueAtTime(1900, now); fl.frequency.exponentialRampToValueAtTime(360, now + 1.8);
+    g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(vol, now + 0.025); g.gain.exponentialRampToValueAtTime(0.0008, now + 2.2);
+    o.connect(fl); ov.connect(fl); fl.connect(g); g.connect(this.musicGain); o.start(now); ov.start(now); o.stop(now + 2.3); ov.stop(now + 2.3);
+  }
+  setMood(idx) {
+    if (!this.ctx) return; this.stopMusic();
+    const cfgs = [
+      { d:[146.83,220,293.66], s:[293.66,329.63,349.23,440,493.88,587.33], iv:1450 },
+      { d:[130.81,196,246.94], s:[261.63,329.63,369.99,392,493.88,523.25], iv:1700 },
+      { d:[110,164.81,220], s:[220,233.08,277.18,293.66,329.63,349.23], iv:1250 },
+      { d:[98,146.83,196], s:[196,233.08,261.63,293.66,349.23,392], iv:1850 }
+    ];
+    const cfg = cfgs[idx] || cfgs[0], pf = this.ctx.createBiquadFilter(), pg = this.ctx.createGain();
+    pf.type = 'lowpass'; pf.frequency.value = 340; pg.gain.value = 0.24; pf.connect(pg); pg.connect(this.musicGain);
+    cfg.d.forEach((f, i) => { const o = this.ctx.createOscillator(); o.type = i ? 'triangle' : 'sine'; o.frequency.value = f; o.connect(pf); o.start(); this.ambientOscs.push(o); });
+    let step = 0, pat = [0,2,4,3,5,2,1,3];
+    this.arpTimer = setInterval(() => { if (!this.muted && this.ctx && this.ctx.state === 'running') this.playLyrePluck(cfg.s[pat[step++ % pat.length]], 0.11); }, cfg.iv);
+  }
+  playClick() { this._tone('sine', 540, 300, 0.08, 0.16); }
+  playChime() { [523.25,659.25,783.99,1046.5].forEach((f, i) => this._tone('sine', f, f, 1.15, 0.14, i * 0.09)); }
+  playAngelChord() { [392,493.88,587.33,739.99,987.77].forEach((f, i) => this._tone('triangle', f, f, 2.4, 0.12, i * 0.06)); }
+  playNoise(dur, ff, vol) {
+    if (!this.ctx || this.muted) return; const now = this.ctx.currentTime, bs = Math.floor(this.ctx.sampleRate * dur);
+    const buf = this.ctx.createBuffer(1, bs, this.ctx.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < bs; i++) d[i] = Math.random() * 2 - 1;
+    const n = this.ctx.createBufferSource(), fl = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+    n.buffer = buf; fl.type = 'lowpass'; fl.frequency.setValueAtTime(ff, now); fl.frequency.exponentialRampToValueAtTime(60, now + dur);
+    g.gain.setValueAtTime(vol, now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    n.connect(fl); fl.connect(g); g.connect(this.sfxGain); n.start(now);
+  }
+  playShatter() { this.playNoise(1.5, 2200, 0.45); this.playStoneSlam(); }
+  playThunder() { this.playNoise(2.2, 950, 0.52); }
+  playStoneSlam() { this._tone('sine', 115, 30, 0.5, 0.5); }
+  playLionRoar() {
+    if (!this.ctx || this.muted) return; const now = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain(), fl = this.ctx.createBiquadFilter();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(98, now); o.frequency.linearRampToValueAtTime(64, now + 0.95);
+    fl.type = 'lowpass'; fl.frequency.value = 260; g.gain.setValueAtTime(0.01, now); g.gain.linearRampToValueAtTime(0.3, now + 0.15); g.gain.exponentialRampToValueAtTime(0.001, now + 1.15);
+    o.connect(fl); fl.connect(g); g.connect(this.sfxGain); o.start(now); o.stop(now + 1.2);
+  }
+  playWarDrums() { for (let i = 0; i < 4; i++) setTimeout(() => this.playStoneSlam(), i * 360); }
+}
+
+class VoicePlayer {
+  constructor(se) { this.se = se; this.audio = null; this.enabled = true; this.currentKey = null; this.onEnded = null; this.btn = $('btn-replay-voice'); }
+  stop() { this.onEnded = null; if (this.audio) { this.audio.pause(); this.audio.currentTime = 0; this.audio = null; } this.se.setDuck(false); if (this.btn) this.btn.classList.remove('speaking'); }
+  play(key, onEnded = null) {
+    this.currentKey = key; this.stop(); this.onEnded = onEnded; if (!this.enabled || !key) return;
+    try {
+      const a = new Audio(`Voise/danien01/${key}.mp3`); a.volume = 0.96; this.audio = a; let fin = false;
+      a.addEventListener('play', () => { this.se.setDuck(true); if (this.btn) this.btn.classList.add('speaking'); });
+      const done = r => { if (fin) return; fin = true; this.se.setDuck(false); if (this.btn) this.btn.classList.remove('speaking'); if (this.audio === a) { const cb = this.onEnded; this.onEnded = null; if (cb) cb(r); } };
+      a.addEventListener('ended', () => done('ended')); a.addEventListener('error', () => done('error'));
+      const p = a.play(); if (p && p.catch) p.catch(() => done('error'));
+    } catch (e) { this.se.setDuck(false); const cb = this.onEnded; this.onEnded = null; if (cb) cb('error'); }
+  }
+  replay() { if (this.currentKey) { const w = this.enabled; this.enabled = true; this.play(this.currentKey); this.enabled = w; } }
+  toggle() { this.enabled = !this.enabled; if (!this.enabled) this.stop(); else if (this.currentKey) this.play(this.currentKey); return this.enabled; }
+}
+const sound = new SoundEngine(), voice = new VoicePlayer(sound);
+
+/* ── THREE.JS CORE (r128, NATURAL LIGHTING, NO OVEREXPOSURE) ─── */
+const container = $('canvas-container'), hotspotsLayer = $('hotspots-layer'), screenFlash = $('screen-flash');
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x110c09); scene.fog = new THREE.FogExp2(0x110c09, 0.022);
+const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 160);
+camera.position.set(0, 4.5, 13);
+
+const renderer = new THREE.WebGLRenderer({ antialias: !IS_MOB, powerPreference: 'high-performance' });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOB ? 1.25 : 1.75));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = IS_MOB ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.88;
+renderer.outputEncoding = THREE.sRGBEncoding;
+container.appendChild(renderer.domElement);
+const MAX_ANISO = Math.min(4, renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 1);
+
+const camState = { isUserControlling:false, cinematicPos:new THREE.Vector3(0,4.5,13), cinematicLookAt:new THREE.Vector3(0,2,0), targetLookAt:new THREE.Vector3(0,2,0), currentLookAt:new THREE.Vector3(0,2,0), theta:0, phi:1.25, radius:13, targetTheta:0, targetPhi:1.25, targetRadius:13, velTheta:0, velPhi:0, shakeIntensity:0, shakeDecay:2.5 };
+const clampPhi = p => Math.max(0.18, Math.min(Math.PI - 0.22, p));
+const clampLY = y => Math.max(0.6, Math.min(currentChapterIdx === 3 ? 11.5 : 6.0, y));
+function syncCam() {
+  const o = new THREE.Vector3().subVectors(camera.position, camState.currentLookAt);
+  const r = Math.max(3.2, Math.min(26, o.length()));
+  camState.radius = camState.targetRadius = r; camState.theta = camState.targetTheta = Math.atan2(o.x, o.z);
+  camState.phi = camState.targetPhi = clampPhi(Math.acos(Math.max(-1, Math.min(1, o.y / r))));
+}
+function takeUserCam() { if (!camState.isUserControlling) { syncCam(); camState.isUserControlling = true; } }
+function setCameraView(pos, look) {
+  camState.isUserControlling = false; camState.velTheta = camState.velPhi = 0;
+  camState.cinematicPos.set(pos[0], pos[1], pos[2]); camState.cinematicLookAt.set(look[0], look[1], look[2]); camState.targetLookAt.set(look[0], look[1], look[2]);
+  const o = new THREE.Vector3().subVectors(camState.cinematicPos, camState.cinematicLookAt);
+  camState.targetRadius = Math.max(3.2, Math.min(26, o.length())); camState.targetTheta = Math.atan2(o.x, o.z);
+  camState.targetPhi = clampPhi(Math.acos(Math.max(-1, Math.min(1, o.y / camState.targetRadius))));
+}
+const triggerShake = (v = 0.35) => { camState.shakeIntensity = Math.max(camState.shakeIntensity, v); };
+function triggerFlash(col = '#fffbeb', dur = 260) { screenFlash.style.background = col; screenFlash.style.opacity = '0.78'; setTimeout(() => { screenFlash.style.opacity = '0'; }, dur); }
+function showToast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2200); }
+
+/* ── PBR PROCEDURAL TEXTURES (MAP + BUMP + ROUGHNESS) ────────── */
+const TEX = {};
+function mkTex(kind, c1 = '#2b2018', c2 = '#574231', c3 = '#856032', rx = 4, ry = 4) {
+  const key = `${kind}_${c1}_${c2}_${rx}_${ry}`; if (TEX[key]) return TEX[key];
+  const sz = IS_MOB ? 256 : 512, s = sz / 256;
+  const cM = document.createElement('canvas'), cB = document.createElement('canvas'), cR = document.createElement('canvas');
+  cM.width = cB.width = cR.width = sz; cM.height = cB.height = cR.height = sz;
+  const gM = cM.getContext('2d'), gB = cB.getContext('2d'), gR = cR.getContext('2d');
+  gM.fillStyle = c1; gM.fillRect(0, 0, sz, sz);
+  gB.fillStyle = '#808080'; gB.fillRect(0, 0, sz, sz);
+  gR.fillStyle = '#b0b0b0'; gR.fillRect(0, 0, sz, sz);
+
+  if (kind === 'marble') {
+    gM.strokeStyle = c2; gR.fillStyle = '#686868'; gR.fillRect(0, 0, sz, sz);
+    for (let i = 0; i < 20; i++) {
+      gM.globalAlpha = 0.24; gM.lineWidth = (1 + hash(i*3)*2.5)*s;
+      gM.beginPath(); let x = hash(i*2)*sz, y = hash(i*5)*sz; gM.moveTo(x, y);
+      for (let j = 0; j < 5; j++) { x += (hash(i*7+j)-0.5)*70*s; y += (hash(i*11+j)-0.5)*70*s; gM.lineTo(x, y); }
+      gM.stroke();
+    }
+    gM.globalAlpha = 0.42; gM.strokeStyle = c3; gM.lineWidth = 2*s;
+    gB.strokeStyle = '#3a3a3a'; gB.lineWidth = 2.5*s;
+    for (let g = 0; g <= 256; g += 64) {
+      gM.beginPath(); gM.moveTo(g*s,0); gM.lineTo(g*s,sz); gM.moveTo(0,g*s); gM.lineTo(sz,g*s); gM.stroke();
+      gB.beginPath(); gB.moveTo(g*s,0); gB.lineTo(g*s,sz); gB.moveTo(0,g*s); gB.lineTo(sz,g*s); gB.stroke();
+    }
+    gM.globalAlpha = 1;
+  } else if (kind === 'brick') {
+    gM.fillStyle = '#101f3b'; gM.fillRect(0, 0, sz, sz);
+    gB.fillStyle = '#303030'; gB.fillRect(0, 0, sz, sz);
+    for (let r = 0; r < 16; r++) {
+      const off = (r % 2) * 16;
+      for (let col = -1; col < 9; col++) {
+        const h = hash(r*17 + col*11), x = (col*32 + off + 1)*s, y = (r*16 + 1)*s;
+        gM.fillStyle = `rgb(${Math.floor(18+h*16)},${Math.floor(40+h*22)},${Math.floor(76+h*32)})`; gM.fillRect(x, y, 30*s, 14*s);
+        const bv = Math.floor(155 + h*55); gB.fillStyle = `rgb(${bv},${bv},${bv})`; gB.fillRect(x, y, 30*s, 14*s);
+      }
+    }
+    gM.fillStyle = '#c47214'; gM.fillRect(0, 32*s, sz, 6*s); gM.fillRect(0, 215*s, sz, 6*s);
+    for (let x = 16; x < 256; x += 32) { gM.beginPath(); gM.arc(x*s, 35*s, 5.5*s, 0, 6.283); gM.fillStyle = '#e6b23a'; gM.fill(); }
+    gR.fillStyle = '#7c7c7c'; gR.fillRect(0, 0, sz, sz);
+  } else if (kind === 'rock') {
+    gR.fillStyle = '#e6e6e6'; gR.fillRect(0, 0, sz, sz);
+    for (let i = 0; i < 420; i++) {
+      const h = hash(i*1.7), x = hash(i*3.1)*sz, y = hash(i*4.9)*sz, r = (3+hash(i*6.3)*14)*s, v = Math.floor(28 + h*38);
+      gM.fillStyle = `rgba(${v+8},${v+3},${v},.4)`; gM.beginPath(); gM.arc(x, y, r, 0, 6.283); gM.fill();
+      const bv = Math.floor(70 + h*120); gB.fillStyle = `rgba(${bv},${bv},${bv},.5)`; gB.beginPath(); gB.arc(x, y, r, 0, 6.283); gB.fill();
+    }
+  } else if (kind === 'fabric') {
+    gR.fillStyle = '#dcdcdc'; gR.fillRect(0, 0, sz, sz);
+    for (let i = 0; i < 256; i += 4) {
+      gB.fillStyle = i%8?'#9e9e9e':'#666'; gB.fillRect(i*s, 0, 1.5*s, sz); gB.fillRect(0, i*s, sz, 1.5*s);
+      gM.fillStyle = 'rgba(0,0,0,.05)'; gM.fillRect(i*s, 0, s, sz);
+    }
+  }
+  const wrap = (cv, srgb) => {
+    const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry);
+    t.anisotropy = MAX_ANISO; if (srgb) t.encoding = THREE.sRGBEncoding; return t;
+  };
+  return (TEX[key] = { map:wrap(cM,true), bumpMap:wrap(cB,false), roughnessMap:wrap(cR,false) });
+}
+const fabricT = mkTex('fabric', '#808080', '', '', 2, 2);
+
+/* ── SCENE GROUP & HOTSPOTS ──────────────────────────────────── */
+const activeSceneGroup = new THREE.Group(); scene.add(activeSceneGroup);
+let dynamicUpdates = [], activeHotspots = [], gameStarted = false, currentChapterIdx = 0;
+function clearCurrentScene() { while (activeSceneGroup.children.length > 0) activeSceneGroup.remove(activeSceneGroup.children[0]); dynamicUpdates = []; clearHotspots(); }
+function clearHotspots() { activeHotspots = []; hotspotsLayer.innerHTML = ''; }
+function registerHotspot(id, label, obj, offset, onInteract) {
+  const el = document.createElement('div'); el.className = 'hotspot-marker';
+  el.innerHTML = `<div class="hotspot-ring"></div><div class="hotspot-label">${label}</div>`;
+  el.addEventListener('click', e => { e.stopPropagation(); if (pointerMovedDist >= 6) return; sound.playClick(); onInteract(); });
+  hotspotsLayer.appendChild(el); activeHotspots.push({ id, label, object:obj, offset, el, onInteract });
+}
+
+/* ── REALISTIC CHARACTER, PILLAR, TABLE, TORCH, LION, ANGEL ──── */
+function makeHeadGeo() {
+  const g = new THREE.SphereGeometry(0.22, 26, 22), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const nx = x/0.22, ny = y/0.22, nz = z/0.22;
+    x *= 0.94; y *= 1.09;
+    if (ny < -0.1) { const j = 1 - Math.min(0.28, (-ny - 0.1) * 0.36); x *= j; if (nz < 0.2) z *= 0.92 + 0.08 * j; }
+    if (nz > 0.15) {
+      const dL = Math.hypot(nx+0.34, ny-0.12), dR = Math.hypot(nx-0.34, ny-0.12);
+      z -= (Math.exp(-dL*dL*16) + Math.exp(-dR*dR*16)) * 0.018;
+      z += Math.exp(-Math.pow(nx*7.5,2)) * Math.exp(-Math.pow((ny-0.02)*3.2,2)) * 0.026;
+      z += Math.exp(-Math.pow(nx*4.2,2)-Math.pow((ny+0.64)*6,2)) * 0.014;
+    }
+    p.setXYZ(i, x, y, z);
+  }
+  g.computeVertexNormals(); return g;
+}
+const HEAD_GEO = makeHeadGeo();
+
+function createCharacter({ robeColor=0x2d5fa8, accentColor=0xd99b26, skinColor=0xc99674, hairColor=0x231a15, height=1.8, crown=false, turban=false, beard=false, kneeling=false, praying=false, expression='calm' }) {
+  const g = new THREE.Group(), bodyH = kneeling ? height * 0.44 : height * 0.66;
+  const rGeo = new THREE.CylinderGeometry(0.235, 0.43, bodyH, 20, 6), rp = rGeo.attributes.position;
+  for (let i = 0; i < rp.count; i++) {
+    const x = rp.getX(i), y = rp.getY(i), z = rp.getZ(i), a = Math.atan2(z, x), r = Math.hypot(x, z);
+    if (r > 0.05) { const s = (r + Math.sin(a*7 + y*2)*0.016*(0.5 - y/bodyH)) / r; rp.setXYZ(i, x*s, y, z*s); }
+  }
+  rGeo.computeVertexNormals();
+  const robeMat = new THREE.MeshStandardMaterial({ color:robeColor, bumpMap:fabricT.bumpMap, bumpScale:0.025, roughness:0.78 });
+  const robe = new THREE.Mesh(rGeo, robeMat); robe.position.y = bodyH / 2; robe.castShadow = robe.receiveShadow = true; g.add(robe);
+  const accMat = new THREE.MeshStandardMaterial({ color:accentColor, bumpMap:fabricT.bumpMap, bumpScale:0.015, roughness:0.52, metalness:0.28 });
+  const mantle = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 0.25, 18), accMat); mantle.position.y = bodyH - 0.1; mantle.castShadow = true; g.add(mantle);
+  const sash = new THREE.Mesh(new THREE.CylinderGeometry(0.275, 0.31, 0.14, 18), accMat); sash.position.y = bodyH * 0.55; g.add(sash);
+
+  const skinMat = new THREE.MeshStandardMaterial({ color:skinColor, roughness:0.58 });
+  const armGeo = new THREE.CylinderGeometry(0.072, 0.062, 0.55, 10), handGeo = new THREE.SphereGeometry(0.062, 10, 8);
+  const mkArm = s => {
+    const a = new THREE.Group(), sl = new THREE.Mesh(armGeo, robeMat), h = new THREE.Mesh(handGeo, skinMat);
+    sl.position.y = -0.24; sl.castShadow = true; h.position.y = -0.53; a.add(sl, h); a.position.set(s * 0.31, bodyH - 0.08, 0); return a;
+  };
+  const armL = mkArm(-1), armR = mkArm(1);
+  if (praying || kneeling) { armL.rotation.set(-0.95, 0, 0.38); armR.rotation.set(-0.95, 0, -0.38); } else { armL.rotation.z = 0.12; armR.rotation.z = -0.12; }
+  g.add(armL, armR);
+
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.11, 0.16, 12), skinMat); neck.position.y = bodyH + 0.06; g.add(neck);
+  const hg = new THREE.Group(); hg.position.y = bodyH + 0.28; g.add(hg);
+  const hm = new THREE.Mesh(HEAD_GEO, skinMat); hm.castShadow = true; hg.add(hm);
+  [-0.195, 0.195].forEach(ex => { const e = new THREE.Mesh(new THREE.SphereGeometry(0.044, 8, 8), skinMat); e.scale.set(0.45, 1.15, 0.7); e.position.set(ex, -0.01, -0.01); hg.add(e); });
+
+  const sMat = new THREE.MeshBasicMaterial({ color:0xefeae0 }), iMat = new THREE.MeshBasicMaterial({ color:0x29180d }), hMat = new THREE.MeshStandardMaterial({ color:hairColor, roughness:0.86 });
+  const eyeL = new THREE.Group(); eyeL.position.set(-0.074, 0.03, 0.184);
+  const scL = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 10), sMat); scL.scale.set(1.15, 0.78, 0.5);
+  const irL = new THREE.Mesh(new THREE.SphereGeometry(0.017, 8, 8), iMat); irL.position.z = 0.012; eyeL.add(scL, irL);
+  const eyeR = eyeL.clone(); eyeR.position.x = 0.074; hg.add(eyeL, eyeR);
+
+  const bGeo = new THREE.BoxGeometry(0.072, 0.017, 0.02);
+  const bL = new THREE.Mesh(bGeo, hMat); bL.position.set(-0.076, 0.076, 0.192);
+  const bR = new THREE.Mesh(bGeo, hMat); bR.position.set(0.076, 0.076, 0.192);
+  if (expression === 'worried') { bL.rotation.z = 0.22; bR.rotation.z = -0.22; } else if (expression === 'stern') { bL.rotation.z = -0.2; bR.rotation.z = 0.2; }
+  hg.add(bL, bR);
+
+  const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.016, 0.02), new THREE.MeshStandardMaterial({ color:0x965042, roughness:0.68 }));
+  mouth.position.set(0, -0.075, 0.194); if (expression === 'worried') mouth.scale.x = 0.75; hg.add(mouth);
+
+  if (beard) {
+    const bd = new THREE.Mesh(new THREE.SphereGeometry(0.165, 14, 10, 0, Math.PI * 2, Math.PI * 0.45, Math.PI * 0.55), hMat);
+    bd.position.set(0, -0.055, 0.068); bd.scale.set(0.95, 1.05, 0.85); hg.add(bd);
+    const ms = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.022, 0.032), hMat); ms.position.set(0, -0.05, 0.194); hg.add(ms);
+  }
+  const hCap = new THREE.Mesh(new THREE.SphereGeometry(0.226, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.53), hMat); hCap.scale.set(0.96, 1.06, 1.0); hCap.position.set(0, 0.03, -0.01); hCap.rotation.x = -0.14;
+  const hBack = new THREE.Mesh(new THREE.CylinderGeometry(0.205, 0.185, 0.18, 12, 1, false, Math.PI * 0.55, Math.PI * 0.9), hMat); hBack.position.set(0, -0.06, -0.03);
+  hg.add(hCap, hBack);
+
+  if (crown) {
+    const gm = new THREE.MeshStandardMaterial({ color:0xe0a828, metalness:0.88, roughness:0.2 });
+    const cr = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.21, 0.18, 12), gm); cr.position.y = 0.21;
+    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.042, 0), new THREE.MeshBasicMaterial({ color:0xdc2626 })); gem.position.set(0, 0.22, 0.23);
+    hg.add(cr, gem);
+  } else if (turban) {
+    const tb = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.072, 10, 18), accMat); tb.rotation.x = Math.PI / 2; tb.position.y = 0.15; hg.add(tb);
+  }
+
+  const seed = Math.random() * 10;
+  dynamicUpdates.push(t => {
+    hg.position.y = (bodyH + 0.28) + Math.sin(t * 2.1 + seed) * 0.012;
+    const scY = ((t + seed) % 4.2) > 4.05 ? 0.1 : 1.0; eyeL.scale.y = eyeR.scale.y = scY;
+  });
+  return g;
+}
+
+function createPillar(x, z, h = 7.5) {
+  const g = new THREE.Group(), ms = new THREE.MeshStandardMaterial({ color:0x4a3b2d, bumpMap:fabricT.bumpMap, bumpScale:0.03, roughness:0.78 }), mg = new THREE.MeshStandardMaterial({ color:0xcf8c26, metalness:0.8, roughness:0.28 });
+  const base = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.48, 1.18), ms); base.position.y = 0.24; base.receiveShadow = true;
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.45, h, 16), ms); shaft.position.y = h / 2 + 0.3; shaft.castShadow = shaft.receiveShadow = true;
+  const r1 = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.2, 16), mg); r1.position.y = 0.65;
+  const r2 = r1.clone(); r2.position.y = h - 0.1;
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.42, 1.22), ms); cap.position.y = h + 0.25;
+  g.add(base, shaft, r1, r2, cap); g.position.set(x, 0, z); return g;
+}
+function createTable({ width=5.6, depth=2, height=1, topColor=0x451a03, legColor=0x3b180b, clothColor=null }) {
+  const g = new THREE.Group(), gm = new THREE.MeshStandardMaterial({ color:0xcf8c26, metalness:0.8, roughness:0.26 });
+  const top = new THREE.Mesh(new THREE.BoxGeometry(width, 0.22, depth), new THREE.MeshStandardMaterial({ color:topColor, roughness:0.52 })); top.position.y = height; top.castShadow = top.receiveShadow = true; g.add(top);
+  if (clothColor !== null) {
+    const cl = new THREE.Mesh(new THREE.BoxGeometry(width - 0.35, 0.24, depth - 0.45), new THREE.MeshStandardMaterial({ color:clothColor, bumpMap:fabricT.bumpMap, bumpScale:0.02, roughness:0.84 }));
+    cl.position.y = height + 0.01; cl.receiveShadow = true; g.add(cl);
+  }
+  const lh = height - 0.1, lg = new THREE.BoxGeometry(0.18, lh, 0.18), fg = new THREE.BoxGeometry(0.25, 0.1, 0.25), lm = new THREE.MeshStandardMaterial({ color:legColor, roughness:0.65 });
+  const dx = width / 2 - 0.32, dz = depth / 2 - 0.24;
+  [[-dx,-dz],[dx,-dz],[-dx,dz],[dx,dz]].forEach(([lx, lz]) => {
+    const leg = new THREE.Mesh(lg, lm); leg.position.set(lx, lh/2, lz); leg.castShadow = leg.receiveShadow = true;
+    const ft = new THREE.Mesh(fg, gm); ft.position.set(lx, 0.05, lz); ft.castShadow = true; g.add(leg, ft);
+  });
+  return g;
+}
+function createTorch(x, y, z) {
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.13, 0.72, 10), new THREE.MeshStandardMaterial({ color:0x6e310c, metalness:0.72, roughness:0.38 })));
+  const fl = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.4, 10), new THREE.MeshBasicMaterial({ color:0xf59238 })); fl.position.y = 0.48; g.add(fl);
+  const lt = new THREE.PointLight(0xea9524, 1.35, 12); lt.position.y = 0.58; g.add(lt);
+  g.position.set(x, y, z); const sd = Math.random() * 100;
+  dynamicUpdates.push(t => { const f = Math.sin(t*9+sd)*0.15 + Math.cos(t*14+sd)*0.1; lt.intensity = 1.3 + f; fl.scale.set(1+f*0.3, 1+f*0.5, 1+f*0.3); });
+  return g;
+}
+function createLion() {
+  const g = new THREE.Group(), fm = new THREE.MeshStandardMaterial({ color:0xad7836, roughness:0.84 }), mm = new THREE.MeshStandardMaterial({ color:0x42220d, roughness:0.94 }), sm = new THREE.MeshStandardMaterial({ color:0xc4945a, roughness:0.78 });
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.32, 1.32, 14), fm); body.rotation.x = Math.PI / 2; body.position.y = 0.68; body.castShadow = true; g.add(body);
+  const m1 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.48, 1), mm); m1.position.set(0, 0.86, 0.62); m1.castShadow = true;
+  const m2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.4, 1), mm); m2.position.set(0, 0.86, 0.42); g.add(m1, m2);
+  const hd = new THREE.Mesh(new THREE.SphereGeometry(0.28, 14, 12), fm); hd.position.set(0, 0.85, 0.82);
+  const sn = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.16, 0.22), sm); sn.position.set(0, 0.77, 1.03);
+  const ns = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.06, 0.05), new THREE.MeshStandardMaterial({ color:0x1c1917, roughness:0.4 })); ns.position.set(0, 0.82, 1.14);
+  const eG = new THREE.SphereGeometry(0.08, 8, 8), eL = new THREE.Mesh(eG, fm), eR = eL.clone(); eL.position.set(-0.22, 1.07, 0.78); eR.position.set(0.22, 1.07, 0.78);
+  const em = new THREE.MeshBasicMaterial({ color:0xf5e07a }), eyL = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 8), em), eyR = eyL.clone(); eyL.position.set(-0.11, 0.91, 1.04); eyR.position.set(0.11, 0.91, 1.04);
+  g.add(hd, sn, ns, eL, eR, eyL, eyR);
+  const lgG = new THREE.CylinderGeometry(0.095, 0.08, 0.56, 8), pwG = new THREE.SphereGeometry(0.1, 8, 8);
+  [[-0.24,0.42],[0.24,0.42],[-0.22,-0.46],[0.22,-0.46]].forEach(([lx, lz]) => {
+    const l = new THREE.Mesh(lgG, fm); l.position.set(lx, 0.28, lz); l.castShadow = true;
+    const p = new THREE.Mesh(pwG, sm); p.scale.set(1, 0.55, 1.25); p.position.set(lx, 0.05, lz + 0.05); g.add(l, p);
+  });
+  const tl = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.025, 0.75, 6), fm); tl.position.set(0, 0.78, -0.82); tl.rotation.x = -0.9;
+  const tf = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 8), mm); tf.position.set(0, 1.06, -1.08); g.add(tl, tf);
+  return g;
+}
+function createAngel() {
+  const g = new THREE.Group(), gm = new THREE.MeshStandardMaterial({ color:0xd4ecfc, emissive:0x60bbf0, emissiveIntensity:0.8, roughness:0.24 });
+  const rb = new THREE.Mesh(new THREE.ConeGeometry(0.55, 2.2, 16), gm); rb.position.y = 1.1; g.add(rb);
+  const hd = new THREE.Mesh(new THREE.SphereGeometry(0.23, 16, 16), gm); hd.position.y = 2.38; g.add(hd);
+  const halo = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.035, 10, 24), new THREE.MeshBasicMaterial({ color:0xf5e078 })); halo.rotation.x = Math.PI / 2; halo.position.y = 2.74; g.add(halo);
+  const wm = new THREE.MeshStandardMaterial({ color:0xf5f9fc, emissive:0x9bd6f5, emissiveIntensity:0.7, side:THREE.DoubleSide });
+  const wL = new THREE.Mesh(new THREE.ConeGeometry(0.68, 2.2, 4), wm); wL.position.set(-0.98, 1.85, -0.25); wL.rotation.set(0, -0.3, 0.88);
+  const wR = wL.clone(); wR.position.x = 0.98; wR.rotation.set(0, 0.3, -0.88); g.add(wL, wR);
+  const lt = new THREE.PointLight(0x9bd6f5, 2.8, 14); lt.position.set(0, 2, 0.5); g.add(lt);
+  return g;
+}
+function addParticles(cnt = 65, col = 0xf5c852, spread = 14) {
+  const n = IS_MOB ? Math.floor(cnt * 0.6) : cnt, geo = new THREE.BufferGeometry(), pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { pos[i*3] = (Math.random()-0.5)*spread; pos[i*3+1] = Math.random()*7+0.5; pos[i*3+2] = (Math.random()-0.5)*spread; }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color:col, size:0.09, transparent:true, opacity:0.6 }));
+  activeSceneGroup.add(pts); dynamicUpdates.push(t => { pts.rotation.y = t * 0.03; pts.position.y = Math.sin(t * 0.5) * 0.18; });
+}
+
+/* ── UI & CHAPTER MANAGER ────────────────────────────────────── */
+const CHAPTER_META = [
+  { title:'Chương 1: Bàn Tiệc Hoàng Gia', tag:'CHƯƠNG 1 • ĐA-NI-ÊN 1' },
+  { title:'Chương 2: Giấc Mộng Pho Tượng', tag:'CHƯƠNG 2 • ĐA-NI-ÊN 2' },
+  { title:'Chương 3: Chữ Lửa Trên Vách Đá', tag:'CHƯƠNG 3 • ĐA-NI-ÊN 5' },
+  { title:'Chương 4: Đêm Trong Hang Sư Tử', tag:'CHƯƠNG 4 • ĐA-NI-ÊN 6' }
+];
+function setNarrative(tag, hint, text, voiceKey, nextAction = null, onVoiceEnded = null) {
+  $('story-step-tag').textContent = tag; $('story-hint').textContent = hint; $('story-text').textContent = text; $('story-actions').innerHTML = '';
+  if (gameStarted && voiceKey) voice.play(voiceKey, onVoiceEnded); else if (voiceKey) voice.currentKey = voiceKey;
+  if (nextAction) {
+    $('story-actions').style.display = 'flex';
+    const b = document.createElement('button'); b.className = 'primary-btn'; b.textContent = nextAction.label;
+    b.addEventListener('click', () => { sound.playClick(); nextAction.onClick(); }); $('story-actions').appendChild(b);
+  } else $('story-actions').style.display = 'none';
+}
+function loadChapter(idx) {
+  currentChapterIdx = idx; clearCurrentScene(); sound.setMood(idx);
+  $('hud-chapter-title').textContent = CHAPTER_META[idx].title;
+  document.querySelectorAll('.chap-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  $('btn-cave-depth').style.display = idx === 3 ? '' : 'none';
+  $('camera-hint-pill').textContent = idx === 3 ? '🔄 Kéo để xoay 360° • Chuột phải/W-S lên xuống hang • Cuộn thu phóng' : '🔄 Kéo để xoay 360° • Cuộn/Chụm để thu phóng';
+  [buildCh1, buildCh2, buildCh3, buildCh4][idx]();
+}
+
+function buildCh1() {
+  scene.background = new THREE.Color(0x140f0b); scene.fog = new THREE.FogExp2(0x140f0b, 0.02);
+  activeSceneGroup.add(new THREE.HemisphereLight(0xf5dfc0, 0x2b1e14, 0.6));
+  const sun = new THREE.DirectionalLight(0xf5d48e, 1.35); sun.position.set(8, 12, 6); sun.castShadow = true; sun.shadow.mapSize.set(IS_MOB?1024:2048, IS_MOB?1024:2048); activeSceneGroup.add(sun);
+  const rim = new THREE.DirectionalLight(0xf5c896, 0.45); rim.position.set(-8, 7, -8); activeSceneGroup.add(rim);
+
+  const mt = mkTex('marble', '#30241b', '#6b533b', '#b4823e', 6, 6);
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(32, 32), new THREE.MeshStandardMaterial({ map:mt.map, bumpMap:mt.bumpMap, bumpScale:0.05, roughnessMap:mt.roughnessMap, roughness:0.44, metalness:0.15 }));
+  fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; activeSceneGroup.add(fl);
+
+  const bt = mkTex('brick', '', '', '', 3, 1.5), bMat = new THREE.MeshStandardMaterial({ map:bt.map, bumpMap:bt.bumpMap, bumpScale:0.08, roughness:0.62 });
+  const wL = new THREE.Mesh(new THREE.BoxGeometry(6.5, 8, 0.6), bMat); wL.position.set(-5.5, 4, -7.5);
+  const wR = wL.clone(); wR.position.x = 5.5;
+  const wT = new THREE.Mesh(new THREE.BoxGeometry(4.6, 2.2, 0.6), bMat); wT.position.set(0, 6.9, -7.5);
+  activeSceneGroup.add(wL, wR, wT);
+  const win = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 5.8), new THREE.MeshBasicMaterial({ color:0x3898c8 })); win.position.set(0, 3, -7.6); activeSceneGroup.add(win);
+  [[-5.5,-4],[5.5,-4],[-5.5,3],[5.5,3]].forEach(([px, pz]) => activeSceneGroup.add(createPillar(px, pz, 7.5)));
+  activeSceneGroup.add(createTorch(-4.9, 3.2, -3.5), createTorch(4.9, 3.2, -3.5));
+
+  activeSceneGroup.add(createTable({ width:5.8, depth:2.1, height:1, topColor:0x451a03, legColor:0x361504, clothColor:0x8c1b1b }));
+  const feast = new THREE.Group(); feast.position.set(-1.35, 1.15, 0);
+  feast.add(new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.45, 0.1, 16), new THREE.MeshStandardMaterial({ color:0xe0ad34, metalness:0.86, roughness:0.22 })));
+  const rst = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 10), new THREE.MeshStandardMaterial({ color:0x853b0e, roughness:0.62 })); rst.scale.set(1.3, 0.7, 0.95); rst.position.y = 0.16;
+  const jug = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 0.52, 12), new THREE.MeshStandardMaterial({ color:0xc97014, metalness:0.84, roughness:0.24 })); jug.position.set(0.58, 0.25, 0.2);
+  const gob = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.06, 0.24, 12), new THREE.MeshStandardMaterial({ color:0xebcb42, metalness:0.88, roughness:0.18 })); gob.position.set(0.32, 0.12, -0.35);
+  feast.add(rst, jug, gob); activeSceneGroup.add(feast);
+
+  const veg = new THREE.Group(); veg.position.set(1.45, 1.15, 0);
+  const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.28, 0.18, 14), new THREE.MeshStandardMaterial({ color:0x8c3214, roughness:0.72 })); bowl.position.y = 0.09;
+  const grn = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 10), new THREE.MeshStandardMaterial({ color:0x2b9c4c, roughness:0.68 })); grn.scale.y = 0.55; grn.position.y = 0.2;
+  const pit = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 0.45, 12), new THREE.MeshStandardMaterial({ color:0x3694c4, roughness:0.22, metalness:0.16 })); pit.position.set(-0.48, 0.22, 0.15);
+  veg.add(bowl, grn, pit); activeSceneGroup.add(veg);
+
+  const daniel = createCharacter({ robeColor:0x1d4d9c, accentColor:0xdca628, height:1.82, turban:true }); daniel.position.set(1.4, 0, -1.65);
+  const f1 = createCharacter({ robeColor:0x0f6b64, accentColor:0xd4dbe3, height:1.76 }); f1.position.set(2.35, 0, -1.85);
+  const f2 = createCharacter({ robeColor:0x3f369e, accentColor:0xd4dbe3, height:1.78 }); f2.position.set(0.5, 0, -1.95);
+  const f3 = createCharacter({ robeColor:0x086b4e, accentColor:0xd4dbe3, height:1.74 }); f3.position.set(3.15, 0, -2.1);
+  const ash = createCharacter({ robeColor:0x6b22a3, accentColor:0xdca628, height:1.86, beard:true, turban:true, expression:'worried' }); ash.position.set(-1.6, 0, -1.65);
+  activeSceneGroup.add(daniel, f1, f2, f3, ash);
+  const bless = new THREE.PointLight(0xf5dc78, 0, 8); bless.position.set(1.8, 2.2, -1.7); activeSceneGroup.add(bless);
+
+  addParticles(65, 0xf2c24e, 14); setCameraView([0, 3.8, 8.2], [0, 1.4, -0.6]);
+  setNarrative(CHAPTER_META[0].tag, 'Chạm vào mâm tiệc hoàng gia', 'Năm 605 TCN, vua Nê-bu-cát-nết-sa tuyển chọn những thanh niên Do Thái ưu tú vào cung điện Ba-by-lôn và ban sơn hào hải vị từ bàn ăn nhà vua.', 'ch1_1');
+
+  registerHotspot('ch1-feast', 'Mâm tiệc & rượu hoàng gia', feast, new THREE.Vector3(0, 0.7, 0), () => {
+    clearHotspots(); setCameraView([-2.4, 3.1, 4.8], [-0.4, 1.4, -1]);
+    setNarrative(CHAPTER_META[0].tag, 'Chạm vào quan thái giám Át-phê-nát', 'Đa-ni-ên quyết lòng không làm ô uế mình bằng đồ ăn cúng thần tượng. Ông xin quan thái giám Át-phê-nát cho phép mình và ba bạn chỉ dùng rau cải cùng nước lã.', 'ch1_2');
+    registerHotspot('ch1-guard', 'Quan thái giám Át-phê-nát', ash, new THREE.Vector3(0, 2.1, 0), () => {
+      clearHotspots(); setCameraView([0.6, 3.1, 5.2], [1.2, 1.3, -0.8]);
+      setNarrative(CHAPTER_META[0].tag, 'Chạm vào đĩa rau cải & nước lã', 'Át-phê-nát lo sợ sắc mặt bốn người sẽ hốc hác khiến ông mang tội với vua. Đa-ni-ên bèn đề nghị thử nghiệm trong 10 ngày.', 'ch1_3');
+      registerHotspot('ch1-veg', 'Đĩa rau cải & bình nước', veg, new THREE.Vector3(0, 0.65, 0), () => {
+        clearHotspots(); setCameraView([0, 3.8, 8], [0, 2, -2.5]);
+        setNarrative(CHAPTER_META[0].tag, 'Đang tua nhanh 10 ngày thử nghiệm...', 'Mười ngày đêm trôi qua dưới sự gìn giữ của Đức Chúa Trời...', null);
+        let el = 0; const fn = (t, dt) => {
+          el += dt; const pr = Math.min(el / 2.6, 1), isD = Math.sin(pr * Math.PI * 10) >= 0;
+          win.material.color.setHex(isD ? 0x3898c8 : 0x0f172a); sun.intensity = isD ? 1.4 : 0.25;
+          if (pr >= 1) {
+            win.material.color.setHex(0x3898c8); sun.intensity = 1.35; dynamicUpdates = dynamicUpdates.filter(f => f !== fn); sound.playChime();
+            setNarrative(CHAPTER_META[0].tag, 'Chạm vào Đa-ni-ên & ba bạn', 'Sau 10 ngày, hãy xem sắc diện của Đa-ni-ên, Ha-na-nia, Mi-sa-ên và A-xa-ria!', 'ch1_4');
+            registerHotspot('ch1-youths', 'Đa-ni-ên & ba bạn', daniel, new THREE.Vector3(0.4, 2.1, 0), () => {
+              clearHotspots(); sound.playChime(); bless.intensity = 3.0; setCameraView([1.7, 2.9, 4.4], [1.7, 1.5, -1.7]);
+              setNarrative(CHAPTER_META[0].tag, 'Hoàn thành Chương 1', 'Sắc mặt bốn người tươi tắn, khỏe mạnh hơn hẳn những thanh niên dùng đồ ăn vua ban. Đức Chúa Trời còn ban cho họ sự thông sáng vượt trội mọi thuật sĩ Ba-by-lôn.', 'ch1_done', { label:'Tiếp tục Chương 2 →', onClick:() => loadChapter(1) });
+            });
+          }
+        }; dynamicUpdates.push(fn);
+      });
+    });
+  });
+}
+
+function buildCh2() {
+  scene.background = new THREE.Color(0x070a16); scene.fog = new THREE.FogExp2(0x070a16, 0.02);
+  activeSceneGroup.add(new THREE.HemisphereLight(0x8bb8eb, 0x1e1b4b, 0.56));
+  const rim = new THREE.DirectionalLight(0xd0e6fa, 1.35); rim.position.set(6, 10, 8); activeSceneGroup.add(rim);
+  const mt = mkTex('marble', '#121b2e', '#26344a', '#3898c8', 6, 6);
+  const fl = new THREE.Mesh(new THREE.CircleGeometry(18, 36), new THREE.MeshStandardMaterial({ map:mt.map, bumpMap:mt.bumpMap, bumpScale:0.04, roughnessMap:mt.roughnessMap, roughness:0.38, metalness:0.4 }));
+  fl.rotation.x = -Math.PI / 2; activeSceneGroup.add(fl);
+  const dais = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.4, 0.25, 22), new THREE.MeshStandardMaterial({ color:0x1e293b, roughness:0.62 })); dais.position.set(-3.2, 0.125, 2.6); activeSceneGroup.add(dais);
+  const daniel = createCharacter({ robeColor:0x1e40af, accentColor:0xdca628, height:1.82, kneeling:true, praying:true, turban:true }); daniel.position.set(-3.2, 0.25, 2.6); daniel.rotation.y = 0.65; activeSceneGroup.add(daniel);
+
+  const stG = new THREE.Group(); stG.position.set(0, 0, -1.5); stG.visible = false; activeSceneGroup.add(stG);
+  const ped = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.6, 0.4, 16), new THREE.MeshStandardMaterial({ color:0x1e293b, roughness:0.55 })); ped.position.y = 0.2; stG.add(ped);
+  const mAu = new THREE.MeshStandardMaterial({ color:0xe0a828, metalness:0.88, roughness:0.22 });
+  const mAg = new THREE.MeshStandardMaterial({ color:0xc8d2de, metalness:0.86, roughness:0.26 });
+  const mBr = new THREE.MeshStandardMaterial({ color:0x9c5512, metalness:0.82, roughness:0.3 });
+  const mFe = new THREE.MeshStandardMaterial({ color:0x475569, metalness:0.58, roughness:0.68 });
+  const headG = new THREE.Mesh(new THREE.SphereGeometry(0.62, 20, 18), mAu); headG.position.y = 5.65;
+  const crG = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.54, 0.42, 12), mAu); crG.position.y = 6.28;
+  const bdG = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.48, 0.3), mAu); bdG.position.set(0, 5.15, 0.35);
+  const chS = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.72, 1.45, 16), mAg); chS.position.y = 4.25;
+  const aL = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.2, 1.45, 12), mAg); aL.position.set(-1.18, 4.2, 0); aL.rotation.z = 0.18;
+  const aR = aL.clone(); aR.position.x = 1.18; aR.rotation.z = -0.18;
+  const bBr = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.82, 1.35, 16), mBr); bBr.position.y = 2.85;
+  const lL = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.22, 1.75, 12), mFe); lL.position.set(-0.38, 1.25, 0);
+  const lR = lL.clone(); lR.position.x = 0.38;
+  const fL = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.26, 0.78), mFe); fL.position.set(-0.38, 0.42, 0.15);
+  const fR = fL.clone(); fR.position.x = 0.38;
+  stG.add(headG, crG, bdG, chS, aL, aR, bBr, lL, lR, fL, fR);
+
+  const stone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.65, 1), new THREE.MeshStandardMaterial({ color:0xd4ecfc, emissive:0x3898c8, emissiveIntensity:0.85, roughness:0.25 }));
+  stone.position.set(0, 8.8, 3.2); stone.visible = false; stone.add(new THREE.PointLight(0x7dd3fc, 2.5, 14)); activeSceneGroup.add(stone);
+
+  addParticles(100, 0x8bb8eb, 18); setCameraView([-1.2, 3.2, 8.5], [-1.5, 1.5, 1]);
+  setNarrative(CHAPTER_META[1].tag, 'Chạm vào Đa-ni-ên đang cầu nguyện', 'Vua Nê-bu-cát-nết-sa chiêm bao thấy một pho tượng lớn đáng sợ nhưng quên mất nội dung. Đa-ni-ên cùng ba bạn khẩn thiết cầu nguyện xin Đức Chúa Trời bày tỏ khải thị.', 'ch2_1');
+
+  registerHotspot('ch2-pray', 'Đa-ni-ên cầu nguyện', daniel, new THREE.Vector3(0, 1.5, 0), () => {
+    clearHotspots(); sound.playAngelChord(); triggerFlash('#e0f2fe', 280); stG.visible = true; setCameraView([0, 4.4, 11.2], [0, 3.3, -1.5]);
+    setNarrative(CHAPTER_META[1].tag, 'Chạm vào đầu tượng bằng vàng', 'Khải thị hiện ra: Một pho tượng khổng lồ rực rỡ đứng sừng sững. Hãy chạm từ trên xuống dưới để giải mã từng phần của pho tượng.', 'ch2_2');
+    registerHotspot('ch2-gold', 'Đầu bằng vàng ròng', headG, new THREE.Vector3(0, 0.6, 0), () => {
+      clearHotspots(); setCameraView([0, 5.4, 6.2], [0, 5.2, -1.5]);
+      setNarrative(CHAPTER_META[1].tag, 'Chạm vào ngực & tay bằng bạc', 'Đầu bằng vàng ròng chính là vua Nê-bu-cát-nết-sa và đế quốc Ba-by-lôn huy hoàng.', 'ch2_3');
+      registerHotspot('ch2-silver', 'Ngực & tay bằng bạc', chS, new THREE.Vector3(0, 0.2, 0.6), () => {
+        clearHotspots(); setCameraView([0, 4.2, 6.5], [0, 3.8, -1.5]);
+        setNarrative(CHAPTER_META[1].tag, 'Chạm vào bụng & đùi bằng đồng', 'Ngực và cánh tay bằng bạc tượng trưng cho đế quốc Mê-đi và Ba-tư sẽ trỗi dậy kế tiếp.', 'ch2_4');
+        registerHotspot('ch2-bronze', 'Bụng & đùi bằng đồng', bBr, new THREE.Vector3(0, 0, 0.6), () => {
+          clearHotspots(); setCameraView([0, 2.8, 6.5], [0, 2.5, -1.5]);
+          setNarrative(CHAPTER_META[1].tag, 'Chạm vào chân sắt & đất sét', 'Bụng và đùi bằng đồng là đế quốc Hy Lạp thứ ba sẽ cai trị khắp đất.', 'ch2_5');
+          registerHotspot('ch2-iron', 'Chân sắt pha đất sét', fL, new THREE.Vector3(0.38, 0.7, 0.4), () => {
+            clearHotspots(); stone.visible = true; setCameraView([1.8, 5.2, 11.8], [0, 4.2, -0.5]);
+            setNarrative(CHAPTER_META[1].tag, 'Chạm vào hòn đá phát sáng trên cao', 'Ống chân bằng sắt và bàn chân pha đất sét là đế quốc La Mã cùng các vương quốc chia rẽ yếu ớt. Bỗng có một hòn đá không bởi tay người đục ra xuất hiện!', 'ch2_6');
+            registerHotspot('ch2-stone', 'Hòn đá không bởi tay người đục', stone, new THREE.Vector3(0, 0.8, 0), () => {
+              clearHotspots(); setNarrative(CHAPTER_META[1].tag, 'Vương quốc đời đời...', 'Hòn đá lao xuống đập tan pho tượng bốn kim loại!', null);
+              let ph = 0, tm = 0; const fn = (t, dt) => {
+                tm += dt;
+                if (ph === 0) {
+                  stone.position.lerp(new THREE.Vector3(0, 0.6, -1.2), Math.min(1, dt * 6)); stone.rotation.x += dt * 8; stone.rotation.y += dt * 6;
+                  if (stone.position.distanceTo(new THREE.Vector3(0, 0.6, -1.2)) < 0.35) { ph = 1; tm = 0; sound.playShatter(); triggerShake(0.65); triggerFlash('#fef08a', 240); stG.visible = false; }
+                } else {
+                  const s = THREE.MathUtils.lerp(stone.scale.x, 10.5, dt * 2.2); stone.scale.set(s, s * 0.85, s); stone.position.y = s * 0.42; stone.rotation.y += dt * 0.25;
+                  if (tm > 2.2) {
+                    dynamicUpdates = dynamicUpdates.filter(f => f !== fn); sound.playChime(); setCameraView([0, 6.2, 15.5], [0, 3.6, -1.2]);
+                    setNarrative(CHAPTER_META[1].tag, 'Hoàn thành Chương 2', 'Cả pho tượng vỡ vụn như trấu bay theo gió, còn hòn đá hóa thành ngọn núi lớn phủ khắp đất — tượng trưng cho Vương quốc đời đời của Đức Chúa Trời. Vua Nê-bu-cát-nết-sa bái phục và phong Đa-ni-ên làm tể tướng!', 'ch2_done', { label:'Tiếp tục Chương 3 →', onClick:() => loadChapter(2) });
+                  }
+                }
+              }; dynamicUpdates.push(fn);
+            });
+          });
+        });
+      });
+    });
+  });
+}
+
+function buildCh3() {
+  scene.background = new THREE.Color(0x140a0a); scene.fog = new THREE.FogExp2(0x140a0a, 0.022);
+  activeSceneGroup.add(new THREE.HemisphereLight(0xf2cca0, 0x1c1917, 0.52));
+  const mt = mkTex('marble', '#261513', '#4a2621', '#b45309', 6, 6);
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(28, 28), new THREE.MeshStandardMaterial({ map:mt.map, bumpMap:mt.bumpMap, bumpScale:0.05, roughness:0.46, metalness:0.14 })); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; activeSceneGroup.add(fl);
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(14, 7.8, 0.6), new THREE.MeshStandardMaterial({ color:0xd8d0c2, bumpMap:fabricT.bumpMap, bumpScale:0.02, roughness:0.9 })); wall.position.set(0, 3.9, -5.2); activeSceneGroup.add(wall);
+  [[-6.2,-4.5],[6.2,-4.5],[-6.2,2.5],[6.2,2.5]].forEach(([px, pz]) => activeSceneGroup.add(createPillar(px, pz, 7.6)));
+  activeSceneGroup.add(createTorch(-5.4, 3.4, -4), createTorch(5.4, 3.4, -4));
+
+  const bel = createCharacter({ robeColor:0x8c1b1b, accentColor:0xdca628, height:1.85, crown:true, beard:true, expression:'stern' }); bel.position.set(-2.6, 0, -2.2); activeSceneGroup.add(bel);
+  const tbl = createTable({ width:5.8, depth:1.6, height:1, topColor:0x3b180b, legColor:0x2c1108, clothColor:0x701a1a }); tbl.position.set(0, 0, -0.6); activeSceneGroup.add(tbl);
+  const goblet = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.1, 0.42, 14), new THREE.MeshStandardMaterial({ color:0xe5b232, metalness:0.9, roughness:0.18, emissive:0x6b300c, emissiveIntensity:0.32 })); goblet.position.set(-1.6, 1.32, -0.6); activeSceneGroup.add(goblet);
+  const daniel = createCharacter({ robeColor:0x1e3a8a, accentColor:0xd8dee6, hairColor:0xc0c9d4, height:1.8, beard:true, turban:true }); daniel.position.set(2.8, 0, -1.8); daniel.visible = false; activeSceneGroup.add(daniel);
+
+  const ic = document.createElement('canvas'); ic.width = 2048; ic.height = 640; const ictx = ic.getContext('2d');
+  const itex = new THREE.CanvasTexture(ic); itex.anisotropy = MAX_ANISO;
+  const ipl = new THREE.Mesh(new THREE.PlaneGeometry(11, 3.45), new THREE.MeshBasicMaterial({ map:itex, transparent:true, opacity:0, depthWrite:false })); ipl.position.set(0, 4.35, -4.86); activeSceneGroup.add(ipl);
+  const wGlow = new THREE.PointLight(0xea7520, 0, 11); wGlow.position.set(0, 4.3, -3.6); activeSceneGroup.add(wGlow);
+  const hand = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 12), new THREE.MeshBasicMaterial({ color:0xf5e082 })); hand.scale.set(0.7, 1.3, 0.5); hand.position.set(-4.2, 5, -4.72); hand.visible = false; activeSceneGroup.add(hand);
+
+  function drawIns(pr = 1, cr = false) {
+    ictx.clearRect(0, 0, 2048, 640); ictx.save(); ictx.font = '800 128px "Be Vietnam Pro",serif'; ictx.textAlign = 'center'; ictx.textBaseline = 'middle';
+    const l1 = 'MÊ-NÊ, MÊ-NÊ', l2 = 'THÊ-KEN, U-PHA-SIN', sc = Math.floor((l1.length + l2.length) * pr);
+    const draw = (t, y) => { if (!t) return; ictx.fillStyle = 'rgba(255,248,232,.7)'; ictx.fillText(t, 1029, y + 6); ictx.fillStyle = '#070606'; ictx.fillText(t, 1024, y); ictx.lineWidth = 3.5; ictx.strokeStyle = 'rgba(0,0,0,.9)'; ictx.strokeText(t, 1024, y); };
+    draw(l1.slice(0, Math.min(l1.length, sc)), 215); if (sc > l1.length) draw(l2.slice(0, sc - l1.length), 425);
+    if (cr) { ictx.strokeStyle = '#090808'; ictx.lineWidth = 14; ictx.lineCap = 'round'; ictx.beginPath(); ictx.moveTo(1030,15); ictx.lineTo(975,190); ictx.lineTo(1065,340); ictx.lineTo(990,490); ictx.lineTo(1045,625); ictx.stroke(); }
+    ictx.restore(); itex.needsUpdate = true;
+  }
+
+  addParticles(60, 0xe88b3a, 13); setCameraView([0, 3.6, 8.6], [0, 2.4, -2.5]);
+  setNarrative(CHAPTER_META[2].tag, 'Chạm vào chén vàng Đền Thờ', 'Nhiều năm sau, vua Bên-xát-sa mở đại tiệc xa hoa và ngang nhiên lấy các chén vàng bạc cướp từ Đền Thờ Giê-ru-sa-lem ra uống rượu, ca tụng thần tượng.', 'ch3_1');
+  registerHotspot('ch3-goblet', 'Chén vàng Đền Thờ', goblet, new THREE.Vector3(0, 0.55, 0), () => {
+    clearHotspots(); setCameraView([0, 4.1, 8.8], [0, 3.8, -4.8]);
+    setNarrative(CHAPTER_META[2].tag, 'Chạm vào vách tường vôi trắng', 'Ngay khoảnh khắc ngạo mạn ấy, bầu không khí trong đại sảnh bỗng sầm tối, sấm chớp lóe lên ngoài cửa sổ!', 'ch3_2');
+    registerHotspot('ch3-wall', 'Vách tường vôi cung điện', ipl, new THREE.Vector3(0, 0, 0.3), () => {
+      clearHotspots(); sound.playThunder(); triggerFlash('#fef3c7', 260); triggerShake(0.45); hand.visible = true; ipl.material.opacity = 1; wGlow.intensity = 2.4;
+      let wp = 0; const fn = (t, dt) => {
+        wp = Math.min(1, wp + dt * 0.45); drawIns(wp, false);
+        if (wp < 0.42) { const p = wp / 0.42; hand.position.x = -3.4 + p * 6.8; hand.position.y = 4.95 + Math.sin(p * 18) * 0.14; }
+        else { const p = (wp - 0.42) / 0.58; hand.position.x = -4.6 + p * 9.2; hand.position.y = 3.8 + Math.sin(p * 24) * 0.14; }
+        if (wp >= 1) {
+          hand.visible = false; dynamicUpdates = dynamicUpdates.filter(f => f !== fn); daniel.visible = true;
+          setNarrative(CHAPTER_META[2].tag, 'Chạm vào dòng chữ khắc trên tường', 'Một bàn tay hiện ra khắc sâu dòng chữ đen lớn lên vách tường: "MÊ-NÊ, MÊ-NÊ, THÊ-KEN, U-PHA-SIN". Vua Bên-xát-sa mặt tái mét, đầu gối run rẩy, vội mời tiên tri Đa-ni-ên vào giải nghĩa.', 'ch3_3');
+          registerHotspot('ch3-text', 'Giải mã dòng chữ khắc trên tường', ipl, new THREE.Vector3(0, -1.25, 0.3), () => {
+            clearHotspots(); sound.playWarDrums(); triggerShake(0.4); drawIns(1, true); setCameraView([0.6, 3.6, 8.2], [0, 3.4, -3.8]);
+            setNarrative(CHAPTER_META[2].tag, 'Hoàn thành Chương 3', 'Đa-ni-ên giải nghĩa: Đức Chúa Trời đã đếm ngày triều đại vua (Mê-nê), cân vua trên cái cân và thấy thiếu hụt (Thê-ken), nên vương quốc bị chia giao cho người Mê-đi và Ba-tư (U-pha-sin). Ngay đêm đó thành Ba-by-lôn thất thủ!', 'ch3_done', { label:'Tiếp tục Chương 4 →', onClick:() => loadChapter(3) });
+          });
+        }
+      }; dynamicUpdates.push(fn);
+    });
+  });
+}
+
+function buildCh4() {
+  scene.background = new THREE.Color(0x05070e); scene.fog = new THREE.FogExp2(0x05070e, 0.028);
+  activeSceneGroup.add(new THREE.HemisphereLight(0x3898c8, 0x090d16, 0.42));
+  const rt = mkTex('rock', '#26211e', '', '', 4, 2), rMat = new THREE.MeshStandardMaterial({ map:rt.map, bumpMap:rt.bumpMap, bumpScale:0.14, roughness:0.94 });
+  const fl = new THREE.Mesh(new THREE.CircleGeometry(14, 28), rMat); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; activeSceneGroup.add(fl);
+  const cw = new THREE.Mesh(new THREE.CylinderGeometry(8.5, 8.5, 9.6, 24, 1, true), new THREE.MeshStandardMaterial({ map:rt.map, bumpMap:rt.bumpMap, bumpScale:0.14, roughness:0.95, side:THREE.BackSide })); cw.position.y = 4.8; activeSceneGroup.add(cw);
+  const tg = new THREE.Mesh(new THREE.RingGeometry(2.05, 28, 32), new THREE.MeshStandardMaterial({ map:rt.map, roughness:0.92, side:THREE.DoubleSide })); tg.rotation.x = -Math.PI / 2; tg.position.y = 9.6; tg.receiveShadow = true; activeSceneGroup.add(tg);
+
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 2.8, 10.5, 16, 1, true), new THREE.MeshBasicMaterial({ color:0x8bc2f5, transparent:true, opacity:0.13, side:THREE.DoubleSide })); beam.position.set(0, 5.2, 0); activeSceneGroup.add(beam);
+  const topLt = new THREE.SpotLight(0xa8dbf5, 2.1, 22, Math.PI / 5, 0.5); topLt.position.set(0, 10.5, 0); topLt.castShadow = true; activeSceneGroup.add(topLt);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.45, 10, 26), new THREE.MeshStandardMaterial({ color:0x44403c, bumpMap:rt.bumpMap, bumpScale:0.1, roughness:0.9 })); rim.rotation.x = Math.PI / 2; rim.position.set(0, 9.65, 0); rim.castShadow = rim.receiveShadow = true; activeSceneGroup.add(rim);
+  const dSun = new THREE.DirectionalLight(0xf5d688, 0); dSun.position.set(10, 18, -8); dSun.castShadow = true; activeSceneGroup.add(dSun);
+  const dGlow = new THREE.PointLight(0xeab308, 0, 22); dGlow.position.set(0, 12.5, 0); activeSceneGroup.add(dGlow);
+
+  const darius = createCharacter({ robeColor:0x7c2d12, accentColor:0xdca628, height:1.85, crown:true, beard:true }); darius.position.set(-2.6, 9.6, -0.7); darius.rotation.y = 1.25; darius.visible = false; activeSceneGroup.add(darius);
+  const seal = new THREE.Mesh(new THREE.CylinderGeometry(1.85, 1.85, 0.4, 18), new THREE.MeshStandardMaterial({ map:rt.map, bumpMap:rt.bumpMap, bumpScale:0.12, color:0x78716c, roughness:0.88 })); seal.position.set(0, 9.85, 0); seal.castShadow = seal.receiveShadow = true; activeSceneGroup.add(seal);
+  const daniel = createCharacter({ robeColor:0x1e3a8a, accentColor:0xdca628, hairColor:0xcfd6de, height:1.8, beard:true, kneeling:true, praying:true, turban:true }); daniel.position.set(0, 0, 0.6); activeSceneGroup.add(daniel);
+
+  const lions = [[-2.6,-1.4,0.7],[2.7,-1.2,-0.8],[-2.2,2.2,2.2],[2.3,2.1,-2.1]].map(([lx, lz, ry]) => { const l = createLion(); l.position.set(lx, 0, lz); l.rotation.y = ry; activeSceneGroup.add(l); return l; });
+  let tamed = false; dynamicUpdates.push(t => lions.forEach((l, i) => { if (!tamed) { l.position.y = Math.abs(Math.sin(t*2.4+i))*0.08; l.rotation.y += Math.sin(t*1.5+i)*0.004; } else l.position.y = THREE.MathUtils.lerp(l.position.y, -0.14, 0.08); }));
+  const angel = createAngel(); angel.position.set(0, 0.1, -1.1); angel.visible = false; activeSceneGroup.add(angel);
+
+  addParticles(70, 0x9bd6f5, 12); setCameraView([0, 3.6, 7.6], [0, 1.5, 0]);
+  setNarrative(CHAPTER_META[3].tag, 'Chạm vào đàn sư tử trong bóng tối', 'Dù biết vua Đa-ri-út đã ký sắc lệnh cấm cầu nguyện trong 30 ngày, Đa-ni-ên vẫn mở cửa sổ hướng về Giê-ru-sa-lem cầu nguyện 3 lần mỗi ngày, nên bị ném xuống hang sư tử đói.', 'ch4_1');
+  registerHotspot('ch4-lions', 'Đàn sư tử hung dữ', lions[0], new THREE.Vector3(0.4, 1.1, 0), () => {
+    clearHotspots(); sound.playLionRoar(); triggerShake(0.32); setCameraView([0, 2.8, 6.2], [0, 1.2, 0]);
+    setNarrative(CHAPTER_META[3].tag, 'Chạm vào luồng sáng giữa hang', 'Bầy sư tử gầm vang và từ từ tiến sát lại gần Đa-ni-ên trong bóng tối. Nhưng ngay lúc ấy, một luồng sáng kỳ diệu bỗng rọi xuống giữa hang!', 'ch4_2');
+    registerHotspot('ch4-angel', 'Luồng sáng Thiên Thượng', daniel, new THREE.Vector3(0, 1.8, -0.5), () => {
+      clearHotspots(); sound.playAngelChord(); triggerFlash('#e0f2fe', 240); angel.visible = true; tamed = true; setCameraView([0, 3.8, 8.2], [0, 3.2, -0.3]);
+      let pd = false, pe = 0;
+      const toMouth = () => { if (pd || currentChapterIdx !== 3) return; pd = true; dynamicUpdates = dynamicUpdates.filter(f => f !== fb); setCameraView([0, 2.2, 6.2], [0, 9.2, 0]); };
+      const fb = (t, dt) => { if (!pd) { pe += dt; if (pe >= 2.2) toMouth(); } };
+      if (!voice.enabled || !gameStarted) dynamicUpdates.push(fb);
+      setNarrative(CHAPTER_META[3].tag, 'Chạm vào khe sáng bình minh trên cao', 'Đức Chúa Trời sai thiên sứ hiện ra tỏa sáng rực rỡ, bịt miệng các con sư tử khiến chúng lập tức ngoan ngoãn nằm rạp xuống quanh chân Đa-ni-ên!', 'ch4_3', null, toMouth);
+      registerHotspot('ch4-dawn', 'Miệng hang lúc bình minh', seal, new THREE.Vector3(0, -0.1, 0), () => {
+        pd = true; dynamicUpdates = dynamicUpdates.filter(f => f !== fb); clearHotspots(); sound.playStoneSlam(); sound.playChime(); darius.visible = true; setCameraView([0.4, 12.4, 7.6], [0, 9.8, -0.2]);
+        let dp = 0; const da = (t, dt) => {
+          dp = Math.min(1, dp + dt * 0.75); seal.position.x = THREE.MathUtils.lerp(0, 3.9, dp); seal.rotation.y = -dp * 1.6;
+          dSun.intensity = dp * 2.2; dGlow.intensity = dp * 3.8;
+          topLt.color.lerp(new THREE.Color(0xf5dc78), dt * 2.5); topLt.intensity = THREE.MathUtils.lerp(topLt.intensity, 4.0, dt * 2.5);
+          beam.material.color.lerp(new THREE.Color(0xf0c948), dt * 2.5); beam.material.opacity = THREE.MathUtils.lerp(beam.material.opacity, 0.34, dt * 2.5);
+          scene.background.lerp(new THREE.Color(0x281e14), dt * 1.5); scene.fog.color.lerp(new THREE.Color(0x281e14), dt * 1.5);
+          if (dp >= 1) dynamicUpdates = dynamicUpdates.filter(f => f !== da);
+        }; dynamicUpdates.push(da);
+        setNarrative(CHAPTER_META[3].tag, 'Hoàn thành toàn bộ 4 chương', 'Sáng sớm hôm sau, tảng đá lăn ra và ánh bình minh rực rỡ chiếu xuống miệng hang. Vua Đa-ri-út vội vã chạy đến gọi và vui mừng khôn xiết khi thấy Đa-ni-ên bình an vô sự!', 'ch4_done', { label:'Xem tổng kết hành trình ✨', onClick:() => { $('end-screen').classList.remove('hidden'); voice.play('ending'); } });
+      });
+    });
+  });
+}
+
+/* ── INPUT (360° ORBIT, PINCH/WHEEL ZOOM, W/S/Q/E, TAP) ──────── */
+const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2(), activePtrs = new Map(), pressedKeys = new Set();
+let isDrag = false, isPanV = false, lastPos = { x:0, y:0 }, pointerMovedDist = 0, initPD = 0, initPR = 13;
+window.addEventListener('keydown', e => { if (['KeyW','KeyS','KeyQ','KeyE','ArrowUp','ArrowDown'].includes(e.code)) pressedKeys.add(e.code); });
+window.addEventListener('keyup', e => pressedKeys.delete(e.code));
+window.addEventListener('blur', () => pressedKeys.clear());
+renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
+const pinchD = () => { const a = Array.from(activePtrs.values()); return a.length < 2 ? 0 : Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); };
+
+renderer.domElement.addEventListener('pointerdown', e => {
+  activePtrs.set(e.pointerId, { x:e.clientX, y:e.clientY });
+  if (activePtrs.size === 1) { isDrag = true; isPanV = e.button === 2 || e.button === 1 || e.shiftKey; lastPos = { x:e.clientX, y:e.clientY }; pointerMovedDist = 0; }
+  else if (activePtrs.size === 2) { isDrag = isPanV = false; pointerMovedDist = 99; takeUserCam(); initPD = pinchD(); initPR = camState.targetRadius; }
+});
+window.addEventListener('pointermove', e => {
+  if (!activePtrs.has(e.pointerId)) return; activePtrs.set(e.pointerId, { x:e.clientX, y:e.clientY });
+  if (activePtrs.size === 2) { const d = pinchD(); if (initPD > 10) camState.targetRadius = Math.max(3.2, Math.min(26, initPR * (initPD / Math.max(10, d)))); return; }
+  if (!isDrag) return;
+  const dx = e.clientX - lastPos.x, dy = e.clientY - lastPos.y; pointerMovedDist += Math.hypot(dx, dy); lastPos = { x:e.clientX, y:e.clientY };
+  if (pointerMovedDist >= 4) {
+    takeUserCam();
+    if (isPanV) camState.targetLookAt.y = clampLY(camState.targetLookAt.y + dy * 0.025);
+    else { camState.velTheta = -dx * 0.0068; camState.velPhi = -dy * 0.0068; camState.targetTheta += camState.velTheta; camState.targetPhi = clampPhi(camState.targetPhi + camState.velPhi); }
+  }
+});
+window.addEventListener('pointerup', e => {
+  activePtrs.delete(e.pointerId); if (activePtrs.size < 2) initPD = 0; if (!isDrag) return;
+  const wp = isPanV; isDrag = isPanV = false;
+  if (!wp && pointerMovedDist < 6 && activeHotspots.length > 0) {
+    const r = renderer.domElement.getBoundingClientRect();
+    pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1; pointer.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+    raycaster.setFromCamera(pointer, camera);
+    const hits = raycaster.intersectObjects(activeHotspots.map(h => h.object), true);
+    if (hits.length > 0) {
+      const m = activeHotspots.find(h => { let c = hits[0].object; while (c) { if (c === h.object) return true; c = c.parent; } return false; });
+      if (m) { sound.playClick(); m.onInteract(); }
+    }
+  }
+});
+window.addEventListener('pointercancel', e => { activePtrs.delete(e.pointerId); isDrag = false; });
+renderer.domElement.addEventListener('wheel', e => { e.preventDefault(); takeUserCam(); camState.targetRadius = Math.max(3.2, Math.min(26, camState.targetRadius * (1 + Math.sign(e.deltaY) * 0.09))); }, { passive:false });
+
+/* ── HUD EVENTS ──────────────────────────────────────────────── */
+$('btn-intro-voice').addEventListener('click', () => { sound.init(); voice.play('intro'); });
+$('btn-start').addEventListener('click', () => {
+  gameStarted = true; sound.init(); sound.playChime();
+  $('start-screen').classList.add('hidden'); $('top-hud').classList.add('visible'); $('story-box').classList.add('visible'); $('camera-hint-pill').classList.add('visible'); voice.play('ch1_1');
+});
+document.querySelectorAll('.chap-btn').forEach(b => b.addEventListener('click', () => { sound.playClick(); loadChapter(Number(b.dataset.chap)); }));
+$('btn-cave-depth').addEventListener('click', () => {
+  if (currentChapterIdx !== 3) return; sound.playClick();
+  if (camState.targetLookAt.y > 5.5) { setCameraView([0, 3.6, 7.6], [0, 2.2, 0]); showToast('⬇️ Đã di chuyển xuống hang sư tử'); }
+  else { setCameraView([0.4, 12.4, 7.6], [0, 9.8, -0.2]); showToast('⬆️ Đã di chuyển lên miệng hang'); }
+});
+$('btn-cam-reset').addEventListener('click', () => {
+  sound.playClick(); camState.isUserControlling = false; camState.velTheta = camState.velPhi = 0; camState.targetLookAt.copy(camState.cinematicLookAt);
+  const o = new THREE.Vector3().subVectors(camState.cinematicPos, camState.cinematicLookAt);
+  camState.targetRadius = Math.max(3.2, Math.min(26, o.length())); camState.targetTheta = Math.atan2(o.x, o.z); camState.targetPhi = clampPhi(Math.acos(Math.max(-1, Math.min(1, o.y / camState.targetRadius))));
+  showToast('🎯 Đã đặt lại góc nhìn điện ảnh');
+});
+$('btn-voice').addEventListener('click', () => { sound.init(); const on = voice.toggle(); $('btn-voice').classList.toggle('active-mode', on); $('btn-voice').classList.toggle('muted-off', !on); showToast(on ? '🗣️ Đã bật giọng đọc dẫn chuyện' : '🤫 Đã tắt giọng đọc'); });
+$('btn-replay-voice').addEventListener('click', () => { sound.init(); voice.replay(); });
+$('btn-audio').addEventListener('click', () => { sound.init(); const m = sound.toggleMute(); $('btn-audio').innerHTML = m ? '🔇 <span class="btn-text">Nhạc</span>' : '🔊 <span class="btn-text">Nhạc</span>'; $('btn-audio').classList.toggle('active-mode', !m); $('btn-audio').classList.toggle('muted-off', m); showToast(m ? 'Đã tắt nhạc & âm thanh' : 'Đã bật nhạc & âm thanh'); });
+window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+
+/* ── MAIN LOOP ───────────────────────────────────────────────── */
+const clock = new THREE.Clock(), projVec = new THREE.Vector3();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05), t = clock.getElapsedTime();
+  for (let i = 0; i < dynamicUpdates.length; i++) dynamicUpdates[i](t, dt);
+  if (pressedKeys.size > 0) {
+    let vy = 0; if (pressedKeys.has('KeyW') || pressedKeys.has('ArrowUp') || pressedKeys.has('KeyE')) vy += 1;
+    if (pressedKeys.has('KeyS') || pressedKeys.has('ArrowDown') || pressedKeys.has('KeyQ')) vy -= 1;
+    if (vy) { takeUserCam(); camState.targetLookAt.y = clampLY(camState.targetLookAt.y + vy * dt * 6.5); }
+  }
+  if (currentChapterIdx === 3) $('btn-cave-depth').innerHTML = camState.targetLookAt.y > 5.5 ? '⬇️ <span class="btn-text">Xuống hang</span>' : '⬆️ <span class="btn-text">Miệng hang</span>';
+
+  camState.currentLookAt.lerp(camState.targetLookAt, 1 - Math.exp(-5 * dt));
+  const damp = camState.isUserControlling ? 1 - Math.exp(-8.5 * dt) : 1 - Math.exp(-3.4 * dt);
+  const tgtT = camState.isUserControlling ? camState.targetTheta : camState.targetTheta + Math.sin(t * 0.35) * 0.045;
+  const tgtP = camState.isUserControlling ? camState.targetPhi : camState.targetPhi + Math.cos(t * 0.45) * 0.015;
+  if (camState.isUserControlling && !isDrag && activePtrs.size === 0) {
+    camState.targetTheta += camState.velTheta; camState.targetPhi = clampPhi(camState.targetPhi + camState.velPhi);
+    camState.velTheta *= Math.exp(-7.5 * dt); camState.velPhi *= Math.exp(-7.5 * dt);
+  }
+  let dT = tgtT - camState.theta; while (dT > Math.PI) dT -= Math.PI * 2; while (dT < -Math.PI) dT += Math.PI * 2;
+  camState.theta += dT * damp; camState.phi += (tgtP - camState.phi) * damp; camState.radius += (camState.targetRadius - camState.radius) * damp;
+
+  camera.position.set(camState.currentLookAt.x + camState.radius * Math.sin(camState.phi) * Math.sin(camState.theta), Math.max(0.55, camState.currentLookAt.y + camState.radius * Math.cos(camState.phi)), camState.currentLookAt.z + camState.radius * Math.sin(camState.phi) * Math.cos(camState.theta));
+  if (camState.shakeIntensity > 0.005) { camera.position.x += (Math.random()-0.5)*camState.shakeIntensity; camera.position.y += (Math.random()-0.5)*camState.shakeIntensity; camState.shakeIntensity = Math.max(0, camState.shakeIntensity - camState.shakeDecay * dt); }
+  camera.lookAt(camState.currentLookAt);
+
+  const w = window.innerWidth, h = window.innerHeight;
+  for (let i = 0; i < activeHotspots.length; i++) {
+    const hs = activeHotspots[i]; hs.object.getWorldPosition(projVec); projVec.add(hs.offset); projVec.project(camera);
+    if (projVec.z > 1) { hs.el.style.opacity = '0'; hs.el.style.pointerEvents = 'none'; }
+    else { hs.el.style.left = `${(projVec.x*0.5+0.5)*w}px`; hs.el.style.top = `${(-projVec.y*0.5+0.5)*h}px`; hs.el.style.opacity = '1'; hs.el.style.pointerEvents = 'auto'; }
+  }
+  renderer.render(scene, camera);
+}
+window.onload = () => { loadChapter(0); animate(); };
+</script>
+</body>
+</html>

@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Cây Sự Thật Ngày Tết - 25 Câu Hỏi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Patrick+Hand&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Patrick Hand', cursive;
+            background: radial-gradient(circle at bottom center, #fffbeb 0%, #fef3c7 40%, #fde68a 100%);
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            user-select: none;
+        }
+
+        /* Subtle Background Pattern */
+        .bg-pattern {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23d97706' fill-opacity='0.05'%3E%3Cpath d='M50 50c0-5.523 4.477-10 10-10s10 4.477 10 10-4.477 10-10 10c0 5.523-4.477 10-10 10s-10-4.477-10-10 4.477-10 10-10zM10 10c0-5.523 4.477-10 10-10s10 4.477 10 10-4.477 10-10 10c0 5.523-4.477 10-10 10S0 25.523 0 20s4.477-10 10-10z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        #game-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+        }
+
+        #tree-canvas {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            z-index: 1;
+            /* Filter nhẹ để cây hòa vào nền hơn */
+            filter: drop-shadow(0 0 5px rgba(93, 64, 55, 0.2)); 
+        }
+
+        /* Decoration Elements */
+        .deco-item {
+            position: absolute;
+            z-index: 5;
+            filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.15));
+            transition: transform 0.3s ease;
+        }
+        .deco-item:hover {
+            transform: scale(1.05);
+        }
+
+        /* Lantern Animation */
+        @keyframes swing {
+            0% { transform: rotate(-3deg); }
+            100% { transform: rotate(3deg); }
+        }
+        .lantern {
+            transform-origin: top center;
+            animation: swing 4s infinite ease-in-out alternate;
+        }
+
+        /* Notes / Lucky Money Envelopes */
+        .note {
+            position: absolute;
+            width: 80px; 
+            height: 100px; 
+            border-radius: 6px;
+            cursor: pointer;
+            box-shadow: 2px 4px 8px rgba(0,0,0,0.3);
+            transform-origin: top center;
+            animation: sway 3s infinite ease-in-out alternate;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 13px; 
+            line-height: 1.2;
+            font-weight: bold;
+            color: #fffbeb; 
+            font-family: 'Patrick Hand', cursive; 
+            transition: transform 0.3s, filter 0.3s;
+            border: 1px solid rgba(255,255,255,0.5);
+            z-index: 20;
+            text-align: center;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+            background: linear-gradient(135deg, #e11d48, #be123c); 
+        }
+
+        .note span { display: block; }
+        .note:hover {
+            transform: scale(1.2) rotate(0deg) !important;
+            z-index: 100;
+            box-shadow: 0 0 25px rgba(251, 191, 36, 0.8);
+            border-color: #fcd34d;
+        }
+        .note.opened {
+            filter: grayscale(0.9) opacity(0.6);
+            animation: none;
+            background: #374151 !important;
+            border-color: #1f2937;
+        }
+        .note::before {
+            content: '';
+            position: absolute;
+            top: -18px; 
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 18px;
+            background-color: #92400e; 
+        }
+        /* Number inside a "flower" shape */
+        .note::after {
+            content: attr(data-id);
+            font-size: 12px; 
+            color: #991b1b; 
+            background: #fcd34d; 
+            width: 20px; 
+            height: 20px;
+            border-radius: 50%; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 4px;
+            font-family: sans-serif;
+            font-weight: bold;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+            border: 1px solid #fbbf24;
+        }
+
+        @keyframes sway {
+            0% { transform: rotate(-4deg); }
+            100% { transform: rotate(4deg); }
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+
+        .modal-content {
+            background: #fff;
+            width: 90%;
+            max-width: 500px;
+            padding: 40px;
+            border-radius: 16px;
+            border: 3px solid #be123c;
+            text-align: center;
+            transform: scale(0.9);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .settings-content {
+            max-width: 700px !important;
+            padding: 25px 30px !important;
+        }
+
+        .modal-overlay.active .modal-content { transform: scale(1); }
+
+        .modal-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: #be123c;
+            font-weight: 700;
+            border-bottom: 1px dashed #e5e7eb;
+            padding-bottom: 15px;
+            flex-shrink: 0;
+        }
+
+        .modal-body {
+            font-size: 1.5rem;
+            line-height: 1.6;
+            color: #1f2937;
+            margin-bottom: 35px;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-y: auto;
+        }
+
+        /* Settings List Styles */
+        .q-list-container {
+            flex: 1;
+            overflow-y: auto;
+            text-align: left;
+            margin-bottom: 20px;
+            padding-right: 10px;
+        }
+        
+        .q-list-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        .q-list-container::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+            border-radius: 4px;
+        }
+        .q-list-container::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        .q-list-container::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+
+        .q-item {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+            align-items: flex-start;
+        }
+        
+        .q-input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-family: 'Patrick Hand', cursive;
+            font-size: 1.1rem;
+            outline: none;
+            transition: border-color 0.2s;
+            resize: vertical;
+            min-height: 45px;
+        }
+        
+        .q-input:focus {
+            border-color: #be123c;
+        }
+        
+        .q-delete-btn {
+            background: #fee2e2;
+            color: #dc2626;
+            border: none;
+            border-radius: 8px;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        
+        .q-delete-btn:hover {
+            background: #fca5a5;
+            color: #991b1b;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .close-btn, .save-btn, .add-btn {
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            font-size: 1.2rem;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            font-family: 'Patrick Hand', cursive;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+        }
+        
+        .close-btn { background: #6b7280; }
+        .close-btn:hover { background: #4b5563; transform: translateY(-2px); }
+        
+        .save-btn { background: #be123c; }
+        .save-btn:hover { background: #9f1239; transform: translateY(-2px); }
+        
+        .add-btn { 
+            background: #059669; 
+            width: 100%; 
+            margin-bottom: 15px;
+            padding: 8px 15px;
+        }
+        .add-btn:hover { background: #047857; transform: translateY(-2px); }
+
+        .close-btn:active, .save-btn:active, .add-btn:active { transform: translateY(1px); }
+
+        /* HUD with White Background */
+        .hud-title {
+            position: absolute;
+            bottom: 25px; 
+            left: 25px;
+            z-index: 50;
+            font-family: 'Playfair Display', serif;
+            color: #881337;
+            text-shadow: none;
+            background: rgba(255, 255, 255, 0.85);
+            padding: 15px 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.6);
+            backdrop-filter: blur(4px);
+        }
+
+        .back-hub-link {
+            position: absolute;
+            top: 20px;
+            left: 85px;
+            z-index: 50;
+            background: rgba(255, 255, 255, 0.88);
+            color: #881337;
+            padding: 8px 16px;
+            border-radius: 9999px;
+            font-family: 'Patrick Hand', cursive;
+            font-size: 1.05rem;
+            font-weight: bold;
+            text-decoration: none;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.6);
+            backdrop-filter: blur(4px);
+            transition: transform 0.2s, background 0.2s;
+        }
+        .back-hub-link:hover {
+            transform: scale(1.05);
+            background: #fff;
+            color: #be123c;
+        }
+
+        /* Fullscreen Button Styles */
+        .hud-btn {
+            position: absolute;
+            bottom: 25px;
+            z-index: 50;
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(255,255,255,0.6);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            color: #881337;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            backdrop-filter: blur(4px);
+            transition: transform 0.2s, background 0.2s, color 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .hud-btn:hover {
+            transform: scale(1.1);
+            background: #fff;
+            color: #be123c;
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 600px) {
+            .note { width: 40px; height: 60px; font-size: 12px; }
+            .deco-hide-mobile { display: none; }
+            .modal-content { width: 92%; padding: 20px; }
+            .modal-title { font-size: 1.5rem; }
+            .modal-body { font-size: 1.3rem; }
+            .hud-title { padding: 10px 15px; bottom: 15px; left: 15px; }
+            .hud-title h2 { font-size: 1.5rem; }
+            
+            .hud-btn { bottom: 15px; width: 40px; height: 40px; }
+            #fullscreen-btn { right: 15px; }
+            #regenerate-btn { right: 65px; }
+            #settings-btn { right: 115px; }
+            #sound-btn { right: 165px; }
+        }
+    </style>
+  <style id="mobile-perf-patch">
+    html, body {
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, a, input, select, textarea, [role="button"] {
+      touch-action: manipulation;
+    }
+    canvas {
+      touch-action: none;
+    }
+    @media (max-width: 900px), (hover: none) and (pointer: coarse) {
+      * {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+    }
+    @media (max-width: 640px) {
+      .modal-card, .modal-content, .game-modal, [role="dialog"] {
+        max-width: calc(100vw - 16px) !important;
+        max-height: 90dvh !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
+  </style>
+  <script id="mobile-webgl-perf">
+    window.__IS_MOBILE_PERF__ = window.innerWidth <= 900 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  </script>
+</head>
+<body>
+
+    <div class="bg-pattern"></div>
+
+    <!-- Back to Connect Folder Button -->
+    <a href="ketnoi.html" class="back-hub-link" title="Quay lại Thư mục Game Kết Nối">← Quay lại Game Kết Nối</a>
+
+    <!-- NEW DECORATIONS -->
+      
+    <!-- Firecrackers (Left Top) -->
+    <div class="deco-item" style="top: 0; left: 20px; width: 50px; transform-origin: top center; animation: swing 5s infinite ease-in-out;">
+        <svg viewBox="0 0 60 200" fill="none">
+            <line x1="30" y1="0" x2="30" y2="190" stroke="#78350f" stroke-width="2"/>
+            <rect x="15" y="10" width="30" height="15" rx="2" fill="#ef4444" stroke="#b91c1c"/>
+            <rect x="10" y="30" width="40" height="15" rx="2" fill="#ef4444" stroke="#b91c1c"/>
+            <rect x="12" y="50" width="36" height="15" rx="2" fill="#ef4444" stroke="#b91c1c"/>
+            <rect x="15" y="70" width="30" height="15" rx="2" fill="#ef4444" stroke="#b91c1c"/>
+            <rect x="10" y="90" width="40" height="15" rx="2" fill="#ef4444" stroke="#b91c1c"/>
+            <rect x="12" y="110" width="36" height="15" rx="2" fill="#ef4444" stroke="#b91c1c"/>
+            <path d="M15 17 L45 17 M10 37 L50 37" stroke="#fcd34d" stroke-width="1" stroke-opacity="0.6"/>
+        </svg>
+    </div>
+
+    <!-- Lantern (Right Top) -->
+    <div class="deco-item lantern" style="top: -10px; right: 30px; width: 60px; z-index: 4;">
+        <svg viewBox="0 0 100 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="50" y1="0" x2="50" y2="20" stroke="#b91c1c" stroke-width="2"/>
+            <path d="M20 20 H80 L90 40 V90 L80 110 H20 L10 90 V40 L20 20Z" fill="#e11d48" stroke="#881337" stroke-width="2"/>
+            <path d="M50 20 V110" stroke="#881337" stroke-width="1"/>
+            <path d="M40 110 V140 M50 110 V145 M60 110 V140" stroke="#fcd34d" stroke-width="2"/>
+            <rect x="35" y="45" width="30" height="40" fill="#fcd34d" opacity="0.9" rx="2"/>
+            <text x="50" y="70" text-anchor="middle" fill="#881337" font-size="25" font-family="serif" font-weight="bold">2026</text>
+        </svg>
+    </div>
+
+    <!-- UI Info (Simplified) - Moved to bottom left -->
+    <div class="hud-title">
+        <h2 class="text-2xl font-bold tracking-wide">Cây Sự Thật</h2>
+        <div class="text-sm font-sans italic opacity-90 mt-1 text-red-900">Nhấn vào thẻ để mở</div>
+    </div>
+    
+    <!-- Sound Button -->
+    <button id="sound-btn" class="hud-btn" style="right: 205px;" onclick="toggleSound()" title="Bật / Tắt âm thanh">
+        <svg id="sound-on-icon" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg id="sound-off-icon" style="display:none;" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+    </button>
+
+    <!-- Settings Button -->
+    <button id="settings-btn" class="hud-btn" style="right: 145px;" onclick="openSettingsModal()" title="Chỉnh sửa câu hỏi">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+        </svg>
+    </button>
+
+    <!-- Regenerate Button -->
+    <button id="regenerate-btn" class="hud-btn" style="right: 85px;" onclick="regenerateTree()" title="Tạo cây mới">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.3"/>
+        </svg>
+    </button>
+
+    <!-- Fullscreen Button -->
+    <button id="fullscreen-btn" class="hud-btn" style="right: 25px;" onclick="toggleFullScreen()" title="Toàn màn hình">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+        </svg>
+    </button>
+
+    <!-- Tree Container -->
+    <div id="game-container">
+        <canvas id="tree-canvas"></canvas>
+        <!-- Canvas for flowers on the tree -->
+        <canvas id="flower-canvas" style="position:absolute; top:0; left:0; pointer-events: none; z-index: 5;"></canvas>
+        <div id="notes-container"></div>
+    </div>
+
+    <!-- Question Reading Modal -->
+    <div class="modal-overlay" id="modal">
+        <div class="modal-content">
+            <h3 class="modal-title">Câu Hỏi Suy Ngẫm</h3>
+            <p class="modal-body" id="modal-question">...</p>
+            <div class="action-buttons">
+                <button class="save-btn" onclick="closeModal()">Đã Hiểu & Suy Ngẫm</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settings-modal">
+        <div class="modal-content settings-content">
+            <h3 class="modal-title">Danh sách Câu Hỏi</h3>
+            
+            <div class="q-list-container" id="q-list">
+                <!-- Danh sách câu hỏi sẽ được render ở đây -->
+            </div>
+            
+            <button class="add-btn" onclick="addEmptyQuestion()">+ Thêm câu hỏi mới</button>
+
+            <div class="action-buttons">
+                <button class="close-btn" onclick="closeSettingsModal()">Hủy</button>
+                <button class="save-btn" onclick="saveQuestions()">Lưu Thay Đổi</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data: Default 25 Questions
+        const defaultQuestions = [
+            { id: 1, text: 'Một sự kiện nào xảy ra trong quá khứ, mà lúc đó bạn không hiểu, nhưng giờ nhìn lại bạn thấy đó là sự quan phòng của Ngài?' },
+            { id: 2, text: 'Lần đầu tiên bạn nhận được một câu trả lời, cho lời cầu nguyện một cách rõ ràng, là khi nào?' },
+            { id: 3, text: 'Một sai lầm trong quá khứ nào, đã giúp bạn hiểu sâu sắc hơn về lòng thương xót và sự tha thứ của Chúa?' },
+            { id: 4, text: 'Bạn nhớ nhất lần nào Chúa đã bảo vệ bạn khỏi một nguy hiểm cận kề?' },
+            { id: 5, text: 'Gửi một lời chúc tốt đẹp đến mỗi một người, trong phòng zoom ngày hôm nay.' },
+            { id: 6, text: 'Khi nhìn lại tuổi thơ, bạn thấy sự hiện diện của Chúa trong gia đình mình qua điều gì?' },
+            { id: 7, text: 'Một bài thánh ca hoặc câu kinh thánh nào đã cùng bạn đi qua những giai đoạn thăng trầm nhất?' },
+            { id: 8, text: 'Bạn nhớ nhất khoảnh khắc nào mình tìm thấy sự bình an giữa cơn bão cuộc đời?' },
+            { id: 9, text: 'Điều gì trong cuộc sống hiện tại khiến bạn cảm thấy Chúa đang yêu thương bạn một cách đặc biệt?' },
+            { id: 10, text: 'Thách thức lớn nhất bạn đang đối mặt là gì, và bạn thấy Chúa đang khích lệ bạn ra sao?' },
+            { id: 11, text: 'Có lời cầu nguyện nào bạn đang kiên trì dâng lên và cảm nhận được sự đồng hành của Ngài?' },
+            { id: 12, text: 'Bạn đang dùng tài năng hoặc thời gian của mình để phục vụ như thế nào?' },
+            { id: 13, text: 'Điều gì khiến bạn muốn thốt lên lời "Tạ ơn Chúa" ngay tại thời điểm này?' },
+            { id: 14, text: 'Vì sao bạn tham gia và đồng hành cùng ISP ?' },
+            { id: 15, text: 'Khi nghĩ về những dự định sắp tới, bạn đặt niềm tin vào sự dẫn dắt của Chúa ra sao?' },
+            { id: 16, text: 'Điều gì trong cuộc sống bận rộn hiện tại làm bạn cảm thấy bình yên nhất' },
+            { id: 17, text: 'Bạn thường dành thời gian suy nghĩ về điều gì nhất khi ở một mình' },
+            { id: 18, text: 'Điều gì dễ dàng khiến bạn rơi nước mắt nhất' },
+            { id: 19, text: 'Một câu nói mà khiến bạn nhớ mãi đến tận bây giờ?' },
+            { id: 20, text: 'Món quà đáng nhớ nhất mà bạn từng được nhận.' },
+            { id: 21, text: 'Hãy kể một bí mật của bạn cho mọi người cùng biết.' },
+            { id: 22, text: 'Bạn gặp Chúa khi nào.' },
+            { id: 23, text: 'Hãy kể tính xấu nhất của bạn cho mọi người cùng biết.' },
+            { id: 24, text: 'Khi bị căng thẳng (stress) bạn thường làm gì.' },
+            { id: 25, text: 'Ước nguyện của bạn trong tương lai là gì.' }
+        ];
+
+        // Lấy danh sách câu hỏi từ LocalStorage (nếu có) hoặc dùng mặc định
+        let questions = [];
+        try {
+            const savedData = localStorage.getItem('treeCustomQuestions');
+            if (savedData) {
+                questions = JSON.parse(savedData);
+            } else {
+                questions = [...defaultQuestions];
+            }
+        } catch (e) {
+            questions = [...defaultQuestions];
+        }
+
+        // --- TREE DRAWING (Fractal) ---
+        const canvas = document.getElementById('tree-canvas');
+        const ctx = canvas.getContext('2d');
+        let candidatePositions = [];
+
+        // --- SEEDED RANDOM SYSTEM ---
+        let treeSeed = localStorage.getItem('treeSeed') ? parseInt(localStorage.getItem('treeSeed')) : Date.now();
+        localStorage.setItem('treeSeed', treeSeed);
+
+        let currentRandomState = treeSeed;
+
+        function seededRandom() {
+             const a = 1664525;
+             const c = 1013904223;
+             const m = 4294967296;
+             currentRandomState = (a * currentRandomState + c) % m;
+             return currentRandomState / m;
+        }
+
+        function regenerateTree() {
+            treeSeed = Date.now();
+            localStorage.setItem('treeSeed', treeSeed);
+            resizeCanvas();
+            if (typeof SoundFX !== 'undefined') SoundFX.playRegenerate();
+        }
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            candidatePositions = []; 
+            currentRandomState = treeSeed; 
+            drawWorld();
+        }
+
+        function drawWorld() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+              
+            const startX = canvas.width / 2;
+            const startY = canvas.height; 
+            const len = canvas.height * 0.2; 
+            const angle = 0; 
+            const branchWidth = 50; 
+
+            drawBranch(startX, startY, len, angle, branchWidth, 0);
+            processNotePositions();
+        }
+
+        function drawBranch(x, y, len, angle, width, depth) {
+            ctx.beginPath();
+            ctx.save();
+              
+            ctx.strokeStyle = "#3e2723"; 
+            ctx.fillStyle = "#3e2723";
+            ctx.lineWidth = width;
+            ctx.lineCap = "round";
+              
+            ctx.translate(x, y);
+            ctx.rotate(angle);
+            ctx.moveTo(0, 0);
+            ctx.lineTo(0, -len);
+            ctx.stroke();
+
+            if (depth > 2) {
+                const leafCount = 3 + Math.floor(seededRandom() * 4); 
+                for (let k = 0; k < leafCount; k++) {
+                    const flowerX = 0 + (seededRandom() - 0.5) * 30; 
+                    const flowerY = -len + (seededRandom() - 0.5) * 30;
+                    const flowerSize = 3 + seededRandom() * 5;
+                    const colors = ['#fcd34d', '#fb7185', '#fca5a5', '#fbbf24'];
+                    const flowerColor = colors[Math.floor(seededRandom() * colors.length)];
+                     
+                    ctx.beginPath();
+                    ctx.fillStyle = flowerColor;
+                    ctx.arc(flowerX, flowerY, flowerSize, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            if (depth > 1 && depth < 9) { 
+                const m = ctx.getTransform();
+                const points = [0.2, 0.4, 0.6, 0.8, 1.0];
+                 
+                points.forEach(p => {
+                    const gx = m.a * 0 + m.c * (-len * p) + m.e;
+                    const gy = m.b * 0 + m.d * (-len * p) + m.f;
+                    if(gx > 30 && gx < canvas.width - 30 && gy > 40 && gy < canvas.height - 50) {
+                        candidatePositions.push({ x: gx, y: gy });
+                    }
+                });
+            }
+
+            if (len < 12 || depth > 10) {
+                ctx.restore();
+                return;
+            }
+
+            if (depth === 0) {
+                drawBranch(0, -len, len * 0.8, -0.4, width * 0.8, depth + 1);
+                drawBranch(0, -len, len * 0.8, 0.4, width * 0.8, depth + 1);
+                drawBranch(0, -len, len * 0.6, 0, width * 0.7, depth + 1);
+            } else {
+                let subBranches = 2 + Math.floor(seededRandom() * 2); 
+                 
+                for(let i=0; i<subBranches; i++) {
+                    let changeAngle = (seededRandom() - 0.5) * 1.5; 
+                    let lengthFactor = 0.7 + seededRandom() * 0.25; 
+                    drawBranch(0, -len, len * lengthFactor, changeAngle, width * 0.7, depth + 1);
+                }
+            }
+
+            ctx.restore();
+        }
+
+        // --- NOTE PLACEMENT LOGIC ---
+        let finalNotePositions = [];
+         
+        function processNotePositions() {
+            finalNotePositions = [];
+            candidatePositions.sort(() => seededRandom() - 0.5);
+             
+            let minDistance = 100; 
+
+            // Phụ thuộc vào số lượng câu hỏi hiện tại
+            const maxNotes = questions.length;
+
+            for (let cand of candidatePositions) {
+                if (finalNotePositions.length >= maxNotes) break; 
+                let tooClose = false;
+                for (let exist of finalNotePositions) {
+                    if (Math.hypot(exist.x - cand.x, exist.y - cand.y) < minDistance) {
+                        tooClose = true; break;
+                    }
+                }
+                if (!tooClose) finalNotePositions.push(cand);
+            }
+
+            if (finalNotePositions.length < maxNotes) {
+                minDistance = 60; 
+                for (let cand of candidatePositions) {
+                    if (finalNotePositions.length >= maxNotes) break;
+                    if (finalNotePositions.includes(cand)) continue;
+                     
+                    let tooClose = false;
+                    for (let exist of finalNotePositions) {
+                        if (Math.hypot(exist.x - cand.x, exist.y - cand.y) < minDistance) {
+                            tooClose = true; break;
+                        }
+                    }
+                    if (!tooClose) finalNotePositions.push(cand);
+                }
+            }
+             
+            renderNotes();
+        }
+
+        // --- NOTE RENDERING ---
+        function renderNotes() {
+            const container = document.getElementById('notes-container');
+            container.innerHTML = '';
+
+            if (questions.length === 0) return; // Nếu không có câu hỏi nào thì không render
+
+            const shuffledQuestions = [...questions].sort(() => 0.5 - seededRandom());
+            const count = Math.min(finalNotePositions.length, questions.length);
+
+            for (let i = 0; i < count; i++) {
+                const pos = finalNotePositions[i];
+                const q = shuffledQuestions[i];
+
+                const note = document.createElement('div');
+                note.className = 'note';
+                note.setAttribute('data-id', i + 1); 
+                 
+                note.style.left = (pos.x - 24) + 'px'; 
+                note.style.top = (pos.y) + 'px';
+                note.style.animationDelay = (seededRandom() * 4) + 's';
+                 
+                note.innerHTML = `<span>CÂU</span><span>HỎI</span>`;
+
+                note.onclick = () => openNote(note, q);
+                container.appendChild(note);
+            }
+        }
+
+        // --- SOUND EFFECTS (WEB AUDIO API) ---
+        const SoundFX = (() => {
+            let ctx = null;
+            let muted = false;
+            try { muted = localStorage.getItem('caysuthat_muted') === '1'; } catch (e) {}
+
+            function getCtx() {
+                if (muted) return null;
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) return null;
+                if (!ctx) ctx = new AC();
+                if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+                return ctx;
+            }
+
+            function tone(freq, dur, type = 'sine', vol = 0.14, delay = 0) {
+                const c = getCtx();
+                if (!c) return;
+                const t = c.currentTime + delay;
+                const osc = c.createOscillator();
+                const g = c.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, t);
+                g.gain.setValueAtTime(0.0001, t);
+                g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+                g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+                osc.connect(g);
+                g.connect(c.destination);
+                osc.start(t);
+                osc.stop(t + dur + 0.02);
+            }
+
+            function playNoteOpen() {
+                // Tiếng mở phong bao + hợp âm ngũ cung rộn ràng
+                [659.25, 783.99, 987.77, 1174.66].forEach((f, i) => {
+                    tone(f, 0.38, 'sine', 0.13, i * 0.045);
+                });
+                tone(1318.5, 0.45, 'triangle', 0.06, 0.18);
+            }
+
+            function playModalClose() {
+                tone(523.25, 0.12, 'sine', 0.08, 0);
+            }
+
+            function playRegenerate() {
+                // Tiếng cây đâm chồi nở hoa
+                [392.0, 493.88, 587.33, 783.99, 987.77].forEach((f, i) => {
+                    tone(f, 0.28, 'triangle', 0.09, i * 0.04);
+                });
+            }
+
+            function playSave() {
+                tone(523.25, 0.18, 'sine', 0.12, 0);
+                tone(659.25, 0.25, 'sine', 0.12, 0.08);
+            }
+
+            function syncUI() {
+                const onIcon = document.getElementById('sound-on-icon');
+                const offIcon = document.getElementById('sound-off-icon');
+                if (onIcon) onIcon.style.display = muted ? 'none' : 'block';
+                if (offIcon) offIcon.style.display = muted ? 'block' : 'none';
+            }
+
+            function toggle() {
+                muted = !muted;
+                try { localStorage.setItem('caysuthat_muted', muted ? '1' : '0'); } catch (e) {}
+                syncUI();
+                if (!muted) tone(783.99, 0.14, 'sine', 0.1, 0);
+            }
+
+            syncUI();
+            return { playNoteOpen, playModalClose, playRegenerate, playSave, toggle };
+        })();
+
+        function toggleSound() {
+            SoundFX.toggle();
+        }
+
+        // --- INTERACTION ---
+        function openNote(element, question) {
+            if(element.classList.contains('opened')) return;
+             
+            element.classList.add('opened');
+            SoundFX.playNoteOpen();
+             
+            const modal = document.getElementById('modal');
+            const mBody = document.getElementById('modal-question');
+
+            mBody.innerText = question.text;
+             
+            modal.classList.add('active');
+             
+            createParticles(element.getBoundingClientRect());
+        }
+
+        function closeModal() {
+            SoundFX.playModalClose();
+            document.getElementById('modal').classList.remove('active');
+        }
+
+        // --- SETTINGS LOGIC ---
+        function openSettingsModal() {
+            const qList = document.getElementById('q-list');
+            qList.innerHTML = '';
+            
+            questions.forEach((q, index) => {
+                appendQuestionField(q.text);
+            });
+
+            document.getElementById('settings-modal').classList.add('active');
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settings-modal').classList.remove('active');
+        }
+
+        function appendQuestionField(text = '') {
+            const qList = document.getElementById('q-list');
+            const div = document.createElement('div');
+            div.className = 'q-item';
+            
+            div.innerHTML = `
+                <textarea class="q-input" rows="2" placeholder="Nhập nội dung câu hỏi...">${text}</textarea>
+                <button class="q-delete-btn" onclick="this.parentElement.remove()" title="Xóa câu hỏi này">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 6h18"></path>
+                        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                        <line x1="10" y1="11" x2="10" y2="17"></line>
+                        <line x1="14" y1="11" x2="14" y2="17"></line>
+                    </svg>
+                </button>
+            `;
+            qList.appendChild(div);
+            // Scroll to bottom
+            qList.scrollTop = qList.scrollHeight;
+        }
+
+        function addEmptyQuestion() {
+            appendQuestionField('');
+        }
+
+        function saveQuestions() {
+            const inputs = document.querySelectorAll('.q-input');
+            const newQuestions = [];
+            
+            inputs.forEach((input, index) => {
+                const text = input.value.trim();
+                if (text) {
+                    newQuestions.push({
+                        id: index + 1,
+                        text: text
+                    });
+                }
+            });
+
+            if (newQuestions.length === 0) {
+                alert("Vui lòng để lại ít nhất 1 câu hỏi!");
+                return;
+            }
+
+            questions = newQuestions;
+            localStorage.setItem('treeCustomQuestions', JSON.stringify(questions));
+            SoundFX.playSave();
+            
+            closeSettingsModal();
+            
+            // Re-render tree with new questions setup
+            resizeCanvas();
+        }
+
+        // --- FULLSCREEN LOGIC ---
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        }
+
+        // --- PARTICLE EFFECT (Confetti / Flowers) ---
+        const flowerCanvas = document.getElementById('flower-canvas');
+        const fCtx = flowerCanvas.getContext('2d');
+        let particles = [];
+
+        function resizeFlowerCanvas() {
+            flowerCanvas.width = window.innerWidth;
+            flowerCanvas.height = window.innerHeight;
+        }
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.size = Math.random() * 5 + 3; 
+                this.speedX = Math.random() * 2 - 1;
+                this.speedY = Math.random() * 2 + 1; 
+                this.color = color;
+                this.life = 120;
+                this.rotation = Math.random() * 360;
+                this.sway = Math.random() * 0.1;
+            }
+            update() {
+                this.x += Math.sin(this.life * this.sway) * 0.5 + this.speedX; 
+                this.y += this.speedY;
+                this.life -= 1;
+                this.rotation += 2;
+                if(this.size > 0.1) this.size -= 0.05;
+            }
+            draw() {
+                fCtx.save();
+                fCtx.translate(this.x, this.y);
+                fCtx.rotate(this.rotation * Math.PI / 180);
+                fCtx.fillStyle = this.color;
+                fCtx.beginPath();
+                for (let i = 0; i < 5; i++) {
+                      fCtx.ellipse(0, 0, this.size, this.size/3, i * Math.PI * 2 / 5, 0, Math.PI * 2);
+                }
+                fCtx.fill();
+                fCtx.restore();
+            }
+        }
+
+        function createParticles(rect) {
+            const colors = ['#fbbf24', '#f87171', '#fcd34d', '#e11d48']; 
+            for(let i=0; i<15; i++) {
+                const x = rect.left + rect.width/2;
+                const y = rect.top + rect.height/2;
+                particles.push(new Particle(x, y, colors[Math.floor(Math.random()*colors.length)]));
+            }
+        }
+
+        function animateParticles() {
+            fCtx.clearRect(0, 0, flowerCanvas.width, flowerCanvas.height);
+            for(let i=0; i<particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+                if(particles[i].life <= 0) {
+                    particles.splice(i, 1);
+                    i--;
+                }
+            }
+            requestAnimationFrame(animateParticles);
+        }
+         
+        function addAmbientParticle() {
+            if(particles.length < 40) { 
+                const colors = ['#fecaca', '#fde68a']; 
+                particles.push(new Particle(Math.random() * window.innerWidth, -10, colors[Math.floor(Math.random()*2)]));
+            }
+        }
+
+        // --- INIT ---
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            resizeFlowerCanvas();
+        });
+
+        window.onload = () => {
+            resizeCanvas();
+            resizeFlowerCanvas();
+            animateParticles();
+            setInterval(addAmbientParticle, 300);
+        };
+
+        // Close modals when clicking outside
+        document.getElementById('modal').addEventListener('click', (e) => {
+            if (e.target.id === 'modal') closeModal();
+        });
+        document.getElementById('settings-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'settings-modal') closeSettingsModal();
+        });
+
+    </script>
+</body>
+</html>

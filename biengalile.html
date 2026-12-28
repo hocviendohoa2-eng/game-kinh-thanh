@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Bão Tố Biển Ga-li-lê 3D — Tiếng Phán Bình Yên</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@0,600;0,700;1,500;1,700&display=swap" rel="stylesheet">
+<style>
+:root {
+--ui-font: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+--title-font: 'Lora', Georgia, 'Times New Roman', serif;
+--font-scale: 1;
+}
+html { font-size: calc(16px * var(--font-scale)); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+html, body { overscroll-behavior: none; }
+body {
+margin: 0; padding: 0; font-family: var(--ui-font);
+background: #040b18; color: #f8fafc; overflow: hidden;
+height: 100dvh; width: 100vw; display: flex; flex-direction: column;
+text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased;
+}
+.font-serif-title { font-family: var(--title-font); letter-spacing: 0.01em; line-height: 1.28; }
+button, a, input, select, [role="button"] { touch-action: manipulation; }
+.game-btn {
+position: relative;
+transition: transform .12s cubic-bezier(.22,1,.36,1), box-shadow .15s ease, filter .15s ease;
+box-shadow: 0 5px 0 rgba(0,0,0,.4), 0 10px 20px rgba(0,0,0,.35), inset 0 1px 1px rgba(255,255,255,.3);
+}
+.game-btn:active:not(:disabled), .game-btn.pressed:not(:disabled) {
+transform: translateY(4px) scale(.97);
+box-shadow: 0 2px 0 rgba(0,0,0,.45), 0 4px 10px rgba(0,0,0,.35);
+}
+.btn-steer { background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%); border: 2px solid rgba(147,197,253,.55); }
+.btn-steer:hover { filter: brightness(1.12); }
+.btn-bail { background: linear-gradient(180deg, #06b6d4 0%, #0284c7 100%); border: 2px solid rgba(165,243,252,.65); }
+.btn-bail:hover { filter: brightness(1.12); }
+.btn-peace-locked {
+background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+border: 2px solid rgba(148,163,184,.28); color: #64748b;
+cursor: not-allowed; opacity: .85; box-shadow: 0 3px 0 rgba(0,0,0,.4);
+}
+.btn-peace-ready {
+background: linear-gradient(180deg, #fde047 0%, #f59e0b 55%, #d97706 100%);
+border: 2px solid #fef9c3; color: #451a03;
+animation: peacePulse 1.35s ease-in-out infinite; cursor: pointer;
+}
+@keyframes peacePulse {
+0%,100% { box-shadow: 0 5px 0 #92400e, 0 0 18px rgba(251,191,36,.75), 0 0 38px rgba(253,224,71,.45); transform: scale(1); }
+50% { box-shadow: 0 5px 0 #92400e, 0 0 30px rgba(251,191,36,1), 0 0 58px rgba(254,240,138,.8); transform: scale(1.04); }
+}
+.glass-panel {
+background: rgba(6,16,32,.84);
+backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+border: 1px solid rgba(148,163,184,.22);
+}
+.star-slot { transition: transform .35s cubic-bezier(.34,1.56,.64,1), color .3s ease; color: #475569; }
+.star-slot.filled { color: #fde047; filter: drop-shadow(0 0 8px rgba(251,191,36,.95)); transform: scale(1.2); }
+canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+@keyframes fadeSlideUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+.animate-modal { animation: fadeSlideUp .32s ease-out forwards; }
+.water-danger { animation: dangerBlink .65s ease-in-out infinite; }
+@keyframes dangerBlink {
+0%,100% { box-shadow: 0 0 0 0 rgba(239,68,68,.65); }
+50% { box-shadow: 0 0 16px 3px rgba(239,68,68,.9); }
+}
+@keyframes floatUpFade {
+0% { opacity: 1; transform: translate(-50%,0) scale(1); }
+100% { opacity: 0; transform: translate(-50%,-46px) scale(1.08); }
+}
+.floating-feedback {
+position: absolute; pointer-events: none; font-weight: 800;
+text-shadow: 0 2px 8px rgba(0,0,0,.9);
+animation: floatUpFade 1.15s ease-out forwards; white-space: nowrap; z-index: 15;
+}
+.font-opt { transition: background .15s, border-color .15s, color .15s; }
+.font-opt.active { background: rgba(245,158,11,.24); border-color: rgba(251,191,36,.85); color: #fde68a; }
+@media (max-width: 900px), (hover: none) and (pointer: coarse) {
+.glass-panel, #modal-overlay { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+.glass-panel { background: rgba(6,16,32,.92); }
+}
+@media (max-width: 640px) {
+#modal-card { max-width: calc(100vw - 16px) !important; max-height: 92dvh !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch; }
+}
+</style>
+<script id="mobile-webgl-perf">
+window.__IS_MOBILE_PERF__ = window.innerWidth <= 900 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+</script>
+</head>
+<body class="select-none">
+<header class="w-full px-2.5 py-2 sm:px-5 sm:py-2.5 flex items-center justify-between gap-2 glass-panel z-20 shrink-0">
+<div class="flex items-center gap-2 min-w-0">
+<a href="giaoduc.html" title="Quay về trang Giáo Dục" class="px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-amber-400/40 text-amber-200 text-xs font-bold flex items-center gap-1 shrink-0 transition no-underline">
+<span>🏠</span><span class="hidden md:inline">Giáo Dục</span>
+</a>
+<div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-amber-300 via-amber-500 to-amber-700 flex items-center justify-center shadow-lg shrink-0 border border-amber-200/60">
+<svg class="w-5 h-5 sm:w-6 sm:h-6 text-slate-950" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.8 8.6L22 9.3L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.3L9.2 8.6L12 2Z"/></svg>
+</div>
+<div class="min-w-0">
+<div class="flex items-center gap-1.5">
+<h1 class="font-serif-title text-sm sm:text-base md:text-lg font-bold text-amber-200 truncate">Bão Tố Biển Ga-li-lê 3D</h1>
+<span id="hud-level-badge" class="text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full bg-sky-500/25 text-sky-200 border border-sky-400/35 shrink-0">Vòng 1/3</span>
+</div>
+<p id="hud-level-name" class="text-[11px] sm:text-xs text-slate-300 truncate">Cơn Gió Chập Tối • Mác 4:35–41</p>
+</div>
+</div>
+<div class="flex items-center gap-3 sm:gap-5">
+<div class="flex flex-col items-center">
+<div class="flex items-center justify-between w-24 sm:w-32 text-[10px] sm:text-xs mb-1">
+<span class="text-cyan-300 font-semibold flex items-center gap-1">
+<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+Nước khoang
+</span>
+<span id="hud-water-pct" class="font-bold text-white tabular-nums">0%</span>
+</div>
+<div id="hud-water-track" class="w-24 sm:w-32 h-2.5 sm:h-3 bg-slate-800/90 rounded-full overflow-hidden border border-slate-600/70 p-0.5">
+<div id="hud-water-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-cyan-400 via-sky-500 to-blue-600 transition-all duration-100"></div>
+</div>
+</div>
+<div class="hidden sm:flex flex-col items-center">
+<span id="hud-star-label" class="text-[10px] sm:text-xs text-amber-200/90 font-semibold mb-0.5">Ngôi Sao Bình An (0/3)</span>
+<div id="star-slots-desktop" class="flex items-center gap-1"></div>
+</div>
+</div>
+<div class="flex items-center gap-1.5 sm:gap-2 shrink-0 relative">
+<div class="text-right mr-0.5">
+<div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Điểm</div>
+<div id="hud-score" class="text-sm sm:text-lg font-extrabold text-amber-300 tabular-nums leading-tight">0</div>
+</div>
+<button id="btn-font" title="Tùy chỉnh phông chữ tiếng Việt" aria-label="Tùy chỉnh phông chữ" class="w-9 h-9 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-600/60 flex items-center justify-center text-amber-200 text-xs font-extrabold transition">Aa</button>
+<button id="btn-sound" title="Bật/Tắt âm thanh & nhạc" class="w-9 h-9 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-600/60 flex items-center justify-center text-slate-200 transition">
+<svg id="icon-sound-on" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+<svg id="icon-sound-off" class="w-5 h-5 hidden text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+</button>
+<button id="btn-pause" title="Tạm dừng / Hướng dẫn" class="w-9 h-9 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-600/60 flex items-center justify-center text-slate-200 transition">
+<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+</button>
+<div id="font-popover" class="hidden absolute right-0 top-12 w-60 rounded-2xl glass-panel border border-amber-300/35 p-3 shadow-2xl z-40 text-xs">
+<div class="font-bold text-amber-200 mb-2 flex items-center justify-between">
+<span>Phông chữ Tiếng Việt</span>
+<button id="btn-font-close" class="text-slate-400 hover:text-white px-1">✕</button>
+</div>
+<div class="grid grid-cols-3 gap-1.5 mb-2.5">
+<button data-font="be" class="font-opt rounded-lg border border-slate-600 py-1.5 px-1 text-center font-semibold">Be VN</button>
+<button data-font="lora" class="font-opt rounded-lg border border-slate-600 py-1.5 px-1 text-center font-semibold" style="font-family:Lora,serif">Lora</button>
+<button data-font="sys" class="font-opt rounded-lg border border-slate-600 py-1.5 px-1 text-center font-semibold">Hệ thống</button>
+</div>
+<div class="text-slate-300 mb-1.5">Cỡ chữ hiển thị</div>
+<div class="grid grid-cols-3 gap-1.5">
+<button data-scale="0.92" class="font-opt rounded-lg border border-slate-600 py-1 text-center">Nhỏ</button>
+<button data-scale="1" class="font-opt rounded-lg border border-slate-600 py-1 text-center">Vừa</button>
+<button data-scale="1.12" class="font-opt rounded-lg border border-slate-600 py-1 text-center">Lớn</button>
+</div>
+<p class="mt-2 text-[11px] text-slate-400 leading-snug">Mẫu: “Hãy êm đi, lặng đi!” — Đầy đủ dấu tiếng Việt.</p>
+</div>
+</div>
+</header>
+<div class="sm:hidden w-full px-3 py-1 bg-slate-950/85 border-b border-slate-800/80 flex items-center justify-between text-xs z-10 shrink-0">
+<span id="hud-star-label-m" class="text-amber-200/90 font-medium">Sao Bình An (0/3):</span>
+<div id="star-slots-mobile" class="flex items-center gap-1"></div>
+</div>
+<main id="canvas-container" class="relative flex-1 w-full overflow-hidden cursor-grab active:cursor-grabbing">
+<canvas id="gameCanvas"></canvas>
+<div id="feedback-layer" class="pointer-events-none absolute inset-0 overflow-hidden z-10"></div>
+<div id="warn-left" class="pointer-events-none hidden absolute left-3 top-1/2 -translate-y-1/2 z-10 px-3 py-2 rounded-2xl bg-sky-500/25 border-2 border-sky-400 text-sky-100 text-xs sm:text-sm font-bold shadow-lg animate-pulse">◀ Sóng Trái!</div>
+<div id="warn-right" class="pointer-events-none hidden absolute right-3 top-1/2 -translate-y-1/2 z-10 px-3 py-2 rounded-2xl bg-sky-500/25 border-2 border-sky-400 text-sky-100 text-xs sm:text-sm font-bold shadow-lg animate-pulse">Sóng Phải! ▶</div>
+<div id="status-toast" class="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 z-10 opacity-0 transition-opacity duration-300 text-center max-w-[92%]">
+<div id="status-toast-inner" class="px-4 py-2 rounded-2xl glass-panel border border-amber-300/40 text-amber-100 text-xs sm:text-sm font-semibold shadow-xl"></div>
+</div>
+<div id="peace-overlay" class="pointer-events-none absolute inset-x-0 top-6 sm:top-10 flex flex-col items-center justify-center z-10 opacity-0 transition-opacity duration-700 px-6 text-center">
+<p class="font-serif-title italic text-2xl sm:text-4xl md:text-5xl font-bold text-amber-100 drop-shadow-[0_4px_24px_rgba(251,191,36,0.95)] mb-1.5">“Hãy êm đi, lặng đi!”</p>
+<p class="text-xs sm:text-base text-amber-200/95 tracking-widest uppercase font-semibold drop-shadow">Mác 4:39 — Chúa Giê-su giang tay, gió liền dứt và biển lặng như tờ</p>
+</div>
+<div id="modal-overlay" class="absolute inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+<div id="modal-card" class="animate-modal w-full max-w-lg glass-panel rounded-3xl p-5 sm:p-7 shadow-2xl border border-amber-300/25 max-h-[92%] overflow-y-auto"></div>
+</div>
+</main>
+<footer class="w-full px-3 py-2 sm:px-6 sm:py-2.5 glass-panel border-t border-slate-700/60 z-20 shrink-0">
+<div class="max-w-5xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
+<div class="flex items-center gap-1.5 sm:gap-2">
+<button id="ctrl-left" class="game-btn btn-steer rounded-2xl p-3 sm:p-3.5 text-white font-bold flex items-center justify-center" title="Lái Trái (A / ←)" aria-label="Lái Trái">
+<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+</button>
+<div class="flex flex-col gap-1">
+<button id="ctrl-up" class="game-btn btn-steer rounded-xl px-3.5 py-1.5 sm:px-4 sm:py-2 text-white font-bold flex items-center justify-center" title="Tiến Lên (W / ↑)" aria-label="Tiến Lên">
+<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+</button>
+<button id="ctrl-down" class="game-btn btn-steer rounded-xl px-3.5 py-1.5 sm:px-4 sm:py-2 text-white font-bold flex items-center justify-center" title="Lùi Xuống (S / ↓)" aria-label="Lùi Xuống">
+<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+</button>
+</div>
+<button id="ctrl-right" class="game-btn btn-steer rounded-2xl p-3 sm:p-3.5 text-white font-bold flex items-center justify-center" title="Lái Phải (D / →)" aria-label="Lái Phải">
+<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+</button>
+</div>
+<div class="flex items-center gap-2 sm:gap-3">
+<button id="ctrl-bail" class="game-btn btn-bail rounded-2xl px-3 py-3 sm:px-4 sm:py-3.5 text-white font-bold flex items-center gap-1.5 text-xs sm:text-sm justify-center">
+<svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+<span>Tát Nước</span>
+<kbd class="hidden md:inline-block ml-1 text-[10px] px-1.5 py-0.5 rounded bg-black/30 text-cyan-100">E</kbd>
+</button>
+<button id="ctrl-peace" disabled class="game-btn btn-peace-locked rounded-2xl px-3 py-3 sm:px-4 sm:py-3.5 font-extrabold flex items-center gap-1.5 text-xs sm:text-sm justify-center">
+<svg id="peace-icon-lock" class="w-4 h-4 sm:w-5 sm:h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+<svg id="peace-icon-star" class="hidden w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.8 8.6L22 9.3L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.3L9.2 8.6L12 2Z"/></svg>
+<span id="peace-btn-label-sm" class="sm:hidden">Khóa (0/3★)</span>
+<span id="peace-btn-label-lg" class="hidden sm:inline">Êm Đi, Lặng Đi! (0/3★)</span>
+<kbd class="hidden md:inline-block ml-1 text-[10px] px-1.5 py-0.5 rounded bg-black/25">Space</kbd>
+</button>
+</div>
+</div>
+</footer>
+<script>
+const IS_MOBILE = !!window.__IS_MOBILE_PERF__;
+const LEVELS = [
+{ id:1, name:"Cơn Gió Chập Tối", starsNeeded:3, subtitle:"Vòng 1 • Thu 3 Ngôi Sao ★ • Sóng vừa phải", waveIntervalMin:2.9, waveIntervalMax:4.1, waveSpeed:10.5, waveHeight:2.3, waveDamage:16, passiveWaterRate:1.4, starInterval:5.0, starSpeed:6.2, windStrength:0.16, windShiftInterval:9.0, lightningChance:0.0, doubleWaveChance:0.0, seaWaveAmp:0.85, fogColor:0x0b1f3a },
+{ id:2, name:"Giữa Lòng Bão Tố", starsNeeded:4, subtitle:"Vòng 2 • Thu 4 Ngôi Sao ★ • Sóng cao, sấm chớp & gió đổi chiều", waveIntervalMin:2.1, waveIntervalMax:3.1, waveSpeed:13.5, waveHeight:3.1, waveDamage:22, passiveWaterRate:2.3, starInterval:5.4, starSpeed:7.4, windStrength:0.36, windShiftInterval:5.2, lightningChance:0.22, doubleWaveChance:0.18, seaWaveAmp:1.25, fogColor:0x061224 },
+{ id:3, name:"Đêm Đại Dương Yên Ả", starsNeeded:5, subtitle:"Vòng 3 • Thu 5 Ngôi Sao ★ • Sóng kép liên hoàn & đại dương gương", waveIntervalMin:1.7, waveIntervalMax:2.55, waveSpeed:16.0, waveHeight:3.7, waveDamage:25, passiveWaterRate:3.0, starInterval:5.6, starSpeed:8.6, windStrength:0.48, windShiftInterval:4.0, lightningChance:0.32, doubleWaveChance:0.45, seaWaveAmp:1.6, fogColor:0x030917 }
+];
+const FONT_PRESETS = {
+be: "'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif",
+lora: "'Lora', Georgia, 'Times New Roman', serif",
+sys: "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+};
+const fontPref = (() => {
+try { return JSON.parse(localStorage.getItem("galilee3d_font_pref") || "{}"); } catch (e) { return {}; }
+})();
+function applyFontPref(fontKey = fontPref.font || "be", scale = fontPref.scale || 1) {
+fontPref.font = FONT_PRESETS[fontKey] ? fontKey : "be";
+fontPref.scale = [0.92, 1, 1.12].includes(Number(scale)) ? Number(scale) : 1;
+document.documentElement.style.setProperty("--ui-font", FONT_PRESETS[fontPref.font]);
+document.documentElement.style.setProperty("--title-font", fontPref.font === "sys" ? FONT_PRESETS.sys : "'Lora', Georgia, 'Times New Roman', serif");
+document.documentElement.style.setProperty("--font-scale", String(fontPref.scale));
+try { localStorage.setItem("galilee3d_font_pref", JSON.stringify(fontPref)); } catch (e) {}
+document.querySelectorAll("[data-font]").forEach(b => b.classList.toggle("active", b.dataset.font === fontPref.font));
+document.querySelectorAll("[data-scale]").forEach(b => b.classList.toggle("active", Number(b.dataset.scale) === fontPref.scale));
+}
+const SoundFX = {
+enabled: true, initialized: false,
+rainGain: null, musicGain: null, musicSynth: null, musicLoop: null,
+synth: null, chimeSynth: null, peaceSynth: null, splashNoise: null, splashFilter: null,
+async init() {
+if (this.initialized) return;
+try {
+await Tone.start();
+const rainFilter = new Tone.Filter(720, "bandpass").toDestination();
+this.rainGain = new Tone.Gain(0).connect(rainFilter);
+new Tone.Noise("pink").connect(this.rainGain).start();
+const musicFilter = new Tone.Filter(850, "lowpass").toDestination();
+this.musicGain = new Tone.Gain(this.enabled ? 0.14 : 0).connect(musicFilter);
+this.musicSynth = new Tone.PolySynth(Tone.Synth, {
+oscillator: { type: "triangle" },
+envelope: { attack: 0.8, decay: 1.2, sustain: 0.45, release: 2.4 }
+}).connect(this.musicGain);
+const chords = [["D3","A3","F4"],["Bb2","F3","D4"],["C3","G3","E4"],["A2","E3","C4"]];
+let chordIdx = 0;
+this.musicLoop = new Tone.Loop((time) => {
+if (!this.enabled || !this.musicSynth) return;
+this.musicSynth.triggerAttackRelease(chords[chordIdx % chords.length], "2n", time, 0.32);
+chordIdx++;
+}, "1m").start(0);
+Tone.Transport.bpm.value = 68;
+Tone.Transport.start();
+this.synth = new Tone.MembraneSynth({ pitchDecay: 0.08, octaves: 3, envelope: { attack: 0.01, decay: 0.3, sustain: 0.05, release: 0.4 } }).toDestination();
+this.synth.volume.value = -10;
+this.chimeSynth = new Tone.PolySynth(Tone.Synth, { oscillator: { type: "triangle" }, envelope: { attack: 0.01, decay: 0.5, sustain: 0.1, release: 1.2 } }).toDestination();
+this.chimeSynth.volume.value = -8;
+this.peaceSynth = new Tone.PolySynth(Tone.Synth, { oscillator: { type: "sine" }, envelope: { attack: 0.45, decay: 1.2, sustain: 0.65, release: 3.2 } }).toDestination();
+this.peaceSynth.volume.value = -5;
+this.splashFilter = new Tone.Filter(1250, "bandpass").toDestination();
+this.splashNoise = new Tone.NoiseSynth({ noise: { type: "white" }, envelope: { attack: 0.01, decay: 0.16, sustain: 0, release: 0.1 } }).connect(this.splashFilter);
+this.splashNoise.volume.value = -12;
+this.initialized = true;
+} catch (err) { console.warn("Audio init skipped:", err); }
+},
+setMusicDuck(ducked) {
+if (!this.initialized || !this.musicGain) return;
+this.musicGain.gain.rampTo(!this.enabled ? 0 : (ducked ? 0.05 : 0.14), 0.25);
+},
+setStormAmbience(intensity) {
+if (!this.initialized || !this.rainGain) return;
+this.rainGain.gain.rampTo(this.enabled ? Math.max(0, Math.min(0.16, intensity * 0.16)) : 0, 0.35);
+},
+playBail() {
+if (!this.enabled || !this.initialized) return;
+try { this.splashFilter.frequency.value = 1700; this.splashNoise.triggerAttackRelease("16n"); this.chimeSynth.triggerAttackRelease("G5", "32n", undefined, 0.16); } catch (e) {}
+},
+playWaveRide() {
+if (!this.enabled || !this.initialized) return;
+try { this.chimeSynth.triggerAttackRelease(["C5","E5"], "16n", undefined, 0.22); } catch (e) {}
+},
+playWaveHit() {
+if (!this.enabled || !this.initialized) return;
+try { this.synth.triggerAttackRelease("C2", "8n"); this.splashFilter.frequency.value = 600; this.splashNoise.triggerAttackRelease("8n"); } catch (e) {}
+},
+playThunder() {
+if (!this.enabled || !this.initialized) return;
+try { this.synth.triggerAttackRelease("G1", "2n"); } catch (e) {}
+},
+playStarCollect(count) {
+if (!this.enabled || !this.initialized) return;
+try {
+const chords = [["C5","E5","G5"],["D5","F#5","A5"],["E5","G#5","B5"],["F#5","A#5","C#6"],["G#5","B5","E6"]];
+this.chimeSynth.triggerAttackRelease(chords[Math.min(count - 1, chords.length - 1)], "4n");
+} catch (e) {}
+},
+playPeaceCommand() {
+if (!this.enabled || !this.initialized) return;
+try { this.setStormAmbience(0); } catch (e) {}
+},
+playGameOver() {
+if (!this.enabled || !this.initialized) return;
+try { this.setStormAmbience(0.03); this.chimeSynth.triggerAttackRelease(["E4","C4","A3"], "2n"); } catch (e) {}
+}
+};
+const VoiceGuide = {
+audio: null, currentKey: null, lastTipTime: 0,
+init() {},
+stop() {
+this.currentKey = null;
+if (this.audio) { try { this.audio.pause(); this.audio.currentTime = 0; } catch (e) {} this.audio = null; }
+SoundFX.setMusicDuck(false);
+},
+play(key, caption = "", { priority = false } = {}) {
+if (caption) showToast(`🗣️ ${caption}`, Math.max(3200, caption.length * 60));
+if (!SoundFX.enabled || !key) return;
+if (this.audio && !this.audio.paused && this.currentKey === key) return;
+const now = performance.now();
+if (!priority && now - this.lastTipTime < 5500) return;
+this.lastTipTime = now;
+this.stop();
+try {
+const audio = new Audio(`Voise/biengalile/${key}.mp3`);
+audio.volume = 0.95; this.audio = audio; this.currentKey = key;
+SoundFX.setMusicDuck(true);
+audio.addEventListener("ended", () => { this.currentKey = null; SoundFX.setMusicDuck(false); });
+audio.play().catch(() => {});
+} catch (e) {}
+}
+};
+const state = {
+mode: "menu", levelIndex: 0, score: 0,
+highScore: parseInt(localStorage.getItem("galilee3d_highscore") || "0", 10),
+timeElapsed: 0, waterLevel: 0, starsCollected: 0, starsNeeded: 3,
+bailsCount: 0, wavesRidden: 0, balanceStreak: 0,
+boat: { x:0, y:0, z:0, vx:0, vz:0, heading:0, headingZ:0, roll:0, pitch:0, bobPhase:0, bailAnim:0, hitFlash:0, sinkOffset:0, targetX:null, targetZ:null },
+wind: 0, targetWind: 0, windTimer: 5, lightningTimer: 0, screenShake: 0,
+calmProgress: 0, jesusStandProgress: 0, peaceTimer: 0, sinkTimer: 0,
+waveTimer: 1.8, starTimer: 3.0, voicedWaterWarning: false, voicedWaveTip: false,
+camOrbitYaw: 0, camOrbitPitch: 0, isDraggingCam: false, dragStartX: 0, dragStartY: 0, dragMoved: false,
+keys: { left:false, right:false, up:false, down:false },
+touch: { left:false, right:false, up:false, down:false }
+};
+function makeWoodTexture(baseHex, streakHex, plankCount = 8) {
+const c = document.createElement("canvas"); c.width = 256; c.height = 256;
+const g = c.getContext("2d");
+g.fillStyle = baseHex; g.fillRect(0, 0, 256, 256);
+const ph = 256 / plankCount;
+for (let p = 0; p < plankCount; p++) {
+const y = p * ph;
+g.fillStyle = p % 2 ? "rgba(0,0,0,0.09)" : "rgba(255,215,170,0.05)";
+g.fillRect(0, y, 256, ph);
+g.strokeStyle = streakHex; g.globalAlpha = 0.25;
+for (let i = 0; i < 14; i++) {
+g.lineWidth = 0.8 + (i % 3) * 0.6;
+g.beginPath();
+const gy = y + (i / 14) * ph;
+g.moveTo(0, gy);
+g.bezierCurveTo(85, gy + Math.sin(i + p) * 2.8, 170, gy - Math.cos(i * 1.3) * 2.5, 256, gy);
+g.stroke();
+}
+g.globalAlpha = 1;
+g.fillStyle = "rgba(18,9,3,0.65)"; g.fillRect(0, y, 256, 2);
+g.fillStyle = "rgba(28,15,6,0.55)";
+for (let x = 22; x < 256; x += 64) {
+g.beginPath(); g.arc(x, y + ph * 0.35, 1.5, 0, 6.28); g.arc(x, y + ph * 0.72, 1.5, 0, 6.28); g.fill();
+}
+}
+const tex = new THREE.CanvasTexture(c);
+tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+tex.encoding = THREE.sRGBEncoding;
+return tex;
+}
+function makeLinenTexture(bg = "#ebe3d2", stripe = "#c9bfa8") {
+const c = document.createElement("canvas"); c.width = 256; c.height = 256;
+const g = c.getContext("2d");
+g.fillStyle = bg; g.fillRect(0, 0, 256, 256);
+g.fillStyle = "rgba(80,62,40,0.06)";
+for (let i = 0; i < 256; i += 4) { g.fillRect(i, 0, 1, 256); g.fillRect(0, i, 256, 1); }
+g.fillStyle = stripe; g.globalAlpha = 0.35;
+for (let x = 0; x < 256; x += 64) g.fillRect(x, 0, 3, 256);
+g.globalAlpha = 0.12;
+g.fillStyle = "#5c4a32"; g.fillRect(0, 210, 256, 46);
+g.fillStyle = "#3f2f1e"; g.fillRect(0, 122, 256, 3);
+g.globalAlpha = 1;
+const tex = new THREE.CanvasTexture(c);
+tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+tex.encoding = THREE.sRGBEncoding;
+return tex;
+}
+function makeGlowTexture(inner = "rgba(255,244,196,1)", mid = "rgba(251,191,36,0.45)") {
+const c = document.createElement("canvas"); c.width = 128; c.height = 128;
+const g = c.getContext("2d");
+const gr = g.createRadialGradient(64, 64, 2, 64, 64, 64);
+gr.addColorStop(0, inner);
+gr.addColorStop(0.32, mid);
+gr.addColorStop(0.7, "rgba(180,140,60,0.08)");
+gr.addColorStop(1, "rgba(0,0,0,0)");
+g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+const tex = new THREE.CanvasTexture(c);
+tex.encoding = THREE.sRGBEncoding;
+return tex;
+}
+function makeEnvTexture() {
+const c = document.createElement("canvas"); c.width = 256; c.height = 128;
+const g = c.getContext("2d");
+const gr = g.createLinearGradient(0, 0, 0, 128);
+gr.addColorStop(0, "#0b1a34");
+gr.addColorStop(0.4, "#1e3a5f");
+gr.addColorStop(0.5, "#3b5978");
+gr.addColorStop(0.58, "#0a223b");
+gr.addColorStop(1, "#030b18");
+g.fillStyle = gr; g.fillRect(0, 0, 256, 128);
+const m = g.createRadialGradient(148, 30, 1, 148, 30, 28);
+m.addColorStop(0, "rgba(255,249,214,0.95)");
+m.addColorStop(0.3, "rgba(186,220,255,0.45)");
+m.addColorStop(1, "rgba(0,0,0,0)");
+g.fillStyle = m; g.fillRect(110, 0, 76, 68);
+const l = g.createRadialGradient(64, 66, 2, 64, 66, 22);
+l.addColorStop(0, "rgba(251,191,36,0.55)");
+l.addColorStop(1, "rgba(0,0,0,0)");
+g.fillStyle = l; g.fillRect(40, 44, 48, 48);
+const tex = new THREE.CanvasTexture(c);
+tex.mapping = THREE.EquirectangularReflectionMapping;
+tex.encoding = THREE.sRGBEncoding;
+return tex;
+}
+const canvas = document.getElementById("gameCanvas");
+const container = document.getElementById("canvas-container");
+let scene, camera, renderer, envMapRT;
+let ambientLight, hemiLight, moonLight, lightningLight, jesusGlowLight, lanternLight;
+let skyDomeMat, seaMesh, seaGeo, seaBasePos, waterMarkerMesh, wakeRingMesh, wakeRingMat;
+let boatGroup, sailMesh, hullWaterMesh, lanternFlame, lanternGlowSprite, jesusHaloSprite, jesusHaloRing;
+let braceArrowLeft, braceArrowRight, rudderGroup, hillsGroup;
+let disciples = [], jesusParts = {};
+let rainLines, rainPositions, skyStarsPoints, moonMesh, moonHaloSprite, moonReflectionMesh;
+let cloudGroup, lightningLines = [], peaceRingMesh, peaceRingInner, divineBeam;
+let glowGoldTex, glowBlueTex, glowWhiteTex, woodTex, woodDarkTex, sailTex;
+const activeWaves = [];
+const activeStars = [];
+const particlePool = [];
+const activeParticles = [];
+const raycaster = new THREE.Raycaster();
+const pointerNDC = new THREE.Vector2();
+const waterPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+const _tmpV = new THREE.Vector3();
+function initThreeScene() {
+const rect = container.getBoundingClientRect();
+scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b1f3a);
+scene.fog = new THREE.FogExp2(0x0b1f3a, 0.0145);
+camera = new THREE.PerspectiveCamera(46, Math.max(0.5, rect.width / Math.max(1, rect.height)), 0.1, 260);
+camera.position.set(0, 9.5, 21.5);
+camera.lookAt(0, 1.3, 0);
+renderer = new THREE.WebGLRenderer({ canvas, antialias: !IS_MOBILE, powerPreference: "high-performance" });
+renderer.setSize(rect.width, rect.height, false);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.25 : 1.75));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.18;
+renderer.outputEncoding = THREE.sRGBEncoding;
+try {
+const pmrem = new THREE.PMREMGenerator(renderer);
+pmrem.compileEquirectangularShader();
+const envTex = makeEnvTexture();
+envMapRT = pmrem.fromEquirectangular(envTex);
+scene.environment = envMapRT.texture;
+envTex.dispose();
+pmrem.dispose();
+} catch (e) {}
+woodTex = makeWoodTexture("#7c4722", "#3a1e0c", 8);
+woodDarkTex = makeWoodTexture("#4c2912", "#221006", 6);
+sailTex = makeLinenTexture("#efe6d3", "#c8b89a");
+glowGoldTex = makeGlowTexture("rgba(255,250,210,1)", "rgba(251,191,36,0.5)");
+glowBlueTex = makeGlowTexture("rgba(224,242,254,0.95)", "rgba(56,189,248,0.4)");
+glowWhiteTex = makeGlowTexture("rgba(255,252,235,0.95)", "rgba(186,220,255,0.32)");
+ambientLight = new THREE.AmbientLight(0x284361, 0.72);
+scene.add(ambientLight);
+hemiLight = new THREE.HemisphereLight(0x7aa2cc, 0x07263d, 0.85);
+scene.add(hemiLight);
+moonLight = new THREE.DirectionalLight(0xa5c8f0, 1.35);
+moonLight.position.set(18, 30, -24);
+scene.add(moonLight);
+lightningLight = new THREE.PointLight(0xe0f2fe, 0, 110);
+lightningLight.position.set(0, 26, -18);
+scene.add(lightningLight);
+buildSkyDome();
+buildOcean();
+buildGalileeHills();
+buildWaterClickMarker();
+buildSkyAndClouds();
+buildRain();
+buildBoatWithCrew();
+buildPeaceShockwave();
+buildLightningBolts();
+buildParticlePool();
+}
+function buildSkyDome() {
+const geo = new THREE.SphereGeometry(175, 24, 16);
+skyDomeMat = new THREE.ShaderMaterial({
+side: THREE.BackSide,
+depthWrite: false,
+uniforms: {
+uTop: { value: new THREE.Color(0x040d1d) },
+uMid: { value: new THREE.Color(0x0d2645) },
+uHor: { value: new THREE.Color(0x1b3a5c) },
+uCalm: { value: 0 },
+uFlash: { value: 0 }
+},
+vertexShader: `varying vec3 vPos; void main(){ vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+fragmentShader: `
+varying vec3 vPos;
+uniform vec3 uTop, uMid, uHor;
+uniform float uCalm, uFlash;
+void main() {
+float h = clamp(normalize(vPos).y, 0.0, 1.0);
+vec3 stormCol = mix(mix(uHor, uMid, smoothstep(0.0, 0.28, h)), uTop, smoothstep(0.24, 0.85, h));
+vec3 calmHor = vec3(0.28, 0.34, 0.48);
+vec3 calmMid = vec3(0.09, 0.20, 0.42);
+vec3 calmTop = vec3(0.03, 0.07, 0.19);
+vec3 calmCol = mix(mix(calmHor, calmMid, smoothstep(0.0, 0.30, h)), calmTop, smoothstep(0.25, 0.88, h));
+vec3 col = mix(stormCol, calmCol, uCalm);
+float warmGlow = exp(-pow(h * 5.2, 2.0)) * uCalm * 0.35;
+col += vec3(0.95, 0.75, 0.42) * warmGlow;
+col += vec3(0.65, 0.82, 1.0) * uFlash * (0.28 + 0.55 * (1.0 - h));
+gl_FragColor = vec4(col, 1.0);
+}
+`
+});
+scene.add(new THREE.Mesh(geo, skyDomeMat));
+}
+function buildOcean() {
+const segX = IS_MOBILE ? 52 : 84;
+const segZ = IS_MOBILE ? 38 : 60;
+seaGeo = new THREE.PlaneGeometry(156, 112, segX, segZ);
+seaGeo.rotateX(-Math.PI / 2);
+seaBasePos = new Float32Array(seaGeo.attributes.position.array);
+const count = seaGeo.attributes.position.count;
+const colors = new Float32Array(count * 3);
+for (let i = 0; i < count; i++) { colors[i*3] = 0.015; colors[i*3+1] = 0.12; colors[i*3+2] = 0.26; }
+seaGeo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+const seaMat = new THREE.MeshStandardMaterial({
+vertexColors: true, roughness: 0.22, metalness: 0.52, envMapIntensity: 1.25
+});
+seaMesh = new THREE.Mesh(seaGeo, seaMat);
+scene.add(seaMesh);
+const refGeo = new THREE.PlaneGeometry(12, 62);
+refGeo.rotateX(-Math.PI / 2);
+const refMat = new THREE.MeshBasicMaterial({ map: glowWhiteTex, color: 0xfef3c7, transparent: true, opacity: 0.0, depthWrite: false, blending: THREE.AdditiveBlending });
+moonReflectionMesh = new THREE.Mesh(refGeo, refMat);
+moonReflectionMesh.position.set(11, 0.35, -24);
+scene.add(moonReflectionMesh);
+const wakeGeo = new THREE.RingGeometry(2.7, 4.15, 28);
+wakeGeo.rotateX(-Math.PI / 2);
+wakeRingMat = new THREE.MeshBasicMaterial({ color: 0xcbeafe, transparent: true, opacity: 0.38, side: THREE.DoubleSide, depthWrite: false });
+wakeRingMesh = new THREE.Mesh(wakeGeo, wakeRingMat);
+wakeRingMesh.scale.set(1.38, 1, 0.62);
+scene.add(wakeRingMesh);
+}
+function buildGalileeHills() {
+hillsGroup = new THREE.Group();
+const matFar = new THREE.MeshStandardMaterial({ color: 0x0b1c30, roughness: 0.96, metalness: 0.05 });
+const matMid = new THREE.MeshStandardMaterial({ color: 0x0f2438, roughness: 0.95, metalness: 0.04 });
+const count = IS_MOBILE ? 18 : 26;
+for (let i = 0; i < count; i++) {
+const ang = (i / count) * Math.PI * 1.48 - Math.PI * 0.74 - Math.PI / 2;
+const dist = 76 + (i % 3) * 14;
+const h = 7 + ((i * 19) % 15);
+const w = 13 + ((i * 11) % 11);
+const cone = new THREE.Mesh(new THREE.ConeGeometry(w, h, 7), i % 2 ? matFar : matMid);
+cone.position.set(Math.cos(ang) * dist, h * 0.35 - 1.5, Math.sin(ang) * dist);
+cone.scale.set(1.45, 0.72, 0.9);
+cone.rotation.y = i * 0.7;
+hillsGroup.add(cone);
+}
+scene.add(hillsGroup);
+}
+function buildWaterClickMarker() {
+const geo = new THREE.RingGeometry(0.42, 0.72, 28);
+geo.rotateX(-Math.PI / 2);
+waterMarkerMesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
+waterMarkerMesh.position.y = 0.15;
+waterMarkerMesh.visible = false;
+scene.add(waterMarkerMesh);
+}
+function getStormWaveOffset(x, z, time) {
+let extraH = 0;
+for (let i = 0; i < activeWaves.length; i++) {
+const w = activeWaves[i];
+const curveX = Math.cos(((z - w.z) / w.widthZ) * 1.4) * 1.1 * w.fromSide;
+const dx = (x - (w.x - curveX)) / w.widthX;
+const dz = (z - w.z) / w.widthZ;
+if (Math.abs(dx) < 3.2 && Math.abs(dz) < 2.2) {
+const asym = dx * w.fromSide < 0 ? 1.25 : 0.78;
+const ridge = Math.exp(-(dx * asym * dx * asym) - (dz * dz * 0.65));
+const ripple = 1 + Math.sin(z * 0.55 + time * 2.4 + w.phase) * 0.12;
+extraH += w.height * ridge * ripple;
+}
+}
+return extraH;
+}
+function getOceanHeightAt(x, z, time, amp) {
+const w1 = Math.sin(x * 0.21 + z * 0.07 + time * 1.15) * 0.48;
+const w2 = Math.cos(z * 0.25 - x * 0.09 - time * 0.92) * 0.36;
+const w3 = Math.sin((x - z) * 0.15 + time * 1.38) * 0.24;
+const chop = Math.sin(x * 0.46 + time * 1.95) * Math.cos(z * 0.42 - time * 1.65) * 0.12;
+return (w1 + w2 + w3 + chop) * amp + getStormWaveOffset(x, z, time);
+}
+function buildSkyAndClouds() {
+const starCount = IS_MOBILE ? 180 : 300;
+const starGeo = new THREE.BufferGeometry();
+const starPos = new Float32Array(starCount * 3);
+for (let i = 0; i < starCount; i++) {
+starPos[i*3] = (Math.random() - 0.5) * 165;
+starPos[i*3+1] = 14 + Math.random() * 48;
+starPos[i*3+2] = -26 - Math.random() * 70;
+}
+starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+skyStarsPoints = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xfef9c3, size: 0.55, map: glowWhiteTex, transparent: true, opacity: 0.15, depthWrite: false, blending: THREE.AdditiveBlending }));
+scene.add(skyStarsPoints);
+moonMesh = new THREE.Mesh(new THREE.SphereGeometry(3.3, 24, 24), new THREE.MeshBasicMaterial({ color: 0xfff6d6, transparent: true, opacity: 0 }));
+moonMesh.position.set(17, 25, -56);
+scene.add(moonMesh);
+moonHaloSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowWhiteTex, color: 0xfef3c7, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+moonHaloSprite.position.copy(moonMesh.position);
+moonHaloSprite.scale.set(22, 22, 1);
+scene.add(moonHaloSprite);
+cloudGroup = new THREE.Group();
+const cloudMat = new THREE.MeshStandardMaterial({ color: 0x112035, roughness: 0.96, metalness: 0.02, transparent: true, opacity: 0.88 });
+const cloudCount = IS_MOBILE ? 10 : 14;
+for (let i = 0; i < cloudCount; i++) {
+const cluster = new THREE.Group();
+const puffs = IS_MOBILE ? 3 : (3 + Math.floor(Math.random() * 2));
+for (let p = 0; p < puffs; p++) {
+const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(3.6 + Math.random() * 2.6, 1), cloudMat);
+puff.position.set((p - 1) * 3.4, (Math.random() - 0.5) * 1.1, (Math.random() - 0.5) * 2.5);
+puff.scale.set(1.55, 0.58, 1.15);
+cluster.add(puff);
+}
+const bx = (i - (cloudCount - 1) / 2) * 8.2;
+cluster.position.set(bx, 18.5 + Math.random() * 5, -20 - Math.random() * 26);
+cluster.userData = { baseX: bx };
+cloudGroup.add(cluster);
+}
+scene.add(cloudGroup);
+}
+function buildRain() {
+const rainCount = IS_MOBILE ? 200 : 420;
+const geo = new THREE.BufferGeometry();
+rainPositions = new Float32Array(rainCount * 6);
+for (let i = 0; i < rainCount; i++) {
+const x = (Math.random() - 0.5) * 58, y = Math.random() * 26, z = (Math.random() - 0.5) * 42;
+rainPositions[i*6] = x; rainPositions[i*6+1] = y; rainPositions[i*6+2] = z;
+rainPositions[i*6+3] = x - 0.25; rainPositions[i*6+4] = y - 1.35; rainPositions[i*6+5] = z;
+}
+geo.setAttribute("position", new THREE.BufferAttribute(rainPositions, 3));
+rainLines = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.42 }));
+scene.add(rainLines);
+}
+function buildBoatWithCrew() {
+boatGroup = new THREE.Group();
+const woodHull = new THREE.MeshStandardMaterial({ map: woodTex, color: 0xc28a5c, roughness: 0.62, metalness: 0.08, envMapIntensity: 0.9 });
+const woodDark = new THREE.MeshStandardMaterial({ map: woodDarkTex, color: 0x9c6b42, roughness: 0.72, metalness: 0.06 });
+const woodWetTrim = new THREE.MeshStandardMaterial({ map: woodTex, color: 0xd09866, roughness: 0.42, metalness: 0.14 });
+const ropeMat = new THREE.MeshStandardMaterial({ color: 0x9d7c52, roughness: 0.92 });
+const brassMat = new THREE.MeshStandardMaterial({ color: 0xd4a24a, roughness: 0.28, metalness: 0.85 });
+const shape = new THREE.Shape();
+shape.moveTo(-4.1, 1.05);
+shape.quadraticCurveTo(-3.2, -0.35, -1.65, -0.46);
+shape.lineTo(1.65, -0.46);
+shape.quadraticCurveTo(3.2, -0.35, 4.1, 1.05);
+shape.lineTo(3.52, 1.12);
+shape.quadraticCurveTo(2.7, 0.08, 1.45, -0.04);
+shape.lineTo(-1.45, -0.04);
+shape.quadraticCurveTo(-2.7, 0.08, -3.52, 1.12);
+shape.closePath();
+const hullGeo = new THREE.ExtrudeGeometry(shape, { depth: 2.36, bevelEnabled: true, bevelThickness: 0.12, bevelSize: 0.09, bevelSegments: 2 });
+hullGeo.translate(0, 0.35, -1.18);
+boatGroup.add(new THREE.Mesh(hullGeo, woodHull));
+const keel = new THREE.Mesh(new THREE.BoxGeometry(6.9, 0.24, 0.26), woodDark);
+keel.position.set(0, -0.1, 0);
+boatGroup.add(keel);
+[-1, 1].forEach(side => {
+const post = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.15, 1.15, 8), woodDark);
+post.position.set(side * 3.82, 1.48, 0);
+post.rotation.z = side * -0.42;
+boatGroup.add(post);
+});
+[-1.22, 1.22].forEach(zOff => {
+const rail = new THREE.Mesh(new THREE.BoxGeometry(7.35, 0.16, 0.2), woodWetTrim);
+rail.position.set(0, 1.38, zOff);
+boatGroup.add(rail);
+});
+[-2.3, -1.2, 0, 1.2, 2.3].forEach(rx => {
+const rib = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.92, 2.28), woodDark);
+rib.position.set(rx, 0.7, 0);
+boatGroup.add(rib);
+});
+const deck = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.09, 2.08), woodDark);
+deck.position.set(0, 0.34, 0);
+boatGroup.add(deck);
+[-1.65, -0.45, 0.75, 2.08].forEach(bx => {
+const bench = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.12, 2.18), woodWetTrim);
+bench.position.set(bx, 0.74, 0);
+boatGroup.add(bench);
+});
+const cushion = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.52, 0.16, 12), new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.9 }));
+cushion.position.set(2.15, 0.85, 0);
+boatGroup.add(cushion);
+const ropeCoil = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.06, 7, 16), ropeMat);
+ropeCoil.rotation.x = Math.PI / 2;
+ropeCoil.position.set(-2.95, 0.44, 0.55);
+boatGroup.add(ropeCoil);
+const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.13, 0.28, 10), woodWetTrim);
+bucket.position.set(1.25, 0.52, 0.55);
+boatGroup.add(bucket);
+rudderGroup = new THREE.Group();
+rudderGroup.position.set(3.55, 1.15, 0.45);
+const rShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 2.3, 8), woodDark);
+rShaft.rotation.z = 0.65; rShaft.position.set(0.75, -0.55, 0);
+const rBlade = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.06, 0.34), woodHull);
+rBlade.rotation.z = 0.65; rBlade.position.set(1.5, -1.12, 0);
+rudderGroup.add(rShaft, rBlade);
+boatGroup.add(rudderGroup);
+hullWaterMesh = new THREE.Mesh(
+new THREE.BoxGeometry(5.8, 0.12, 2.08),
+new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.82, roughness: 0.12, metalness: 0.35 })
+);
+hullWaterMesh.position.set(0, 0.2, 0);
+hullWaterMesh.visible = false;
+boatGroup.add(hullWaterMesh);
+const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.135, 5.15, 10), woodDark);
+mast.position.set(-0.65, 2.75, 0);
+boatGroup.add(mast);
+const yard = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.06, 2.75, 8), woodDark);
+yard.rotation.x = Math.PI / 2;
+yard.position.set(-0.65, 4.65, 0);
+boatGroup.add(yard);
+const rigGeo = new THREE.BufferGeometry().setFromPoints([
+new THREE.Vector3(-0.65, 5.15, 0), new THREE.Vector3(-3.65, 1.48, 0),
+new THREE.Vector3(-0.65, 5.15, 0), new THREE.Vector3(3.45, 1.48, 0),
+new THREE.Vector3(-0.65, 4.95, 0), new THREE.Vector3(-0.65, 1.38, -1.18),
+new THREE.Vector3(-0.65, 4.95, 0), new THREE.Vector3(-0.65, 1.38, 1.18)
+]);
+boatGroup.add(new THREE.LineSegments(rigGeo, new THREE.LineBasicMaterial({ color: 0x8b7355, transparent: true, opacity: 0.65 })));
+const sailGeo = new THREE.PlaneGeometry(2.45, 2.72, 10, 10);
+const sPos = sailGeo.attributes.position;
+for (let i = 0; i < sPos.count; i++) {
+const u = sPos.getX(i) / 2.45, v = sPos.getY(i) / 2.72;
+sPos.setZ(i, Math.cos(u * Math.PI) * Math.cos(v * Math.PI) * 0.48);
+}
+sailGeo.computeVertexNormals();
+sailMesh = new THREE.Mesh(sailGeo, new THREE.MeshStandardMaterial({
+map: sailTex, color: 0xf4eee0, emissive: 0x263242, emissiveIntensity: 0.22,
+side: THREE.DoubleSide, roughness: 0.88, metalness: 0.02
+}));
+sailMesh.rotation.y = Math.PI / 2;
+sailMesh.position.set(-0.38, 3.22, 0);
+boatGroup.add(sailMesh);
+const lBase = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 0.08, 8), brassMat);
+lBase.position.set(-3.55, 1.44, 0);
+const lTop = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.16, 8), brassMat);
+lTop.position.set(-3.55, 1.78, 0);
+lanternFlame = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 10), new THREE.MeshBasicMaterial({ color: 0xffe484 }));
+lanternFlame.position.set(-3.55, 1.6, 0);
+lanternGlowSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowGoldTex, color: 0xffbe55, transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending }));
+lanternGlowSprite.position.set(-3.55, 1.62, 0);
+lanternGlowSprite.scale.set(2.3, 2.3, 1);
+boatGroup.add(lBase, lTop, lanternFlame, lanternGlowSprite);
+lanternLight = new THREE.PointLight(0xffb443, 1.9, 14);
+lanternLight.position.set(-3.35, 1.85, 0);
+boatGroup.add(lanternLight);
+const arrowMat = new THREE.MeshBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0.9 });
+braceArrowLeft = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.78, 4), arrowMat);
+braceArrowLeft.rotation.z = Math.PI / 2;
+braceArrowLeft.position.set(-4.5, 1.4, 0);
+braceArrowLeft.visible = false;
+braceArrowRight = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.78, 4), arrowMat);
+braceArrowRight.rotation.z = -Math.PI / 2;
+braceArrowRight.position.set(4.5, 1.4, 0);
+braceArrowRight.visible = false;
+boatGroup.add(braceArrowLeft, braceArrowRight);
+disciples = [];
+const discipleConfigs = [
+{ x:-2.25, z:-0.52, robe:0x274c77, sash:0x93c5fd, mantle:0x1b3554, rotY:0.32, skin:0xdcb07f, beard:true, scarf:0xe2d6be },
+{ x:-2.02, z:0.52,  robe:0x3f6212, sash:0xa3c978, mantle:0x2e4a12, rotY:-0.32, skin:0xcfa06d, beard:true, scarf:0 },
+{ x:-0.98, z:-0.62, robe:0x9a4a1b, sash:0xecc87b, mantle:0x713414, rotY:0.22, skin:0xe2b887, beard:false, scarf:0xd8ccb5 },
+{ x:-0.86, z:0.62,  robe:0x583c6e, sash:0xc4b5fd, mantle:0x3b264d, rotY:-0.22, skin:0xd4a373, beard:true, scarf:0 },
+{ x:0.35,  z:-0.55, robe:0x8c2d2d, sash:0xebb39f, mantle:0x601f1f, rotY:0.42, skin:0xe4bd8c, beard:true, scarf:0xcfbda0 },
+{ x:0.45,  z:0.55,  robe:0x165b6e, sash:0x79cadb, mantle:0x0f3e4d, rotY:-0.42, skin:0xd19f6a, beard:false, scarf:0 }
+];
+discipleConfigs.forEach((cfg, idx) => {
+const person = createRealisticPerson(cfg, false);
+person.group.position.set(cfg.x, 0.62, cfg.z);
+person.group.rotation.y = cfg.rotY;
+boatGroup.add(person.group);
+disciples.push({ ...person, phase: idx * 1.15 });
+});
+const jesus = createRealisticPerson({ robe:0xf8f5ee, sash:0xe6a82e, mantle:0x8c1d24, skin:0xe7be8f, beard:true, scarf:0 }, true);
+jesus.group.position.set(2.15, 0.78, 0);
+jesus.group.rotation.y = -Math.PI / 2;
+jesusGlowLight = new THREE.PointLight(0xfde047, 0.55, 18);
+jesusGlowLight.position.set(0, 1.75, 0.55);
+jesus.group.add(jesusGlowLight);
+jesusHaloSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowGoldTex, color: 0xfef08a, transparent: true, opacity: 0.16, depthWrite: false, blending: THREE.AdditiveBlending }));
+jesusHaloSprite.position.set(0, 1.48, -0.05);
+jesusHaloSprite.scale.set(2.4, 2.4, 1);
+jesus.group.add(jesusHaloSprite);
+jesusHaloRing = new THREE.Mesh(
+new THREE.TorusGeometry(0.42, 0.028, 8, 28),
+new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.15 })
+);
+jesusHaloRing.position.set(0, 1.42, -0.18);
+jesus.group.add(jesusHaloRing);
+divineBeam = new THREE.Mesh(
+new THREE.CylinderGeometry(0.85, 3.6, 22, 16, 1, true),
+new THREE.MeshBasicMaterial({ color: 0xfef3c7, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })
+);
+divineBeam.position.set(0, 11.2, 0);
+jesus.group.add(divineBeam);
+boatGroup.add(jesus.group);
+jesusParts = { ...jesus, seatedY: 0.62, standingY: 1.18 };
+scene.add(boatGroup);
+}
+function createRealisticPerson(cfg, isJesus) {
+const group = new THREE.Group();
+const s = isJesus ? 1.18 : 0.96;
+group.scale.set(s, s, s);
+const robeMat = new THREE.MeshStandardMaterial({ color: cfg.robe, roughness: 0.84, metalness: 0.03 });
+const sashMat = new THREE.MeshStandardMaterial({ color: cfg.sash, roughness: 0.72, metalness: 0.08 });
+const mantleMat = new THREE.MeshStandardMaterial({ color: cfg.mantle || cfg.sash, roughness: 0.86, side: THREE.DoubleSide });
+const skinMat = new THREE.MeshStandardMaterial({ color: cfg.skin || 0xe1b17e, roughness: 0.58, metalness: 0.02 });
+const hairMat = new THREE.MeshStandardMaterial({ color: isJesus ? 0x3b2314 : 0x22150d, roughness: 0.88 });
+const eyeMat = new THREE.MeshBasicMaterial({ color: 0x160e08 });
+const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.37, 0.68, 12), robeMat);
+skirt.position.y = 0.34;
+group.add(skirt);
+const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.21, 0.44, 12), robeMat);
+chest.position.y = 0.82;
+chest.scale.set(1.06, 1, 0.84);
+group.add(chest);
+const shoulders = new THREE.Mesh(new THREE.SphereGeometry(0.23, 12, 8), robeMat);
+shoulders.position.y = 0.99;
+shoulders.scale.set(1.26, 0.52, 0.78);
+group.add(shoulders);
+const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.09, 0.16, 8), skinMat);
+neck.position.y = 1.09;
+group.add(neck);
+const sash = new THREE.Mesh(new THREE.CylinderGeometry(0.228, 0.248, 0.18, 12), sashMat);
+sash.position.y = 0.62;
+group.add(sash);
+const drape = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.29, 0.72, 10, 1, true, Math.PI * 0.2, Math.PI * 1.15), mantleMat);
+drape.position.set(isJesus ? -0.02 : 0.02, 0.68, -0.02);
+drape.rotation.z = isJesus ? -0.18 : 0.14;
+group.add(drape);
+if (isJesus) {
+const chestBand = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.045, 7, 16), sashMat);
+chestBand.position.set(0.02, 0.82, 0.02);
+chestBand.rotation.set(0.35, 0.5, 0.95);
+group.add(chestBand);
+}
+const head = new THREE.Mesh(new THREE.SphereGeometry(0.195, 14, 12), skinMat);
+head.position.y = 1.31;
+head.scale.set(0.94, 1.06, 0.98);
+group.add(head);
+const nose = new THREE.Mesh(new THREE.ConeGeometry(0.028, 0.08, 6), skinMat);
+nose.rotation.x = Math.PI * 0.42;
+nose.position.set(0, 1.3, 0.195);
+group.add(nose);
+[-0.068, 0.068].forEach(ex => {
+const eye = new THREE.Mesh(new THREE.SphereGeometry(0.022, 6, 6), eyeMat);
+eye.position.set(ex, 1.335, 0.172);
+group.add(eye);
+});
+const hair = new THREE.Mesh(new THREE.SphereGeometry(0.208, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.68), hairMat);
+hair.position.set(0, 1.34, -0.025);
+group.add(hair);
+if (isJesus) {
+[-0.14, 0.14].forEach(hx => {
+const lock = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.06, 0.34, 7), hairMat);
+lock.position.set(hx, 1.19, -0.06);
+lock.rotation.z = hx > 0 ? 0.18 : -0.18;
+group.add(lock);
+});
+}
+if (cfg.beard) {
+const beard = new THREE.Mesh(new THREE.SphereGeometry(0.155, 10, 8, 0, Math.PI * 2, Math.PI * 0.46, Math.PI * 0.54), hairMat);
+beard.position.set(0, 1.24, 0.055);
+beard.scale.set(0.95, 1.05, 0.92);
+group.add(beard);
+}
+if (cfg.scarf) {
+const scMat = new THREE.MeshStandardMaterial({ color: cfg.scarf, roughness: 0.9, side: THREE.DoubleSide });
+const scarf = new THREE.Mesh(new THREE.SphereGeometry(0.222, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.62), scMat);
+scarf.position.set(0, 1.35, -0.03);
+const cord = new THREE.Mesh(new THREE.TorusGeometry(0.195, 0.022, 6, 16), hairMat);
+cord.rotation.x = Math.PI / 2 - 0.15;
+cord.position.set(0, 1.44, -0.01);
+group.add(scarf, cord);
+}
+const buildArm = (dir) => {
+const pivot = new THREE.Group();
+pivot.position.set(dir * 0.285, 0.97, 0);
+const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.062, 0.34, 8), robeMat);
+upper.position.y = -0.16;
+const fore = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.055, 0.32, 8), robeMat);
+fore.position.y = -0.45;
+const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.062, 0.06, 8), sashMat);
+cuff.position.y = -0.59;
+const hand = new THREE.Mesh(new THREE.SphereGeometry(0.062, 8, 8), skinMat);
+hand.position.y = -0.66;
+pivot.add(upper, fore, cuff, hand);
+group.add(pivot);
+return pivot;
+};
+return { group, leftArmPivot: buildArm(-1), rightArmPivot: buildArm(1) };
+}
+function buildPeaceShockwave() {
+const outerGeo = new THREE.RingGeometry(1.6, 2.3, 48);
+outerGeo.rotateX(-Math.PI / 2);
+peaceRingMesh = new THREE.Mesh(outerGeo, new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
+peaceRingMesh.visible = false;
+scene.add(peaceRingMesh);
+const innerGeo = new THREE.RingGeometry(0.9, 1.4, 48);
+innerGeo.rotateX(-Math.PI / 2);
+peaceRingInner = new THREE.Mesh(innerGeo, new THREE.MeshBasicMaterial({ color: 0xfef9c3, transparent: true, opacity: 0.78, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
+peaceRingInner.visible = false;
+scene.add(peaceRingInner);
+}
+function buildLightningBolts() {
+for (let b = 0; b < 2; b++) {
+const geo = new THREE.BufferGeometry();
+geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(18), 3));
+const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: b === 0 ? 0xf0f9ff : 0xbae6fd, transparent: true, opacity: 0 }));
+lightningLines.push(line);
+scene.add(line);
+}
+}
+function triggerLightning() {
+state.lightningTimer = 0.34;
+SoundFX.playThunder();
+const startX = (Math.random() - 0.5) * 38;
+const z = -18 - Math.random() * 16;
+const pts = [
+startX, 26, z,
+startX + (Math.random() - 0.5) * 4, 19, z,
+startX + (Math.random() - 0.5) * 5, 13, z,
+startX + (Math.random() - 0.5) * 4.5, 7, z,
+startX + (Math.random() - 0.5) * 6, 0, z,
+startX + (Math.random() - 0.5) * 6.5, -1, z
+];
+const p0 = lightningLines[0].geometry.attributes.position.array;
+for (let i = 0; i < 18; i++) p0[i] = pts[i];
+lightningLines[0].geometry.attributes.position.needsUpdate = true;
+const p1 = lightningLines[1].geometry.attributes.position.array;
+const bx = pts[6], by = pts[7];
+const fork = [bx, by, z, bx + 2.8, by - 4, z, bx + 5.1, by - 8, z, bx + 6.4, by - 11, z, bx + 7, 1, z, bx + 7.2, 0, z];
+for (let i = 0; i < 18; i++) p1[i] = fork[i];
+lightningLines[1].geometry.attributes.position.needsUpdate = true;
+lightningLight.position.set(startX, 24, z + 6);
+}
+function buildParticlePool() {
+const poolSize = IS_MOBILE ? 52 : 96;
+for (let i = 0; i < poolSize; i++) {
+const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowBlueTex, color: 0xffffff, transparent: true, opacity: 0, depthWrite: false }));
+sp.visible = false;
+scene.add(sp);
+particlePool.push(sp);
+}
+}
+function spawn3DParticles(x, y, z, colorHex, count, speedScale = 1, upward = 5.5) {
+const isGold = colorHex === 0xfde047;
+const maxC = IS_MOBILE ? Math.ceil(count * 0.65) : count;
+for (let i = 0; i < maxC; i++) {
+const sp = particlePool.pop();
+if (!sp) break;
+sp.material.map = isGold ? glowGoldTex : glowBlueTex;
+sp.material.color.setHex(colorHex);
+sp.material.blending = isGold ? THREE.AdditiveBlending : THREE.NormalBlending;
+sp.material.opacity = 0.95;
+const sc = isGold ? (0.45 + Math.random() * 0.45) : (0.36 + Math.random() * 0.34);
+sp.scale.set(sc, sc, 1);
+sp.position.set(x + (Math.random() - 0.5) * 1.6, y, z + (Math.random() - 0.5) * 1.4);
+sp.visible = true;
+activeParticles.push({
+sprite: sp,
+vx: (Math.random() - 0.5) * 7 * speedScale,
+vy: upward * (0.5 + Math.random() * 0.9),
+vz: (Math.random() - 0.5) * 5 * speedScale,
+life: 0.65 + Math.random() * 0.45,
+maxLife: 1.1,
+gravity: isGold ? -1.4 : 13.5
+});
+}
+}
+function spawnWave(forcedSide = null) {
+const lvl = LEVELS[state.levelIndex];
+const fromSide = forcedSide !== null ? forcedSide : (Math.random() > 0.5 ? -1 : 1);
+const h = lvl.waveHeight * (1.05 + Math.random() * 0.25);
+activeWaves.push({
+x: fromSide * 32, z: (Math.random() - 0.5) * 5.0, fromSide,
+speed: lvl.waveSpeed * (0.92 + Math.random() * 0.18),
+height: h, widthX: 3.1 + Math.random() * 0.7, widthZ: 9.5 + Math.random() * 2.0,
+phase: Math.random() * Math.PI * 2, hit: false
+});
+if (!state.voicedWaveTip && state.levelIndex === 0) {
+state.voicedWaveTip = true;
+VoiceGuide.play(fromSide === -1 ? "wave_left" : "wave_right",
+fromSide === -1 ? "Sóng lớn đang ập tới từ bên trái! Hãy lái mũi thuyền sang trái để đón sóng!" : "Sóng lớn đang ập tới từ bên phải! Hãy lái mũi thuyền sang phải để đón sóng!");
+}
+}
+function spawnPeaceStar() {
+const lvl = LEVELS[state.levelIndex];
+const fromSide = Math.random() > 0.5 ? -1 : 1;
+const starGroup = new THREE.Group();
+const starMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 0.95, roughness: 0.15, metalness: 0.85 });
+const oct1 = new THREE.Mesh(new THREE.OctahedronGeometry(0.72, 0), starMat);
+const oct2 = new THREE.Mesh(new THREE.OctahedronGeometry(0.72, 0), starMat);
+oct2.rotation.set(Math.PI / 4, Math.PI / 4, 0);
+const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowGoldTex, color: 0xfef08a, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending }));
+halo.scale.set(3.4, 3.4, 1);
+starGroup.add(oct1, oct2, halo);
+starGroup.add(new THREE.PointLight(0xfbbf24, 1.35, 8));
+starGroup.position.set(fromSide * 24, 2.2, (Math.random() - 0.5) * 10.5);
+scene.add(starGroup);
+activeStars.push({ mesh: starGroup, fromSide, speed: lvl.starSpeed, phase: Math.random() * Math.PI * 2, collected: false });
+}
+function clearDynamic3DObjects() {
+activeWaves.length = 0;
+activeStars.forEach(s => scene.remove(s.mesh));
+activeStars.length = 0;
+while (activeParticles.length) {
+const p = activeParticles.pop();
+p.sprite.visible = false;
+particlePool.push(p.sprite);
+}
+}
+const DOM = {};
+const hudCache = { levelId:-1, score:-1, pct:-1, stars:-1, needed:-1, canAct:null, mode:"" };
+const STAR_SVG = `<svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.8 8.6L22 9.3L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.3L9.2 8.6L12 2Z"/></svg>`;
+function cacheDOM() {
+["hud-level-badge","hud-level-name","hud-score","hud-water-pct","hud-water-bar","hud-water-track",
+"hud-star-label","hud-star-label-m","ctrl-peace","peace-icon-lock","peace-icon-star",
+"peace-btn-label-sm","peace-btn-label-lg","warn-left","warn-right","peace-overlay",
+"status-toast","status-toast-inner","feedback-layer","modal-overlay","modal-card",
+"star-slots-desktop","star-slots-mobile"].forEach(id => { DOM[id] = document.getElementById(id); });
+}
+function buildStarSlotsUI(count) {
+DOM["star-slots-desktop"].innerHTML = "";
+DOM["star-slots-mobile"].innerHTML = "";
+for (let i = 0; i < count; i++) {
+const ds = document.createElement("div"); ds.id = `star-d-${i}`; ds.className = "star-slot"; ds.innerHTML = STAR_SVG;
+DOM["star-slots-desktop"].appendChild(ds);
+const ms = document.createElement("div"); ms.id = `star-m-${i}`; ms.className = "star-slot"; ms.innerHTML = STAR_SVG;
+DOM["star-slots-mobile"].appendChild(ms);
+}
+hudCache.stars = -1; hudCache.needed = -1;
+}
+function updateHUD(force = false) {
+const lvl = LEVELS[state.levelIndex];
+if (force || hudCache.levelId !== lvl.id) {
+hudCache.levelId = lvl.id;
+DOM["hud-level-badge"].textContent = `Vòng ${lvl.id}/3`;
+DOM["hud-level-name"].textContent = `${lvl.name} • Mác 4:35–41`;
+}
+const sc = Math.floor(state.score);
+if (force || hudCache.score !== sc) {
+hudCache.score = sc;
+DOM["hud-score"].textContent = sc.toLocaleString("vi-VN");
+}
+const pct = Math.max(0, Math.min(100, Math.round(state.waterLevel)));
+if (force || hudCache.pct !== pct) {
+const prev = hudCache.pct;
+hudCache.pct = pct;
+DOM["hud-water-pct"].textContent = `${pct}%`;
+const bar = DOM["hud-water-bar"], track = DOM["hud-water-track"];
+bar.style.width = `${pct}%`;
+if (force || (prev < 75) !== (pct < 75) || (prev < 45) !== (pct < 45)) {
+if (pct >= 75) { bar.className = "h-full rounded-full bg-gradient-to-r from-orange-500 via-red-500 to-rose-600 transition-all duration-100"; track.classList.add("water-danger"); }
+else if (pct >= 45) { bar.className = "h-full rounded-full bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 transition-all duration-100"; track.classList.remove("water-danger"); }
+else { bar.className = "h-full rounded-full bg-gradient-to-r from-cyan-400 via-sky-500 to-blue-600 transition-all duration-100"; track.classList.remove("water-danger"); }
+}
+}
+if (force || hudCache.stars !== state.starsCollected || hudCache.needed !== state.starsNeeded) {
+hudCache.stars = state.starsCollected; hudCache.needed = state.starsNeeded;
+DOM["hud-star-label"].textContent = `Ngôi Sao Bình An (${state.starsCollected}/${state.starsNeeded})`;
+DOM["hud-star-label-m"].textContent = `Sao Bình An (${state.starsCollected}/${state.starsNeeded}):`;
+for (let i = 0; i < state.starsNeeded; i++) {
+const ds = document.getElementById(`star-d-${i}`), ms = document.getElementById(`star-m-${i}`);
+if (ds) ds.classList.toggle("filled", i < state.starsCollected);
+if (ms) ms.classList.toggle("filled", i < state.starsCollected);
+}
+}
+const canAct = state.mode === "playing" && state.starsCollected >= state.starsNeeded;
+if (force || hudCache.canAct !== canAct || hudCache.mode !== state.mode || hudCache.stars === state.starsCollected) {
+if (force || hudCache.canAct !== canAct || hudCache.mode !== state.mode) {
+hudCache.canAct = canAct; hudCache.mode = state.mode;
+const btn = DOM["ctrl-peace"];
+btn.disabled = !canAct;
+btn.classList.toggle("btn-peace-ready", canAct);
+btn.classList.toggle("btn-peace-locked", !canAct);
+DOM["peace-icon-lock"].classList.toggle("hidden", canAct);
+DOM["peace-icon-star"].classList.toggle("hidden", !canAct);
+}
+if (canAct) { DOM["peace-btn-label-sm"].textContent = "Êm Đi!"; DOM["peace-btn-label-lg"].textContent = "Êm Đi, Lặng Đi!"; }
+else if (state.mode === "calming") { DOM["peace-btn-label-sm"].textContent = "Đang phán..."; DOM["peace-btn-label-lg"].textContent = "Đang dẹp yên bão..."; }
+else { DOM["peace-btn-label-sm"].textContent = `Khóa (${state.starsCollected}/${state.starsNeeded}★)`; DOM["peace-btn-label-lg"].textContent = `Êm Đi, Lặng Đi! (${state.starsCollected}/${state.starsNeeded}★)`; }
+}
+}
+let toastTimer = null;
+function showToast(msg, duration = 2600) {
+DOM["status-toast-inner"].textContent = msg;
+DOM["status-toast"].style.opacity = "1";
+clearTimeout(toastTimer);
+toastTimer = setTimeout(() => { DOM["status-toast"].style.opacity = "0"; }, duration);
+}
+function showFloatingFeedback(text, color = "#fde047") {
+_tmpV.set(state.boat.x, state.boat.y + 3.25, state.boat.z).project(camera);
+const rect = container.getBoundingClientRect();
+const sx = (_tmpV.x * 0.5 + 0.5) * rect.width;
+const sy = (-_tmpV.y * 0.5 + 0.5) * rect.height;
+const el = document.createElement("div");
+el.className = "floating-feedback text-xs sm:text-sm";
+el.style.left = `${Math.max(70, Math.min(rect.width - 70, sx))}px`;
+el.style.top = `${Math.max(30, Math.min(rect.height - 60, sy))}px`;
+el.style.color = color;
+el.textContent = text;
+DOM["feedback-layer"].appendChild(el);
+setTimeout(() => el.remove(), 1150);
+}
+function startLevel(index) {
+SoundFX.init();
+state.levelIndex = index;
+const lvl = LEVELS[index];
+Object.assign(state, {
+mode:"playing", score:0, timeElapsed:0, waterLevel:6,
+starsCollected:0, starsNeeded:lvl.starsNeeded, bailsCount:0, wavesRidden:0, balanceStreak:0,
+wind:(Math.random() > 0.5 ? 1 : -1) * lvl.windStrength * 0.5,
+windTimer:lvl.windShiftInterval, lightningTimer:0, screenShake:0,
+calmProgress:0, jesusStandProgress:0, peaceTimer:0, sinkTimer:0,
+camOrbitYaw:0, camOrbitPitch:0, waveTimer:1.6, starTimer:2.6,
+voicedWaterWarning:false, voicedWaveTip:false
+});
+state.targetWind = state.wind;
+Object.assign(state.boat, { x:0, y:0, z:0, vx:0, vz:0, heading:0, headingZ:0, roll:0, pitch:0, bailAnim:0, hitFlash:0, sinkOffset:0, targetX:null, targetZ:null });
+if (waterMarkerMesh) waterMarkerMesh.visible = false;
+clearDynamic3DObjects();
+peaceRingMesh.visible = false; peaceRingInner.visible = false;
+scene.fog.color.setHex(lvl.fogColor);
+scene.background.setHex(lvl.fogColor);
+buildStarSlotsUI(lvl.starsNeeded);
+hideModal();
+DOM["peace-overlay"].style.opacity = "0";
+SoundFX.setStormAmbience(0.55 + index * 0.22);
+updateHUD(true);
+const introKeys = ["lv1_intro","lv2_intro","lv3_intro"];
+const introCaptions = [
+"Vòng 1: Cơn gió chập tối! Hãy lái thuyền đón sóng, bấm Tát Nước và thu đủ 3 ngôi sao bình an!",
+"Vòng 2: Giữa lòng bão tố! Giữ vững tay lái và thu đủ 4 ngôi sao bình an!",
+"Vòng 3: Đêm đại dương dậy sóng! Vượt qua sóng kép và thu đủ 5 ngôi sao!"
+];
+VoiceGuide.play(introKeys[index] || "lv1_intro", introCaptions[index] || introCaptions[0], { priority: true });
+}
+function bailWater() {
+if (state.mode !== "playing") return;
+SoundFX.init();
+if (state.waterLevel <= 0.5) { showFloatingFeedback("Khoang thuyền đã khô!", "#7dd3fc"); return; }
+const bailAmt = 13, removed = Math.min(state.waterLevel, bailAmt);
+state.waterLevel = Math.max(0, state.waterLevel - bailAmt);
+state.bailsCount++; state.boat.bailAnim = 1.0;
+const bonus = state.waterLevel > 50 ? 35 : 20;
+state.score += bonus; SoundFX.playBail();
+spawn3DParticles(state.boat.x, state.boat.y + 1.15, state.boat.z, 0x38bdf8, 12, 1.1, 6.5);
+showFloatingFeedback(`Tát nước -${Math.round(removed)}% (+${bonus})`, "#38bdf8");
+updateHUD();
+}
+function activatePeaceCommand() {
+if (state.mode !== "playing" || state.starsCollected < state.starsNeeded) return;
+SoundFX.init();
+state.mode = "calming"; state.calmProgress = 0; state.jesusStandProgress = 0; state.peaceTimer = 0;
+activeWaves.length = 0;
+activeStars.forEach(s => scene.remove(s.mesh));
+activeStars.length = 0;
+DOM["warn-left"].classList.add("hidden");
+DOM["warn-right"].classList.add("hidden");
+peaceRingMesh.visible = true; peaceRingInner.visible = true;
+peaceRingMesh.position.set(state.boat.x, 0.7, state.boat.z);
+peaceRingInner.position.set(state.boat.x, 0.85, state.boat.z);
+peaceRingMesh.scale.set(0.5, 0.5, 0.5); peaceRingInner.scale.set(0.4, 0.4, 0.4);
+state.boat.targetX = null; state.boat.targetZ = null;
+if (waterMarkerMesh) waterMarkerMesh.visible = false;
+const peaceBonus = 500 + state.starsNeeded * 100 + Math.round((100 - state.waterLevel) * 3);
+state.score += peaceBonus;
+if (state.score > state.highScore) {
+state.highScore = Math.floor(state.score);
+localStorage.setItem("galilee3d_highscore", String(state.highScore));
+}
+SoundFX.playPeaceCommand();
+VoiceGuide.play("peace_command", "", { priority: true });
+DOM["peace-overlay"].style.opacity = "1";
+spawn3DParticles(state.boat.x + 2.0, state.boat.y + 2.0, state.boat.z, 0xfde047, 34, 1.8, 5.0);
+showFloatingFeedback(`TIẾNG PHÁN BÌNH YÊN +${peaceBonus}!`, "#fde047");
+updateHUD(true);
+}
+let lastWarnL = false, lastWarnR = false;
+function update(dt) {
+const lvl = LEVELS[state.levelIndex];
+state.timeElapsed += dt;
+const seaAmp = lvl.seaWaveAmp * (1 - state.calmProgress * 0.96);
+const posArr = seaGeo.attributes.position.array;
+const colArr = seaGeo.attributes.color.array;
+const t = state.timeElapsed * (2.25 - state.calmProgress * 1.35);
+const calm = state.calmProgress;
+for (let i = 0; i < posArr.length; i += 3) {
+const h = getOceanHeightAt(seaBasePos[i], seaBasePos[i+2], t, seaAmp);
+posArr[i+1] = h;
+const crest = Math.max(0, Math.min(1, (h + 1.15) / 4.0));
+const foam = Math.max(0, (crest - 0.72) * 3.57) * (1 - calm * 0.85);
+colArr[i]   = 0.012 + crest * 0.055 + foam * 0.52 + calm * 0.03;
+colArr[i+1] = 0.088 + crest * 0.24  + foam * 0.56 + calm * 0.085;
+colArr[i+2] = 0.20  + crest * 0.34  + foam * 0.44 + calm * 0.16;
+}
+seaGeo.attributes.position.needsUpdate = true;
+seaGeo.attributes.color.needsUpdate = true;
+seaGeo.computeVertexNormals();
+skyDomeMat.uniforms.uCalm.value = calm;
+const flashRatio = state.lightningTimer > 0 ? Math.max(0, state.lightningTimer / 0.34) : 0;
+skyDomeMat.uniforms.uFlash.value = flashRatio;
+skyStarsPoints.material.opacity = Math.min(0.95, 0.12 + calm * 0.88);
+moonMesh.material.opacity = Math.min(0.98, 0.08 + calm * 1.05);
+moonHaloSprite.material.opacity = Math.min(0.75, 0.05 + calm * 0.7);
+moonReflectionMesh.material.opacity = Math.min(0.32, calm * 0.32);
+moonLight.intensity = 1.15 + calm * 1.15 + flashRatio * 0.9;
+moonLight.color.setHex(calm > 0.35 ? 0xfef3c7 : 0xa5c8f0);
+const flick = 1 + Math.sin(state.timeElapsed * 17) * 0.08 + Math.cos(state.timeElapsed * 29) * 0.05;
+lanternLight.intensity = (1.75 + calm * 0.35) * flick;
+lanternGlowSprite.scale.set(2.25 * flick, 2.25 * flick, 1);
+cloudGroup.children.forEach(cluster => {
+const spread = (cluster.userData.baseX < 0 ? -1 : 1) * calm * 32;
+cluster.position.x = cluster.userData.baseX + Math.sin(state.timeElapsed * 0.2) * 3 + spread;
+cluster.children.forEach(puff => { puff.material.opacity = Math.max(0, 0.88 * (1 - calm * 1.25)); });
+});
+const rainOpacity = Math.max(0, 0.42 * (1 - calm * 1.45));
+rainLines.material.opacity = rainOpacity;
+rainLines.visible = rainOpacity > 0.01;
+if (rainLines.visible) {
+const windX = state.wind * 12 - 3.5;
+for (let i = 0; i < rainPositions.length; i += 6) {
+rainPositions[i] += windX * dt;
+rainPositions[i+1] -= 26 * dt;
+if (rainPositions[i+1] < 0) { rainPositions[i] = (Math.random() - 0.5) * 58; rainPositions[i+1] = 24 + Math.random() * 4; }
+rainPositions[i+3] = rainPositions[i] + windX * 0.05;
+rainPositions[i+4] = rainPositions[i+1] - 1.35;
+rainPositions[i+5] = rainPositions[i+2];
+}
+rainLines.geometry.attributes.position.needsUpdate = true;
+}
+if (state.lightningTimer > 0) {
+state.lightningTimer -= dt;
+const ratio = Math.max(0, state.lightningTimer / 0.34);
+lightningLight.intensity = ratio * 5.2;
+lightningLines[0].material.opacity = ratio;
+lightningLines[1].material.opacity = ratio * 0.72;
+} else if (lightningLines[0].material.opacity > 0) {
+lightningLines[0].material.opacity = 0;
+lightningLines[1].material.opacity = 0;
+}
+for (let i = activeParticles.length - 1; i >= 0; i--) {
+const p = activeParticles[i];
+p.life -= dt;
+if (p.life <= 0) {
+p.sprite.visible = false;
+particlePool.push(p.sprite);
+activeParticles.splice(i, 1);
+continue;
+}
+p.sprite.position.x += p.vx * dt;
+p.sprite.position.y += p.vy * dt;
+p.sprite.position.z += p.vz * dt;
+p.vy -= p.gravity * dt;
+p.sprite.material.opacity = Math.max(0, p.life / p.maxLife);
+}
+disciples.forEach(d => {
+const sway = Math.sin(state.timeElapsed * 4 + d.phase) * 0.14 * (1 - calm * 0.85);
+d.group.rotation.z = sway;
+if (state.mode === "calming") {
+d.leftArmPivot.rotation.x += (-0.35 - d.leftArmPivot.rotation.x) * dt * 3;
+d.rightArmPivot.rotation.x += (-0.35 - d.rightArmPivot.rotation.x) * dt * 3;
+} else if (state.boat.bailAnim > 0) {
+const scoop = Math.sin(state.boat.bailAnim * Math.PI) * 1.3;
+d.leftArmPivot.rotation.x = -scoop; d.rightArmPivot.rotation.x = -scoop;
+} else {
+d.leftArmPivot.rotation.x = -0.5 + sway; d.rightArmPivot.rotation.x = -0.5 - sway;
+}
+});
+const jP = state.jesusStandProgress;
+jesusParts.group.position.y = jesusParts.seatedY + (jesusParts.standingY - jesusParts.seatedY) * jP;
+jesusParts.group.rotation.y = -Math.PI / 2 + jP * (Math.PI / 2);
+jesusParts.leftArmPivot.rotation.z = -jP * 1.35;
+jesusParts.rightArmPivot.rotation.z = jP * 1.35;
+jesusParts.leftArmPivot.rotation.x = -jP * 0.22;
+jesusParts.rightArmPivot.rotation.x = -jP * 0.22;
+jesusGlowLight.intensity = 0.55 + jP * 3.2;
+jesusHaloSprite.material.opacity = 0.14 + jP * 0.72;
+const hs = 2.2 + jP * 2.4; jesusHaloSprite.scale.set(hs, hs, 1);
+jesusHaloRing.material.opacity = 0.12 + jP * 0.78;
+divineBeam.material.opacity = jP * 0.13 * (1 - Math.max(0, state.peaceTimer - 3.6) * 0.25);
+sailMesh.scale.x = 1 + Math.sin(state.timeElapsed * 5) * 0.065 * (1 - calm);
+sailMesh.rotation.z = state.wind * 0.18 * (1 - calm);
+rudderGroup.rotation.y = -state.boat.heading * 0.35;
+if (state.waterLevel > 2) {
+hullWaterMesh.visible = true;
+hullWaterMesh.position.y = 0.16 + Math.min(1, state.waterLevel / 100) * 0.68;
+hullWaterMesh.material.color.setHex(state.waterLevel >= 75 ? 0xf43f5e : 0x38bdf8);
+} else hullWaterMesh.visible = false;
+const wakeSwell = getOceanHeightAt(state.boat.x, state.boat.z, t, seaAmp);
+wakeRingMesh.position.set(state.boat.x, wakeSwell + 0.16, state.boat.z);
+const wp = 1 + Math.sin(state.timeElapsed * 3.5) * 0.08;
+wakeRingMesh.scale.set(1.38 * wp, 1, 0.62 * wp);
+wakeRingMat.opacity = state.mode === "sinking" ? 0.55 : (0.14 + (1 - calm) * 0.26);
+if (state.screenShake > 0) state.screenShake = Math.max(0, state.screenShake - dt * 18);
+if (state.boat.bailAnim > 0) state.boat.bailAnim = Math.max(0, state.boat.bailAnim - dt * 3.2);
+if (state.mode === "calming") {
+state.peaceTimer += dt;
+state.jesusStandProgress = Math.min(1, state.jesusStandProgress + dt * 0.72);
+state.calmProgress = Math.min(1, state.calmProgress + dt * 0.28);
+state.waterLevel = Math.max(0, state.waterLevel - dt * 30);
+state.boat.x += (0 - state.boat.x) * dt * 1.6;
+state.boat.z += (0 - state.boat.z) * dt * 1.6;
+state.boat.roll += (0 - state.boat.roll) * dt * 3.5;
+state.boat.pitch += (0 - state.boat.pitch) * dt * 3.5;
+state.boat.y = Math.sin(state.timeElapsed * 1.5) * 0.12 * (1 - state.calmProgress);
+boatGroup.position.set(state.boat.x, state.boat.y, state.boat.z);
+boatGroup.rotation.set(state.boat.pitch, 0, state.boat.roll);
+braceArrowLeft.visible = false; braceArrowRight.visible = false;
+const ringScale = 0.5 + state.peaceTimer * 14;
+peaceRingMesh.scale.set(ringScale, ringScale, ringScale);
+peaceRingInner.scale.set(ringScale * 0.78, ringScale * 0.78, ringScale * 0.78);
+const ringAlpha = Math.max(0, 1 - state.peaceTimer / 3.2);
+peaceRingMesh.material.opacity = ringAlpha * 0.9;
+peaceRingInner.material.opacity = ringAlpha * 0.7;
+camera.position.x += (state.boat.x + 2.3 - camera.position.x) * dt * 2.2;
+camera.position.y += (state.boat.y + 3.1 - camera.position.y) * dt * 2.2;
+camera.position.z += (state.boat.z + 7.4 - camera.position.z) * dt * 2.2;
+camera.lookAt(state.boat.x + 1.85, state.boat.y + 2.15, state.boat.z);
+updateHUD();
+const voiceDone = !SoundFX.enabled || !VoiceGuide.audio || VoiceGuide.audio.ended || VoiceGuide.audio.paused;
+if (state.peaceTimer >= 4.8 && voiceDone) {
+state.mode = "victory"; DOM["peace-overlay"].style.opacity = "0"; showVictoryModal();
+}
+return;
+}
+if (state.mode === "sinking") {
+state.sinkTimer += dt;
+state.boat.sinkOffset = Math.min(4.2, state.boat.sinkOffset + dt * 1.35);
+state.boat.roll += (0.72 - state.boat.roll) * dt * 1.8;
+state.boat.pitch += (0.28 - state.boat.pitch) * dt * 1.5;
+boatGroup.position.set(state.boat.x, wakeSwell - state.boat.sinkOffset, state.boat.z);
+boatGroup.rotation.set(state.boat.pitch, state.boat.heading * 0.16, state.boat.roll);
+braceArrowLeft.visible = false; braceArrowRight.visible = false;
+if (state.sinkTimer < 2.4 && Math.random() < 0.55) {
+spawn3DParticles(state.boat.x + (Math.random() - 0.5) * 3.5, wakeSwell + 0.15, state.boat.z + (Math.random() - 0.5) * 1.8, 0xe0f2fe, 3, 0.7, 2.8);
+}
+camera.position.x += (state.boat.x - camera.position.x) * dt * 2.2;
+camera.position.y += (6.2 - camera.position.y) * dt * 2.2;
+camera.position.z += (state.boat.z + 13.5 - camera.position.z) * dt * 2.2;
+camera.lookAt(state.boat.x, Math.max(-1.2, wakeSwell - state.boat.sinkOffset * 0.5), state.boat.z);
+if (state.sinkTimer >= 2.8) { state.mode = "gameover"; showGameOverModal(); }
+return;
+}
+if (state.mode !== "playing") {
+state.boat.bobPhase += dt * 2.0;
+if (state.mode === "gameover") state.boat.sinkOffset = 4.2;
+boatGroup.position.set(state.boat.x, Math.sin(state.boat.bobPhase) * 0.35 - state.boat.sinkOffset, state.boat.z);
+boatGroup.rotation.set(Math.cos(state.boat.bobPhase * 0.8) * 0.08, 0, state.boat.roll);
+updateNormalCamera(dt);
+return;
+}
+let steerX = 0, steerZ = 0;
+if (state.keys.left || state.touch.left) steerX -= 1;
+if (state.keys.right || state.touch.right) steerX += 1;
+if (state.keys.up || state.touch.up) steerZ -= 1;
+if (state.keys.down || state.touch.down) steerZ += 1;
+if (steerX !== 0 || steerZ !== 0) { state.boat.targetX = null; state.boat.targetZ = null; }
+else if (state.boat.targetX !== null && state.boat.targetZ !== null) {
+const dx = state.boat.targetX - state.boat.x, dz = state.boat.targetZ - state.boat.z;
+if (Math.hypot(dx, dz) < 0.45) { state.boat.targetX = null; state.boat.targetZ = null; }
+else { steerX = Math.max(-1, Math.min(1, dx / 2.2)); steerZ = Math.max(-1, Math.min(1, dz / 2.2)); }
+}
+if (state.boat.targetX !== null && state.boat.targetZ !== null) {
+waterMarkerMesh.visible = true;
+waterMarkerMesh.position.set(state.boat.targetX, getOceanHeightAt(state.boat.targetX, state.boat.targetZ, t, seaAmp) + 0.16, state.boat.targetZ);
+const pulse = 1 + Math.sin(state.timeElapsed * 8) * 0.22;
+waterMarkerMesh.scale.set(pulse, pulse, 1);
+waterMarkerMesh.material.opacity = 0.78;
+} else if (waterMarkerMesh.visible) {
+waterMarkerMesh.material.opacity = Math.max(0, waterMarkerMesh.material.opacity - dt * 3);
+if (waterMarkerMesh.material.opacity <= 0.01) waterMarkerMesh.visible = false;
+}
+state.windTimer -= dt;
+if (state.windTimer <= 0) {
+state.windTimer = lvl.windShiftInterval * (0.8 + Math.random() * 0.4);
+const dir = state.targetWind >= 0 ? -1 : 1;
+state.targetWind = dir * lvl.windStrength * (0.75 + Math.random() * 0.45);
+if (state.levelIndex >= 1) showToast(dir < 0 ? "Gió đổi chiều thổi mạnh sang Trái!" : "Gió đổi chiều thổi mạnh sang Phải!", 2000);
+}
+state.wind += (state.targetWind - state.wind) * dt * 1.4;
+if (steerX !== 0) state.boat.heading += (steerX - state.boat.heading) * dt * 4.2;
+else state.boat.heading += (state.wind * 0.45 - state.boat.heading) * dt * 2.0;
+state.boat.heading = Math.max(-1, Math.min(1, state.boat.heading));
+if (steerZ !== 0) state.boat.headingZ += (steerZ - state.boat.headingZ) * dt * 4.2;
+else state.boat.headingZ += (0 - state.boat.headingZ) * dt * 2.4;
+state.boat.headingZ = Math.max(-1, Math.min(1, state.boat.headingZ));
+state.boat.vx = state.boat.heading * 10.8 + state.wind * 2.4;
+state.boat.vz = state.boat.headingZ * 8.5;
+state.boat.x = Math.max(-11.0, Math.min(11.0, state.boat.x + state.boat.vx * dt));
+state.boat.z = Math.max(-7.5, Math.min(7.5, state.boat.z + state.boat.vz * dt));
+state.boat.bobPhase += dt * (3.2 + state.levelIndex * 0.5);
+state.boat.y = wakeSwell - (state.waterLevel / 100) * 0.65;
+state.boat.roll += ((-state.boat.heading * 0.32 + Math.sin(state.boat.bobPhase * 0.9) * 0.09) - state.boat.roll) * dt * 6.5;
+state.boat.pitch += ((state.boat.headingZ * 0.18 + Math.cos(state.boat.bobPhase * 0.7) * 0.08 + state.wind * 0.08) - state.boat.pitch) * dt * 5.5;
+boatGroup.position.set(state.boat.x, state.boat.y, state.boat.z);
+boatGroup.rotation.set(state.boat.pitch, state.boat.heading * 0.16 - state.boat.headingZ * 0.12, state.boat.roll);
+braceArrowLeft.visible = state.boat.heading <= -0.22;
+braceArrowRight.visible = state.boat.heading >= 0.22;
+state.waterLevel += lvl.passiveWaterRate * dt;
+state.score += (10 + state.levelIndex * 5) * dt;
+if (state.waterLevel >= 58 && !state.voicedWaterWarning) {
+state.voicedWaterWarning = true;
+VoiceGuide.play("water_warn", "Nước tràn vào khoang nhiều rồi, hãy mau bấm Tát Nước hoặc chạm vào thuyền!");
+} else if (state.waterLevel < 30) state.voicedWaterWarning = false;
+if (lvl.lightningChance > 0 && Math.random() < lvl.lightningChance * dt) triggerLightning();
+state.waveTimer -= dt;
+if (state.waveTimer <= 0) {
+const side = Math.random() > 0.5 ? -1 : 1;
+spawnWave(side);
+if (Math.random() < lvl.doubleWaveChance) setTimeout(() => { if (state.mode === "playing") spawnWave(-side); }, 850);
+state.waveTimer = lvl.waveIntervalMin + Math.random() * (lvl.waveIntervalMax - lvl.waveIntervalMin);
+}
+let warnL = false, warnR = false;
+for (let i = activeWaves.length - 1; i >= 0; i--) {
+const w = activeWaves[i];
+w.x += -w.fromSide * w.speed * dt;
+const distX = Math.abs(w.x - state.boat.x), distZ = Math.abs(w.z - state.boat.z);
+if (!w.hit && distZ < w.widthZ * 0.95) {
+if (w.fromSide === -1 && w.x < state.boat.x - 2.5) warnL = true;
+if (w.fromSide === 1 && w.x > state.boat.x + 2.5) warnR = true;
+}
+if (!w.hit && distX < 3.4 && distZ < w.widthZ * 0.85) {
+w.hit = true;
+const aligned = (w.fromSide === -1 && state.boat.heading <= -0.22) || (w.fromSide === 1 && state.boat.heading >= 0.22);
+if (aligned) {
+state.wavesRidden++; state.balanceStreak++;
+const pts = 65 + state.balanceStreak * 12;
+state.score += pts; state.waterLevel += lvl.waveDamage * 0.15;
+SoundFX.playWaveRide();
+spawn3DParticles(state.boat.x + w.fromSide * 2.2, state.boat.y + 0.85, state.boat.z, 0x7dd3fc, 10, 1.0, 4.2);
+showFloatingFeedback(`Đón sóng chuẩn! +${pts}`, "#86efac");
+} else {
+state.balanceStreak = 0; state.waterLevel += lvl.waveDamage; state.screenShake = 0.7;
+SoundFX.playWaveHit();
+spawn3DParticles(state.boat.x, state.boat.y + 1.05, state.boat.z, 0x38bdf8, 16, 1.4, 5.8);
+showFloatingFeedback(`Sóng đánh ngang! +${Math.round(lvl.waveDamage)}% nước`, "#fca5a5");
+}
+}
+if (Math.abs(w.x) > 42) activeWaves.splice(i, 1);
+}
+if (warnL !== lastWarnL) { lastWarnL = warnL; DOM["warn-left"].classList.toggle("hidden", !warnL); }
+if (warnR !== lastWarnR) { lastWarnR = warnR; DOM["warn-right"].classList.toggle("hidden", !warnR); }
+if (state.starsCollected < state.starsNeeded) {
+state.starTimer -= dt;
+if (state.starTimer <= 0 && activeStars.length < 2) { spawnPeaceStar(); state.starTimer = lvl.starInterval; }
+}
+for (let i = activeStars.length - 1; i >= 0; i--) {
+const s = activeStars[i];
+s.mesh.position.x += -s.fromSide * s.speed * dt;
+s.phase += dt * 4.2;
+s.mesh.position.y = 2.0 + Math.sin(s.phase) * 0.55;
+s.mesh.rotation.y += dt * 2.6; s.mesh.rotation.z += dt * 1.4;
+const dist = Math.hypot(s.mesh.position.x - state.boat.x, s.mesh.position.y - (state.boat.y + 1.5), s.mesh.position.z - state.boat.z);
+if (!s.collected && dist < 3.8) {
+s.collected = true;
+state.starsCollected = Math.min(state.starsNeeded, state.starsCollected + 1);
+state.score += 180; SoundFX.playStarCollect(state.starsCollected);
+spawn3DParticles(s.mesh.position.x, s.mesh.position.y, s.mesh.position.z, 0xfde047, 18, 1.4, 4.0);
+if (state.starsCollected >= state.starsNeeded) {
+showFloatingFeedback(`Đủ ${state.starsNeeded} Sao! Đã mở khóa 'Êm Đi, Lặng Đi!'`, "#fde047");
+VoiceGuide.play("stars_ready", "Đã đủ ngôi sao bình an rồi! Hãy bấm nút Êm Đi, Lặng Đi ngay bây giờ!", { priority: true });
+} else showFloatingFeedback(`Ngôi Sao Bình An (${state.starsCollected}/${state.starsNeeded}★) +180`, "#fde047");
+scene.remove(s.mesh); activeStars.splice(i, 1); continue;
+}
+if (Math.abs(s.mesh.position.x) > 30) { scene.remove(s.mesh); activeStars.splice(i, 1); }
+}
+if (state.waterLevel >= 100) {
+state.waterLevel = 100; state.mode = "sinking"; state.sinkTimer = 0;
+state.boat.targetX = null; state.boat.targetZ = null;
+if (waterMarkerMesh) waterMarkerMesh.visible = false;
+SoundFX.playGameOver();
+DOM["warn-left"].classList.add("hidden"); DOM["warn-right"].classList.add("hidden");
+lastWarnL = false; lastWarnR = false;
+VoiceGuide.play("sinking", "Nước tràn đầy khoang, thuyền đang chìm rồi! Đừng nản lòng, hãy vững đức tin và thử lại nhé!", { priority: true });
+updateHUD(true); return;
+}
+updateNormalCamera(dt);
+updateHUD();
+}
+function updateNormalCamera(dt) {
+const radius = 21.5, yaw = state.camOrbitYaw, pitch = Math.max(-0.2, Math.min(0.45, state.camOrbitPitch));
+const shakeX = state.screenShake > 0 ? (Math.random() - 0.5) * state.screenShake : 0;
+const shakeY = state.screenShake > 0 ? (Math.random() - 0.5) * state.screenShake : 0;
+camera.position.x += (state.boat.x * 0.25 + Math.sin(yaw) * radius + shakeX - camera.position.x) * dt * 4.5;
+camera.position.y += (9.5 + pitch * 14 + shakeY - camera.position.y) * dt * 4.5;
+camera.position.z += (state.boat.z * 0.35 + Math.cos(yaw) * radius - camera.position.z) * dt * 4.5;
+camera.lookAt(state.boat.x * 0.35, 1.3, state.boat.z * 0.45);
+}
+function showModal(html) {
+DOM["modal-card"].innerHTML = html;
+DOM["modal-overlay"].classList.remove("hidden");
+DOM["modal-overlay"].classList.add("flex");
+}
+function hideModal() {
+DOM["modal-overlay"].classList.add("hidden");
+DOM["modal-overlay"].classList.remove("flex");
+}
+function playAudioGuide() {
+SoundFX.init();
+VoiceGuide.play("guide", "Chào mừng bạn đến với Bão Tố Biển Ga-li-lê! Hãy lái thuyền đón sóng, bấm Tát Nước khi nước tràn khoang, và thu đủ Ngôi Sao Bình An!", { priority: true });
+}
+function showStartModal() {
+state.mode = "menu"; SoundFX.setStormAmbience(0.14);
+const cards = LEVELS.map((lvl, idx) => `
+<button onclick="startLevel(${idx})" class="w-full text-left p-3 rounded-2xl bg-slate-800/80 hover:bg-slate-700/90 border border-slate-600/60 hover:border-amber-400/70 transition flex items-center justify-between gap-3 group">
+<div>
+<div class="flex items-center gap-2 flex-wrap">
+<span class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">Vòng ${lvl.id}</span>
+<span class="font-bold text-sm sm:text-base text-white group-hover:text-amber-200 transition">${lvl.name}</span>
+<span class="text-xs font-bold text-amber-300">${"★".repeat(lvl.starsNeeded)}</span>
+</div>
+<p class="text-xs text-slate-300 mt-1">${lvl.subtitle}</p>
+</div>
+<span class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center shrink-0 group-hover:bg-amber-400 group-hover:text-slate-950 transition">▶</span>
+</button>`).join("");
+showModal(`
+<div class="text-center mb-4">
+<span class="inline-block text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-amber-400/15 text-amber-300 border border-amber-300/30 mb-2">Phiên bản 3D • Mác 4:35–41</span>
+<h2 class="font-serif-title text-2xl sm:text-3xl font-bold text-amber-100 leading-tight">Bão Tố Biển Ga-li-lê</h2>
+<p class="font-serif-title italic text-sm sm:text-base text-sky-300 mt-0.5">Tiếng Phán Bình Yên</p>
+</div>
+<div class="mb-4 flex justify-center">
+<button onclick="playAudioGuide()" class="game-btn bg-sky-600 hover:bg-sky-500 border border-sky-300/60 rounded-2xl px-4 py-2.5 text-white font-bold text-xs sm:text-sm flex items-center gap-2">
+<span>🎙️</span><span>Nghe Hướng Dẫn Cách Chơi</span>
+</button>
+</div>
+<div class="space-y-2.5 mb-4">${cards}</div>
+<div class="flex items-center justify-between text-xs text-slate-400 pt-3 border-t border-slate-700/60">
+<span>Điểm cao nhất: <strong class="text-amber-300">${state.highScore.toLocaleString("vi-VN")}</strong></span>
+<a href="giaoduc.html" class="text-amber-300 hover:text-amber-200 font-semibold no-underline">🏠 Về Giáo Dục</a>
+</div>`);
+}
+function showPauseModal() {
+if (state.mode !== "playing") return;
+state.mode = "paused"; SoundFX.setStormAmbience(0.08); VoiceGuide.stop();
+const lvl = LEVELS[state.levelIndex];
+showModal(`
+<div class="text-center mb-4">
+<h2 class="font-serif-title text-2xl font-bold text-amber-200">Tạm Dừng</h2>
+<p class="text-xs sm:text-sm text-slate-300 mt-1">Vòng ${lvl.id}: ${lvl.name} (${state.starsCollected}/${lvl.starsNeeded} ★)</p>
+</div>
+<div class="mb-4 flex justify-center">
+<button onclick="playAudioGuide()" class="game-btn bg-sky-600 hover:bg-sky-500 border border-sky-300/60 rounded-2xl px-4 py-2 text-white font-bold text-xs sm:text-sm flex items-center gap-2">
+<span>🎙️</span><span>Nghe Lại Hướng Dẫn</span>
+</button>
+</div>
+<div class="flex flex-col sm:flex-row gap-2.5">
+<button onclick="resumeGame()" class="flex-1 game-btn btn-steer rounded-2xl py-3 text-white font-bold text-sm">Tiếp Tục</button>
+<button onclick="startLevel(${state.levelIndex})" class="flex-1 game-btn bg-slate-700 hover:bg-slate-600 border border-slate-500 rounded-2xl py-3 text-white font-bold text-sm">Chơi Lại Vòng</button>
+<button onclick="showStartModal()" class="flex-1 game-btn bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-2xl py-3 text-slate-200 font-bold text-sm">Chọn Vòng</button>
+</div>`);
+}
+function resumeGame() {
+if (state.mode !== "paused") return;
+state.mode = "playing"; hideModal(); SoundFX.setStormAmbience(0.55 + state.levelIndex * 0.22);
+}
+function showVictoryModal() {
+const lvl = LEVELS[state.levelIndex], isFinal = state.levelIndex === LEVELS.length - 1;
+const nextBtn = !isFinal
+? `<button onclick="startLevel(${state.levelIndex + 1})" class="flex-1 game-btn btn-peace-ready rounded-2xl py-3 font-extrabold text-sm">Sang Vòng ${lvl.id + 1} (${LEVELS[state.levelIndex + 1].starsNeeded}★) ▶</button>`
+: `<button onclick="startLevel(0)" class="flex-1 game-btn btn-peace-ready rounded-2xl py-3 font-extrabold text-sm">Chơi Lại Từ Vòng 1</button>`;
+showModal(`
+<div class="text-center mb-4">
+<div class="w-14 h-14 mx-auto mb-2.5 rounded-full bg-gradient-to-br from-amber-200 via-amber-400 to-amber-600 flex items-center justify-center shadow-[0_0_28px_rgba(251,191,36,0.8)]">
+<svg class="w-8 h-8 text-amber-950" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.8 8.6L22 9.3L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.3L9.2 8.6L12 2Z"/></svg>
+</div>
+<h2 class="font-serif-title text-2xl sm:text-3xl font-bold text-amber-200">${isFinal ? "Biển Lặng Như Gương!" : "Cơn Bão Đã Yên Lặng!"}</h2>
+<p class="font-serif-title italic text-xs sm:text-sm text-amber-100/90 mt-1">“Ngài thức dậy, quở gió và phán cùng biển rằng: Hãy êm đi, lặng đi! Gió liền dứt và biển lặng như tờ.” (Mác 4:39)</p>
+</div>
+<div class="grid grid-cols-3 gap-2.5 mb-5 text-center">
+<div class="bg-slate-900/75 rounded-2xl p-3 border border-slate-700/70"><div class="text-[11px] text-slate-400">Điểm Vòng</div><div class="text-lg font-extrabold text-amber-300">${Math.floor(state.score).toLocaleString("vi-VN")}</div></div>
+<div class="bg-slate-900/75 rounded-2xl p-3 border border-slate-700/70"><div class="text-[11px] text-slate-400">Ngôi Sao</div><div class="text-lg font-extrabold text-yellow-300">${state.starsCollected}/${state.starsNeeded}★</div></div>
+<div class="bg-slate-900/75 rounded-2xl p-3 border border-slate-700/70"><div class="text-[11px] text-slate-400">Đón Sóng</div><div class="text-lg font-extrabold text-emerald-300">${state.wavesRidden}</div></div>
+</div>
+<div class="flex flex-col sm:flex-row gap-2.5">
+${nextBtn}
+<a href="giaoduc.html" class="sm:w-36 game-btn bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-2xl py-3 text-slate-200 font-bold text-sm flex items-center justify-center no-underline">🏠 Giáo Dục</a>
+</div>`);
+}
+function showGameOverModal() {
+const lvl = LEVELS[state.levelIndex];
+showModal(`
+<div class="text-center mb-4">
+<div class="w-14 h-14 mx-auto mb-2.5 rounded-full bg-rose-500/20 border-2 border-rose-400/60 flex items-center justify-center text-rose-300">
+<svg class="w-8 h-8" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+</div>
+<h2 class="font-serif-title text-2xl sm:text-3xl font-bold text-rose-300">Thuyền Đã Tràn Nước!</h2>
+<p class="text-xs sm:text-sm text-slate-300 mt-1">Mực nước trong khoang đạt 100% ở Vòng ${lvl.id}: ${lvl.name}.</p>
+<p class="font-serif-title italic text-xs sm:text-sm text-amber-200/85 mt-2">“Sao các ngươi sợ vậy? Các ngươi chưa có đức tin sao?” (Mác 4:40)</p>
+</div>
+<div class="bg-slate-900/75 rounded-2xl p-3 border border-slate-700/70 text-center mb-5">
+<div class="text-xs text-slate-400">Điểm đạt được</div>
+<div class="text-2xl font-extrabold text-amber-300">${Math.floor(state.score).toLocaleString("vi-VN")}</div>
+</div>
+<div class="flex flex-col sm:flex-row gap-2.5">
+<button onclick="startLevel(${state.levelIndex})" class="flex-1 game-btn btn-steer rounded-2xl py-3 text-white font-bold text-sm">Thử Lại Vòng ${lvl.id}</button>
+<a href="giaoduc.html" class="flex-1 game-btn bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-2xl py-3 text-slate-200 font-bold text-sm flex items-center justify-center no-underline">🏠 Về Giáo Dục</a>
+</div>`);
+}
+window.addEventListener("keydown", e => {
+if (e.code === "ArrowLeft" || e.code === "KeyA") { state.keys.left = true; document.getElementById("ctrl-left").classList.add("pressed"); }
+if (e.code === "ArrowRight" || e.code === "KeyD") { state.keys.right = true; document.getElementById("ctrl-right").classList.add("pressed"); }
+if (e.code === "ArrowUp" || e.code === "KeyW") { e.preventDefault(); state.keys.up = true; document.getElementById("ctrl-up").classList.add("pressed"); }
+if (e.code === "ArrowDown" || e.code === "KeyS") { e.preventDefault(); state.keys.down = true; document.getElementById("ctrl-down").classList.add("pressed"); }
+if (e.code === "KeyE" && !e.repeat) { bailWater(); document.getElementById("ctrl-bail").classList.add("pressed"); }
+if (e.code === "Space") { e.preventDefault(); if (!e.repeat && state.mode === "playing") activatePeaceCommand(); }
+if (e.code === "Escape" || e.code === "KeyP") { if (state.mode === "playing") showPauseModal(); else if (state.mode === "paused") resumeGame(); }
+});
+window.addEventListener("keyup", e => {
+if (e.code === "ArrowLeft" || e.code === "KeyA") { state.keys.left = false; document.getElementById("ctrl-left").classList.remove("pressed"); }
+if (e.code === "ArrowRight" || e.code === "KeyD") { state.keys.right = false; document.getElementById("ctrl-right").classList.remove("pressed"); }
+if (e.code === "ArrowUp" || e.code === "KeyW") { state.keys.up = false; document.getElementById("ctrl-up").classList.remove("pressed"); }
+if (e.code === "ArrowDown" || e.code === "KeyS") { state.keys.down = false; document.getElementById("ctrl-down").classList.remove("pressed"); }
+if (e.code === "KeyE") document.getElementById("ctrl-bail").classList.remove("pressed");
+});
+function bindHoldButton(el, prop) {
+const start = e => { e.preventDefault(); SoundFX.init(); state.touch[prop] = true; el.classList.add("pressed"); };
+const end = e => { e.preventDefault(); state.touch[prop] = false; el.classList.remove("pressed"); };
+el.addEventListener("mousedown", start); el.addEventListener("mouseup", end); el.addEventListener("mouseleave", end);
+el.addEventListener("touchstart", start, { passive: false }); el.addEventListener("touchend", end, { passive: false }); el.addEventListener("touchcancel", end, { passive: false });
+}
+bindHoldButton(document.getElementById("ctrl-left"), "left");
+bindHoldButton(document.getElementById("ctrl-right"), "right");
+bindHoldButton(document.getElementById("ctrl-up"), "up");
+bindHoldButton(document.getElementById("ctrl-down"), "down");
+document.getElementById("ctrl-bail").addEventListener("click", e => { e.preventDefault(); bailWater(); });
+document.getElementById("ctrl-peace").addEventListener("click", e => { e.preventDefault(); activatePeaceCommand(); });
+canvas.addEventListener("mousedown", e => { state.isDraggingCam = true; state.dragStartX = e.clientX; state.dragStartY = e.clientY; state.dragMoved = false; });
+window.addEventListener("mousemove", e => {
+if (!state.isDraggingCam || state.mode === "calming") return;
+const dx = e.clientX - state.dragStartX, dy = e.clientY - state.dragStartY;
+if (Math.hypot(dx, dy) > 5) state.dragMoved = true;
+state.camOrbitYaw = Math.max(-0.75, Math.min(0.75, state.camOrbitYaw - dx * 0.004));
+state.camOrbitPitch = Math.max(-0.18, Math.min(0.42, state.camOrbitPitch + dy * 0.003));
+state.dragStartX = e.clientX; state.dragStartY = e.clientY;
+});
+window.addEventListener("mouseup", e => {
+if (state.isDraggingCam && !state.dragMoved && state.mode === "playing") handleCanvasInteraction(e.clientX, e.clientY);
+state.isDraggingCam = false;
+});
+canvas.addEventListener("touchstart", e => {
+if (e.touches.length === 1 && state.mode === "playing") handleCanvasInteraction(e.touches[0].clientX, e.touches[0].clientY);
+}, { passive: true });
+function handleCanvasInteraction(clientX, clientY) {
+const rect = canvas.getBoundingClientRect();
+pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+raycaster.setFromCamera(pointerNDC, camera);
+if (raycaster.intersectObjects(boatGroup.children, true).length > 0) { bailWater(); return; }
+if (raycaster.ray.intersectPlane(waterPlane, _tmpV)) {
+state.boat.targetX = Math.max(-11.0, Math.min(11.0, _tmpV.x));
+state.boat.targetZ = Math.max(-7.5, Math.min(7.5, _tmpV.z));
+spawn3DParticles(state.boat.targetX, 0.25, state.boat.targetZ, 0x38bdf8, 6, 0.5, 2.2);
+}
+}
+document.getElementById("btn-sound").addEventListener("click", () => {
+SoundFX.init();
+SoundFX.enabled = !SoundFX.enabled;
+if (!SoundFX.enabled) VoiceGuide.stop();
+document.getElementById("icon-sound-on").classList.toggle("hidden", !SoundFX.enabled);
+document.getElementById("icon-sound-off").classList.toggle("hidden", SoundFX.enabled);
+SoundFX.setMusicDuck(false);
+SoundFX.setStormAmbience(state.mode === "playing" ? 0.55 + state.levelIndex * 0.22 : 0.1);
+});
+document.getElementById("btn-pause").addEventListener("click", () => {
+if (state.mode === "playing") showPauseModal();
+else if (state.mode === "paused") resumeGame();
+else if (state.mode === "menu") showStartModal();
+});
+const fontPopover = document.getElementById("font-popover");
+document.getElementById("btn-font").addEventListener("click", e => { e.stopPropagation(); fontPopover.classList.toggle("hidden"); });
+document.getElementById("btn-font-close").addEventListener("click", () => fontPopover.classList.add("hidden"));
+document.addEventListener("click", e => { if (!fontPopover.contains(e.target) && e.target.id !== "btn-font") fontPopover.classList.add("hidden"); });
+document.querySelectorAll("[data-font]").forEach(b => b.addEventListener("click", () => applyFontPref(b.dataset.font, fontPref.scale)));
+document.querySelectorAll("[data-scale]").forEach(b => b.addEventListener("click", () => applyFontPref(fontPref.font, Number(b.dataset.scale))));
+window.addEventListener("resize", () => {
+if (!renderer || !camera) return;
+const rect = container.getBoundingClientRect();
+camera.aspect = Math.max(0.5, rect.width / Math.max(1, rect.height));
+camera.updateProjectionMatrix();
+renderer.setSize(rect.width, rect.height, false);
+});
+let lastTime = 0;
+function animate(timestamp) {
+requestAnimationFrame(animate);
+if (!lastTime) lastTime = timestamp;
+const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
+lastTime = timestamp;
+update(dt);
+renderer.render(scene, camera);
+}
+window.onload = function () {
+try {
+cacheDOM();
+applyFontPref();
+VoiceGuide.init();
+initThreeScene();
+buildStarSlotsUI(LEVELS[0].starsNeeded);
+showStartModal();
+requestAnimationFrame(animate);
+} catch (err) { console.error("3D initialization failed:", err); }
+};
+</script>
+</body>
+</html>

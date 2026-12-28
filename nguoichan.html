@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+<title>Người Chăn Chiên Nhân Lành — Tìm Chiên Lạc Giữa Sương Mù</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+:root{--bg:#0b1220;--panel:rgba(13,20,36,.82);--panel-s:rgba(13,20,36,.94);--line:rgba(242,188,82,.3);--gold:#e09a2b;--gold-d:#b06814;--gold-l:#f7dc9b;--text:#f5efe4;--muted:#c5cbd8;--f-ui:'Be Vietnam Pro','Noto Sans',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;--f-title:'Playfair Display','Noto Serif',Georgia,'Times New Roman',serif}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:var(--f-ui);color:var(--text);overscroll-behavior:none;-webkit-font-smoothing:antialiased;line-height:1.45}
+.font-title{font-family:var(--f-title);letter-spacing:.01em;line-height:1.28}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+button,a{touch-action:manipulation;font-family:inherit;color:inherit;text-decoration:none}
+.hidden{display:none!important}
+.glass{background:var(--panel);border:1px solid var(--line);box-shadow:0 10px 28px rgba(0,0,0,.55),inset 0 0 18px rgba(242,188,82,.04);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+@media(max-width:900px),(hover:none) and (pointer:coarse){.glass{background:var(--panel-s);backdrop-filter:none;-webkit-backdrop-filter:none}}
+.btn-gold{background:linear-gradient(135deg,#e39d2d 0%,#b86d16 100%);border:1px solid rgba(255,230,168,.55);color:#140d05;font-weight:700;cursor:pointer;box-shadow:0 5px 16px rgba(184,109,22,.45),inset 0 1px 0 rgba(255,255,255,.32);transition:transform .14s,filter .14s}
+.btn-gold:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.btn-gold:active{transform:translateY(1px) scale(.98)}
+.btn-action{background:radial-gradient(circle at 30% 30%,#f5cb5c,#a9580e);border:2px solid #f7dc9b;color:#140d05;font-weight:800;cursor:pointer;box-shadow:0 0 22px rgba(224,154,43,.45),inset 0 2px 4px rgba(255,255,255,.42);transition:transform .14s}
+.btn-action:active{transform:scale(.92)}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 14px rgba(242,188,82,.3)}50%{box-shadow:0 0 26px rgba(242,188,82,.65)}}
+.pulse-glow{animation:pulseGlow 2.4s infinite}
+#canvas-container{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+#damage-flash{position:fixed;inset:0;pointer-events:none;z-index:20;background:rgba(210,38,68,.38);opacity:0;transition:opacity .2s}
+#hud-overlay{position:fixed;left:0;right:0;top:0;z-index:10;padding:10px 12px;pointer-events:none;display:flex;flex-direction:column;gap:8px}
+.hud-row{max-width:1180px;width:100%;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.hud-card{pointer-events:auto;border-radius:16px;padding:8px 12px;display:flex;align-items:center;gap:10px}
+.hud-ico{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.ico-amber{background:rgba(224,154,43,.2);border:1px solid rgba(242,188,82,.42)}
+.ico-rose{background:rgba(220,58,86,.18);border:1px solid rgba(244,104,128,.4)}
+.hud-lbl{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;font-weight:600;line-height:1.2}
+.lbl-amber{color:rgba(247,214,132,.88)}
+.lbl-rose{color:rgba(252,165,178,.88)}
+.lbl-slate{color:#b0b8c9;display:flex;align-items:center;gap:5px}
+.mini-tag{font-size:9.5px;padding:1px 5px;border-radius:4px;background:rgba(224,154,43,.22);border:1px solid rgba(242,188,82,.35);color:#f7dc9b}
+.hud-val{font-size:17px;font-weight:700;display:flex;align-items:baseline;gap:5px;line-height:1.2}
+#rescued-count{color:#f5c556}
+.hud-sub{font-size:12px;color:#9ea8bc;font-weight:500}
+#following-badge{margin-left:4px;font-size:11px;padding:2px 7px;border-radius:999px;background:rgba(16,185,129,.2);color:#6ee7b7;border:1px solid rgba(52,211,153,.35)}
+#shepherd-hearts{font-size:15px;letter-spacing:1px}
+#btn-open-map{pointer-events:auto;border-radius:16px;padding:8px 12px;display:flex;align-items:center;gap:9px;cursor:pointer;text-align:left;transition:background .15s}
+#btn-open-map:hover{background:rgba(26,36,58,.92)}
+#compass-arrow{width:34px;height:34px;border-radius:50%;background:rgba(22,31,50,.92);border:1px solid rgba(242,188,82,.55);display:flex;align-items:center;justify-content:center;color:#f5c556;font-weight:700;font-size:16px;transition:transform .1s;flex-shrink:0}
+#compass-text{font-size:11.5px;font-weight:500;color:#f6dfab;line-height:1.25}
+.hud-btns{display:flex;align-items:center;gap:6px;pointer-events:auto}
+.hud-btn{border-radius:12px;padding:9px 11px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:background .14s;color:#f2e7d2}
+.hud-btn:hover{background:rgba(26,36,58,.92)}
+.hud-btn-amber{color:#f5cb6e}
+#status-banner{margin:0 auto;padding:7px 16px;border-radius:999px;font-size:12.5px;font-weight:500;color:#f7dc9b;opacity:0;transition:opacity .28s;text-align:center;max-width:92vw}
+#controls-overlay{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:14px 18px;pointer-events:none}
+.ctrl-row{max-width:1180px;margin:0 auto;display:flex;align-items:flex-end;justify-content:space-between}
+.joy-spacer{width:120px;height:120px;display:block}
+.desk-hint{display:none;border-radius:14px;padding:9px 16px;align-items:center;gap:14px;font-size:12px;color:#d6dce8;margin:0 auto;pointer-events:auto}
+.hint-div{height:16px;width:1px;background:rgba(255,255,255,.18)}
+kbd{padding:2px 6px;border-radius:5px;background:rgba(28,38,58,.9);border:1px solid rgba(255,255,255,.22);font-family:monospace;font-size:11px;color:#f5cb6e}
+.kbd-rose{background:rgba(136,19,55,.55);border-color:rgba(244,63,94,.65);color:#fda4af;font-weight:700}
+#btn-staff-action{pointer-events:auto;width:72px;height:72px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#btn-staff-action .ico{font-size:26px;line-height:1}
+#btn-staff-action .txt{font-size:9.5px;text-transform:uppercase;letter-spacing:.01em;line-height:1.1;text-align:center}
+#joystick-zone{position:fixed;bottom:20px;left:20px;width:114px;height:114px;border-radius:50%;background:rgba(13,20,36,.48);border:2px solid rgba(242,188,82,.38);z-index:20;touch-action:none}
+#joystick-knob{position:absolute;top:50%;left:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f7dc9b,#b86d16);box-shadow:0 4px 12px rgba(0,0,0,.5);pointer-events:none;transition:transform .05s ease-out}
+.overlay{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(7,12,22,.8)}
+.modal-card{width:100%;max-width:560px;max-height:90dvh;overflow-y:auto;border-radius:24px;padding:22px 24px;text-align:center;position:relative}
+.modal-sm{max-width:410px}
+.modal-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.pill-link{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:12px;background:rgba(28,38,58,.9);border:1px solid rgba(242,188,82,.3);color:#f5cb6e;font-size:12px;font-weight:600}
+.pill-link:hover{background:rgba(40,52,78,.95);color:#fff}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;background:rgba(224,154,43,.16);border:1px solid rgba(242,188,82,.32);color:#f5cb6e;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.hero-title{font-size:clamp(24px,5vw,34px);font-weight:700;color:#f9efd8;margin:0 0 6px}
+.hero-sub{font-size:14px;color:#f5cb6e;font-weight:500;margin:0 0 14px}
+.verse-box{background:rgba(10,16,30,.78);border:1px solid rgba(242,188,82,.26);border-radius:16px;padding:13px 15px;margin:0 0 16px;text-align:left;font-size:13px;color:#e5e9f2;font-style:italic;line-height:1.55}
+.verse-ref{text-align:right;color:#f5c556;font-size:12px;font-weight:700;font-style:normal;margin-top:6px}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px;font-size:11.5px}
+.info-item{background:rgba(25,35,55,.65);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.info-item strong{font-size:12px;color:#f7dc9b}
+.info-item span.desc{font-size:10.5px;color:#bcc4d6;line-height:1.3}
+.diff-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin-bottom:16px;font-size:12px;color:#bfc8da}
+.diff-btn{padding:6px 11px;border-radius:9px;font-size:11.5px;font-weight:600;background:rgba(28,38,58,.9);color:#d0d8e8;border:1px solid rgba(255,255,255,.16);cursor:pointer}
+.diff-btn.active{background:rgba(224,154,43,.22);color:#f7dc9b;border-color:#f2bc52}
+.full-btn{width:100%;padding:13px 18px;border-radius:16px;font-size:15px}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;text-align:left}
+.modal-head h2{margin:0;font-size:19px;color:#f5cb6e;display:flex;align-items:center;gap:6px}
+.close-btn{width:32px;height:32px;border-radius:50%;background:rgba(30,41,62,.92);border:1px solid rgba(255,255,255,.16);color:#e2e8f0;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.map-wrap{width:190px;height:190px;margin:8px auto 10px;border-radius:50%;overflow:hidden;border:2px solid rgba(242,188,82,.55);background:#0c1424;box-shadow:inset 0 0 18px rgba(0,0,0,.6)}
+#map-modal{position:fixed;top:76px;right:12px;z-index:25;width:236px;pointer-events:none}
+#map-modal .map-dock{pointer-events:auto;border-radius:20px;padding:10px 12px;text-align:center}
+#map-modal .modal-head{margin-bottom:4px}
+#map-modal .modal-head h2{font-size:14px}
+#map-modal .close-btn{width:26px;height:26px;font-size:12px}
+#minimap-canvas{width:100%;height:100%;cursor:crosshair}
+.legend-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;text-align:left;font-size:10px;background:rgba(10,16,30,.68);padding:7px 9px;border-radius:10px;border:1px solid rgba(255,255,255,.1)}
+@media(max-width:640px){#map-modal{top:116px;right:8px;width:180px}.map-wrap{width:146px;height:146px;margin:6px auto 8px}#map-modal .map-dock{padding:8px 9px}.legend-grid{font-size:9.5px;padding:5px 6px}}
+.legend-item{display:flex;align-items:center;gap:7px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex-shrink:0}
+.script-list{text-align:left;font-size:13px;color:#e6ebf4;line-height:1.6;max-height:56vh;overflow-y:auto;padding-right:4px}
+.script-list p{margin:0 0 9px}.script-list strong{color:#f5c556}
+.modal-foot{margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.stat-row{display:flex;justify-content:center;align-items:center;gap:18px;margin-bottom:18px;font-size:13px}
+.stat-div{width:1px;height:34px;background:rgba(255,255,255,.16)}
+.stat-lbl{font-size:11px;color:#b8c2d6}
+.stat-num{font-size:20px;font-weight:700}
+@media(min-width:768px){.desk-hint{display:flex}.joy-spacer,#joystick-zone{display:none!important}#btn-staff-action{width:80px;height:80px}}
+@media(max-width:640px){.back-txt{display:none}.info-grid{grid-template-columns:1fr}.modal-card{padding:16px}.hud-card{padding:7px 9px;gap:7px}.hud-ico{width:32px;height:32px;font-size:16px}}
+.follow-txt{font-size:11px;color:#6ee7b7;font-weight:600}
+.text-emerald{color:#6ee7b7}.text-amber{color:#f5cb6e}.text-rose{color:#fda4af}
+</style>
+<script>window.__IS_MOBILE_PERF__=window.innerWidth<=900||(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches);</script>
+</head>
+<body>
+<div id="canvas-container"></div>
+<div id="damage-flash"></div>
+
+<div id="hud-overlay" class="hidden">
+  <div class="hud-row">
+    <div class="glass hud-card">
+      <div class="hud-ico ico-amber">🐑</div>
+      <div>
+        <div class="hud-lbl lbl-amber">Đàn Chiên Về Ràn</div>
+        <div class="hud-val">
+          <span id="rescued-count">0</span>
+          <span class="hud-sub">/ <span id="total-sheep">7</span> chú chiên</span>
+          <span id="following-badge" class="hidden">Đang theo: <b id="following-count">0</b></span>
+        </div>
+      </div>
+    </div>
+    <div class="glass hud-card">
+      <div class="hud-ico ico-rose">🛡️</div>
+      <div>
+        <div class="hud-lbl lbl-rose">Dũng Khí</div>
+        <div id="shepherd-hearts">❤️❤️❤️</div>
+      </div>
+    </div>
+    <button id="btn-open-map" type="button" class="glass" title="Nhấn để mở bản đồ vùng đồi">
+      <div id="compass-arrow">↑</div>
+      <div>
+        <div class="hud-lbl lbl-slate"><span>La Bàn Dẫn Đường</span><span class="mini-tag">Bản đồ</span></div>
+        <div id="compass-text">Hướng tới chiên lạc gần nhất</div>
+      </div>
+    </button>
+    <div class="hud-btns">
+      <a href="giaoduc.html" class="glass hud-btn hud-btn-amber" title="Quay về Thư mục Game Giáo Dục"><span>←</span><span class="back-txt">Về Thư Mục</span></a>
+      <button id="btn-voice" class="glass hud-btn" title="Bật/Tắt Giọng Đọc">🎙️</button>
+      <button id="btn-sound" class="glass hud-btn" title="Bật/Tắt Âm Thanh">🔊</button>
+      <button id="btn-pause" class="glass hud-btn" title="Tạm dừng / Kinh Thánh">⏸</button>
+    </div>
+  </div>
+  <div id="status-banner" class="glass">Hãy thắp sáng đèn lồng và tìm kiếm những chú chiên lạc!</div>
+</div>
+
+<div id="controls-overlay" class="hidden">
+  <div class="ctrl-row">
+    <div class="joy-spacer"></div>
+    <div class="glass desk-hint">
+      <span><strong class="text-amber">Click chuột</strong> hoặc <kbd>W A S D</kbd> Di chuyển</span>
+      <span class="hint-div"></span>
+      <span><kbd class="kbd-rose">SPACE</kbd> <strong class="text-rose">Đánh sói &amp; Gọi chiên</strong></span>
+      <span class="hint-div"></span>
+      <span><strong class="text-amber">Kéo chuột</strong> Xoay góc nhìn</span>
+    </div>
+    <button id="btn-staff-action" class="btn-action" type="button">
+      <span class="ico">🪄</span>
+      <span class="txt">Đánh Sói<br>/ Gọi</span>
+    </button>
+  </div>
+</div>
+
+<div id="joystick-zone" class="hidden"><div id="joystick-knob"></div></div>
+
+<div id="start-modal" class="overlay hidden">
+  <div class="glass modal-card">
+    <div class="modal-top">
+      <a href="giaoduc.html" class="pill-link">← Về Game Giáo Dục</a>
+      <span class="badge">✦ Lu-ca 15:1–7 ✦</span>
+    </div>
+    <h1 class="font-title hero-title">Người Chăn Chiên Nhân Lành</h1>
+    <p class="hero-sub">— Tìm Chiên Lạc Giữa Sương Mù &amp; Đánh Đuổi Chó Sói —</p>
+    <div class="verse-box">
+      “Người nào trong các ngươi có một trăm con chiên, nếu mất một con, lại không để chín mươi chín con nơi đồng vắng, mà đi tìm con đã mất cho kỳ được sao? Khi đã kiếm được, thì vui mừng vác nó lên vai... Hãy chung vui với tôi, vì tôi đã tìm được con chiên bị mất.”
+      <div class="verse-ref">— Lu-ca 15:4–6 (Tân Ước)</div>
+    </div>
+    <div class="info-grid">
+      <div class="info-item"><span style="font-size:20px">🏮</span><strong>Chiên Ở Vùng Tìm</strong><span class="desc">Chiên gặm cỏ trong vùng đồi, không đi lạc mất khỏi bản đồ</span></div>
+      <div class="info-item"><span style="font-size:20px">🐺</span><strong class="text-rose">Sói Săn Người Chăn</strong><span class="desc">Sói sẽ lao tới cắn! Vung gậy (Space) để đánh trả và đuổi đi</span></div>
+      <div class="info-item"><span style="font-size:20px">🏡</span><strong>Dẫn Về Ràn</strong><span class="desc">Đưa toàn bộ chiên về ràn sáng đèn an toàn để chiến thắng</span></div>
+    </div>
+    <div class="diff-row">
+      <span>Mức độ sương mù:</span>
+      <button type="button" data-diff="easy" class="diff-btn">Bình Yên (5 Chiên)</button>
+      <button type="button" data-diff="normal" class="diff-btn active">Thử Thách (7 Chiên)</button>
+      <button type="button" data-diff="hard" class="diff-btn">Sương Dày (10 Chiên)</button>
+    </div>
+    <button id="btn-start-game" class="btn-gold full-btn" type="button">Bắt Đầu Hành Trình Tìm Chiên</button>
+  </div>
+</div>
+
+<div id="map-modal" class="hidden">
+  <div class="glass map-dock">
+    <div class="modal-head">
+      <h2 class="font-title"><span>🧭</span> Bản Đồ Sương Mù</h2>
+      <button id="btn-close-map" class="close-btn" type="button" title="Đóng bản đồ">✕</button>
+    </div>
+    <p style="font-size:10.5px;color:#c8d0de;margin:0;line-height:1.25">Chạm bản đồ để dẫn đường • Vừa xem vừa di chuyển</p>
+    <div class="map-wrap"><canvas id="minimap-canvas" width="300" height="300"></canvas></div>
+    <div class="legend-grid">
+      <div class="legend-item"><span class="dot" style="background:#38bdf8"></span>Bạn</div>
+      <div class="legend-item"><span class="dot" style="background:#34d399"></span>Ràn Chiên</div>
+      <div class="legend-item"><span class="dot" style="background:#fde047"></span>Chiên Lạc</div>
+      <div class="legend-item"><span class="dot" style="background:#f43f5e"></span>Chó Sói</div>
+    </div>
+  </div>
+</div>
+
+<div id="scripture-modal" class="overlay hidden">
+  <div class="glass modal-card">
+    <div class="modal-head">
+      <h2 class="font-title">Lu-ca 15:1–7 (Tân Ước)</h2>
+      <button id="btn-close-scripture" class="close-btn" type="button">✕</button>
+    </div>
+    <div class="script-list">
+      <p><strong>1</strong> Các người thâu thuế và kẻ có tội đều đến gần Đức Chúa Jêsus đặng nghe Ngài giảng.</p>
+      <p><strong>2</strong> Những người Pha-ri-si và các thầy thông giáo lằm bằm rằng: Người nầy tiếp rước kẻ có tội và ăn chung với họ.</p>
+      <p><strong>3</strong> Ngài bèn phán thí dụ nầy cùng họ rằng:</p>
+      <p><strong>4</strong> Người nào trong các ngươi có một trăm con chiên, nếu mất một con, lại không để chín mươi chín con nơi đồng vắng, mà đi tìm con đã mất cho kỳ được sao?</p>
+      <p><strong>5</strong> Khi đã kiếm được, thì vui mừng vác nó lên vai;</p>
+      <p><strong>6</strong> về đến nhà, bèn mời bạn hữu và kẻ lân cận lại, mà nói rằng: Hãy chung vui với tôi, vì tôi đã tìm được con chiên bị mất.</p>
+      <p><strong>7</strong> Ta nói cùng các ngươi, trên trời cũng sẽ vui mừng cho một kẻ có tội ăn năn hơn là chín mươi chín kẻ công bình không cần phải ăn năn.</p>
+    </div>
+    <div class="modal-foot">
+      <a href="giaoduc.html" class="pill-link">← Về Game Giáo Dục</a>
+      <button id="btn-resume-game" class="btn-gold" type="button" style="padding:10px 20px;border-radius:12px;font-size:13.5px">Tiếp Tục Hành Trình</button>
+    </div>
+  </div>
+</div>
+
+<div id="victory-modal" class="overlay hidden">
+  <div class="glass modal-card">
+    <div class="pulse-glow" style="width:64px;height:64px;margin:0 auto 14px;border-radius:18px;background:rgba(224,154,43,.2);border:1px solid rgba(242,188,82,.55);display:flex;align-items:center;justify-content:center;font-size:32px">🐑✨</div>
+    <h2 class="font-title" style="font-size:26px;color:#f5cb6e;margin:0 0 8px">Hoàn Thành Sứ Mạng!</h2>
+    <p style="font-size:13.5px;color:#dce3ee;margin:0 0 14px">Tất cả các chú chiên đi lạc đã được dẫn trở về ràn bình an trong vòng tay yêu thương của Người Chăn Chiên Nhân Lành.</p>
+    <div class="verse-box" style="text-align:center">
+      “Hãy chung vui với tôi, vì tôi đã tìm được con chiên bị mất. Ta nói cùng các ngươi, trên trời cũng sẽ vui mừng cho một kẻ có tội ăn năn...”
+      <div class="verse-ref" style="text-align:center">— Lu-ca 15:6–7</div>
+    </div>
+    <div class="stat-row">
+      <div><div class="stat-lbl">Chiên Đã Cứu</div><div id="stat-sheep" class="stat-num text-amber">7 / 7</div></div>
+      <div class="stat-div"></div>
+      <div><div class="stat-lbl">Thời Gian</div><div id="stat-time" class="stat-num text-emerald">01:24</div></div>
+      <div class="stat-div"></div>
+      <div><div class="stat-lbl">Sói Đã Đánh Đuổi</div><div id="stat-wolves" class="stat-num text-rose">3</div></div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px">
+      <a href="giaoduc.html" class="pill-link" style="flex:1;justify-content:center;padding:12px 14px;font-size:13.5px">← Về Game Giáo Dục</a>
+      <button id="btn-play-again" class="btn-gold" type="button" style="flex:1;padding:12px 14px;border-radius:14px;font-size:13.5px">Chơi Lại Hành Trình Mới</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const PI=Math.PI,T3=THREE,MU=T3.MathUtils,$id=i=>document.getElementById(i);
+const IS_MOB=!!window.__IS_MOBILE_PERF__,TEX_SZ=IS_MOB?128:256;
+const DIFFICULTIES={
+  easy:{sheepCount:5,wolfCount:2,fogDensity:0.025,worldRadius:75},
+  normal:{sheepCount:7,wolfCount:4,fogDensity:0.032,worldRadius:90},
+  hard:{sheepCount:10,wolfCount:6,fogDensity:0.042,worldRadius:105}
+};
+let currentDiff='normal',gameState='MENU',soundEnabled=true,audioInitialized=false;
+let totalSheepTarget=7,rescuedSheepCount=0,wolvesScaredCount=0,elapsedSeconds=0;
+let staffCooldown=0,staffSwingAnim=0;
+const MAX_SHEPHERD_HEALTH=3;
+let shepherdHealth=3,damageCooldown=0;
+let scene,camera,renderer,clock,faceFillLight=null,torchLights=[];
+let shepherdGroup,lanternLight,lanternMesh,staffGroup,pulseRingMesh,terrainMesh,clickMarkerMesh;
+let sheepList=[],wolfList=[],obstacles=[],fireflies=null,moveTarget=null;
+const raycaster=new T3.Raycaster(),pointerNDC=new T3.Vector2();
+let camYaw=0.45,camPitch=0.34,camDistance=11.5,targetCamYaw=0.45,targetCamPitch=0.34,targetCamDist=11.5,pinchDist=0;
+const _curCamTarget=new T3.Vector3(0,1.6,11),_camDesired=new T3.Vector3();
+let waterBumpTex=null,treeCrowns=[],shepherdHeadGrp=null,shepherdUpperLids=[],shepherdBlink={next:3,timer:0},shepherdTorsoGrp=null;
+let shepherdLeftArm=null,shepherdRightArm=null,shepherdWalkPhase=0;
+let isDraggingCamera=false,pointerDownX=0,pointerDownY=0,prevPointerX=0,prevPointerY=0;
+const keys={w:false,a:false,s:false,d:false,ArrowUp:false,ArrowLeft:false,ArrowDown:false,ArrowRight:false};
+const joystickInput={x:0,y:0,active:false};
+let synthBell,synthNoise,synthHorn;
+
+async function initAudio(){
+  if(audioInitialized)return;
+  try{
+    await Tone.start();
+    synthBell=new Tone.PolySynth(Tone.Synth,{oscillator:{type:'sine'},envelope:{attack:0.02,decay:0.4,sustain:0.1,release:1.2}}).toDestination();synthBell.volume.value=-10;
+    synthHorn=new Tone.Synth({oscillator:{type:'triangle'},envelope:{attack:0.08,decay:0.3,sustain:0.2,release:0.6}}).toDestination();synthHorn.volume.value=-12;
+    synthNoise=new Tone.NoiseSynth({noise:{type:'brown'},envelope:{attack:0.05,decay:0.25,sustain:0,release:0.2}}).toDestination();synthNoise.volume.value=-14;
+    audioInitialized=true;
+  }catch(e){}
+}
+function playSound(type){
+  if(!soundEnabled||!audioInitialized)return;
+  try{
+    const now=Tone.now();
+    if(type==='call'){synthHorn.triggerAttackRelease('G4','8n',now);synthHorn.triggerAttackRelease('D5','4n',now+0.14);}
+    else if(type==='found')synthBell.triggerAttackRelease(['E5','G5','B5'],'8n',now);
+    else if(type==='rescued')synthBell.triggerAttackRelease(['C5','E5','G5','C6'],'4n',now);
+    else if(type==='hit'){synthNoise.triggerAttackRelease('16n',now);synthHorn.triggerAttackRelease('A2','16n',now);synthHorn.triggerAttackRelease('D4','8n',now+0.05);}
+    else if(type==='hurt'){synthNoise.triggerAttackRelease('8n',now);synthHorn.triggerAttackRelease('F2','8n',now);}
+    else if(type==='scare'){synthNoise.triggerAttackRelease('8n',now);synthHorn.triggerAttackRelease('C3','8n',now);}
+    else if(type==='victory'){synthBell.triggerAttackRelease(['C5','G5'],'8n',now);synthBell.triggerAttackRelease(['E5','B5'],'8n',now+0.2);synthBell.triggerAttackRelease(['G5','D6'],'4n',now+0.4);synthBell.triggerAttackRelease(['C5','E5','G5','C6'],'2n',now+0.65);}
+  }catch(e){}
+}
+function getTerrainHeight(x,z){
+  const d=Math.sqrt(x*x+z*z),f=MU.smoothstep(d,9,22);
+  return(Math.sin(x*0.065)*Math.cos(z*0.065)*3.8+Math.sin(x*0.14+1.2)*Math.sin(z*0.12)*1.4)*f;
+}
+let toastTimeout=null;
+function showBanner(msg,dur=3200){
+  const b=$id('status-banner');b.textContent=msg;b.style.opacity='1';
+  if(toastTimeout)clearTimeout(toastTimeout);
+  toastTimeout=setTimeout(()=>{b.style.opacity='0';},dur);
+}
+
+/* ============ PROCEDURAL PBR TEXTURES & FACE ============ */
+const PBR=(()=>{
+  const c={};
+  const mk=(w,h=w)=>{const e=document.createElement('canvas');e.width=w;e.height=h;return[e,e.getContext('2d')];};
+  const toT=(e,rx=1,ry=1,srgb=true)=>{const t=new T3.CanvasTexture(e);t.wrapS=t.wrapT=T3.RepeatWrapping;t.repeat.set(rx,ry);if(srgb)t.encoding=T3.sRGBEncoding;t.anisotropy=IS_MOB?2:4;return t;};
+  const nz=(g,w,h,n,a,b,s=2)=>{for(let i=0;i<n;i++){const v=a+((Math.random()*(b-a))|0);g.fillStyle=`rgb(${v},${v},${v})`;g.fillRect(Math.random()*w,Math.random()*h,s,s);}};
+  function env(rend){
+    if(c.env)return c.env;
+    const[e,g]=mk(256,128);
+    const sky=g.createLinearGradient(0,0,0,128);
+    sky.addColorStop(0,'#0b152a');sky.addColorStop(0.4,'#22385c');
+    sky.addColorStop(0.52,'#5d5646');sky.addColorStop(0.62,'#263024');sky.addColorStop(1,'#101512');
+    g.fillStyle=sky;g.fillRect(0,0,256,128);
+    const mn=g.createRadialGradient(180,34,2,180,34,26);
+    mn.addColorStop(0,'rgba(225,240,255,1)');mn.addColorStop(0.4,'rgba(155,195,240,0.4)');mn.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=mn;g.fillRect(150,4,60,60);
+    const eq=new T3.CanvasTexture(e);eq.mapping=T3.EquirectangularReflectionMapping;eq.encoding=T3.sRGBEncoding;
+    const pm=new T3.PMREMGenerator(rend);pm.compileEquirectangularShader();
+    const rt=pm.fromEquirectangular(eq);eq.dispose();pm.dispose();
+    return(c.env=rt.texture);
+  }
+  function skyTex(){
+    if(c.sky)return c.sky;
+    const[e,g]=mk(512,256);
+    const gr=g.createLinearGradient(0,0,0,256);
+    gr.addColorStop(0,'#060d1c');gr.addColorStop(0.42,'#10203a');gr.addColorStop(0.76,'#20314a');gr.addColorStop(1,'#2c3b4c');
+    g.fillStyle=gr;g.fillRect(0,0,512,256);
+    // Subtle stars
+    for(let i=0;i<110;i++){
+      const x=(i*97)%512,y=(i*43)%135,r=0.5+(i%3)*0.4;
+      g.fillStyle=`rgba(235,244,255,${0.25+(i%5)*0.12})`;
+      g.beginPath();g.arc(x,y,r,0,PI*2);g.fill();
+    }
+    // Glowing moon
+    const mx=340,my=68;
+    const mg=g.createRadialGradient(mx,my,4,mx,my,56);
+    mg.addColorStop(0,'rgba(240,248,255,0.95)');mg.addColorStop(0.18,'rgba(176,208,248,0.52)');
+    mg.addColorStop(0.55,'rgba(110,152,208,0.14)');mg.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=mg;g.fillRect(mx-60,my-60,120,120);
+    g.fillStyle='#eef5ff';g.beginPath();g.arc(mx,my,11,0,PI*2);g.fill();
+    const t=new T3.CanvasTexture(e);t.encoding=T3.sRGBEncoding;return(c.sky=t);
+  }
+  function linen(k,b,a){
+    if(c['l_'+k])return c['l_'+k];
+    const s=128,[cc,cx]=mk(s),[bc,bx]=mk(s),[rc,rx]=mk(s);
+    cx.fillStyle=b;cx.fillRect(0,0,s,s);bx.fillStyle='#808080';bx.fillRect(0,0,s,s);rx.fillStyle='#dcdcdc';rx.fillRect(0,0,s,s);
+    for(let y=0;y<s;y+=2){cx.fillStyle=a;cx.globalAlpha=y%4?0.04:0.1;cx.fillRect(0,y,s,1);const v=y%4?108:156;bx.fillStyle=`rgb(${v},${v},${v})`;bx.fillRect(0,y,s,1);}
+    for(let x=0;x<s;x+=2){cx.fillStyle=x%4?'#000':'#fff';cx.globalAlpha=x%4?0.04:0.05;cx.fillRect(x,0,1,s);}
+    cx.globalAlpha=1;nz(rx,s,s,160,196,244,2);
+    return(c['l_'+k]={map:toT(cc,2,2,true),bumpMap:toT(bc,2,2,false),roughnessMap:toT(rc,2,2,false)});
+  }
+  function faceTex(){
+    if(c.face)return c.face;
+    const s=256,[e,g]=mk(s),[bc,bg]=mk(s);
+    const sk=g.createLinearGradient(0,0,0,s);
+    sk.addColorStop(0,'#e2b086');sk.addColorStop(0.6,'#d1946b');sk.addColorStop(1,'#bc7f58');
+    g.fillStyle=sk;g.fillRect(0,0,s,s);
+    bg.fillStyle='#808080';bg.fillRect(0,0,s,s);nz(bg,s,s,260,115,142,1);
+    // Warm cheek blush & brow/eye socket contour
+    [98,158].forEach(cx=>{
+      const ch=g.createRadialGradient(cx,138,2,cx,138,24);
+      ch.addColorStop(0,'rgba(196,92,70,0.28)');ch.addColorStop(1,'rgba(0,0,0,0)');
+      g.fillStyle=ch;g.fillRect(cx-26,112,52,52);
+    });
+    [106,150].forEach(ex=>{
+      const es=g.createRadialGradient(ex,116,2,ex,116,18);
+      es.addColorStop(0,'rgba(68,36,22,0.25)');es.addColorStop(1,'rgba(0,0,0,0)');
+      g.fillStyle=es;g.fillRect(ex-20,96,40,40);
+    });
+    // Forehead warm highlight
+    const fh=g.createRadialGradient(128,84,4,128,84,32);
+    fh.addColorStop(0,'rgba(255,232,204,0.22)');fh.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=fh;g.fillRect(92,50,72,68);
+    // Nose bridge shadow & nostrils
+    g.strokeStyle='rgba(84,46,28,0.26)';g.lineWidth=2.5;
+    g.beginPath();g.moveTo(123,116);g.lineTo(121,139);g.stroke();
+    g.beginPath();g.moveTo(133,116);g.lineTo(135,139);g.stroke();
+    g.fillStyle='rgba(58,28,18,0.45)';
+    g.beginPath();g.ellipse(123,143,3,2,0,0,PI*2);g.fill();
+    g.beginPath();g.ellipse(133,143,3,2,0,0,PI*2);g.fill();
+    // Expressive mustache + beard contour
+    g.fillStyle='rgba(44,27,18,0.78)';
+    g.beginPath();g.ellipse(128,182,36,34,0,0,PI*2);g.fill();
+    g.fillStyle='rgba(44,27,18,0.9)';
+    g.beginPath();g.moveTo(106,156);g.quadraticCurveTo(128,147,150,156);g.quadraticCurveTo(128,162,106,156);g.fill();
+    // Warm gentle smile lips
+    g.fillStyle='#9e5648';
+    g.beginPath();g.moveTo(114,160);g.quadraticCurveTo(128,156,142,160);g.quadraticCurveTo(128,168,114,160);g.fill();
+    g.strokeStyle='rgba(60,26,20,0.5)';g.lineWidth=1.4;
+    g.beginPath();g.moveTo(114,160);g.quadraticCurveTo(128,162.5,142,160);g.stroke();
+    // Soft painted eyebrows behind 3D brows
+    g.strokeStyle='#2c1b12';g.lineWidth=4.2;g.lineCap='round';
+    g.beginPath();g.moveTo(92,104);g.quadraticCurveTo(106,97,118,104);g.stroke();
+    g.beginPath();g.moveTo(138,104);g.quadraticCurveTo(150,97,164,104);g.stroke();
+    return(c.face={map:toT(e,1,1,true),bumpMap:toT(bc,1,1,false)});
+  }
+  function mineral(k,base,dark,light,rep=2){
+    if(c['m_'+k])return c['m_'+k];
+    const s=TEX_SZ,[cc,cx]=mk(s),[bc,bx]=mk(s),[rc,rx]=mk(s);
+    cx.fillStyle=base;cx.fillRect(0,0,s,s);bx.fillStyle='#808080';bx.fillRect(0,0,s,s);rx.fillStyle='#e2e2e2';rx.fillRect(0,0,s,s);
+    const n=IS_MOB?220:380;
+    for(let i=0;i<n;i++){cx.fillStyle=i%2?dark:light;cx.globalAlpha=0.25;cx.fillRect(Math.random()*s,Math.random()*s,2.5,3.5);}
+    cx.globalAlpha=1;nz(bx,s,s,IS_MOB?180:300,82,175,2);nz(rx,s,s,160,214,248,2);
+    return(c['m_'+k]={map:toT(cc,rep,rep,true),bumpMap:toT(bc,rep,rep,false),roughnessMap:toT(rc,rep,rep,false)});
+  }
+  function wool(){
+    if(c.wool)return c.wool;
+    const s=128,[cc,cx]=mk(s),[bc,bx]=mk(s);
+    cx.fillStyle='#ebeae4';cx.fillRect(0,0,s,s);bx.fillStyle='#707070';bx.fillRect(0,0,s,s);
+    for(let i=0;i<150;i++){
+      const x=(i*31)%s,y=(i*59)%s,r=3+(i%4);
+      cx.beginPath();cx.arc(x,y,r,0,PI*2);cx.fillStyle=i%2?'rgba(255,255,255,0.65)':'rgba(175,180,192,0.34)';cx.fill();
+      bx.beginPath();bx.arc(x,y,r,0,PI*2);bx.fillStyle=i%2?'#d8d8d8':'#4e4e4e';bx.fill();
+    }
+    return(c.wool={map:toT(cc,2,2,true),bumpMap:toT(bc,2,2,false)});
+  }
+  function water(){
+    if(c.water)return c.water;
+    const s=128,[bc,bx]=mk(s);bx.fillStyle='#808080';bx.fillRect(0,0,s,s);
+    for(let i=0;i<36;i++){bx.strokeStyle=i%2?'#cfcfcf':'#424242';bx.lineWidth=2;bx.beginPath();bx.ellipse(Math.random()*s,Math.random()*s,10+Math.random()*14,3,0,0,PI*2);bx.stroke();}
+    return(c.water=toT(bc,4,4,false));
+  }
+  function metal(){
+    if(c.metal)return c.metal;
+    const s=128,[bc,bx]=mk(s),[rc,rx]=mk(s);
+    bx.fillStyle='#808080';bx.fillRect(0,0,s,s);rx.fillStyle='#3c3c3c';rx.fillRect(0,0,s,s);
+    nz(bx,s,s,200,88,168,2);nz(rx,s,s,160,34,82,2);
+    return(c.metal={bumpMap:toT(bc,2,2,false),roughnessMap:toT(rc,2,2,false)});
+  }
+  return{env,skyTex,linen,faceTex,mineral,wool,water,metal};
+})();
+
+/* ============ SCENE, LIGHTING & ENVIRONMENT ============ */
+function initThreeJS(){
+  const container=$id('canvas-container');
+  scene=new T3.Scene();
+  const mist=new T3.Color(0x142238);
+  scene.background=mist;
+  scene.fog=new T3.FogExp2(mist,DIFFICULTIES[currentDiff].fogDensity);
+  camera=new T3.PerspectiveCamera(52,window.innerWidth/window.innerHeight,0.1,240);
+  clock=new T3.Clock();
+  renderer=new T3.WebGLRenderer({antialias:!IS_MOB,powerPreference:'high-performance'});
+  renderer.setSize(window.innerWidth,window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOB?1.4:2));
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=IS_MOB?T3.PCFShadowMap:T3.PCFSoftShadowMap;
+  renderer.outputEncoding=T3.sRGBEncoding;
+  renderer.toneMapping=T3.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=0.92; // Rich twilight balance — clear textures, never washed out
+  container.appendChild(renderer.domElement);
+
+  scene.environment=PBR.env(renderer);
+  scene.add(new T3.Mesh(new T3.SphereGeometry(185,22,14),new T3.MeshBasicMaterial({map:PBR.skyTex(),side:T3.BackSide,fog:false,depthWrite:false})));
+
+  // Layered moonlight + warm lantern bounce + gentle face fill
+  scene.add(new T3.HemisphereLight(0x8aa8d0,0x2a3626,0.58));
+  const moon=new T3.DirectionalLight(0xaec8f5,0.92);
+  moon.position.set(36,44,28);moon.castShadow=true;
+  const sm=IS_MOB?1024:2048;moon.shadow.mapSize.set(sm,sm);
+  moon.shadow.bias=-0.0005;moon.shadow.camera.near=8;moon.shadow.camera.far=155;
+  const d=52;moon.shadow.camera.left=-d;moon.shadow.camera.right=d;moon.shadow.camera.top=d;moon.shadow.camera.bottom=-d;
+  scene.add(moon);
+  const rim=new T3.DirectionalLight(0xf0c978,0.42);rim.position.set(-28,16,-30);scene.add(rim);
+  faceFillLight=new T3.DirectionalLight(0xffe0b2,0.52);faceFillLight.position.set(0,4,16);scene.add(faceFillLight);
+
+  buildTerrain();buildSheepfold();buildShepherd();buildEnvironmentProps();buildFireflies();spawnEntities();
+  window.addEventListener('resize',onWindowResize);
+  setupInputListeners();
+}
+function buildTerrain(){
+  const seg=IS_MOB?60:84,geo=new T3.PlaneGeometry(260,260,seg,seg);geo.rotateX(-PI/2);
+  const pos=geo.attributes.position,cols=[];
+  const cBase=new T3.Color(0x2d4c3b),cHill=new T3.Color(0x41684e),cPath=new T3.Color(0x6e5b40);
+  for(let i=0;i<pos.count;i++){
+    const x=pos.getX(i),z=pos.getZ(i),y=getTerrainHeight(x,z);pos.setY(i,y);
+    const dc=Math.hypot(x,z),c=cBase.clone().lerp(cHill,MU.clamp((y+2)/6,0,1));
+    if(dc<11.5)c.lerp(cPath,1-dc/11.5);
+    cols.push(c.r,c.g,c.b);
+  }
+  geo.setAttribute('color',new T3.Float32BufferAttribute(cols,3));geo.computeVertexNormals();
+  const gT=PBR.mineral('grass','#7ca884','#466b4e','#b0cca8',18);
+  terrainMesh=new T3.Mesh(geo,new T3.MeshStandardMaterial({
+    vertexColors:true,map:gT.map,bumpMap:gT.bumpMap,bumpScale:0.06,roughnessMap:gT.roughnessMap,roughness:0.9,metalness:0.02
+  }));
+  terrainMesh.receiveShadow=true;scene.add(terrainMesh);
+
+  waterBumpTex=PBR.water();
+  const pond=new T3.Mesh(new T3.CircleGeometry(4.3,24),new T3.MeshStandardMaterial({
+    color:0x0f6b94,bumpMap:waterBumpTex,bumpScale:0.04,roughness:0.12,metalness:0.4,envMapIntensity:1.3
+  }));
+  pond.rotation.x=-PI/2;pond.scale.set(1.3,0.85,1);pond.position.set(-14,0.05,12);pond.receiveShadow=true;scene.add(pond);
+  const stMat=new T3.MeshStandardMaterial({color:0x5b6472,roughness:0.9});
+  for(let i=0;i<10;i++){
+    const a=(i/10)*PI*2,st=new T3.Mesh(new T3.DodecahedronGeometry(0.45+(i%3)*0.15,1),stMat);
+    st.position.set(-14+Math.cos(a)*5.4,0.12,12+Math.sin(a)*3.5);st.scale.set(1.2,0.55,1);scene.add(st);
+  }
+  // Distant mountain ring for layered depth
+  const mMat=new T3.MeshStandardMaterial({color:0x1b2b3d,roughness:0.96});
+  for(let i=0;i<12;i++){
+    const a=(i/12)*PI*2,m=new T3.Mesh(new T3.ConeGeometry(28+(i%3)*10,20+(i%4)*8,7),mMat);
+    m.position.set(Math.cos(a)*148,5,Math.sin(a)*148);m.scale.set(1.8,0.85,1.1);m.rotation.y=a;scene.add(m);
+  }
+  const mGeo=new T3.RingGeometry(0.35,0.65,24);mGeo.rotateX(-PI/2);
+  clickMarkerMesh=new T3.Mesh(mGeo,new T3.MeshBasicMaterial({color:0x38bdf8,transparent:true,opacity:0.85,side:T3.DoubleSide}));
+  clickMarkerMesh.visible=false;scene.add(clickMarkerMesh);
+}
+function buildSheepfold(){
+  const fg=new T3.Group(),rad=8.2,cnt=20;
+  const wT=PBR.mineral('wood','#6f4728','#3c2310','#92633b',1);
+  const woodMat=new T3.MeshStandardMaterial({map:wT.map,bumpMap:wT.bumpMap,bumpScale:0.04,roughness:0.86});
+  const postGeo=new T3.CylinderGeometry(0.18,0.22,1.82,8);
+  for(let i=0;i<cnt;i++){
+    const a=(i/cnt)*PI*2;if(Math.abs(a-PI/2)<0.35)continue;
+    const px=Math.cos(a)*rad,pz=Math.sin(a)*rad;
+    const post=new T3.Mesh(postGeo,woodMat);post.position.set(px,0.91,pz);post.castShadow=true;post.receiveShadow=true;fg.add(post);
+    const na=((i+1)/cnt)*PI*2;
+    if(Math.abs(na-PI/2)>=0.35){
+      const nx=Math.cos(na)*rad,nz=Math.sin(na)*rad;
+      const rail=new T3.Mesh(new T3.BoxGeometry(Math.hypot(nx-px,nz-pz),0.14,0.12),woodMat);
+      rail.position.set((px+nx)/2,1.25,(pz+nz)/2);rail.rotation.y=-Math.atan2(nz-pz,nx-px);rail.castShadow=true;fg.add(rail);
+      const low=rail.clone();low.position.y=0.65;fg.add(low);
+    }
+  }
+  const tGeo=new T3.CylinderGeometry(0.2,0.26,2.85,8),fGeo=new T3.ConeGeometry(0.22,0.48,7),fMat=new T3.MeshBasicMaterial({color:0xffb52e});
+  torchLights=[];
+  [-2.6,2.6].forEach(ox=>{
+    const tp=new T3.Mesh(tGeo,woodMat);tp.position.set(ox,1.42,rad-0.3);tp.castShadow=true;
+    const fl=new T3.Mesh(fGeo,fMat);fl.position.set(ox,3.02,rad-0.3);fg.add(tp,fl);
+    const tl=new T3.PointLight(0xffa732,1.25,18,1.5);tl.position.set(ox,3.3,rad-0.3);fg.add(tl);torchLights.push(tl);
+  });
+  const fLight=new T3.PointLight(0xffab38,1.5,24,1.5);fLight.position.set(0,4.2,0);fg.add(fLight);
+  const rGeo=new T3.RingGeometry(6.8,7.3,36);rGeo.rotateX(-PI/2);
+  fg.add(new T3.Mesh(rGeo,new T3.MeshBasicMaterial({color:0xf2bc52,transparent:true,opacity:0.25,side:T3.DoubleSide})));
+  for(let i=0;i<3;i++){const ms=createSheepMesh(false);ms.position.set((i-1)*2.2,0,-4.2);ms.rotation.y=0.3*(i-1);fg.add(ms);}
+  scene.add(fg);
+}
+
+/* ============ REALISTIC SHEPHERD WITH CLEARLY VISIBLE FACE ============ */
+function buildShepherd(){
+  shepherdGroup=new T3.Group();shepherdTorsoGrp=new T3.Group();shepherdGroup.add(shepherdTorsoGrp);
+  const rT=PBR.linen('robe','#d7d4cb','#a8a293'),cT=PBR.linen('cloak','#8c1e1b','#540e0c'),sT=PBR.linen('scarf','#c77d24','#87460c');
+  const fT=PBR.faceTex(),mT=PBR.metal();
+  const robeMat=new T3.MeshStandardMaterial({map:rT.map,bumpMap:rT.bumpMap,bumpScale:0.025,roughnessMap:rT.roughnessMap,roughness:0.86});
+  const cloakMat=new T3.MeshStandardMaterial({map:cT.map,bumpMap:cT.bumpMap,bumpScale:0.028,roughnessMap:cT.roughnessMap,roughness:0.86,side:T3.DoubleSide});
+  const scarfMat=new T3.MeshStandardMaterial({map:sT.map,bumpMap:sT.bumpMap,bumpScale:0.022,roughness:0.82,side:T3.DoubleSide});
+  const faceMat=new T3.MeshStandardMaterial({map:fT.map,bumpMap:fT.bumpMap,bumpScale:0.008,roughness:0.54,metalness:0.02});
+  const skinMat=new T3.MeshStandardMaterial({color:0xd1946b,roughness:0.6,metalness:0.02});
+  const hairMat=new T3.MeshStandardMaterial({color:0x2b1a11,roughness:0.9});
+  const leatherMat=new T3.MeshStandardMaterial({color:0x4a2e19,roughness:0.78});
+  const brassMat=new T3.MeshStandardMaterial({color:0xc9963a,metalness:0.84,roughness:0.24,bumpMap:mT.bumpMap,roughnessMap:mT.roughnessMap,envMapIntensity:1.25});
+
+  // Draped linen tunic with subtle pleats
+  const robeGeo=new T3.CylinderGeometry(0.35,0.54,1.52,22,5);
+  const rp=robeGeo.attributes.position;
+  for(let i=0;i<rp.count;i++){
+    const x=rp.getX(i),y=rp.getY(i),z=rp.getZ(i),a=Math.atan2(z,x),r=Math.hypot(x,z);
+    const f=Math.sin(a*7+y*2)*0.022*Math.max(0,0.6-y*0.4);
+    rp.setX(i,Math.cos(a)*(r+f));rp.setZ(i,Math.sin(a)*(r+f));
+  }
+  robeGeo.computeVertexNormals();
+  const robe=new T3.Mesh(robeGeo,robeMat);robe.position.y=0.84;robe.castShadow=true;shepherdTorsoGrp.add(robe);
+
+  // Sandals
+  [-0.14,0.14].forEach(sx=>{
+    const ft=new T3.Mesh(new T3.BoxGeometry(0.14,0.08,0.28),leatherMat);
+    ft.position.set(sx,0.04,0.06);ft.castShadow=true;shepherdTorsoGrp.add(ft);
+  });
+
+  // Leather belt & buckle
+  const belt=new T3.Mesh(new T3.CylinderGeometry(0.38,0.39,0.12,20),leatherMat);
+  belt.position.y=1.0;shepherdTorsoGrp.add(belt);
+  const buckle=new T3.Mesh(new T3.BoxGeometry(0.12,0.1,0.05),brassMat);
+  buckle.position.set(0,1.0,0.38);shepherdTorsoGrp.add(buckle);
+
+  // Crimson mantle draped over shoulders (open in front!)
+  const cGeo=new T3.CylinderGeometry(0.41,0.49,0.94,18,4,true,0.65,PI*1.32);
+  const cloak=new T3.Mesh(cGeo,cloakMat);cloak.position.y=1.16;cloak.castShadow=true;shepherdTorsoGrp.add(cloak);
+
+  // Articulated arms holding staff & lantern
+  const mkArm=(side)=>{
+    const sh=new T3.Group();sh.position.set(side*0.42,1.46,0);
+    const sl=new T3.Mesh(new T3.CylinderGeometry(0.11,0.095,0.34,10),robeMat);sl.position.y=-0.17;sl.castShadow=true;sh.add(sl);
+    const fa=new T3.Mesh(new T3.CylinderGeometry(0.075,0.065,0.34,10),skinMat);fa.position.y=-0.46;fa.castShadow=true;sh.add(fa);
+    const ha=new T3.Mesh(new T3.SphereGeometry(0.07,10,8),skinMat);ha.position.y=-0.64;sh.add(ha);
+    return sh;
+  };
+  shepherdLeftArm=mkArm(-1);shepherdLeftArm.rotation.x=-0.52;shepherdLeftArm.rotation.z=-0.14;
+  shepherdRightArm=mkArm(1);shepherdRightArm.rotation.x=-0.45;shepherdRightArm.rotation.z=0.14;
+  shepherdTorsoGrp.add(shepherdLeftArm,shepherdRightArm);
+
+  // ---- SCULPTED HEAD (phiStart=-PI/2 aligns canvas face center EXACTLY to +Z!) ----
+  shepherdHeadGrp=new T3.Group();shepherdHeadGrp.position.y=1.86;
+  const neck=new T3.Mesh(new T3.CylinderGeometry(0.105,0.125,0.2,12),skinMat);neck.position.y=-0.2;shepherdHeadGrp.add(neck);
+  const rH=0.31,hGeo=new T3.SphereGeometry(rH,36,28,-PI/2,PI*2),hp=hGeo.attributes.position;
+  for(let i=0;i<hp.count;i++){
+    let x=hp.getX(i),y=hp.getY(i),z=hp.getZ(i),nx=x/rH,ny=y/rH,nz=z/rH;
+    x*=0.92;y*=1.08;z*=0.97;
+    if(ny<-0.15){const jt=MU.clamp((-ny-0.15)/0.85,0,1);x*=1-jt*0.26;if(nz>0)z+=jt*rH*0.07;}
+    if(nz>0.15){
+      z-=(Math.exp(-(((nx+0.34)**2)/0.045+((ny-0.1)**2)/0.032))+Math.exp(-(((nx-0.34)**2)/0.045+((ny-0.1)**2)/0.032)))*rH*0.09;
+      z+=(Math.exp(-(((nx+0.33)**2)/0.06+((ny-0.25)**2)/0.018))+Math.exp(-(((nx-0.33)**2)/0.06+((ny-0.25)**2)/0.018)))*rH*0.05;
+      z+=(Math.exp(-(nx*nx)/0.018)*Math.exp(-((ny+0.04)**2)/0.09)*0.12+Math.exp(-(nx*nx)/0.024)*Math.exp(-((ny+0.18)**2)/0.025)*0.14)*rH;
+      z+=(Math.exp(-(((nx+0.44)**2)/0.07+((ny+0.14)**2)/0.045))+Math.exp(-(((nx-0.44)**2)/0.07+((ny+0.14)**2)/0.045)))*rH*0.065;
+    }
+    hp.setXYZ(i,x,y,z);
+  }
+  hGeo.computeVertexNormals();
+  const head=new T3.Mesh(hGeo,faceMat);head.castShadow=true;shepherdHeadGrp.add(head);
+
+  // 3D Ears
+  [-0.285,0.285].forEach(ex=>{
+    const ear=new T3.Mesh(new T3.SphereGeometry(0.06,8,8),skinMat);
+    ear.scale.set(0.45,1.15,0.7);ear.position.set(ex,0.01,-0.02);shepherdHeadGrp.add(ear);
+  });
+
+  // Expressive 3D Eyes with Blinking Eyelids
+  shepherdUpperLids=[];
+  const sclMat=new T3.MeshStandardMaterial({color:0xf6f2ea,roughness:0.12});
+  const irMat=new T3.MeshStandardMaterial({color:0x4b2a14,roughness:0.14});
+  const puMat=new T3.MeshBasicMaterial({color:0x090706});
+  const glMat=new T3.MeshBasicMaterial({color:0xffffff});
+  const lidMat=new T3.MeshStandardMaterial({color:0xc98c64,roughness:0.58});
+  [-0.1,0.1].forEach(ex=>{
+    const eg=new T3.Group();eg.position.set(ex,0.045,0.258);
+    const sc=new T3.Mesh(new T3.SphereGeometry(0.046,12,10),sclMat);sc.scale.set(1.14,0.9,0.72);
+    const ir=new T3.Mesh(new T3.SphereGeometry(0.027,10,8),irMat);ir.position.z=0.022;
+    const pu=new T3.Mesh(new T3.SphereGeometry(0.014,8,6),puMat);pu.position.z=0.036;
+    const gl=new T3.Mesh(new T3.SphereGeometry(0.008,6,6),glMat);gl.position.set(0.009,0.009,0.045);
+    const lid=new T3.Mesh(new T3.SphereGeometry(0.05,10,8,0,PI*2,0,PI*0.46),lidMat);
+    lid.scale.set(1.16,0.94,0.78);lid.rotation.x=-0.38;
+    eg.add(sc,ir,pu,gl,lid);shepherdHeadGrp.add(eg);shepherdUpperLids.push(lid);
+    const br=new T3.Mesh(new T3.BoxGeometry(0.095,0.022,0.028),hairMat);
+    br.position.set(ex,0.118,0.275);br.rotation.z=ex<0?0.08:-0.08;shepherdHeadGrp.add(br);
+  });
+
+  // Sculpted beard & elevated keffiyeh headwrap (never shadows face!)
+  const beard=new T3.Mesh(new T3.SphereGeometry(0.205,14,10,0,PI*2,PI*0.5,PI*0.5),hairMat);
+  beard.position.set(0,-0.1,0.105);beard.scale.set(0.95,1.08,0.88);shepherdHeadGrp.add(beard);
+  const headWrap=new T3.Mesh(new T3.SphereGeometry(0.325,18,12,0,PI*2,0,PI*0.5),scarfMat);
+  headWrap.position.set(0,0.085,-0.025);headWrap.rotation.x=-0.32;shepherdHeadGrp.add(headWrap);
+  const agal=new T3.Mesh(new T3.TorusGeometry(0.295,0.028,8,22),brassMat);
+  agal.rotation.x=PI/2-0.32;agal.position.set(0,0.2,-0.015);shepherdHeadGrp.add(agal);
+  shepherdTorsoGrp.add(shepherdHeadGrp);
+
+  // Shepherd's Crook
+  staffGroup=new T3.Group();staffGroup.position.set(0.55,1.05,0.24);
+  const staffWood=new T3.MeshStandardMaterial({color:0x6e3d1c,roughness:0.78});
+  const pole=new T3.Mesh(new T3.CylinderGeometry(0.042,0.052,2.35,8),staffWood);pole.position.y=0.15;pole.castShadow=true;
+  const crook=new T3.Mesh(new T3.TorusGeometry(0.21,0.042,8,14,PI*1.25),staffWood);crook.position.set(0,1.3,0);
+  staffGroup.add(pole,crook);shepherdTorsoGrp.add(staffGroup);
+
+  // Warm Brass Lantern
+  const lh=new T3.Group();lh.position.set(-0.55,1.18,0.34);
+  lanternMesh=new T3.Mesh(new T3.CylinderGeometry(0.13,0.11,0.26,8),new T3.MeshBasicMaterial({color:0xffe49e}));
+  const cap=new T3.Mesh(new T3.ConeGeometry(0.18,0.14,8),brassMat);cap.position.y=0.18;
+  const base=new T3.Mesh(new T3.CylinderGeometry(0.13,0.15,0.06,8),brassMat);base.position.y=-0.14;
+  lh.add(lanternMesh,cap,base);
+  lanternLight=new T3.PointLight(0xffb436,2.1,24,1.4);lanternLight.position.set(0,0.16,0);lh.add(lanternLight);
+  shepherdTorsoGrp.add(lh);
+
+  const pGeo=new T3.RingGeometry(0.8,1.15,30);pGeo.rotateX(-PI/2);
+  pulseRingMesh=new T3.Mesh(pGeo,new T3.MeshBasicMaterial({color:0xf5c556,transparent:true,opacity:0,side:T3.DoubleSide}));
+  pulseRingMesh.position.y=0.12;shepherdGroup.add(pulseRingMesh);
+
+  shepherdGroup.position.set(0,0,11);
+  scene.add(shepherdGroup);
+}
+
+/* ============ CACHED SHEEP & SCULPTED WOLVES ============ */
+let _sheepShared=null,_wolfShared=null;
+function createSheepMesh(withBeacon=true){
+  if(!_sheepShared){
+    const wT=PBR.wool();
+    _sheepShared={
+      woolMat:new T3.MeshStandardMaterial({map:wT.map,bumpMap:wT.bumpMap,bumpScale:0.045,roughness:0.94}),
+      darkMat:new T3.MeshStandardMaterial({color:0x363e4a,roughness:0.8}),
+      eyeMat:new T3.MeshBasicMaterial({color:0x0f1216}),
+      bodyGeo:new T3.SphereGeometry(0.58,12,10),puffGeo:new T3.SphereGeometry(0.42,10,8),
+      headGeo:new T3.SphereGeometry(0.25,10,9),tuftGeo:new T3.SphereGeometry(0.2,8,7),
+      earGeo:new T3.SphereGeometry(0.08,6,6),legGeo:new T3.CylinderGeometry(0.062,0.05,0.5,6),
+      beaconGeo:new T3.CylinderGeometry(0.06,0.34,3.8,10,1,true)
+    };
+  }
+  const S=_sheepShared,g=new T3.Group();
+  const body=new T3.Mesh(S.bodyGeo,S.woolMat);body.scale.set(0.95,0.88,1.25);body.position.y=0.68;body.castShadow=true;
+  const p1=new T3.Mesh(S.puffGeo,S.woolMat);p1.position.set(0.25,0.78,0.1);
+  const p2=new T3.Mesh(S.puffGeo,S.woolMat);p2.position.set(-0.25,0.78,-0.1);
+  const p3=new T3.Mesh(S.puffGeo,S.woolMat);p3.scale.setScalar(0.8);p3.position.set(0,0.88,-0.32);
+  const head=new T3.Mesh(S.headGeo,S.darkMat);head.scale.set(0.85,0.88,1.22);head.position.set(0,0.86,0.72);head.castShadow=true;
+  const tuft=new T3.Mesh(S.tuftGeo,S.woolMat);tuft.position.set(0,1.03,0.68);
+  const eL=new T3.Mesh(S.earGeo,S.darkMat);eL.scale.set(1.3,0.55,0.65);eL.position.set(-0.22,0.92,0.66);
+  const eR=eL.clone();eR.position.x=0.22;
+  g.add(body,p1,p2,p3,head,tuft,eL,eR);
+  [[-0.24,0.34],[0.24,0.34],[-0.24,-0.34],[0.24,-0.34]].forEach(([lx,lz])=>{
+    const l=new T3.Mesh(S.legGeo,S.darkMat);l.position.set(lx,0.25,lz);g.add(l);
+  });
+  if(withBeacon){
+    const b=new T3.Mesh(S.beaconGeo,new T3.MeshBasicMaterial({color:0xf7d054,transparent:true,opacity:0.22,side:T3.DoubleSide,depthWrite:false}));
+    b.position.y=2.4;b.name='beacon';g.add(b);
+  }
+  return g;
+}
+function createWolfMesh(){
+  if(!_wolfShared){
+    const fT=PBR.mineral('wolf','#3b4859','#1c2430','#64748b',1);
+    _wolfShared={
+      bodyGeo:new T3.CylinderGeometry(0.24,0.28,1.15,10),headGeo:new T3.SphereGeometry(0.24,10,8),
+      snoutGeo:new T3.ConeGeometry(0.11,0.38,7),earGeo:new T3.ConeGeometry(0.085,0.22,5),
+      eyeGeo:new T3.SphereGeometry(0.04,6,6),tailGeo:new T3.ConeGeometry(0.09,0.65,7),
+      legGeo:new T3.CylinderGeometry(0.058,0.042,0.54,6),fT
+    };
+  }
+  const W=_wolfShared,g=new T3.Group();
+  const furMat=new T3.MeshStandardMaterial({map:W.fT.map,bumpMap:W.fT.bumpMap,bumpScale:0.032,roughness:0.86});
+  const eyeMat=new T3.MeshBasicMaterial({color:0xf97316});
+  const body=new T3.Mesh(W.bodyGeo,furMat);body.rotation.x=PI/2;body.position.y=0.66;body.castShadow=true;
+  const head=new T3.Mesh(W.headGeo,furMat);head.scale.set(0.92,0.85,1.1);head.position.set(0,0.84,0.66);head.castShadow=true;
+  const snout=new T3.Mesh(W.snoutGeo,furMat);snout.rotation.x=PI/2;snout.position.set(0,0.79,0.96);
+  const earL=new T3.Mesh(W.earGeo,furMat);earL.position.set(-0.13,1.08,0.58);
+  const earR=new T3.Mesh(W.earGeo,furMat);earR.position.set(0.13,1.08,0.58);
+  const eyeL=new T3.Mesh(W.eyeGeo,eyeMat);eyeL.position.set(-0.11,0.89,0.86);
+  const eyeR=new T3.Mesh(W.eyeGeo,eyeMat);eyeR.position.set(0.11,0.89,0.86);
+  const tail=new T3.Mesh(W.tailGeo,furMat);tail.position.set(0,0.62,-0.78);tail.rotation.x=-0.95;
+  g.add(body,head,snout,earL,earR,eyeL,eyeR,tail);
+  [[-0.17,0.4],[0.17,0.4],[-0.17,-0.4],[0.17,-0.4]].forEach(([lx,lz])=>{
+    const l=new T3.Mesh(W.legGeo,furMat);l.position.set(lx,0.27,lz);g.add(l);
+  });
+  g.userData={furMat,eyeMat};return g;
+}
+
+/* ============ ORGANIC TREES, ROCKS, GRASS & FIREFLIES ============ */
+function buildEnvironmentProps(){
+  obstacles=[];treeCrowns=[];
+  const bT=PBR.mineral('bark','#4c3423','#24160c','#6e4e37',1);
+  const rT=PBR.mineral('rock','#5e6b7c','#323d4c','#8f9eb0',2);
+  const trunkMat=new T3.MeshStandardMaterial({map:bT.map,bumpMap:bT.bumpMap,bumpScale:0.04,roughness:0.92});
+  const leavesMat=new T3.MeshStandardMaterial({color:0x1f4530,roughness:0.86});
+  const rockMat=new T3.MeshStandardMaterial({map:rT.map,bumpMap:rT.bumpMap,bumpScale:0.055,roughnessMap:rT.roughnessMap,roughness:0.9});
+  const tCurve=new T3.CatmullRomCurve3([new T3.Vector3(0,0,0),new T3.Vector3(0.12,0.8,0.05),new T3.Vector3(-0.08,1.6,-0.04),new T3.Vector3(0.04,2.3,0.02)]);
+  const tGeo=new T3.TubeGeometry(tCurve,9,0.24,7,false);
+  const tierGeos=[0,1,2].map(t=>new T3.ConeGeometry(1.7-t*0.36,2.4,8));
+  const treeCnt=IS_MOB?58:82;
+  for(let i=0;i<treeCnt;i++){
+    const a=Math.random()*PI*2,d=16+Math.random()*92,x=Math.cos(a)*d,z=Math.sin(a)*d,y=getTerrainHeight(x,z);
+    const tr=new T3.Group(),sc=0.85+Math.random()*0.68;
+    const tk=new T3.Mesh(tGeo,trunkMat);tk.castShadow=true;tr.add(tk);
+    const cr=new T3.Group();cr.position.y=2.3;
+    for(let t=0;t<3;t++){const cn=new T3.Mesh(tierGeos[t],leavesMat);cn.position.y=0.3+t*1.28;cn.castShadow=true;cr.add(cn);}
+    tr.add(cr);if(i<24)treeCrowns.push({group:cr,phase:i*0.7});
+    tr.scale.setScalar(sc);tr.position.set(x,y,z);scene.add(tr);obstacles.push({x,z,radius:0.85*sc});
+  }
+  const rockGeo=new T3.DodecahedronGeometry(1,1);
+  for(let i=0;i<(IS_MOB?28:38);i++){
+    const a=Math.random()*PI*2,d=15+Math.random()*88,x=Math.cos(a)*d,z=Math.sin(a)*d,y=getTerrainHeight(x,z),rs=0.78+Math.random()*1.05;
+    const rk=new T3.Mesh(rockGeo,rockMat);rk.scale.setScalar(rs);rk.position.set(x,y+rs*0.42,z);rk.rotation.set(Math.random(),Math.random(),Math.random());
+    rk.castShadow=true;rk.receiveShadow=true;scene.add(rk);obstacles.push({x,z,radius:rs*0.85});
+  }
+  const dummy=new T3.Object3D(),gCnt=IS_MOB?110:170;
+  const gBlade=new T3.ConeGeometry(0.08,0.46,4);gBlade.translate(0,0.23,0);
+  const gIM=new T3.InstancedMesh(gBlade,new T3.MeshStandardMaterial({color:0x336345,roughness:0.88}),gCnt);
+  for(let i=0;i<gCnt;i++){
+    const a=Math.random()*PI*2,d=10+Math.random()*75,gx=Math.cos(a)*d,gz=Math.sin(a)*d;
+    dummy.position.set(gx,getTerrainHeight(gx,gz),gz);dummy.rotation.set(0,Math.random()*PI,0);dummy.scale.setScalar(0.8+Math.random()*0.7);
+    dummy.updateMatrix();gIM.setMatrixAt(i,dummy.matrix);
+  }
+  gIM.instanceMatrix.needsUpdate=true;scene.add(gIM);
+  const fCnt=IS_MOB?32:50,flIM=new T3.InstancedMesh(new T3.DodecahedronGeometry(0.1,0),new T3.MeshStandardMaterial({color:0xffffff,roughness:0.75}),fCnt);
+  const fCols=[new T3.Color(0xf6dc86),new T3.Color(0xb6def7),new T3.Color(0xf0c969)];
+  for(let i=0;i<fCnt;i++){
+    const a=Math.random()*PI*2,d=11+Math.random()*65,fx=Math.cos(a)*d,fz=Math.sin(a)*d;
+    dummy.position.set(fx,getTerrainHeight(fx,fz)+0.16,fz);dummy.scale.setScalar(0.7+Math.random()*0.5);
+    dummy.updateMatrix();flIM.setMatrixAt(i,dummy.matrix);flIM.setColorAt(i,fCols[i%3]);
+  }
+  flIM.instanceMatrix.needsUpdate=true;if(flIM.instanceColor)flIM.instanceColor.needsUpdate=true;scene.add(flIM);
+}
+function buildFireflies(){
+  const cnt=IS_MOB?120:210,geo=new T3.BufferGeometry(),pos=new Float32Array(cnt*3);
+  for(let i=0;i<cnt;i++){pos[i*3]=(Math.random()-0.5)*170;pos[i*3+1]=1.2+Math.random()*7;pos[i*3+2]=(Math.random()-0.5)*170;}
+  geo.setAttribute('position',new T3.BufferAttribute(pos,3));
+  fireflies=new T3.Points(geo,new T3.PointsMaterial({color:0xf6d77a,size:0.32,transparent:true,opacity:0.65}));
+  scene.add(fireflies);
+}
+
+/* ============ GAMEPLAY LOGIC (100% PRESERVED) ============ */
+function spawnEntities(){
+  sheepList.forEach(s=>scene.remove(s.mesh));wolfList.forEach(w=>scene.remove(w.mesh));
+  sheepList=[];wolfList=[];
+  const cfg=DIFFICULTIES[currentDiff];
+  totalSheepTarget=cfg.sheepCount;rescuedSheepCount=0;wolvesScaredCount=0;elapsedSeconds=0;
+  shepherdHealth=MAX_SHEPHERD_HEALTH;damageCooldown=0;
+  if(scene&&scene.fog)scene.fog.density=cfg.fogDensity;
+  for(let i=0;i<cfg.sheepCount;i++){
+    const a=(i/cfg.sheepCount)*PI*2+(Math.random()-0.5)*0.35,d=24+Math.random()*(cfg.worldRadius-35);
+    const x=Math.cos(a)*d,z=Math.sin(a)*d,m=createSheepMesh(true);
+    m.position.set(x,getTerrainHeight(x,z),z);m.rotation.y=Math.random()*PI*2;scene.add(m);
+    sheepList.push({mesh:m,anchorX:x,anchorZ:z,state:'LOST',wanderAngle:Math.random()*PI*2,wanderTimer:Math.random()*3,hopPhase:Math.random()*PI*2});
+  }
+  for(let i=0;i<cfg.wolfCount;i++){
+    const a=(i/cfg.wolfCount)*PI*2+0.4,d=32+Math.random()*(cfg.worldRadius-38);
+    const x=Math.cos(a)*d,z=Math.sin(a)*d,m=createWolfMesh();
+    m.position.set(x,getTerrainHeight(x,z),z);scene.add(m);
+    wolfList.push({mesh:m,furMat:m.userData.furMat,eyeMat:m.userData.eyeMat,homeX:x,homeZ:z,state:'PATROL',fleeTimer:0,attackCooldown:0,hitFlashTimer:0,patrolAngle:Math.random()*PI*2});
+  }
+  // Start shepherd facing slightly toward the camera so his sculpted face is clearly visible!
+  if(shepherdGroup){shepherdGroup.position.set(0,getTerrainHeight(0,11),11);shepherdGroup.rotation.y=0.35;}
+  camYaw=targetCamYaw=0.45;camPitch=targetCamPitch=0.34;camDistance=targetCamDist=11.5;
+  moveTarget=null;if(clickMarkerMesh)clickMarkerMesh.visible=false;
+  updateHUD();
+}
+function setClickMoveTarget(x,z){
+  const mb=DIFFICULTIES[currentDiff].worldRadius+6,cx=MU.clamp(x,-mb,mb),cz=MU.clamp(z,-mb,mb);
+  moveTarget=new T3.Vector3(cx,getTerrainHeight(cx,cz),cz);
+  if(clickMarkerMesh){clickMarkerMesh.position.set(cx,moveTarget.y+0.12,cz);clickMarkerMesh.visible=true;}
+}
+function damageShepherd(wolf){
+  if(damageCooldown>0||gameState!=='PLAYING')return;
+  damageCooldown=1.35;shepherdHealth=Math.max(0,shepherdHealth-1);updateHUD();playSound('hurt');
+  const fl=$id('damage-flash');if(fl){fl.style.opacity='0.85';setTimeout(()=>{fl.style.opacity='0';},320);}
+  if(wolf&&shepherdGroup){
+    const ax=shepherdGroup.position.x-wolf.mesh.position.x,az=shepherdGroup.position.z-wolf.mesh.position.z,l=Math.hypot(ax,az)||1;
+    shepherdGroup.position.x+=(ax/l)*3.4;shepherdGroup.position.z+=(az/l)*3.4;
+  }
+  if(shepherdHealth<=0){
+    showBanner('🛡️ Bạn kiệt sức vì bị sói tấn công! Đã lui về Ràn Chiên hồi phục dũng khí.',4500);
+    shepherdHealth=MAX_SHEPHERD_HEALTH;updateHUD();
+    shepherdGroup.position.set(0,getTerrainHeight(0,11),11);moveTarget=null;
+    if(clickMarkerMesh)clickMarkerMesh.visible=false;
+  }else showBanner('⚠️ Chó sói cắn trúng bạn! Nhấn SPACE hoặc bấm nút GẬY để đánh trả và đuổi nó đi!',3200);
+}
+function triggerShepherdAction(){
+  if(gameState!=='PLAYING')return;initAudio();if(staffCooldown>0)return;
+  staffCooldown=0.55;staffSwingAnim=1.0;playSound('call');
+  const sx=shepherdGroup.position.x,sz=shepherdGroup.position.z;
+  let found=0;
+  sheepList.forEach(s=>{
+    if(s.state==='LOST'&&Math.hypot(s.mesh.position.x-sx,s.mesh.position.z-sz)<16){
+      s.state='FOLLOWING';const b=s.mesh.getObjectByName('beacon');if(b)b.visible=false;found++;
+    }
+  });
+  if(found>0){playSound('found');showBanner(`🐑 Bạn đã tìm thấy ${found} chú chiên lạc! Hãy dẫn về ràn.`);if(!voiceFlags.follow){voiceFlags.follow=true;playVoice('sheep_follow');}}
+  let hit=0;
+  wolfList.forEach(w=>{
+    if(Math.hypot(w.mesh.position.x-sx,w.mesh.position.z-sz)<9.5&&w.state!=='FLEEING'){
+      w.state='FLEEING';w.fleeTimer=6.0;w.attackCooldown=3.5;wolvesScaredCount++;hit++;
+      const aa=Math.atan2(w.mesh.position.x-sx,w.mesh.position.z-sz);
+      w.mesh.position.x+=Math.sin(aa)*5;w.mesh.position.z+=Math.cos(aa)*5;
+      if(w.furMat){w.furMat.color.setHex(0xffffff);w.hitFlashTimer=0.35;}
+    }
+  });
+  if(hit>0){playSound('hit');showBanner(`💥 ĐÁNH TRÚNG! Bạn đã vung gậy đánh đuổi ${hit} con sói chạy trốn!`,3500);if(!voiceFlags.wolf){voiceFlags.wolf=true;playVoice('wolf');}}
+  updateHUD();
+}
+function updateSimulation(dt){
+  if(gameState!=='PLAYING')return;
+  elapsedSeconds+=dt;
+  if(staffCooldown>0)staffCooldown=Math.max(0,staffCooldown-dt);
+  if(damageCooldown>0)damageCooldown=Math.max(0,damageCooldown-dt);
+  let mx=0,mz=0;
+  if(keys.w||keys.ArrowUp)mz-=1;if(keys.s||keys.ArrowDown)mz+=1;
+  if(keys.a||keys.ArrowLeft)mx-=1;if(keys.d||keys.ArrowRight)mx+=1;
+  if(joystickInput.active){mx+=joystickInput.x;mz+=joystickInput.y;}
+  let wdx=0,wdz=0,moving=false;
+  const il=Math.hypot(mx,mz);
+  if(il>0.05){
+    moveTarget=null;if(clickMarkerMesh)clickMarkerMesh.visible=false;
+    mx/=Math.max(1,il);mz/=Math.max(1,il);
+    const sY=Math.sin(camYaw),cY=Math.cos(camYaw);
+    wdx=mx*cY+mz*sY;wdz=-mx*sY+mz*cY;moving=true;
+  }else if(moveTarget){
+    const dx=moveTarget.x-shepherdGroup.position.x,dz=moveTarget.z-shepherdGroup.position.z,dist=Math.hypot(dx,dz);
+    if(dist>0.45){wdx=dx/dist;wdz=dz/dist;moving=true;if(clickMarkerMesh&&clickMarkerMesh.visible){const p=0.85+Math.sin(elapsedSeconds*8)*0.2;clickMarkerMesh.scale.set(p,p,1);}}
+    else{moveTarget=null;if(clickMarkerMesh)clickMarkerMesh.visible=false;}
+  }
+  if(moving){
+    const spd=10.5,mb=DIFFICULTIES[currentDiff].worldRadius+6;
+    let nx=MU.clamp(shepherdGroup.position.x+wdx*spd*dt,-mb,mb),nz=MU.clamp(shepherdGroup.position.z+wdz*spd*dt,-mb,mb);
+    for(let i=0;i<obstacles.length;i++){
+      const o=obstacles[i],dx=nx-o.x,dz=nz-o.z,d=Math.hypot(dx,dz),md=o.radius+0.55;
+      if(d<md&&d>0.001){nx=o.x+(dx/d)*md;nz=o.z+(dz/d)*md;}
+    }
+    shepherdGroup.position.x=nx;shepherdGroup.position.z=nz;
+    let dr=Math.atan2(wdx,wdz)-shepherdGroup.rotation.y;
+    while(dr>PI)dr-=PI*2;while(dr<-PI)dr+=PI*2;
+    shepherdGroup.rotation.y+=dr*Math.min(1,dt*12);
+    shepherdWalkPhase+=dt*11;
+    shepherdGroup.position.y=getTerrainHeight(nx,nz)+Math.abs(Math.sin(shepherdWalkPhase))*0.11;
+    if(shepherdLeftArm)shepherdLeftArm.rotation.x=-0.52+Math.sin(shepherdWalkPhase)*0.12;
+    if(shepherdRightArm)shepherdRightArm.rotation.x=-0.45-Math.sin(shepherdWalkPhase)*0.18;
+  }else shepherdGroup.position.y=getTerrainHeight(shepherdGroup.position.x,shepherdGroup.position.z);
+
+  if(lanternLight)lanternLight.intensity=2.1+Math.sin(elapsedSeconds*9)*0.22;
+  if(staffSwingAnim>0){
+    staffSwingAnim=Math.max(0,staffSwingAnim-dt*2.8);staffGroup.rotation.x=Math.sin(staffSwingAnim*PI)*1.35;
+    const pr=1-staffSwingAnim,rs=1+pr*15;pulseRingMesh.scale.set(rs,rs,1);pulseRingMesh.material.opacity=(1-pr)*0.75;
+  }else{staffGroup.rotation.x=0;pulseRingMesh.material.opacity=0;}
+
+  let fIdx=0;const slim=DIFFICULTIES[currentDiff].worldRadius-6;
+  sheepList.forEach(s=>{
+    const p=s.mesh.position,ds=Math.hypot(p.x-shepherdGroup.position.x,p.z-shepherdGroup.position.z),df=Math.hypot(p.x,p.z);
+    if(s.state==='LOST'){
+      if(ds<5.8){s.state='FOLLOWING';const b=s.mesh.getObjectByName('beacon');if(b)b.visible=false;playSound('found');showBanner('🐑 Một chú chiên lạc đã nhận ra tiếng gọi của bạn!');updateHUD();return;}
+      s.wanderTimer-=dt;if(s.wanderTimer<=0){s.wanderAngle+=(Math.random()-0.5)*2.2;s.wanderTimer=2.5+Math.random()*3.5;}
+      if(Math.hypot(p.x-s.anchorX,p.z-s.anchorZ)>12)s.wanderAngle=Math.atan2(s.anchorX-p.x,s.anchorZ-p.z);
+      if(df>slim-4)s.wanderAngle=Math.atan2(-p.x,-p.z);
+      if(df<18)s.wanderAngle=Math.atan2(p.x,p.z);
+      p.x+=Math.sin(s.wanderAngle)*0.95*dt;p.z+=Math.cos(s.wanderAngle)*0.95*dt;
+      const cd=Math.hypot(p.x,p.z);if(cd>slim){p.x=(p.x/cd)*slim;p.z=(p.z/cd)*slim;}
+      s.mesh.rotation.y=s.wanderAngle;p.y=getTerrainHeight(p.x,p.z);
+      const b=s.mesh.getObjectByName('beacon');if(b)b.material.opacity=0.18+Math.sin(elapsedSeconds*3+s.hopPhase)*0.08;
+    }else if(s.state==='FOLLOWING'){
+      if(df<7.6){
+        s.state='RESCUED';rescuedSheepCount++;playSound('rescued');
+        showBanner(`✨ Chúc mừng! Chú chiên thứ ${rescuedSheepCount}/${totalSheepTarget} đã về ràn an toàn!`);updateHUD();
+        if(rescuedSheepCount>=totalSheepTarget)triggerVictory();
+        else if(!voiceFlags.rescued){voiceFlags.rescued=true;playVoice('rescued');}
+        return;
+      }
+      const td=2.6+fIdx*1.15;fIdx++;
+      if(ds>td){
+        const a=Math.atan2(shepherdGroup.position.x-p.x,shepherdGroup.position.z-p.z),fs=Math.min(10,5.5+(ds-td)*1.4);
+        p.x+=Math.sin(a)*fs*dt;p.z+=Math.cos(a)*fs*dt;s.mesh.rotation.y=a;s.hopPhase+=dt*14;
+        p.y=getTerrainHeight(p.x,p.z)+Math.abs(Math.sin(s.hopPhase))*0.22;
+      }else p.y=getTerrainHeight(p.x,p.z);
+    }else{
+      s.wanderTimer-=dt;if(s.wanderTimer<=0){s.wanderAngle=Math.random()*PI*2;s.wanderTimer=3+Math.random()*3;}
+      const nx=p.x+Math.sin(s.wanderAngle)*0.8*dt,nz=p.z+Math.cos(s.wanderAngle)*0.8*dt;
+      if(Math.hypot(nx,nz)<6.5){p.x=nx;p.z=nz;s.mesh.rotation.y=s.wanderAngle;}
+      p.y=getTerrainHeight(p.x,p.z);
+    }
+  });
+  wolfList.forEach(w=>{
+    const wp=w.mesh.position,ds=Math.hypot(wp.x-shepherdGroup.position.x,wp.z-shepherdGroup.position.z),df=Math.hypot(wp.x,wp.z);
+    if(w.attackCooldown>0)w.attackCooldown-=dt;
+    if(w.hitFlashTimer>0){w.hitFlashTimer-=dt;if(w.hitFlashTimer<=0&&w.furMat)w.furMat.color.setHex(0x3b4859);}
+    if(df<14){w.state='FLEEING';w.fleeTimer=Math.max(w.fleeTimer,3.5);}
+    if(w.state==='FLEEING'){
+      w.fleeTimer-=dt;const aa=Math.atan2(wp.x-shepherdGroup.position.x,wp.z-shepherdGroup.position.z);
+      wp.x+=Math.sin(aa)*12.5*dt;wp.z+=Math.cos(aa)*12.5*dt;w.mesh.rotation.y=aa;wp.y=getTerrainHeight(wp.x,wp.z);
+      const mb=DIFFICULTIES[currentDiff].worldRadius+5;wp.x=MU.clamp(wp.x,-mb,mb);wp.z=MU.clamp(wp.z,-mb,mb);
+      if(w.fleeTimer<=0){w.state='PATROL';w.homeX=wp.x;w.homeZ=wp.z;w.attackCooldown=3.0;}
+      return;
+    }
+    if(df>=10.5&&ds<26&&w.attackCooldown<=0){
+      w.state='ATTACKING_SHEPHERD';const a=Math.atan2(shepherdGroup.position.x-wp.x,shepherdGroup.position.z-wp.z);
+      wp.x+=Math.sin(a)*6.8*dt;wp.z+=Math.cos(a)*6.8*dt;w.mesh.rotation.y=a;
+      wp.y=getTerrainHeight(wp.x,wp.z)+Math.abs(Math.sin(elapsedSeconds*14))*0.28;
+      if(ds<1.8){damageShepherd(w);w.attackCooldown=2.2;wp.x-=Math.sin(a)*3.2;wp.z-=Math.cos(a)*3.2;wp.y=getTerrainHeight(wp.x,wp.z);}
+      return;
+    }
+    let ts=null,md=20;sheepList.forEach(s=>{if(s.state==='FOLLOWING'){const d=Math.hypot(s.mesh.position.x-wp.x,s.mesh.position.z-wp.z);if(d<md){md=d;ts=s;}}});
+    if(ts&&ds>5.2){
+      w.state='STALKING_SHEEP';const a=Math.atan2(ts.mesh.position.x-wp.x,ts.mesh.position.z-wp.z);
+      wp.x+=Math.sin(a)*5.4*dt;wp.z+=Math.cos(a)*5.4*dt;w.mesh.rotation.y=a;wp.y=getTerrainHeight(wp.x,wp.z);
+      if(md<1.6){
+        ts.state='LOST';ts.anchorX=ts.mesh.position.x;ts.anchorZ=ts.mesh.position.z;
+        const b=ts.mesh.getObjectByName('beacon');if(b)b.visible=true;
+        ts.mesh.position.x+=(Math.random()-0.5)*8;ts.mesh.position.z+=(Math.random()-0.5)*8;
+        w.state='FLEEING';w.fleeTimer=4.0;playSound('scare');
+        showBanner('⚠️ Chó sói đã làm tán lạc một chú chiên! Hãy vung gậy (Space) để bảo vệ đàn!');updateHUD();
+      }
+      return;
+    }
+    w.state='PATROL';w.patrolAngle+=dt*0.5;
+    const tx=w.homeX+Math.cos(w.patrolAngle)*7.5,tz=w.homeZ+Math.sin(w.patrolAngle)*7.5,a=Math.atan2(tx-wp.x,tz-wp.z);
+    wp.x+=Math.sin(a)*3*dt;wp.z+=Math.cos(a)*3*dt;w.mesh.rotation.y=a;wp.y=getTerrainHeight(wp.x,wp.z);
+  });
+  updateCompass();
+  if(!$id('map-modal').classList.contains('hidden'))renderMinimap();
+}
+function renderMinimap(){
+  const cv=$id('minimap-canvas');if(!cv||!shepherdGroup)return;
+  const g=cv.getContext('2d'),w=cv.width,h=cv.height,cx=w/2,cy=h/2;
+  const sc=(w*0.45)/(DIFFICULTIES[currentDiff].worldRadius+10);
+  g.clearRect(0,0,w,h);g.fillStyle='#0c1424';g.fillRect(0,0,w,h);
+  g.strokeStyle='rgba(242,188,82,.16)';g.lineWidth=1;
+  [0.33,0.66,1].forEach(r=>{g.beginPath();g.arc(cx,cy,(w*0.45)*r,0,PI*2);g.stroke();});
+  g.beginPath();g.moveTo(cx,10);g.lineTo(cx,h-10);g.moveTo(10,cy);g.lineTo(w-10,cy);g.stroke();
+  g.fillStyle='rgba(16,185,129,.28)';g.strokeStyle='#34d399';g.lineWidth=2;
+  g.beginPath();g.arc(cx,cy,Math.max(8,8.2*sc),0,PI*2);g.fill();g.stroke();
+  sheepList.forEach(s=>{
+    const sx=cx+s.mesh.position.x*sc,sy=cy+s.mesh.position.z*sc;
+    if(s.state==='LOST'){g.fillStyle='rgba(253,224,71,.35)';g.beginPath();g.arc(sx,sy,7,0,PI*2);g.fill();g.fillStyle='#fde047';g.beginPath();g.arc(sx,sy,4,0,PI*2);g.fill();}
+    else if(s.state==='FOLLOWING'){g.fillStyle='#fff';g.beginPath();g.arc(sx,sy,3.5,0,PI*2);g.fill();}
+  });
+  wolfList.forEach(wl=>{
+    const wx=cx+wl.mesh.position.x*sc,wy=cy+wl.mesh.position.z*sc;
+    if(wl.state==='ATTACKING_SHEPHERD'){g.fillStyle='rgba(239,68,68,.45)';g.beginPath();g.arc(wx,wy,8,0,PI*2);g.fill();g.fillStyle='#ef4444';g.beginPath();g.arc(wx,wy,4.5,0,PI*2);g.fill();}
+    else if(wl.state==='FLEEING'){g.fillStyle='#94a3b8';g.beginPath();g.arc(wx,wy,3,0,PI*2);g.fill();}
+    else{g.fillStyle='#f43f5e';g.beginPath();g.arc(wx,wy,4,0,PI*2);g.fill();}
+  });
+  if(moveTarget){g.strokeStyle='#38bdf8';g.lineWidth=1.5;g.beginPath();g.arc(cx+moveTarget.x*sc,cy+moveTarget.z*sc,5,0,PI*2);g.stroke();}
+  g.fillStyle='#38bdf8';g.strokeStyle='#fff';g.lineWidth=2;
+  g.beginPath();g.arc(cx+shepherdGroup.position.x*sc,cy+shepherdGroup.position.z*sc,5.5,0,PI*2);g.fill();g.stroke();
+}
+function updateCompass(){
+  const ar=$id('compass-arrow'),tx=$id('compass-text');if(!ar||!shepherdGroup)return;
+  const fc=sheepList.filter(s=>s.state==='FOLLOWING').length;
+  let x=0,z=0;
+  if(fc>0){tx.textContent=`Dẫn ${fc} chiên về Ràn An Toàn`;tx.className='follow-txt';}
+  else{
+    let cd=Infinity;sheepList.forEach(s=>{if(s.state==='LOST'){const d=Math.hypot(s.mesh.position.x-shepherdGroup.position.x,s.mesh.position.z-shepherdGroup.position.z);if(d<cd){cd=d;x=s.mesh.position.x;z=s.mesh.position.z;}}});
+    tx.textContent=cd<Infinity?`Chiên lạc gần nhất: ~${Math.round(cd)}m`:'Đang dẫn về ràn...';tx.className='';
+  }
+  ar.style.transform=`rotate(${-((Math.atan2(x-shepherdGroup.position.x,z-shepherdGroup.position.z)-camYaw+PI)*180)/PI}deg)`;
+}
+function updateHUD(){
+  $id('rescued-count').textContent=rescuedSheepCount;$id('total-sheep').textContent=totalSheepTarget;
+  const h=$id('shepherd-hearts');if(h){let s='';for(let i=0;i<MAX_SHEPHERD_HEALTH;i++)s+=i<shepherdHealth?'❤️':'🖤';h.textContent=s;}
+  const fc=sheepList.filter(s=>s.state==='FOLLOWING').length,b=$id('following-badge');
+  if(fc>0){b.classList.remove('hidden');$id('following-count').textContent=fc;}else b.classList.add('hidden');
+}
+function triggerVictory(){
+  gameState='VICTORY';playSound('victory');playVoice('victory');
+  $id('stat-sheep').textContent=`${rescuedSheepCount} / ${totalSheepTarget}`;
+  $id('stat-time').textContent=`${String((elapsedSeconds/60)|0).padStart(2,'0')}:${String((elapsedSeconds%60)|0).padStart(2,'0')}`;
+  $id('stat-wolves').textContent=wolvesScaredCount;
+  $id('hud-overlay').classList.add('hidden');$id('controls-overlay').classList.add('hidden');$id('joystick-zone').classList.add('hidden');
+  $id('victory-modal').classList.remove('hidden');
+}
+function updateCamera(dt=0.016){
+  if(!shepherdGroup)return;
+  const d=1-Math.exp(-11*dt),fa=1-Math.exp(-9*dt);
+  camYaw=MU.lerp(camYaw,targetCamYaw,d);camPitch=MU.lerp(camPitch,targetCamPitch,d);camDistance=MU.lerp(camDistance,targetCamDist,d);
+  _camDesired.copy(shepherdGroup.position);_camDesired.y+=1.62;_curCamTarget.lerp(_camDesired,fa);
+  const ox=Math.sin(camYaw)*Math.cos(camPitch)*camDistance,oy=Math.sin(camPitch)*camDistance,oz=Math.cos(camYaw)*Math.cos(camPitch)*camDistance;
+  const minY=getTerrainHeight(_curCamTarget.x+ox,_curCamTarget.z+oz)+1.3;
+  camera.position.set(_curCamTarget.x+ox,Math.max(minY,_curCamTarget.y+oy),_curCamTarget.z+oz);
+  camera.lookAt(_curCamTarget);
+  if(faceFillLight)faceFillLight.position.set(camera.position.x,camera.position.y+2.0,camera.position.z);
+}
+function animate(){
+  requestAnimationFrame(animate);
+  const dt=Math.min(clock.getDelta(),0.05),t=clock.getElapsedTime();
+  if(waterBumpTex)waterBumpTex.offset.y-=dt*0.18;
+  for(let i=0;i<torchLights.length;i++)torchLights[i].intensity=1.2+Math.sin(t*10+i*2.1)*0.16;
+  for(let i=0;i<treeCrowns.length;i++)treeCrowns[i].group.rotation.z=Math.sin(t*1.1+treeCrowns[i].phase)*0.025;
+  if(shepherdTorsoGrp)shepherdTorsoGrp.scale.y=1+Math.sin(t*2.2)*0.012;
+  if(shepherdHeadGrp){shepherdHeadGrp.rotation.z=Math.sin(t*1.6)*0.022;shepherdHeadGrp.rotation.x=Math.sin(t*1.2)*0.018;}
+  if(shepherdUpperLids.length===2){
+    shepherdBlink.next-=dt;if(shepherdBlink.next<=0){shepherdBlink.timer=0.14;shepherdBlink.next=2.5+Math.random()*2.5;}
+    const tr=shepherdBlink.timer>0?(shepherdBlink.timer-=dt,0.42):-0.38,ba=1-Math.exp(-26*dt);
+    shepherdUpperLids[0].rotation.x=MU.lerp(shepherdUpperLids[0].rotation.x,tr,ba);
+    shepherdUpperLids[1].rotation.x=MU.lerp(shepherdUpperLids[1].rotation.x,tr,ba);
+  }
+  if(fireflies)fireflies.rotation.y+=dt*0.03;
+  if(gameState==='MENU'){targetCamYaw+=dt*0.15;updateCamera(dt);}
+  else if(gameState==='PLAYING'){updateSimulation(dt);updateCamera(dt);}
+  renderer.render(scene,camera);
+}
+function onWindowResize(){
+  if(!camera||!renderer)return;
+  camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth,window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOB?1.4:2));
+}
+function setupInputListeners(){
+  window.addEventListener('keydown',e=>{
+    if(e.code==='Space'){e.preventDefault();triggerShepherdAction();return;}
+    const k=e.key.length===1?e.key.toLowerCase():e.key;if(k in keys)keys[k]=true;
+  });
+  window.addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;if(k in keys)keys[k]=false;});
+  const dom=renderer.domElement;
+  function clickTerrain(cx,cy){
+    if(gameState!=='PLAYING'||!terrainMesh)return;
+    const r=dom.getBoundingClientRect();pointerNDC.x=((cx-r.left)/r.width)*2-1;pointerNDC.y=-((cy-r.top)/r.height)*2+1;
+    raycaster.setFromCamera(pointerNDC,camera);const h=raycaster.intersectObject(terrainMesh);
+    if(h.length>0)setClickMoveTarget(h[0].point.x,h[0].point.z);
+  }
+  dom.addEventListener('mousedown',e=>{isDraggingCamera=true;pointerDownX=prevPointerX=e.clientX;pointerDownY=prevPointerY=e.clientY;});
+  window.addEventListener('mousemove',e=>{
+    if(!isDraggingCamera)return;
+    targetCamYaw-=(e.clientX-prevPointerX)*0.0065;targetCamPitch=MU.clamp(targetCamPitch+(e.clientY-prevPointerY)*0.0055,0.16,1.15);
+    prevPointerX=e.clientX;prevPointerY=e.clientY;
+  });
+  window.addEventListener('mouseup',e=>{if(isDraggingCamera&&Math.hypot(e.clientX-pointerDownX,e.clientY-pointerDownY)<6)clickTerrain(e.clientX,e.clientY);isDraggingCamera=false;});
+  dom.addEventListener('touchstart',e=>{
+    if(e.touches.length===1){isDraggingCamera=true;pinchDist=0;pointerDownX=prevPointerX=e.touches[0].clientX;pointerDownY=prevPointerY=e.touches[0].clientY;}
+    else if(e.touches.length>=2){isDraggingCamera=false;pinchDist=Math.hypot(e.touches[1].clientX-e.touches[0].clientX,e.touches[1].clientY-e.touches[0].clientY);}
+  },{passive:true});
+  dom.addEventListener('touchmove',e=>{
+    if(e.touches.length>=2){if(e.cancelable)e.preventDefault();const nd=Math.hypot(e.touches[1].clientX-e.touches[0].clientX,e.touches[1].clientY-e.touches[0].clientY);if(pinchDist>0)targetCamDist=MU.clamp(targetCamDist*(pinchDist/Math.max(10,nd)),5.5,26);pinchDist=nd;return;}
+    if(!isDraggingCamera||e.touches.length!==1)return;if(e.cancelable)e.preventDefault();
+    targetCamYaw-=(e.touches[0].clientX-prevPointerX)*0.0075;targetCamPitch=MU.clamp(targetCamPitch+(e.touches[0].clientY-prevPointerY)*0.006,0.16,1.15);
+    prevPointerX=e.touches[0].clientX;prevPointerY=e.touches[0].clientY;
+  },{passive:false});
+  dom.addEventListener('touchend',e=>{
+    if(e.touches.length>0){pinchDist=0;prevPointerX=e.touches[0].clientX;prevPointerY=e.touches[0].clientY;return;}
+    pinchDist=0;if(isDraggingCamera&&e.changedTouches.length===1){const t=e.changedTouches[0];if(Math.hypot(t.clientX-pointerDownX,t.clientY-pointerDownY)<10)clickTerrain(t.clientX,t.clientY);}
+    isDraggingCamera=false;
+  });
+  dom.addEventListener('wheel',e=>{e.preventDefault();const dy=e.deltaMode===1?e.deltaY*18:e.deltaY;targetCamDist=MU.clamp(targetCamDist+dy*0.01,5.5,26);},{passive:false});
+
+  const jz=$id('joystick-zone'),jk=$id('joystick-knob'),mr=38;
+  function joyMove(cx,cy){
+    const r=jz.getBoundingClientRect();let dx=cx-(r.left+r.width/2),dy=cy-(r.top+r.height/2);
+    const d=Math.hypot(dx,dy);if(d>mr){dx=(dx/d)*mr;dy=(dy/d)*mr;}
+    jk.style.transform=`translate(${dx}px,${dy}px)`;joystickInput.x=dx/mr;joystickInput.y=dy/mr;
+  }
+  jz.addEventListener('touchstart',e=>{e.preventDefault();joystickInput.active=true;joyMove(e.touches[0].clientX,e.touches[0].clientY);},{passive:false});
+  jz.addEventListener('touchmove',e=>{e.preventDefault();if(joystickInput.active)joyMove(e.touches[0].clientX,e.touches[0].clientY);},{passive:false});
+  jz.addEventListener('touchend',()=>{joystickInput.active=false;joystickInput.x=0;joystickInput.y=0;jk.style.transform='translate(0px,0px)';});
+
+  document.querySelectorAll('.diff-btn').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('.diff-btn').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');currentDiff=b.dataset.diff;
+  }));
+  $id('btn-start-game').addEventListener('click',()=>{
+    initAudio();spawnEntities();gameState='PLAYING';
+    $id('start-modal').classList.add('hidden');$id('hud-overlay').classList.remove('hidden');
+    $id('controls-overlay').classList.remove('hidden');$id('joystick-zone').classList.remove('hidden');
+    showBanner('🏮 Đèn lồng đã thắp sáng! Hãy tìm các chú chiên & cẩn thận chó sói săn mồi.',4000);
+  });
+  $id('btn-staff-action').addEventListener('click',()=>triggerShepherdAction());
+  $id('btn-open-map').addEventListener('click',()=>{if(gameState==='PLAYING'){const mm=$id('map-modal');mm.classList.toggle('hidden');if(!mm.classList.contains('hidden'))renderMinimap();}});
+  $id('btn-close-map').addEventListener('click',()=>$id('map-modal').classList.add('hidden'));
+  $id('minimap-canvas').addEventListener('click',e=>{
+    const r=e.currentTarget.getBoundingClientRect(),sc=(r.width*0.45)/(DIFFICULTIES[currentDiff].worldRadius+10);
+    setClickMoveTarget((e.clientX-r.left-r.width/2)/sc,(e.clientY-r.top-r.height/2)/sc);
+    renderMinimap();showBanner('🧭 Người chăn chiên đang tiến về vị trí đã chọn trên bản đồ!');
+  });
+  $id('btn-pause').addEventListener('click',()=>{if(gameState==='PLAYING'){gameState='PAUSED';$id('scripture-modal').classList.remove('hidden');}});
+  const resume=()=>{$id('scripture-modal').classList.add('hidden');if(gameState==='PAUSED')gameState='PLAYING';};
+  $id('btn-close-scripture').addEventListener('click',resume);
+  $id('btn-resume-game').addEventListener('click',resume);
+  $id('btn-sound').addEventListener('click',e=>{initAudio();soundEnabled=!soundEnabled;e.currentTarget.textContent=soundEnabled?'🔊':'🔇';});
+  $id('btn-voice').addEventListener('click',e=>{voiceEnabled=!voiceEnabled;e.currentTarget.textContent=voiceEnabled?'🎙️':'🔇';if(voiceEnabled)playVoice(lastVoiceTrack);else{stopVoice();pendingVoice=null;}});
+  $id('btn-play-again').addEventListener('click',()=>{
+    $id('victory-modal').classList.add('hidden');voiceFlags={follow:false,wolf:false,rescued:false};
+    spawnEntities();gameState='PLAYING';
+    $id('hud-overlay').classList.remove('hidden');$id('controls-overlay').classList.remove('hidden');$id('joystick-zone').classList.remove('hidden');
+    showBanner('🏮 Đèn lồng đã thắp sáng! Hãy tìm các chú chiên & cẩn thận chó sói săn mồi.',4000);playVoice('intro');
+  });
+}
+
+let voiceEnabled=true,voiceAudio=null,voiceToken=0,pendingVoice=null,lastVoiceTrack='intro';
+let voiceFlags={follow:false,wolf:false,rescued:false};
+function stopVoice(){voiceToken++;if(voiceAudio){try{voiceAudio.pause();voiceAudio.src='';}catch(e){}voiceAudio=null;}}
+function playVoice(track,onEnd){
+  lastVoiceTrack=track;if(!voiceEnabled){if(onEnd)onEnd();return;}
+  stopVoice();pendingVoice=null;const tk=voiceToken,a=new Audio('Voise/nguoichan/'+track+'.mp3');voiceAudio=a;
+  const done=()=>{if(tk!==voiceToken)return;voiceAudio=null;if(onEnd)onEnd();};
+  a.onended=done;a.onerror=done;a.play().catch(()=>{if(tk===voiceToken){voiceAudio=null;pendingVoice={track,onEnd};}});
+}
+['pointerdown','keydown','touchstart'].forEach(ev=>window.addEventListener(ev,()=>{if(pendingVoice){const p=pendingVoice;pendingVoice=null;playVoice(p.track,p.onEnd);}},{capture:true}));
+
+window.onload=function(){
+  initThreeJS();animate();spawnEntities();gameState='PLAYING';
+  $id('start-modal').classList.add('hidden');$id('hud-overlay').classList.remove('hidden');
+  $id('controls-overlay').classList.remove('hidden');$id('joystick-zone').classList.remove('hidden');
+  showBanner('🏮 Đèn lồng đã thắp sáng! Hãy tìm các chú chiên & cẩn thận chó sói săn mồi.',4000);
+  playVoice('intro');
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Mật Thư Câu Gốc - Trò Chơi Kinh Thánh</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Font Google: Be Vietnam Pro & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Tải Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background: radial-gradient(circle at top right, #1e1b4b, #0f172a 60%, #020617);
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Hiệu ứng kính mờ (Glassmorphism) */
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Hiệu ứng thẻ từ mật thư */
+        .word-chip {
+            background: linear-gradient(145deg, #334155, #1e293b);
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            opacity: 0;
+        }
+
+        .word-chip:hover {
+            transform: translateY(-2px);
+            border-color: #fbbf24;
+            box-shadow: 0 10px 15px -3px rgba(251, 191, 36, 0.2);
+        }
+
+        @keyframes popIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.8) translateY(10px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        /* Hiệu ứng nút bấm nổi 3D */
+        .btn-3d {
+            transition: all 0.15s ease;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.4);
+        }
+        .btn-3d:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+        }
+
+        /* Chế độ phóng to khung mật thư toàn màn hình */
+        .stage-expanded {
+            position: fixed !important;
+            inset: 0 !important;
+            z-index: 45 !important;
+            border-radius: 0 !important;
+            min-height: 100vh !important;
+            width: 100vw !important;
+            background: radial-gradient(circle at top right, #1e1b4b, #0f172a 70%, #020617) !important;
+            padding: 2rem !important;
+            overflow-y: auto !important;
+        }
+
+        /* Tùy chỉnh thanh cuộn */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+  <style id="mobile-perf-patch">
+    html, body {
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, a, input, select, textarea, [role="button"] {
+      touch-action: manipulation;
+    }
+    canvas {
+      touch-action: none;
+    }
+    @media (max-width: 900px), (hover: none) and (pointer: coarse) {
+      * {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+    }
+    @media (max-width: 640px) {
+      .modal-card, .modal-content, .game-modal, [role="dialog"] {
+        max-width: calc(100vw - 16px) !important;
+        max-height: 90dvh !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
+  </style>
+  <script id="mobile-webgl-perf">
+    window.__IS_MOBILE_PERF__ = window.innerWidth <= 900 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  </script>
+</head>
+<body class="flex flex-col justify-between p-3 sm:p-6">
+
+    <!-- Thanh điều hướng trên cùng (Header) -->
+    <header class="max-w-7xl w-full mx-auto flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-800">
+        <a href="ketnoi.html" class="flex items-center gap-3 hover:opacity-90 transition cursor-pointer" title="Quay về trang kết nối">
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20 text-slate-950">
+                <i data-lucide="scroll-text" class="w-6 h-6 stroke-[2.5]"></i>
+            </div>
+            <div>
+                <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-amber-200 via-amber-400 to-orange-400 bg-clip-text text-transparent">
+                    MẬT THƯ CÂU GỐC
+                </h1>
+                <p class="text-xs text-slate-400 hidden sm:block">Giải mã lời Chúa • Nhanh tay lẹ mắt</p>
+            </div>
+        </a>
+
+        <!-- Bộ chọn Các Vòng Chơi (Render động) -->
+        <div id="round-tabs-container" class="flex flex-wrap items-center justify-center bg-slate-900/90 p-1.5 rounded-2xl border border-slate-700/80 shadow-inner gap-1">
+            <!-- Các nút Vòng 1, Vòng 2... được render bằng JS -->
+        </div>
+
+        <!-- Nút Âm thanh & Cài đặt -->
+        <div class="flex items-center gap-2">
+            <button id="btn-sound-toggle" onclick="toggleSound()" class="btn-3d px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-semibold text-sm flex items-center gap-2" title="Bật / Tắt âm thanh">
+                <span id="sound-icon">🔊</span>
+                <span id="sound-label" class="hidden sm:inline">Âm thanh</span>
+            </button>
+            <button onclick="openSettings()" class="btn-3d px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-semibold text-sm flex items-center gap-2">
+                <i data-lucide="settings" class="w-4 h-4"></i>
+                <span>Cài đặt</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Khu vực chính (Main Stage) -->
+    <main class="max-w-7xl w-full mx-auto my-auto py-4 sm:py-6 flex flex-col gap-6">
+        
+        <!-- Thông tin vòng hiện tại & Đồng hồ -->
+        <div class="flex flex-wrap items-center justify-between gap-3 px-2">
+            <div class="flex items-center gap-3">
+                <span id="round-badge" class="px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                    Vòng 1 • Xáo trộn thứ tự từ (Dễ)
+                </span>
+            </div>
+
+            <!-- Bộ đếm thời gian tùy chọn -->
+            <div class="flex items-center gap-2 bg-slate-900/80 px-3 py-1.5 rounded-xl border border-slate-800">
+                <i data-lucide="timer" class="w-4 h-4 text-amber-400"></i>
+                <span id="timer-display" class="font-mono-code text-base font-bold text-slate-200">00:00</span>
+                <button onclick="toggleTimer()" id="btn-timer-toggle" class="ml-1 text-xs px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 font-medium">
+                    Chạy
+                </button>
+                <button onclick="resetTimer()" class="text-xs px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-400">
+                    Đặt lại
+                </button>
+            </div>
+        </div>
+
+        <!-- Màn hình trình chiếu Mật Thư -->
+        <section id="cipher-stage" class="glass-panel rounded-3xl p-6 sm:p-12 min-h-[320px] sm:min-h-[380px] flex flex-col items-center justify-center relative overflow-hidden transition-all duration-300">
+            <!-- Họa tiết trang trí góc -->
+            <div class="absolute top-0 left-0 w-32 h-32 bg-amber-500/5 rounded-br-full pointer-events-none"></div>
+            <div class="absolute bottom-0 right-0 w-32 h-32 bg-indigo-500/10 rounded-tl-full pointer-events-none"></div>
+
+            <!-- Nút Phóng to / Thu nhỏ khung mật thư -->
+            <button onclick="toggleExpandStage()" id="btn-expand" title="Phóng to khung mật thư" class="absolute top-4 right-4 z-10 px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600/80 text-slate-200 hover:text-amber-300 text-xs font-semibold flex items-center gap-1.5 transition shadow-md">
+                <i id="icon-expand" data-lucide="maximize-2" class="w-4 h-4"></i>
+                <span id="text-expand" class="hidden sm:inline">Phóng to</span>
+            </button>
+
+            <!-- Gợi ý địa chỉ Kinh Thánh (Có thể ẩn/hiện) -->
+            <div class="mb-6 flex items-center gap-2">
+                <button onclick="toggleHint()" id="btn-hint" class="px-4 py-1.5 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-slate-600/80 text-xs sm:text-sm font-semibold text-amber-300 flex items-center gap-2 transition">
+                    <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                    <span id="hint-text">Bấm để hiện gợi ý địa chỉ</span>
+                </button>
+            </div>
+
+            <!-- Nội dung Mật thư (Các từ bị xáo trộn) -->
+            <div id="cipher-container" class="w-full flex flex-wrap items-center justify-center gap-3 sm:gap-5 my-4">
+                <!-- Các thẻ từ sẽ được render bằng JS -->
+            </div>
+
+            <!-- Khung hiển thị KẾT QUẢ (Đáp án câu gốc) -->
+            <div id="result-box" class="hidden w-full mt-8 pt-6 border-t border-slate-700/80 text-center animate-fade-in">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-3">
+                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                    <span>Đáp án chính xác</span>
+                </div>
+                <p id="answer-text" class="text-xl sm:text-3xl font-bold text-white leading-relaxed max-w-4xl mx-auto">
+                    <!-- Câu gốc đầy đủ -->
+                </p>
+                <p id="answer-ref" class="mt-2 text-base sm:text-lg font-extrabold text-amber-400">
+                    <!-- Địa chỉ Kinh Thánh -->
+                </p>
+            </div>
+
+            <!-- Thanh công cụ nhanh chỉ hiện khi đang Phóng to toàn màn hình -->
+            <div id="expanded-controls" class="hidden mt-8 flex flex-wrap items-center justify-center gap-3">
+                <button onclick="reshuffleCurrent()" class="btn-3d px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm flex items-center gap-2">
+                    <i data-lucide="shuffle" class="w-4 h-4"></i>
+                    <span>Xáo lại</span>
+                </button>
+                <button onclick="toggleResult()" class="btn-3d px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-extrabold text-sm flex items-center gap-2">
+                    <i data-lucide="eye" class="w-4 h-4"></i>
+                    <span id="btn-result-text-expanded">Xem Kết Quả</span>
+                </button>
+                <button onclick="nextRound()" class="btn-3d px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-sm flex items-center gap-2">
+                    <span>Vòng tiếp</span>
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- Thanh công cụ điều khiển trò chơi -->
+        <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mt-2">
+            <button onclick="prevRound()" class="btn-3d px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-sm sm:text-base flex items-center gap-2">
+                <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                <span>Vòng trước</span>
+            </button>
+
+            <button onclick="reshuffleCurrent()" class="btn-3d px-4 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 border border-indigo-400/50 text-white font-bold text-sm sm:text-base flex items-center gap-2">
+                <i data-lucide="shuffle" class="w-5 h-5"></i>
+                <span>Xáo lại</span>
+            </button>
+
+            <!-- NÚT KẾT QUẢ -->
+            <button onclick="toggleResult()" id="btn-result" class="btn-3d px-7 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-extrabold text-base sm:text-lg flex items-center gap-2 shadow-lg shadow-amber-500/25">
+                <i data-lucide="eye" class="w-5 h-5 stroke-[2.5]"></i>
+                <span id="btn-result-text">Xem Kết Quả</span>
+            </button>
+
+            <button onclick="nextRound()" class="btn-3d px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-sm sm:text-base flex items-center gap-2">
+                <span>Vòng tiếp</span>
+                <i data-lucide="chevron-right" class="w-5 h-5"></i>
+            </button>
+        </div>
+    </main>
+
+    <!-- Footer gọn nhẹ -->
+    <footer class="max-w-7xl w-full mx-auto text-center py-2 text-xs text-slate-500">
+        Bấm <strong class="text-slate-400">Cài đặt</strong> để thêm vòng chơi hoặc chỉnh sửa nội dung các câu Kinh Thánh
+    </footer>
+
+    <!-- Thông báo nhanh (Toast Message thay thế alert) -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-800 border border-amber-500/50 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3">
+            <i data-lucide="sparkles" class="w-5 h-5 text-amber-400"></i>
+            <span id="toast-message" class="text-sm font-medium">Thông báo</span>
+        </div>
+    </div>
+
+    <!-- Modal Cài Đặt & Thêm/Xóa Vòng -->
+    <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-panel bg-slate-900 border border-slate-700 w-full max-w-3xl rounded-3xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+            <!-- Header Modal -->
+            <div class="p-5 sm:p-6 border-b border-slate-800 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-2 rounded-xl bg-amber-500/20 text-amber-400">
+                        <i data-lucide="settings" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-bold text-white">Cài Đặt Các Vòng Chơi</h3>
+                        <p class="text-xs text-slate-400">Thêm vòng mới, xóa vòng hoặc sửa câu Kinh Thánh cho từng vòng</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="addRoundInSettings()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm flex items-center gap-1.5 transition shadow-md">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>Thêm vòng</span>
+                    </button>
+                    <button onclick="closeSettings()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Body Modal -->
+            <div class="p-5 sm:p-6 overflow-y-auto flex-1 space-y-4">
+                <div id="settings-rounds-list" class="space-y-4">
+                    <!-- Danh sách các vòng được render động bằng JS -->
+                </div>
+            </div>
+
+            <!-- Footer Modal -->
+            <div class="p-4 sm:p-5 border-t border-slate-800 bg-slate-900/90 flex flex-wrap items-center justify-between gap-3">
+                <button onclick="resetDefaultData()" class="text-xs text-rose-400 hover:text-rose-300 font-semibold flex items-center gap-1.5 px-3 py-2 rounded-xl hover:bg-rose-500/10 transition">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    Khôi phục mặc định (3 vòng)
+                </button>
+                <div class="flex items-center gap-2">
+                    <button onclick="closeSettings()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm">
+                        Hủy
+                    </button>
+                    <button onclick="saveAllVerses()" class="btn-3d px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm flex items-center gap-2">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        Lưu Thay Đổi
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DỮ LIỆU MẶC ĐỊNH: DANH SÁCH CÁC VÒNG CHƠI (MẶC ĐỊNH 3 VÒNG DỄ) ---
+        const DEFAULT_ROUNDS = [
+            { text: "Đức Chúa Trời là sự yêu thương.", ref: "1 Giăng 4:8" },
+            { text: "Tôi làm được mọi sự nhờ Đấng ban thêm sức cho tôi.", ref: "Phi-líp 4:13" },
+            { text: "Đức Giê-hô-va là Đấng chăn giữ tôi tôi sẽ chẳng thiếu thốn gì.", ref: "Thi-thiên 23:1" }
+        ];
+
+        const ROUND_DOT_COLORS = [
+            'bg-emerald-400',
+            'bg-sky-400',
+            'bg-amber-400',
+            'bg-purple-400',
+            'bg-rose-400',
+            'bg-teal-400'
+        ];
+
+        const ROUND_BADGE_THEMES = [
+            'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+            'bg-sky-500/20 text-sky-300 border-sky-500/30',
+            'bg-amber-500/20 text-amber-300 border-amber-500/30',
+            'bg-purple-500/20 text-purple-300 border-purple-500/30',
+            'bg-rose-500/20 text-rose-300 border-rose-500/30',
+            'bg-teal-500/20 text-teal-300 border-teal-500/30'
+        ];
+
+        // --- TRẠNG THÁI ỨNG DỤNG ---
+        let savedRounds = null;
+        try {
+            const raw = JSON.parse(localStorage.getItem('bible_cipher_rounds_list'));
+            if (Array.isArray(raw) && raw.length > 0) savedRounds = raw;
+        } catch (e) {}
+
+        let state = {
+            rounds: savedRounds || JSON.parse(JSON.stringify(DEFAULT_ROUNDS)),
+            currentRoundIndex: 0, // Bắt đầu từ index 0 (Vòng 1)
+            isResultShown: false,
+            isHintShown: false,
+            isStageExpanded: false,
+            currentCipherTokens: []
+        };
+
+        // Biến tạm lưu danh sách vòng đang chỉnh sửa trong Modal Cài Đặt
+        let tempSettingsRounds = [];
+
+        let timerInterval = null;
+        let secondsElapsed = 0;
+        let isTimerRunning = false;
+
+        // --- TẠO MẬT THƯ XÁO TRỘN TỪ ---
+        function generateCipherTokens(text) {
+            const cleanWords = text
+                .replace(/[.,;:!?"""()]/g, '')
+                .trim()
+                .split(/\s+/)
+                .filter(Boolean);
+
+            if (cleanWords.length <= 1) return cleanWords;
+
+            const shuffled = [...cleanWords];
+            let attempts = 0;
+            do {
+                for (let i = shuffled.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+                }
+                attempts++;
+            } while (shuffled.join(' ') === cleanWords.join(' ') && attempts < 10);
+
+            return shuffled;
+        }
+
+        function loadCurrentCipher() {
+            if (state.currentRoundIndex >= state.rounds.length) {
+                state.currentRoundIndex = Math.max(0, state.rounds.length - 1);
+            }
+            const currentVerse = state.rounds[state.currentRoundIndex];
+            state.isResultShown = false;
+            state.isHintShown = false;
+            state.currentCipherTokens = generateCipherTokens(currentVerse.text);
+            renderGame();
+        }
+
+        function renderGame() {
+            const currentVerse = state.rounds[state.currentRoundIndex];
+            const roundNumber = state.currentRoundIndex + 1;
+            const cipherContainer = document.getElementById('cipher-container');
+            const resultBox = document.getElementById('result-box');
+            const btnResultText = document.getElementById('btn-result-text');
+            const roundBadge = document.getElementById('round-badge');
+            const hintText = document.getElementById('hint-text');
+            const tabsContainer = document.getElementById('round-tabs-container');
+
+            // Render động danh sách các tab Vòng trên thanh Header
+            tabsContainer.innerHTML = '';
+            state.rounds.forEach((_, idx) => {
+                const btn = document.createElement('button');
+                btn.onclick = () => selectRound(idx);
+                const dotColor = ROUND_DOT_COLORS[idx % ROUND_DOT_COLORS.length];
+                if (idx === state.currentRoundIndex) {
+                    btn.className = 'round-tab px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-amber-500 text-slate-950 shadow-md';
+                    btn.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-950"></span> Vòng ${idx + 1}`;
+                } else {
+                    btn.className = 'round-tab px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-slate-400 hover:text-white hover:bg-slate-800/70';
+                    btn.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColor}"></span> Vòng ${idx + 1}`;
+                }
+                tabsContainer.appendChild(btn);
+            });
+
+            // Cập nhật nhãn vòng hiện tại
+            const badgeTheme = ROUND_BADGE_THEMES[state.currentRoundIndex % ROUND_BADGE_THEMES.length];
+            roundBadge.className = `px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider border ${badgeTheme}`;
+            roundBadge.textContent = `Vòng ${roundNumber} / ${state.rounds.length} • Xáo trộn thứ tự từ (Dễ)`;
+
+            // Cập nhật gợi ý địa chỉ
+            hintText.textContent = state.isHintShown
+                ? `Địa chỉ: ${currentVerse.ref}`
+                : 'Bấm để hiện gợi ý địa chỉ';
+
+            // Render các thẻ từ mật thư
+            cipherContainer.innerHTML = '';
+            state.currentCipherTokens.forEach((token, idx) => {
+                const chip = document.createElement('div');
+                const sizeClasses = state.isStageExpanded
+                    ? "px-7 py-4 sm:px-9 sm:py-5 text-3xl sm:text-5xl md:text-6xl"
+                    : "px-5 py-3 sm:px-6 sm:py-3.5 text-2xl sm:text-4xl";
+                chip.className = `word-chip ${sizeClasses} rounded-2xl font-extrabold text-amber-100 select-none cursor-default`;
+                chip.style.animationDelay = `${idx * 0.04}s`;
+                chip.textContent = token;
+                cipherContainer.appendChild(chip);
+            });
+
+            // Hiển thị hoặc ẩn Kết Quả
+            const btnResultTextExpanded = document.getElementById('btn-result-text-expanded');
+            if (state.isResultShown) {
+                document.getElementById('answer-text').textContent = `"${currentVerse.text}"`;
+                document.getElementById('answer-ref').textContent = `— ${currentVerse.ref} —`;
+                resultBox.classList.remove('hidden');
+                btnResultText.textContent = "Ẩn Kết Quả";
+                if (btnResultTextExpanded) btnResultTextExpanded.textContent = "Ẩn Kết Quả";
+            } else {
+                resultBox.classList.add('hidden');
+                btnResultText.textContent = "Xem Kết Quả";
+                if (btnResultTextExpanded) btnResultTextExpanded.textContent = "Xem Kết Quả";
+            }
+        }
+
+        // --- PHÓNG TO / THU NHỎ KHUNG MẬT THƯ ---
+        function toggleExpandStage() {
+            state.isStageExpanded = !state.isStageExpanded;
+            const stage = document.getElementById('cipher-stage');
+            const icon = document.getElementById('icon-expand');
+            const text = document.getElementById('text-expand');
+            const expandedControls = document.getElementById('expanded-controls');
+
+            if (state.isStageExpanded) {
+                stage.classList.add('stage-expanded');
+                icon.setAttribute('data-lucide', 'minimize-2');
+                text.textContent = 'Thu nhỏ';
+                expandedControls.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            } else {
+                stage.classList.remove('stage-expanded');
+                icon.setAttribute('data-lucide', 'maximize-2');
+                text.textContent = 'Phóng to';
+                expandedControls.classList.add('hidden');
+                document.body.style.overflow = '';
+            }
+            if (window.lucide) lucide.createIcons();
+            renderGame();
+        }
+
+        // --- ÂM THANH TRÒ CHƠI (WEB AUDIO API) ---
+        const SoundFX = (() => {
+            let ctx = null;
+            let muted = false;
+            try { muted = localStorage.getItem('matthu_muted') === '1'; } catch (e) {}
+
+            function getCtx() {
+                if (muted) return null;
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) return null;
+                if (!ctx) ctx = new AC();
+                if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+                return ctx;
+            }
+
+            function tone(freq, dur, type = 'sine', vol = 0.13, delay = 0) {
+                const c = getCtx();
+                if (!c) return;
+                const t = c.currentTime + delay;
+                const osc = c.createOscillator();
+                const g = c.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, t);
+                g.gain.setValueAtTime(0.0001, t);
+                g.gain.exponentialRampToValueAtTime(vol, t + 0.014);
+                g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+                osc.connect(g);
+                g.connect(c.destination);
+                osc.start(t);
+                osc.stop(t + dur + 0.02);
+            }
+
+            function playShuffle() {
+                [392, 493.88, 587.33, 440].forEach((f, i) => tone(f, 0.1, 'triangle', 0.09, i * 0.04));
+            }
+
+            function playHint() {
+                tone(659.25, 0.16, 'sine', 0.11, 0);
+                tone(880.0, 0.25, 'sine', 0.1, 0.07);
+            }
+
+            function playReveal(isShown) {
+                if (isShown) {
+                    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.35, 'sine', 0.13, i * 0.065));
+                } else {
+                    tone(440, 0.12, 'sine', 0.08, 0);
+                }
+            }
+
+            function playTimerTick() {
+                tone(1046.5, 0.04, 'sine', 0.035, 0);
+            }
+
+            function playClick() {
+                tone(600, 0.06, 'triangle', 0.08, 0);
+            }
+
+            function syncUI() {
+                const icon = document.getElementById('sound-icon');
+                const label = document.getElementById('sound-label');
+                if (icon) icon.textContent = muted ? '🔇' : '🔊';
+                if (label) label.textContent = muted ? 'Đã tắt' : 'Âm thanh';
+            }
+
+            function toggle() {
+                muted = !muted;
+                try { localStorage.setItem('matthu_muted', muted ? '1' : '0'); } catch (e) {}
+                syncUI();
+                if (!muted) tone(783.99, 0.12, 'sine', 0.1, 0);
+            }
+
+            syncUI();
+            return { playShuffle, playHint, playReveal, playTimerTick, playClick, toggle };
+        })();
+
+        function toggleSound() {
+            SoundFX.toggle();
+        }
+
+        // --- ĐIỀU KHIỂN TRÒ CHƠI ---
+        function selectRound(roundIndex) {
+            state.currentRoundIndex = roundIndex;
+            resetTimer();
+            loadCurrentCipher();
+            SoundFX.playShuffle();
+        }
+
+        function nextRound() {
+            state.currentRoundIndex = (state.currentRoundIndex + 1) % state.rounds.length;
+            resetTimer();
+            loadCurrentCipher();
+            SoundFX.playShuffle();
+        }
+
+        function prevRound() {
+            state.currentRoundIndex = (state.currentRoundIndex - 1 + state.rounds.length) % state.rounds.length;
+            resetTimer();
+            loadCurrentCipher();
+            SoundFX.playShuffle();
+        }
+
+        function reshuffleCurrent() {
+            const verse = state.rounds[state.currentRoundIndex];
+            state.currentCipherTokens = generateCipherTokens(verse.text);
+            renderGame();
+            SoundFX.playShuffle();
+            showToast("Đã xáo trộn lại mật thư!");
+        }
+
+        function toggleResult() {
+            state.isResultShown = !state.isResultShown;
+            if (state.isResultShown && isTimerRunning) {
+                toggleTimer();
+            }
+            SoundFX.playReveal(state.isResultShown);
+            renderGame();
+        }
+
+        function toggleHint() {
+            state.isHintShown = !state.isHintShown;
+            SoundFX.playHint();
+            renderGame();
+        }
+
+        // --- ĐỒNG HỒ BẤM GIỜ ---
+        function updateTimerDisplay() {
+            const mins = String(Math.floor(secondsElapsed / 60)).padStart(2, '0');
+            const secs = String(secondsElapsed % 60).padStart(2, '0');
+            document.getElementById('timer-display').textContent = `${mins}:${secs}`;
+        }
+
+        function toggleTimer() {
+            const btn = document.getElementById('btn-timer-toggle');
+            SoundFX.playClick();
+            if (isTimerRunning) {
+                clearInterval(timerInterval);
+                isTimerRunning = false;
+                btn.textContent = "Chạy";
+                btn.classList.remove('bg-rose-600', 'text-white');
+                btn.classList.add('bg-slate-800', 'text-amber-300');
+            } else {
+                isTimerRunning = true;
+                btn.textContent = "Dừng";
+                btn.classList.remove('bg-slate-800', 'text-amber-300');
+                btn.classList.add('bg-rose-600', 'text-white');
+                timerInterval = setInterval(() => {
+                    secondsElapsed++;
+                    updateTimerDisplay();
+                    SoundFX.playTimerTick();
+                }, 1000);
+            }
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            secondsElapsed = 0;
+            updateTimerDisplay();
+            const btn = document.getElementById('btn-timer-toggle');
+            if (btn) {
+                btn.textContent = "Chạy";
+                btn.classList.remove('bg-rose-600', 'text-white');
+                btn.classList.add('bg-slate-800', 'text-amber-300');
+            }
+        }
+
+        // --- CÀI ĐẶT: THÊM VÒNG, XÓA VÒNG & SỬA CÂU GỐC ---
+        function persistRounds() {
+            localStorage.setItem('bible_cipher_rounds_list', JSON.stringify(state.rounds));
+        }
+
+        function syncTempInputsFromDOM() {
+            tempSettingsRounds.forEach((item, idx) => {
+                const refEl = document.getElementById(`settings-ref-${idx}`);
+                const textEl = document.getElementById(`settings-text-${idx}`);
+                if (refEl) item.ref = refEl.value;
+                if (textEl) item.text = textEl.value;
+            });
+        }
+
+        function renderSettingsRoundsList() {
+            const container = document.getElementById('settings-rounds-list');
+            container.innerHTML = '';
+
+            tempSettingsRounds.forEach((item, idx) => {
+                const dotColor = ROUND_DOT_COLORS[idx % ROUND_DOT_COLORS.length];
+                const canDelete = tempSettingsRounds.length > 1;
+
+                const card = document.createElement('div');
+                card.className = 'bg-slate-800/60 p-4 rounded-2xl border border-slate-700/80 transition-all';
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 mb-2.5">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full ${dotColor}"></span>
+                            <h4 class="text-sm font-bold text-amber-200 uppercase tracking-wider">Vòng ${idx + 1}</h4>
+                        </div>
+                        ${canDelete ? `
+                            <button onclick="removeRoundInSettings(${idx})" title="Xóa vòng này" class="text-xs text-rose-400 hover:text-rose-300 hover:bg-rose-500/15 px-2.5 py-1 rounded-lg flex items-center gap-1 transition">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                <span>Bỏ vòng</span>
+                            </button>
+                        ` : `<span class="text-[11px] text-slate-500">Tối thiểu 1 vòng</span>`}
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="sm:col-span-1">
+                            <label class="block text-xs text-slate-400 mb-1">Địa chỉ</label>
+                            <input type="text" id="settings-ref-${idx}" value="${escapeHtml(item.ref)}" placeholder="VD: Giăng 3:16" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs text-slate-400 mb-1">Nội dung câu gốc</label>
+                            <input type="text" id="settings-text-${idx}" value="${escapeHtml(item.text)}" placeholder="Nhập câu Kinh Thánh cho Vòng ${idx + 1}..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400">
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function openSettings() {
+            tempSettingsRounds = JSON.parse(JSON.stringify(state.rounds));
+            renderSettingsRoundsList();
+            document.getElementById('settings-modal').classList.remove('hidden');
+        }
+
+        function closeSettings() {
+            document.getElementById('settings-modal').classList.add('hidden');
+        }
+
+        function addRoundInSettings() {
+            syncTempInputsFromDOM();
+            tempSettingsRounds.push({ ref: '', text: '' });
+            renderSettingsRoundsList();
+            // Tự động cuộn xuống vòng mới thêm
+            const listContainer = document.getElementById('settings-rounds-list').parentElement;
+            listContainer.scrollTop = listContainer.scrollHeight;
+            showToast(`Đã thêm Vòng ${tempSettingsRounds.length}!`);
+        }
+
+        function removeRoundInSettings(index) {
+            if (tempSettingsRounds.length <= 1) {
+                showToast("Phải có ít nhất 1 vòng chơi!");
+                return;
+            }
+            syncTempInputsFromDOM();
+            tempSettingsRounds.splice(index, 1);
+            renderSettingsRoundsList();
+            showToast("Đã bỏ vòng chơi!");
+        }
+
+        function saveAllVerses() {
+            syncTempInputsFromDOM();
+            const cleaned = [];
+            for (let i = 0; i < tempSettingsRounds.length; i++) {
+                const ref = tempSettingsRounds[i].ref.trim();
+                const text = tempSettingsRounds[i].text.trim();
+                if (!ref || !text) {
+                    showToast(`Vui lòng nhập đầy đủ địa chỉ và nội dung cho Vòng ${i + 1}!`);
+                    return;
+                }
+                cleaned.push({ ref, text });
+            }
+
+            state.rounds = cleaned;
+            persistRounds();
+            document.getElementById('settings-modal').classList.add('hidden');
+            loadCurrentCipher();
+            showToast(`Đã lưu ${state.rounds.length} vòng chơi!`);
+        }
+
+        function resetDefaultData() {
+            tempSettingsRounds = JSON.parse(JSON.stringify(DEFAULT_ROUNDS));
+            state.rounds = JSON.parse(JSON.stringify(DEFAULT_ROUNDS));
+            state.currentRoundIndex = 0;
+            persistRounds();
+            renderSettingsRoundsList();
+            loadCurrentCipher();
+            showToast("Đã khôi phục 3 vòng mặc định!");
+        }
+
+        // --- THÔNG BÁO TOAST ---
+        let toastTimeout = null;
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-message').textContent = msg;
+            box.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                box.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+
+        // --- KHỞI TẠO KHI TẢI TRANG ---
+        window.addEventListener('DOMContentLoaded', function() {
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+            loadCurrentCipher();
+        });
+
+        // Hỗ trợ phím ESC để thoát chế độ phóng to
+        window.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && state.isStageExpanded) {
+                toggleExpandStage();
+            }
+        });
+    </script>
+</body>
+</html>

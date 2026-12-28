@@ -1,0 +1,2068 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Người Quản Lý Trung Tín — Các Ta-lâng (Ma-thi-ơ 25:14–30)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script type="importmap">
+{
+"imports": {
+"three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+"three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+}
+}
+</script>
+<style>
+:root {
+--gold: #e6b84c;
+--gold-bright: #f7d674;
+--gold-dark: #a87618;
+--sand-bg: rgba(20, 15, 11, 0.84);
+--glass-border: rgba(230, 184, 76, 0.34);
+--text-main: #f6efe4;
+--text-muted: #cec2ae;
+--font-vi: 'Be Vietnam Pro', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+* {
+box-sizing: border-box;
+margin: 0;
+padding: 0;
+-webkit-tap-highlight-color: transparent;
+user-select: none;
+}
+html, body {
+width: 100%;
+height: 100%;
+overflow: hidden;
+overscroll-behavior: none;
+font-family: var(--font-vi);
+-webkit-font-smoothing: antialiased;
+-moz-osx-font-smoothing: grayscale;
+text-rendering: optimizeLegibility;
+background: #17110b;
+color: var(--text-main);
+}
+#canvas-container {
+position: fixed;
+inset: 0;
+z-index: 1;
+width: 100%;
+height: 100%;
+}
+#canvas-container canvas {
+display: block;
+width: 100%;
+height: 100%;
+touch-action: none;
+}
+button, a, [role="button"] { touch-action: manipulation; }
+#hud-layer {
+position: fixed;
+inset: 0;
+z-index: 10;
+pointer-events: none;
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+padding: max(10px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+}
+.pointer-auto { pointer-events: auto; }
+.top-bar {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+width: 100%;
+max-width: 960px;
+margin: 0 auto;
+}
+.left-nav {
+display: flex;
+align-items: center;
+gap: 8px;
+flex-wrap: wrap;
+}
+.back-link {
+display: inline-flex;
+align-items: center;
+gap: 6px;
+height: 40px;
+padding: 0 13px;
+border-radius: 999px;
+border: 1px solid var(--glass-border);
+background: var(--sand-bg);
+backdrop-filter: blur(8px);
+-webkit-backdrop-filter: blur(8px);
+color: var(--gold-bright);
+font-family: var(--font-vi);
+font-size: 13px;
+font-weight: 700;
+line-height: 1.3;
+text-decoration: none;
+box-shadow: 0 4px 14px rgba(0, 0, 0, 0.38);
+transition: transform 0.15s ease, background 0.2s ease;
+}
+.back-link:hover { background: rgba(42, 30, 18, 0.92); }
+.back-link:active { transform: scale(0.95); }
+.progress-pill {
+display: flex;
+align-items: center;
+gap: 4px;
+background: var(--sand-bg);
+backdrop-filter: blur(8px);
+-webkit-backdrop-filter: blur(8px);
+border: 1px solid var(--glass-border);
+border-radius: 999px;
+padding: 4px 9px;
+box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
+}
+.step-dot {
+display: flex;
+align-items: center;
+gap: 5px;
+font-size: 12px;
+font-weight: 600;
+line-height: 1.3;
+color: var(--text-muted);
+padding: 4px 9px;
+border-radius: 999px;
+transition: all 0.25s ease;
+}
+.step-dot.active {
+background: linear-gradient(135deg, var(--gold-bright), var(--gold-dark));
+color: #1c1205;
+box-shadow: 0 0 10px rgba(230, 184, 76, 0.42);
+}
+.step-dot.done { color: #7adba6; }
+.step-label { display: none; }
+@media (min-width: 640px) { .step-label { display: inline; } }
+.audio-controls { display: flex; gap: 6px; }
+.icon-btn {
+width: 40px;
+height: 40px;
+border-radius: 50%;
+border: 1px solid var(--glass-border);
+background: var(--sand-bg);
+backdrop-filter: blur(8px);
+-webkit-backdrop-filter: blur(8px);
+color: var(--gold-bright);
+display: flex;
+align-items: center;
+justify-content: center;
+cursor: pointer;
+font-size: 16px;
+transition: transform 0.15s ease, opacity 0.2s ease;
+box-shadow: 0 4px 14px rgba(0, 0, 0, 0.38);
+}
+.icon-btn:active { transform: scale(0.92); }
+.icon-btn.muted { color: #8b7e6d; border-color: rgba(255, 255, 255, 0.12); }
+.stage-badge-wrap {
+display: flex;
+justify-content: center;
+margin-top: 8px;
+}
+.stage-badge {
+display: inline-flex;
+align-items: center;
+gap: 8px;
+background: rgba(18, 13, 9, 0.78);
+backdrop-filter: blur(6px);
+-webkit-backdrop-filter: blur(6px);
+border: 1px solid rgba(230, 184, 76, 0.36);
+border-radius: 999px;
+padding: 6px 14px;
+font-size: 12.5px;
+font-weight: 600;
+line-height: 1.35;
+color: var(--gold-bright);
+box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
+}
+.hidden { display: none !important; }
+.bottom-dock {
+width: 100%;
+max-width: 720px;
+margin: 0 auto;
+background: var(--sand-bg);
+backdrop-filter: blur(10px);
+-webkit-backdrop-filter: blur(10px);
+border: 1px solid var(--glass-border);
+border-radius: 18px;
+padding: 13px 16px;
+box-shadow: 0 10px 28px rgba(0, 0, 0, 0.52);
+display: flex;
+flex-direction: column;
+gap: 9px;
+}
+.dialogue-header {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+flex-wrap: wrap;
+}
+.speaker-tag {
+font-size: 12px;
+font-weight: 700;
+line-height: 1.4;
+text-transform: uppercase;
+letter-spacing: 0.04em;
+color: var(--gold-bright);
+}
+.talent-counter {
+font-size: 12px;
+font-weight: 700;
+line-height: 1.35;
+background: rgba(230, 184, 76, 0.14);
+border: 1px solid rgba(230, 184, 76, 0.34);
+color: #f4d88c;
+padding: 3px 10px;
+border-radius: 999px;
+}
+.dialogue-text {
+font-size: 14px;
+font-weight: 500;
+line-height: 1.58;
+color: var(--text-main);
+}
+@media (min-width: 640px) { .dialogue-text { font-size: 15px; } }
+.action-row {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 10px;
+flex-wrap: wrap;
+}
+.hint-text {
+font-size: 12px;
+line-height: 1.45;
+color: var(--text-muted);
+flex: 1;
+min-width: 140px;
+}
+.btn-primary {
+min-height: 44px;
+min-width: 144px;
+padding: 10px 20px;
+border-radius: 13px;
+border: none;
+background: linear-gradient(135deg, #f3cd63 0%, #c88d1a 100%);
+color: #1c1103;
+font-family: var(--font-vi);
+font-size: 14px;
+font-weight: 700;
+line-height: 1.3;
+cursor: pointer;
+box-shadow: 0 5px 16px rgba(200, 141, 26, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+transition: transform 0.15s ease, filter 0.2s ease;
+}
+.btn-primary:hover { filter: brightness(1.06); }
+.btn-primary:active { transform: scale(0.96); }
+.btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-secondary {
+min-height: 44px;
+padding: 10px 18px;
+border-radius: 13px;
+border: 1px solid var(--glass-border);
+background: rgba(255, 255, 255, 0.07);
+color: var(--text-main);
+font-family: var(--font-vi);
+font-size: 14px;
+font-weight: 600;
+line-height: 1.3;
+text-decoration: none;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 6px;
+cursor: pointer;
+transition: background 0.2s, transform 0.15s;
+}
+.btn-secondary:hover { background: rgba(255, 255, 255, 0.14); }
+.btn-secondary:active { transform: scale(0.96); }
+.overlay-screen {
+position: fixed;
+inset: 0;
+z-index: 20;
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 16px;
+background: radial-gradient(circle at 50% 35%, rgba(36, 24, 12, 0.56), rgba(10, 7, 4, 0.86));
+backdrop-filter: blur(6px);
+-webkit-backdrop-filter: blur(6px);
+overflow-y: auto;
+}
+.modal-card {
+width: 100%;
+max-width: 540px;
+background: linear-gradient(165deg, rgba(31, 22, 14, 0.95), rgba(17, 12, 8, 0.97));
+border: 1px solid rgba(230, 184, 76, 0.4);
+border-radius: 24px;
+padding: 22px 20px;
+text-align: center;
+box-shadow: 0 22px 54px rgba(0, 0, 0, 0.68);
+}
+.modal-top-nav {
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin-bottom: 12px;
+gap: 8px;
+flex-wrap: wrap;
+}
+.verse-pill {
+display: inline-block;
+font-size: 11.5px;
+font-weight: 700;
+line-height: 1.4;
+letter-spacing: 0.05em;
+text-transform: uppercase;
+color: var(--gold-bright);
+background: rgba(230, 184, 76, 0.13);
+border: 1px solid rgba(230, 184, 76, 0.3);
+padding: 5px 13px;
+border-radius: 999px;
+}
+.modal-title {
+font-family: var(--font-vi);
+font-size: 23px;
+font-weight: 800;
+line-height: 1.38;
+padding: 4px 0 6px;
+margin-bottom: 8px;
+background: linear-gradient(180deg, #faf0d4 0%, #e6b84c 100%);
+-webkit-background-clip: text;
+background-clip: text;
+-webkit-text-fill-color: transparent;
+}
+.modal-desc {
+font-size: 14px;
+line-height: 1.62;
+color: var(--text-muted);
+margin-bottom: 16px;
+}
+.toggle-row {
+display: flex;
+justify-content: center;
+gap: 8px;
+margin-bottom: 16px;
+flex-wrap: wrap;
+}
+.toggle-chip {
+min-height: 38px;
+padding: 7px 12px;
+border-radius: 12px;
+border: 1px solid var(--glass-border);
+background: rgba(255, 255, 255, 0.06);
+color: var(--text-main);
+font-family: var(--font-vi);
+font-size: 12.5px;
+font-weight: 600;
+line-height: 1.3;
+cursor: pointer;
+display: inline-flex;
+align-items: center;
+gap: 6px;
+transition: background 0.2s, border-color 0.2s;
+}
+.toggle-chip.active {
+background: rgba(230, 184, 76, 0.16);
+border-color: var(--gold);
+color: #f6dc8d;
+}
+.btn-stack { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn-stack > * { flex: 1; min-width: 155px; }
+.summary-table {
+width: 100%;
+border-collapse: collapse;
+margin: 10px 0 14px;
+font-size: 13px;
+line-height: 1.4;
+text-align: left;
+background: rgba(255, 255, 255, 0.04);
+border-radius: 12px;
+overflow: hidden;
+}
+.summary-table th, .summary-table td {
+padding: 9px 10px;
+border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.summary-table th {
+color: var(--gold-bright);
+font-weight: 700;
+background: rgba(230, 184, 76, 0.1);
+}
+.summary-table tr:last-child td { border-bottom: none; }
+.badge-good { color: #7adba6; font-weight: 700; }
+.badge-bad { color: #eb8372; font-weight: 700; }
+.lesson-box {
+background: rgba(230, 184, 76, 0.09);
+border-left: 3px solid var(--gold);
+border-radius: 10px;
+padding: 12px 14px;
+text-align: left;
+font-size: 13px;
+line-height: 1.6;
+color: #efe5d2;
+margin-bottom: 16px;
+}
+#toast {
+position: fixed;
+top: 72px;
+left: 50%;
+transform: translateX(-50%) translateY(-10px);
+z-index: 15;
+background: rgba(20, 15, 10, 0.92);
+border: 1px solid var(--gold);
+color: #f6dc8d;
+padding: 8px 16px;
+border-radius: 999px;
+font-family: var(--font-vi);
+font-size: 13px;
+font-weight: 600;
+line-height: 1.35;
+opacity: 0;
+pointer-events: none;
+transition: opacity 0.25s ease, transform 0.25s ease;
+white-space: nowrap;
+max-width: calc(100vw - 24px);
+overflow: hidden;
+text-overflow: ellipsis;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+@media (max-width: 900px), (hover: none) and (pointer: coarse) {
+* { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+}
+@media (max-width: 640px) {
+.modal-card {
+max-width: calc(100vw - 16px);
+max-height: 90dvh;
+overflow-y: auto;
+-webkit-overflow-scrolling: touch;
+padding: 18px 15px;
+}
+.modal-title { font-size: 20px; }
+}
+</style>
+<script>
+window.__IS_MOBILE_PERF__ = window.innerWidth <= 900 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+</script>
+</head>
+<body>
+<div id="canvas-container"></div>
+<div id="toast"></div>
+<div id="start-screen" class="overlay-screen">
+<div class="modal-card">
+<div class="modal-top-nav">
+<a href="giaoduc.html" class="back-link" style="height:36px;padding:0 12px;font-size:12px;">← Về Giáo Dục</a>
+<div class="verse-pill">Ma-thi-ơ 25:14–30</div>
+</div>
+<h1 class="modal-title">Người Quản Lý Trung Tín<br/>Các Ta-lâng</h1>
+<p class="modal-desc">
+Trải nghiệm 3D sống động câu chuyện ẩn dụ Kinh Thánh qua 3 vòng: nhận ta-lâng từ Ông Chủ, đi làm việc sinh lời hay đem chôn giấu, và ngày Ông Chủ trở về tính sổ.
+</p>
+<div class="toggle-row">
+<button id="start-bgm-toggle" class="toggle-chip active" type="button">🎵 Nhạc nền: Bật</button>
+<button id="start-sfx-toggle" class="toggle-chip active" type="button">🔊 Hiệu ứng: Bật</button>
+<button id="start-tts-toggle" class="toggle-chip active" type="button">🗣️ Giọng đọc: Bật</button>
+</div>
+<div class="btn-stack">
+<button id="btn-play-intro" class="btn-secondary" type="button">🎙️ Nghe giới thiệu</button>
+<button id="btn-start-game" class="btn-primary" type="button">Bắt đầu hành trình</button>
+</div>
+</div>
+</div>
+<div id="summary-screen" class="overlay-screen hidden">
+<div class="modal-card">
+<div class="modal-top-nav">
+<a href="giaoduc.html" class="back-link" style="height:36px;padding:0 12px;font-size:12px;">← Về Giáo Dục</a>
+<div class="verse-pill">Tổng Kết — Ma-thi-ơ 25:14–30</div>
+</div>
+<h2 class="modal-title">Bài Học Về Lòng Trung Tín</h2>
+<table class="summary-table">
+<thead>
+<tr><th>Đầy tớ</th><th>Nhận</th><th>Kết quả</th><th>Đánh giá</th></tr>
+</thead>
+<tbody>
+<tr><td>Người thứ nhất</td><td>5 ta-lâng</td><td>10 (+1) ta-lâng</td><td class="badge-good">Trung tín</td></tr>
+<tr><td>Người thứ hai</td><td>2 ta-lâng</td><td>4 ta-lâng</td><td class="badge-good">Trung tín</td></tr>
+<tr><td>Người thứ ba</td><td>1 ta-lâng</td><td>1 (chôn giấu)</td><td class="badge-bad">Lười biếng</td></tr>
+</tbody>
+</table>
+<div class="lesson-box">
+<strong>Ý nghĩa:</strong> Chúa ban cho mỗi người những ân tứ, khả năng và cơ hội khác nhau tùy theo sức mình. Điều Ngài tìm kiếm không phải là số lượng ta nhận được, mà là <em>lòng trung tín, can đảm và tinh thần chăm chỉ</em> phát huy những gì đã được giao phó.
+</div>
+<div class="btn-stack">
+<a href="giaoduc.html" class="btn-secondary">🏠 Về trang Giáo Dục</a>
+<button id="btn-restart" class="btn-primary" type="button">Chơi lại từ đầu</button>
+</div>
+</div>
+</div>
+<div id="hud-layer" class="hidden">
+<div>
+<div class="top-bar">
+<div class="left-nav pointer-auto">
+<a href="giaoduc.html" class="back-link" title="Quay về trang Giáo Dục">← Giáo Dục</a>
+<div class="progress-pill">
+<div id="step-1" class="step-dot active"><span>1</span><span class="step-label">Trao Ta-lâng</span></div>
+<div id="step-2" class="step-dot"><span>2</span><span class="step-label">Làm Việc</span></div>
+<div id="step-3" class="step-dot"><span>3</span><span class="step-label">Chủ Trở Về</span></div>
+</div>
+</div>
+<div class="audio-controls pointer-auto">
+<button id="btn-bgm" class="icon-btn" title="Bật/tắt nhạc nền" type="button">🎵</button>
+<button id="btn-sfx" class="icon-btn" title="Bật/tắt hiệu ứng âm thanh" type="button">🔊</button>
+<button id="btn-tts" class="icon-btn" title="Bật/tắt giọng nam dẫn chuyện" type="button">🗣️</button>
+</div>
+</div>
+<div class="stage-badge-wrap">
+<div id="stage-badge" class="stage-badge">Vòng 1: Ông Chủ trao ta-lâng</div>
+</div>
+</div>
+<div id="bottom-dock" class="bottom-dock pointer-auto">
+<div class="dialogue-header">
+<span id="speaker-tag" class="speaker-tag">Ông Chủ</span>
+<span id="talent-counter" class="talent-counter">Ta-lâng đã trao: 0 / 8</span>
+</div>
+<div id="dialogue-text" class="dialogue-text">
+Chào mừng bạn! Hãy chạm vào từng người đầy tớ hoặc nhấn nút bên dưới để trao ta-lâng theo khả năng mỗi người.
+</div>
+<div class="action-row">
+<span id="hint-text" class="hint-text">Chạm vào nhân vật phát sáng trong cảnh 3D</span>
+<button id="btn-action" class="btn-primary" type="button">Trao 5 ta-lâng</button>
+</div>
+</div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const IS_MOBILE = Boolean(window.__IS_MOBILE_PERF__);
+const AudioSys = {
+ctx: null, bgmGain: null, bgmTimer: null, bgmMood: 'day', bgmStep: 0,
+bgmEnabled: true, sfxEnabled: true, ttsEnabled: true, currentVoice: null,
+init() {
+if (!this.ctx) {
+const AC = window.AudioContext || window.webkitAudioContext;
+if (AC) {
+this.ctx = new AC();
+this.bgmGain = this.ctx.createGain();
+this.bgmGain.gain.value = this.bgmEnabled ? 0.16 : 0;
+this.bgmGain.connect(this.ctx.destination);
+}
+}
+if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+this.startBGM();
+},
+setBgmMood(mood) { this.bgmMood = mood; this.bgmStep = 0; },
+startBGM() {
+if (this.bgmTimer || !this.ctx) return;
+const scales = {
+day: [293.66, 369.99, 440, 493.88, 587.33, 493.88, 440, 369.99],
+quiet: [220, 261.63, 293.66, 261.63, 196, 220, 261.63, 196],
+sunset: [293.66, 349.23, 440, 523.25, 587.33, 523.25, 440, 349.23],
+dramatic: [146.83, 174.61, 207.65, 174.61, 130.81, 146.83, 164.81, 130.81],
+joy: [392, 493.88, 587.33, 783.99, 659.25, 587.33, 493.88, 587.33]
+};
+this.bgmTimer = setInterval(() => {
+if (!this.bgmEnabled || !this.ctx || this.ctx.state !== 'running') return;
+const seq = scales[this.bgmMood] || scales.day;
+const freq = seq[this.bgmStep % seq.length];
+const now = this.ctx.currentTime;
+const osc = this.ctx.createOscillator();
+const gain = this.ctx.createGain();
+const filter = this.ctx.createBiquadFilter();
+osc.type = this.bgmMood === 'dramatic' ? 'sawtooth' : 'triangle';
+osc.frequency.setValueAtTime(freq, now);
+filter.type = 'lowpass';
+filter.frequency.setValueAtTime(this.bgmMood === 'dramatic' ? 420 : 1200, now);
+gain.gain.setValueAtTime(0.001, now);
+gain.gain.linearRampToValueAtTime(0.18, now + 0.04);
+gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.35);
+osc.connect(filter).connect(gain).connect(this.bgmGain);
+osc.start(now); osc.stop(now + 1.4);
+if (this.bgmStep % 4 === 0) {
+const bass = this.ctx.createOscillator(), bGain = this.ctx.createGain();
+bass.type = 'sine'; bass.frequency.setValueAtTime(freq * 0.5, now);
+bGain.gain.setValueAtTime(0.001, now);
+bGain.gain.linearRampToValueAtTime(0.14, now + 0.12);
+bGain.gain.exponentialRampToValueAtTime(0.0008, now + 2.4);
+bass.connect(bGain).connect(this.bgmGain);
+bass.start(now); bass.stop(now + 2.45);
+}
+this.bgmStep++;
+}, 720);
+},
+duckBGM(duck) {
+if (!this.bgmGain || !this.ctx) return;
+this.bgmGain.gain.setTargetAtTime(!this.bgmEnabled ? 0 : (duck ? 0.065 : 0.16), this.ctx.currentTime, 0.18);
+},
+playTone(freqs, type, step, dur, vol) {
+if (!this.sfxEnabled || !this.ctx) return;
+const now = this.ctx.currentTime;
+freqs.forEach((f, i) => {
+const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+osc.type = type;
+osc.frequency.setValueAtTime(f, now + i * step);
+gain.gain.setValueAtTime(0.001, now + i * step);
+gain.gain.exponentialRampToValueAtTime(vol, now + i * step + 0.02);
+gain.gain.exponentialRampToValueAtTime(0.0001, now + i * step + dur);
+osc.connect(gain).connect(this.ctx.destination);
+osc.start(now + i * step); osc.stop(now + i * step + dur + 0.05);
+});
+},
+playCoin(p = 0) { this.playTone([1567.98 + p * 70, 2093 + p * 70, 2637.02 + p * 70], 'sine', 0.045, 0.36, 0.11); },
+playComplete() { this.playTone([523.25, 659.25, 783.99, 1046.5], 'triangle', 0.085, 0.45, 0.13); },
+playCelebration() { this.playTone([523.25, 659.25, 783.99, 1046.5, 1318.5], 'triangle', 0.055, 1.15, 0.11); },
+playDig() {
+if (!this.sfxEnabled || !this.ctx) return;
+const now = this.ctx.currentTime, len = Math.floor(this.ctx.sampleRate * 0.24);
+const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate), d = buf.getChannelData(0);
+for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
+const noise = this.ctx.createBufferSource(); noise.buffer = buf;
+const filter = this.ctx.createBiquadFilter(); filter.type = 'lowpass';
+filter.frequency.setValueAtTime(480, now); filter.frequency.exponentialRampToValueAtTime(120, now + 0.22);
+const gain = this.ctx.createGain(); gain.gain.setValueAtTime(0.3, now);
+gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+noise.connect(filter).connect(gain).connect(this.ctx.destination); noise.start(now);
+},
+playDramaticLow() {
+if (!this.sfxEnabled || !this.ctx) return;
+const now = this.ctx.currentTime;
+[110, 130.81, 155.56].forEach((f) => {
+const osc = this.ctx.createOscillator(), gain = this.ctx.createGain(), flt = this.ctx.createBiquadFilter();
+osc.type = 'sawtooth'; osc.frequency.setValueAtTime(f, now);
+flt.type = 'lowpass'; flt.frequency.setValueAtTime(320, now);
+gain.gain.setValueAtTime(0.001, now);
+gain.gain.exponentialRampToValueAtTime(0.085, now + 0.08);
+gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
+osc.connect(flt).connect(gain).connect(this.ctx.destination);
+osc.start(now); osc.stop(now + 1.4);
+});
+},
+stopVoice() {
+if (this.currentVoice) { this.currentVoice.pause(); this.currentVoice.currentTime = 0; this.currentVoice = null; }
+if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+this.duckBGM(false);
+},
+playVoice(key, fallbackText = '') {
+this.stopVoice();
+if (!this.ttsEnabled || !key) return;
+const audio = new Audio(`Voise/talan/${encodeURIComponent(key)}.mp3`);
+this.currentVoice = audio;
+this.duckBGM(true);
+audio.onended = () => { if (this.currentVoice === audio) this.currentVoice = null; this.duckBGM(false); };
+audio.onerror = () => { this.duckBGM(false); if (fallbackText) this.speakFallback(fallbackText); };
+audio.play().catch(() => { this.duckBGM(false); if (fallbackText) this.speakFallback(fallbackText); });
+},
+speakFallback(text) {
+if (!this.ttsEnabled || !('speechSynthesis' in window)) return;
+try {
+const v = window.speechSynthesis.getVoices().find((x) => x.lang && x.lang.toLowerCase().startsWith('vi'));
+if (!v) return;
+window.speechSynthesis.cancel();
+const u = new SpeechSynthesisUtterance(text);
+u.lang = 'vi-VN'; u.voice = v; u.rate = 1.02;
+window.speechSynthesis.speak(u);
+} catch {}
+}
+};
+const container = document.getElementById('canvas-container');
+const scene = new THREE.Scene();
+const MOODS = {
+day:      { skyTop: '#3e6d9e', skyMid: '#9eb6c7', skyBot: '#c9a679', fog: '#bfa27b', sun: 0xffdfad, sunI: 1.55, hemiS: 0xcbe0f5, hemiG: 0x5c4228, hemiI: 0.56, fillI: 0.42, fogD: 0.014, exp: 0.90 },
+quiet:    { skyTop: '#4a5a68', skyMid: '#7d8a94', skyBot: '#948a7e', fog: '#82878a', sun: 0xcad6e0, sunI: 1.15, hemiS: 0xaab8c4, hemiG: 0x453b31, hemiI: 0.48, fillI: 0.36, fogD: 0.018, exp: 0.86 },
+sunset:   { skyTop: '#3d3352', skyMid: '#b56e4d', skyBot: '#c98850', fog: '#ae714a', sun: 0xffad66, sunI: 1.72, hemiS: 0xdca07b, hemiG: 0x4c3020, hemiI: 0.50, fillI: 0.38, fogD: 0.016, exp: 0.88 },
+dramatic: { skyTop: '#1e202b', skyMid: '#3d3438', skyBot: '#574238', fog: '#3d3230', sun: 0x9aa8c4, sunI: 0.95, hemiS: 0x6f7c94, hemiG: 0x2e231c, hemiI: 0.42, fillI: 0.40, fogD: 0.020, exp: 0.86 }
+};
+scene.fog = new THREE.FogExp2(MOODS.day.fog, MOODS.day.fogD);
+scene.background = new THREE.Color(MOODS.day.fog);
+const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 160);
+camera.position.set(0, 3.2, 7.6);
+const renderer = new THREE.WebGLRenderer({ antialias: !IS_MOBILE, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.25 : 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = MOODS.day.exp;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = IS_MOBILE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+container.appendChild(renderer.domElement);
+const MAX_ANISO = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+(function buildBalancedEnv() {
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envScene = new THREE.Scene();
+const dome = new THREE.Mesh(
+new THREE.SphereGeometry(20, 20, 12),
+new THREE.ShaderMaterial({
+side: THREE.BackSide,
+uniforms: {
+top: { value: new THREE.Color('#6b8aa8') },
+mid: { value: new THREE.Color('#bfa582') },
+bot: { value: new THREE.Color('#3b2a1a') }
+},
+vertexShader: 'varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+fragmentShader: 'uniform vec3 top,mid,bot;varying vec3 vP;void main(){float h=vP.y;vec3 c=h>0.0?mix(mid,top,pow(h,0.65)):mix(mid,bot,pow(-h,0.6));gl_FragColor=vec4(c*0.75,1.0);}'
+})
+);
+envScene.add(dome);
+const sunLobe = new THREE.Mesh(new THREE.SphereGeometry(2.2, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffd9a0 }));
+sunLobe.position.set(10, 12, 8);
+envScene.add(sunLobe);
+const rt = pmrem.fromScene(envScene, 0.04);
+scene.environment = rt.texture;
+dome.geometry.dispose(); dome.material.dispose();
+sunLobe.geometry.dispose(); sunLobe.material.dispose();
+pmrem.dispose();
+})();
+const skyUniforms = {
+uTop: { value: new THREE.Color(MOODS.day.skyTop) },
+uMid: { value: new THREE.Color(MOODS.day.skyMid) },
+uBot: { value: new THREE.Color(MOODS.day.skyBot) },
+uSunDir: { value: new THREE.Vector3(0.42, 0.36, -0.83).normalize() },
+uSunCol: { value: new THREE.Color('#ffe5b4') }
+};
+const skyDome = new THREE.Mesh(
+new THREE.SphereGeometry(95, 24, 16),
+new THREE.ShaderMaterial({
+side: THREE.BackSide,
+depthWrite: false,
+fog: false,
+uniforms: skyUniforms,
+vertexShader: 'varying vec3 vW;void main(){vW=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+fragmentShader: `
+uniform vec3 uTop, uMid, uBot, uSunDir, uSunCol;
+varying vec3 vW;
+void main(){
+float h = clamp(vW.y, -0.25, 1.0);
+vec3 c = h >= 0.0 ? mix(uMid, uTop, pow(h, 0.6)) : mix(uMid, uBot, clamp(-h * 3.5, 0.0, 1.0));
+float s = max(dot(vW, uSunDir), 0.0);
+c += uSunCol * (pow(s, 36.0) * 0.32 + smoothstep(0.996, 0.999, s) * 0.45);
+gl_FragColor = vec4(c, 1.0);
+}
+`
+})
+);
+scene.add(skyDome);
+const hemiLight = new THREE.HemisphereLight(MOODS.day.hemiS, MOODS.day.hemiG, MOODS.day.hemiI);
+scene.add(hemiLight);
+const dirLight = new THREE.DirectionalLight(MOODS.day.sun, MOODS.day.sunI);
+dirLight.position.set(9, 14, 10);
+dirLight.castShadow = true;
+const smSize = IS_MOBILE ? 1024 : 2048;
+dirLight.shadow.mapSize.set(smSize, smSize);
+dirLight.shadow.camera.near = 2;
+dirLight.shadow.camera.far = 55;
+const sd = 17;
+dirLight.shadow.camera.left = -sd;
+dirLight.shadow.camera.right = sd;
+dirLight.shadow.camera.top = sd;
+dirLight.shadow.camera.bottom = -sd;
+dirLight.shadow.bias = -0.0004;
+dirLight.shadow.normalBias = 0.02;
+scene.add(dirLight);
+const faceFillLight = new THREE.DirectionalLight(0xf3e5cf, MOODS.day.fillI);
+faceFillLight.position.set(-5.5, 4.2, 11);
+scene.add(faceFillLight);
+const rimLight = new THREE.DirectionalLight(0xffe1b5, 0.28);
+rimLight.position.set(0, 6, -12);
+scene.add(rimLight);
+const praiseSpot = new THREE.SpotLight(0xffcf60, 0, 18, Math.PI / 5.2, 0.6, 1.2);
+praiseSpot.position.set(0, 8.5, 2.8);
+scene.add(praiseSpot, praiseSpot.target);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.maxPolarAngle = Math.PI / 2 - 0.07;
+controls.minDistance = 3.2;
+controls.maxDistance = 20;
+controls.enablePan = false;
+controls.target.set(0, 1.35, -0.6);
+function makeTex(size, drawFn, rx = 1, ry = 1, isColor = true) {
+const c = document.createElement('canvas');
+c.width = c.height = size;
+drawFn(c.getContext('2d'), size);
+const t = new THREE.CanvasTexture(c);
+t.wrapS = t.wrapT = THREE.RepeatWrapping;
+t.repeat.set(rx, ry);
+t.anisotropy = MAX_ANISO;
+if (isColor) t.colorSpace = THREE.SRGBColorSpace;
+return t;
+}
+const TEX_SZ = IS_MOBILE ? 256 : 512;
+function buildSandstoneSet(rx, ry) {
+const map = makeTex(TEX_SZ, (ctx, s) => {
+ctx.fillStyle = '#b9966b';
+ctx.fillRect(0, 0, s, s);
+const rows = 4, rh = s / rows, cols = 2, cw = s / cols;
+for (let r = 0; r < rows; r++) {
+const off = (r % 2) * (cw * 0.5);
+for (let c = -1; c <= cols; c++) {
+const x = c * cw + off, y = r * rh;
+const shade = 165 + Math.floor(Math.random() * 34);
+ctx.fillStyle = `rgb(${shade + 22},${shade - 6},${shade - 46})`;
+ctx.fillRect(x + 2, y + 2, cw - 4, rh - 4);
+ctx.fillStyle = 'rgba(255,235,200,0.14)';
+ctx.fillRect(x + 2, y + 2, cw - 4, 3);
+ctx.fillStyle = 'rgba(70,48,26,0.22)';
+ctx.fillRect(x + 2, y + rh - 5, cw - 4, 3);
+}
+}
+for (let i = 0; i < s * 9; i++) {
+ctx.fillStyle = Math.random() > 0.5 ? 'rgba(90,62,34,0.15)' : 'rgba(242,220,185,0.12)';
+ctx.fillRect(Math.random() * s, Math.random() * s, Math.random() * 3 + 1, 2);
+}
+}, rx, ry);
+const bump = makeTex(TEX_SZ, (ctx, s) => {
+ctx.fillStyle = '#a8a8a8';
+ctx.fillRect(0, 0, s, s);
+const rows = 4, rh = s / rows, cw = s / 2;
+ctx.strokeStyle = '#323232'; ctx.lineWidth = Math.max(3, s / 96);
+for (let r = 0; r < rows; r++) {
+const y = r * rh;
+ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(s, y); ctx.stroke();
+const off = (r % 2) * (cw * 0.5);
+for (let c = 0; c < 2; c++) {
+const x = (c * cw + off) % s;
+ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + rh); ctx.stroke();
+}
+}
+for (let i = 0; i < s * 7; i++) {
+const v = 120 + Math.floor(Math.random() * 75);
+ctx.fillStyle = `rgb(${v},${v},${v})`;
+ctx.fillRect(Math.random() * s, Math.random() * s, 2.5, 2);
+}
+}, rx, ry, false);
+return { map, bump };
+}
+const stoneWallSet = buildSandstoneSet(2, 2);
+const matSandstone = new THREE.MeshStandardMaterial({
+map: stoneWallSet.map, bumpMap: stoneWallSet.bump, bumpScale: 0.065, roughness: 0.86, metalness: 0.03
+});
+const plazaTex = makeTex(TEX_SZ, (ctx, s) => {
+const cx = s / 2, cy = s / 2;
+ctx.fillStyle = '#b69062'; ctx.fillRect(0, 0, s, s);
+const rings = ['#a47c50', '#c7a474', '#7f4f37', '#bfa074', '#5c6b57', '#ab865b'];
+rings.forEach((col, i) => {
+ctx.beginPath();
+ctx.arc(cx, cy, s * (0.49 - i * 0.075), 0, Math.PI * 2);
+ctx.fillStyle = col; ctx.fill();
+ctx.lineWidth = s * 0.008; ctx.strokeStyle = 'rgba(55,36,20,0.45)'; ctx.stroke();
+});
+for (let i = 0; i < 16; i++) {
+const a = (i / 16) * Math.PI * 2;
+ctx.beginPath(); ctx.moveTo(cx, cy);
+ctx.lineTo(cx + Math.cos(a) * s * 0.49, cy + Math.sin(a) * s * 0.49);
+ctx.strokeStyle = 'rgba(55,36,20,0.28)'; ctx.lineWidth = 2; ctx.stroke();
+}
+ctx.fillStyle = '#d6b267';
+ctx.beginPath();
+for (let i = 0; i < 16; i++) {
+const r = i % 2 === 0 ? s * 0.14 : s * 0.065, a = (i / 16) * Math.PI * 2;
+const px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r;
+i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+}
+ctx.closePath(); ctx.fill(); ctx.stroke();
+for (let i = 0; i < s * 10; i++) {
+ctx.fillStyle = Math.random() > 0.5 ? 'rgba(60,40,20,0.12)' : 'rgba(245,225,190,0.09)';
+ctx.fillRect(Math.random() * s, Math.random() * s, 2.5, 2.5);
+}
+}, 1, 1);
+const matPlaza = new THREE.MeshStandardMaterial({
+map: plazaTex, bumpMap: stoneWallSet.bump, bumpScale: 0.04, roughness: 0.80, metalness: 0.04
+});
+const sandMap = makeTex(TEX_SZ, (ctx, s) => {
+ctx.fillStyle = '#b48c5d'; ctx.fillRect(0, 0, s, s);
+for (let y = 0; y < s; y += 6) {
+ctx.fillStyle = y % 12 === 0 ? 'rgba(130,96,56,0.18)' : 'rgba(218,186,142,0.14)';
+ctx.fillRect(0, y, s, 3);
+}
+for (let i = 0; i < s * 14; i++) {
+const x = Math.random() * s, y = Math.random() * s;
+ctx.fillStyle = Math.random() > 0.45 ? 'rgba(92,66,38,0.22)' : 'rgba(225,195,152,0.18)';
+ctx.fillRect(x, y, Math.random() * 2.5 + 1, 2);
+}
+}, 10, 10);
+const sandBump = makeTex(TEX_SZ, (ctx, s) => {
+ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, s, s);
+for (let y = 0; y < s; y += 6) {
+ctx.fillStyle = y % 12 === 0 ? '#686868' : '#969696';
+ctx.fillRect(0, y, s, 3);
+}
+for (let i = 0; i < s * 10; i++) {
+const v = 90 + Math.floor(Math.random() * 80);
+ctx.fillStyle = `rgb(${v},${v},${v})`; ctx.fillRect(Math.random() * s, Math.random() * s, 2.5, 2.5);
+}
+}, 10, 10, false);
+const matGround = new THREE.MeshStandardMaterial({
+map: sandMap, bumpMap: sandBump, bumpScale: 0.06, roughness: 0.94, metalness: 0.01
+});
+const woodMap = makeTex(256, (ctx, s) => {
+ctx.fillStyle = '#5e391f'; ctx.fillRect(0, 0, s, s);
+for (let y = 0; y < s; y += 3) {
+ctx.fillStyle = y % 6 === 0 ? 'rgba(30,15,6,0.42)' : 'rgba(130,84,48,0.22)';
+ctx.fillRect(0, y, s, 2);
+}
+ctx.strokeStyle = 'rgba(28,14,5,0.45)'; ctx.lineWidth = 2;
+for (let p = 1; p < 4; p++) {
+ctx.beginPath(); ctx.moveTo(0, p * s / 4); ctx.lineTo(s, p * s / 4); ctx.stroke();
+}
+});
+const matWood = new THREE.MeshStandardMaterial({ map: woodMap, bumpMap: woodMap, bumpScale: 0.03, roughness: 0.80, metalness: 0.04 });
+const weaveBump = makeTex(128, (ctx, s) => {
+ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, s, s);
+for (let i = 0; i < s; i += 4) {
+ctx.fillStyle = '#9a9a9a'; ctx.fillRect(0, i, s, 2);
+ctx.fillStyle = '#686868'; ctx.fillRect(i, 0, 2, s);
+}
+}, 3, 3, false);
+function createFabricTex(baseHex, trimHex = '#d1a243') {
+return makeTex(256, (ctx, s) => {
+ctx.fillStyle = baseHex; ctx.fillRect(0, 0, s, s);
+for (let i = 0; i < s; i += 4) {
+ctx.fillStyle = i % 8 === 0 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.08)';
+ctx.fillRect(0, i, s, 1); ctx.fillRect(i, 0, 1, s);
+}
+for (let x = 0; x < s; x += 32) {
+const g = ctx.createLinearGradient(x, 0, x + 32, 0);
+g.addColorStop(0, 'rgba(0,0,0,0.14)');
+g.addColorStop(0.5, 'rgba(255,255,255,0.05)');
+g.addColorStop(1, 'rgba(0,0,0,0.14)');
+ctx.fillStyle = g; ctx.fillRect(x, 0, 32, s);
+}
+ctx.fillStyle = trimHex;
+ctx.fillRect(0, s - 32, s, 11);
+ctx.fillRect(0, s - 14, s, 4);
+ctx.fillStyle = 'rgba(0,0,0,0.28)';
+for (let x = 0; x < s; x += 16) ctx.fillRect(x + 4, s - 29, 8, 5);
+});
+}
+const goldCoinMap = makeTex(128, (ctx, s) => {
+const g = ctx.createRadialGradient(s / 2, s / 2, 6, s / 2, s / 2, s / 2);
+g.addColorStop(0, '#f3d36c'); g.addColorStop(0.65, '#c99324'); g.addColorStop(1, '#7c520d');
+ctx.fillStyle = g; ctx.fillRect(0, 0, s, s);
+ctx.strokeStyle = '#6e4709'; ctx.lineWidth = 6;
+ctx.beginPath(); ctx.arc(s / 2, s / 2, s * 0.39, 0, Math.PI * 2); ctx.stroke();
+ctx.strokeStyle = 'rgba(255,230,150,0.5)'; ctx.lineWidth = 2;
+ctx.beginPath(); ctx.arc(s / 2, s / 2, s * 0.25, 0, Math.PI * 2); ctx.stroke();
+});
+const matGold = new THREE.MeshPhysicalMaterial({
+color: 0xe6b842, map: goldCoinMap, bumpMap: goldCoinMap, bumpScale: 0.02,
+emissive: 0x2e1c00, emissiveIntensity: 0.16,
+metalness: 0.86, roughness: 0.27, clearcoat: 0.3, clearcoatRoughness: 0.22
+});
+const matDirtyGold = new THREE.MeshStandardMaterial({
+color: 0x876f3e, roughness: 0.82, metalness: 0.32
+});
+const matIron = new THREE.MeshStandardMaterial({ color: 0x3b3530, roughness: 0.55, metalness: 0.72 });
+const matBrass = new THREE.MeshStandardMaterial({ color: 0xb58a3b, roughness: 0.35, metalness: 0.78 });
+const matPottery = new THREE.MeshStandardMaterial({
+color: 0xa45232, bumpMap: sandBump, bumpScale: 0.02, roughness: 0.62, metalness: 0.04
+});
+const matGrass = new THREE.MeshStandardMaterial({ color: 0x416632, roughness: 0.88 });
+const matRock = new THREE.MeshStandardMaterial({ color: 0x7e6b56, bumpMap: sandBump, bumpScale: 0.05, roughness: 0.94 });
+const rugTex = makeTex(256, (ctx, s) => {
+ctx.fillStyle = '#6c1f24'; ctx.fillRect(0, 0, s, s);
+ctx.strokeStyle = '#d3a24a'; ctx.lineWidth = 12; ctx.strokeRect(12, 12, s - 24, s - 24);
+ctx.strokeStyle = '#254259'; ctx.lineWidth = 6; ctx.strokeRect(28, 28, s - 56, s - 56);
+ctx.fillStyle = '#d3a24a';
+ctx.beginPath(); ctx.moveTo(s / 2, 54); ctx.lineTo(s - 54, s / 2); ctx.lineTo(s / 2, s - 54); ctx.lineTo(54, s / 2); ctx.closePath(); ctx.fill();
+ctx.fillStyle = '#1e3a4c';
+ctx.beginPath(); ctx.moveTo(s / 2, 78); ctx.lineTo(s - 78, s / 2); ctx.lineTo(s / 2, s - 78); ctx.lineTo(78, s / 2); ctx.closePath(); ctx.fill();
+});
+const matRug = new THREE.MeshStandardMaterial({ map: rugTex, bumpMap: weaveBump, bumpScale: 0.02, roughness: 0.92 });
+const palmLeafTex = makeTex(256, (ctx, s) => {
+ctx.clearRect(0, 0, s, s);
+ctx.fillStyle = '#5c7c32';
+ctx.fillRect(s / 2 - 4, 8, 8, s - 14);
+for (let i = 0; i < 18; i++) {
+const y = 16 + i * 12.5, len = Math.sin((i / 17) * Math.PI) * (s * 0.44) + 18;
+ctx.fillStyle = i % 2 === 0 ? '#3a6b2d' : '#4a7a36';
+[-1, 1].forEach((side) => {
+ctx.beginPath();
+ctx.moveTo(s / 2, y);
+ctx.quadraticCurveTo(s / 2 + side * len * 0.55, y - 5, s / 2 + side * len, y + 6);
+ctx.quadraticCurveTo(s / 2 + side * len * 0.55, y + 9, s / 2, y + 5);
+ctx.closePath(); ctx.fill();
+});
+}
+});
+palmLeafTex.wrapS = palmLeafTex.wrapT = THREE.ClampToEdgeWrapping;
+const matPalmLeaf = new THREE.MeshStandardMaterial({
+map: palmLeafTex, alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.72
+});
+const matTrunk = new THREE.MeshStandardMaterial({ color: 0x5c3f28, bumpMap: sandBump, bumpScale: 0.06, roughness: 0.94 });
+const ground = new THREE.Mesh(new THREE.CircleGeometry(88, 48), matGround);
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+const courtyardGroup = new THREE.Group();
+scene.add(courtyardGroup);
+const plazaStep = new THREE.Mesh(new THREE.CylinderGeometry(9.2, 9.5, 0.12, 36), matSandstone);
+plazaStep.position.y = 0.06; plazaStep.receiveShadow = true;
+courtyardGroup.add(plazaStep);
+const plazaFloor = new THREE.Mesh(new THREE.CylinderGeometry(8.4, 8.6, 0.16, 36), matPlaza);
+plazaFloor.position.y = 0.16; plazaFloor.receiveShadow = true;
+courtyardGroup.add(plazaFloor);
+const masterDais = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 2.15, 0.22, 24), matSandstone);
+masterDais.position.set(0, 0.33, -2.35); masterDais.receiveShadow = true; masterDais.castShadow = true;
+courtyardGroup.add(masterDais);
+const daisRug = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.025, 1.8), matRug);
+daisRug.position.set(0, 0.45, -2.25); daisRug.receiveShadow = true;
+courtyardGroup.add(daisRug);
+const lanternGlows = [];
+function createLantern(x, y, z) {
+const g = new THREE.Group();
+const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.55, 6), matIron);
+chain.position.y = 0.28;
+const cap = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.14, 6), matBrass);
+cap.position.y = -0.02;
+const core = new THREE.Mesh(
+new THREE.CylinderGeometry(0.08, 0.07, 0.22, 8),
+new THREE.MeshBasicMaterial({ color: 0xffc86b })
+);
+core.position.y = -0.17;
+const base = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.06, 0.06, 6), matBrass);
+base.position.y = -0.3;
+g.add(chain, cap, core, base);
+g.position.set(x, y, z);
+lanternGlows.push(core);
+return g;
+}
+function createArchWall(x, z, rotY = 0, hasDoor = false) {
+const g = new THREE.Group();
+const pGeo = new THREE.CylinderGeometry(0.28, 0.34, 4.0, 14);
+const capGeo = new THREE.BoxGeometry(0.76, 0.24, 0.76);
+[-1.65, 1.65].forEach((px) => {
+const p = new THREE.Mesh(pGeo, matSandstone);
+p.position.set(px, 2.0, 0); p.castShadow = true; p.receiveShadow = true;
+const c = new THREE.Mesh(capGeo, matSandstone);
+c.position.set(px, 4.05, 0); c.castShadow = true;
+const b = new THREE.Mesh(capGeo, matSandstone);
+b.position.set(px, 0.12, 0); b.receiveShadow = true;
+g.add(p, c, b);
+});
+const beam = new THREE.Mesh(new THREE.BoxGeometry(4.1, 0.62, 0.82), matSandstone);
+beam.position.set(0, 4.45, 0); beam.castShadow = true; beam.receiveShadow = true;
+const cornice = new THREE.Mesh(new THREE.BoxGeometry(4.3, 0.16, 0.96), matSandstone);
+cornice.position.set(0, 4.84, 0); cornice.castShadow = true;
+const arch = new THREE.Mesh(new THREE.TorusGeometry(1.65, 0.26, 10, 22, Math.PI), matSandstone);
+arch.position.set(0, 2.75, 0); arch.castShadow = true;
+g.add(beam, cornice, arch);
+for (let m = -1; m <= 1; m++) {
+const mer = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.36, 0.45), matSandstone);
+mer.position.set(m * 1.25, 5.1, 0); mer.castShadow = true; g.add(mer);
+}
+if (hasDoor) {
+const door = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.9, 0.18), matWood);
+door.position.set(0, 1.45, -0.35); door.receiveShadow = true;
+g.add(door);
+[-0.5, 0.5].forEach((dx) => {
+const ring = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.02, 6, 12), matBrass);
+ring.position.set(dx, 1.35, -0.23); g.add(ring);
+});
+}
+g.add(createLantern(0, 3.85, 0.18));
+g.position.set(x, 0.22, z);
+g.rotation.y = rotY;
+return g;
+}
+courtyardGroup.add(createArchWall(0, -6.4, 0, true));
+courtyardGroup.add(createArchWall(-4.2, -5.2, 0.42, false));
+courtyardGroup.add(createArchWall(4.2, -5.2, -0.42, false));
+[-6.9, 6.9].forEach((wx, idx) => {
+const wall = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.05, 5.2), matSandstone);
+wall.position.set(wx, 0.72, -1.6); wall.rotation.y = idx === 0 ? 0.3 : -0.3;
+wall.castShadow = true; wall.receiveShadow = true;
+courtyardGroup.add(wall);
+});
+const palmCrowns = [];
+function createPalmTree(x, z, scale = 1) {
+const tree = new THREE.Group();
+let tx = 0;
+for (let i = 0; i < 7; i++) {
+const rTop = 0.21 - i * 0.015, rBot = 0.25 - i * 0.015;
+const ang = -0.025 * i;
+const seg = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, 0.84, 10), matTrunk);
+seg.position.set(tx, 0.38 + i * 0.72, 0);
+seg.rotation.z = ang;
+tx += Math.sin(-ang) * 0.72;
+seg.castShadow = true; tree.add(seg);
+}
+const crown = new THREE.Group();
+crown.position.set(tx, 5.1, 0);
+for (let d = 0; d < 3; d++) {
+const da = (d / 3) * Math.PI * 2;
+const dates = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 7), new THREE.MeshStandardMaterial({ color: 0x8a4e1e, roughness: 0.7 }));
+dates.scale.set(0.8, 1.35, 0.8);
+dates.position.set(Math.cos(da) * 0.22, -0.25, Math.sin(da) * 0.22);
+crown.add(dates);
+}
+const bladeGeo = new THREE.PlaneGeometry(1.15, 2.5, 1, 4);
+const pos = bladeGeo.attributes.position;
+for (let k = 0; k < pos.count; k++) {
+const vy = pos.getY(k) + 1.25; // 0..2.5
+pos.setY(k, vy);
+pos.setZ(k, -Math.pow(vy / 2.5, 1.9) * 0.95);
+}
+bladeGeo.computeVertexNormals();
+for (let layer = 0; layer < 2; layer++) {
+const count = layer === 0 ? 8 : 5;
+for (let i = 0; i < count; i++) {
+const a = (i / count) * Math.PI * 2 + layer * 0.38;
+const holder = new THREE.Group();
+holder.rotation.y = a;
+const frond = new THREE.Mesh(bladeGeo, matPalmLeaf);
+frond.rotation.x = layer === 0 ? 1.15 : 0.65;
+frond.scale.setScalar(layer === 0 ? 1 : 0.82);
+frond.castShadow = !IS_MOBILE;
+holder.add(frond);
+crown.add(holder);
+}
+}
+tree.add(crown);
+palmCrowns.push(crown);
+tree.position.set(x, 0, z);
+tree.scale.setScalar(scale);
+return tree;
+}
+function createNatureCluster(x, z, scale = 1) {
+const g = new THREE.Group();
+for (let i = 0; i < 3; i++) {
+const b = new THREE.Mesh(new THREE.DodecahedronGeometry(0.4 - i * 0.08, 1), matGrass);
+b.position.set((i - 1) * 0.42, 0.2, (i % 2) * 0.25);
+b.scale.set(1.25, 0.72, 1.1); b.castShadow = true; g.add(b);
+}
+const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.3, 0), matRock);
+rock.position.set(0.55, 0.13, 0.3); rock.scale.set(1.3, 0.65, 1); rock.castShadow = true; g.add(rock);
+g.position.set(x, 0, z); g.scale.setScalar(scale);
+return g;
+}
+const amphoraPts = [
+new THREE.Vector2(0.01, 0), new THREE.Vector2(0.14, 0.02), new THREE.Vector2(0.28, 0.22),
+new THREE.Vector2(0.36, 0.5), new THREE.Vector2(0.26, 0.78), new THREE.Vector2(0.12, 0.92),
+new THREE.Vector2(0.11, 1.08), new THREE.Vector2(0.17, 1.14), new THREE.Vector2(0.14, 1.16)
+];
+const amphoraGeo = new THREE.LatheGeometry(amphoraPts, 16);
+function createAmphora(x, z, scale = 1) {
+const g = new THREE.Group();
+const body = new THREE.Mesh(amphoraGeo, matPottery);
+body.castShadow = true; body.receiveShadow = true;
+g.add(body);
+[-1, 1].forEach((side) => {
+const handle = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.024, 6, 12, Math.PI * 1.1), matPottery);
+handle.position.set(side * 0.21, 0.86, 0);
+handle.rotation.z = side > 0 ? -Math.PI * 0.5 : Math.PI * 0.5;
+g.add(handle);
+});
+g.position.set(x, 0.24, z); g.scale.setScalar(scale);
+return g;
+}
+scene.add(createPalmTree(-7.6, -5.6, 1.15));
+scene.add(createPalmTree(7.9, -5.3, 1.08));
+scene.add(createPalmTree(-9.6, 3.2, 0.92));
+scene.add(createNatureCluster(-7.8, -3.5, 1.1));
+scene.add(createNatureCluster(7.6, -3.2, 1.0));
+scene.add(createNatureCluster(6.8, 4.0, 0.9));
+courtyardGroup.add(createAmphora(-4.8, -2.5, 1.0));
+courtyardGroup.add(createAmphora(-5.5, -1.9, 0.76));
+courtyardGroup.add(createAmphora(5.0, -2.6, 1.05));
+const chestGroup = new THREE.Group();
+const chestBase = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.72, 0.86), matWood);
+chestBase.position.y = 0.36; chestBase.castShadow = true; chestBase.receiveShadow = true;
+[-0.5, 0, 0.5].forEach((bx) => {
+const band = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.75, 0.9), matIron);
+band.position.set(bx, 0.37, 0); chestGroup.add(band);
+});
+const lockPlate = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.22, 0.06), matBrass);
+lockPlate.position.set(0, 0.55, 0.45);
+const chestLid = new THREE.Mesh(new THREE.CylinderGeometry(0.43, 0.43, 1.42, 14, 1, false, 0, Math.PI), matWood);
+chestLid.rotation.z = Math.PI / 2; chestLid.rotation.x = -0.68;
+chestLid.position.set(0, 0.84, -0.34); chestLid.castShadow = true;
+const chestGold = new THREE.Mesh(new THREE.SphereGeometry(0.5, 14, 10), matGold);
+chestGold.scale.set(1.15, 0.4, 0.65); chestGold.position.set(0, 0.72, 0.02);
+chestGroup.add(chestBase, lockPlate, chestLid, chestGold);
+chestGroup.position.set(2.05, 0.24, -2.25);
+chestGroup.rotation.y = -0.38;
+courtyardGroup.add(chestGroup);
+function createMarketStall(x, z, canopyHex, rotY = 0) {
+const stall = new THREE.Group();
+const table = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.82, 1.1), matWood);
+table.position.y = 0.41; table.castShadow = true; table.receiveShadow = true; stall.add(table);
+const postGeo = new THREE.CylinderGeometry(0.055, 0.055, 2.35, 8);
+[[-1.1, -0.45], [1.1, -0.45], [-1.1, 0.45], [1.1, 0.45]].forEach(([px, pz]) => {
+const post = new THREE.Mesh(postGeo, matWood); post.position.set(px, 1.18, pz); post.castShadow = true; stall.add(post);
+});
+const canopy = new THREE.Mesh(
+new THREE.BoxGeometry(2.7, 0.08, 1.55),
+new THREE.MeshStandardMaterial({ map: createFabricTex(canopyHex, '#e5c16a'), bumpMap: weaveBump, bumpScale: 0.02, roughness: 0.88 })
+);
+canopy.position.set(0, 2.38, 0); canopy.rotation.x = 0.14; canopy.castShadow = true; stall.add(canopy);
+const goodsColors = [0xc97b24, 0x8a2c44, 0x265f7a];
+for (let i = -1; i <= 1; i++) {
+const item = new THREE.Mesh(
+new THREE.CylinderGeometry(0.17, 0.19, 0.44, 12),
+new THREE.MeshStandardMaterial({ color: goodsColors[i + 1], roughness: 0.65 })
+);
+item.position.set(i * 0.65, 1.03, 0); item.castShadow = true; stall.add(item);
+}
+stall.position.set(x, 0, z); stall.rotation.y = rotY;
+return stall;
+}
+const stage2AGroup = new THREE.Group(); stage2AGroup.position.set(22, 0, 0); scene.add(stage2AGroup);
+const marketFloor = new THREE.Mesh(new THREE.CylinderGeometry(7.6, 7.9, 0.16, 28), matPlaza);
+marketFloor.position.y = 0.08; marketFloor.receiveShadow = true; stage2AGroup.add(marketFloor);
+stage2AGroup.add(createMarketStall(-2.8, -2.2, '#7d2838', 0.45));
+stage2AGroup.add(createMarketStall(0, -3.2, '#22526b', 0));
+stage2AGroup.add(createMarketStall(2.8, -2.2, '#9e631e', -0.45));
+stage2AGroup.add(createPalmTree(5.2, -4.0, 0.92));
+stage2AGroup.add(createNatureCluster(-5.0, -3.2, 0.9));
+stage2AGroup.add(createAmphora(-1.5, -1.8, 0.72));
+const stage2BGroup = new THREE.Group(); stage2BGroup.position.set(-22, 0, 0); scene.add(stage2BGroup);
+const workshopFloor = new THREE.Mesh(new THREE.CylinderGeometry(7.3, 7.6, 0.16, 28), matPlaza);
+workshopFloor.position.y = 0.08; workshopFloor.receiveShadow = true; stage2BGroup.add(workshopFloor);
+stage2BGroup.add(createMarketStall(-2.3, -2.4, '#2f6144', 0.35));
+stage2BGroup.add(createMarketStall(2.3, -2.4, '#7d482b', -0.35));
+stage2BGroup.add(createAmphora(-0.55, -2.5, 1.05));
+stage2BGroup.add(createAmphora(0.55, -2.7, 0.8));
+stage2BGroup.add(createPalmTree(-5.2, -3.8, 0.95));
+stage2BGroup.add(createNatureCluster(4.8, -2.8, 0.9));
+const stage2CGroup = new THREE.Group(); stage2CGroup.position.set(0, 0, 24); scene.add(stage2CGroup);
+stage2CGroup.add(createPalmTree(-3.2, -2.6, 1.3));
+stage2CGroup.add(createPalmTree(3.6, -3.2, 0.95));
+stage2CGroup.add(createNatureCluster(-3.8, 1.2, 1.0));
+stage2CGroup.add(createNatureCluster(3.4, 0.8, 0.85));
+const shovel = new THREE.Group();
+const sHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.15, 8), matWood);
+sHandle.position.y = 0.58;
+const sBlade = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.3, 0.04), matIron);
+sBlade.position.y = 0.12;
+shovel.add(sHandle, sBlade);
+shovel.position.set(1.25, 0.0, -0.2); shovel.rotation.set(0.18, 0.4, -0.24);
+stage2CGroup.add(shovel);
+const digPatch = new THREE.Mesh(
+new THREE.CircleGeometry(1.25, 24),
+new THREE.MeshStandardMaterial({ color: 0x614228, bumpMap: sandBump, bumpScale: 0.08, roughness: 0.98 })
+);
+digPatch.rotation.x = -Math.PI / 2; digPatch.position.set(0, 0.03, 0.5); digPatch.receiveShadow = true;
+stage2CGroup.add(digPatch);
+const holeMesh = new THREE.Mesh(
+new THREE.CylinderGeometry(0.62, 0.42, 0.1, 20),
+new THREE.MeshStandardMaterial({ color: 0x22150b, roughness: 1.0 })
+);
+holeMesh.position.set(0, 0.04, 0.5); holeMesh.scale.set(0.01, 1, 0.01);
+stage2CGroup.add(holeMesh);
+const dirtMound = new THREE.Mesh(
+new THREE.SphereGeometry(0.65, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2),
+new THREE.MeshStandardMaterial({ color: 0x573b22, bumpMap: sandBump, bumpScale: 0.07, roughness: 0.96 })
+);
+dirtMound.position.set(1.15, 0, 0.5); dirtMound.scale.set(0.01, 0.01, 0.01);
+stage2CGroup.add(dirtMound);
+const buriedTalent = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.1, 18), matGold);
+buriedTalent.position.set(0, 0.18, 0.5); buriedTalent.visible = false;
+stage2CGroup.add(buriedTalent);
+const sharedCoinGeo = new THREE.CylinderGeometry(0.135, 0.135, 0.052, 14);
+const robeLathePts = [
+new THREE.Vector2(0.02, 0), new THREE.Vector2(0.46, 0.02), new THREE.Vector2(0.42, 0.28),
+new THREE.Vector2(0.35, 0.62), new THREE.Vector2(0.28, 0.88), new THREE.Vector2(0.33, 1.15),
+new THREE.Vector2(0.34, 1.32), new THREE.Vector2(0.24, 1.44), new THREE.Vector2(0.13, 1.46)
+];
+const sharedRobeGeo = new THREE.LatheGeometry(robeLathePts, 20);
+const sharedHeadGeo = new THREE.SphereGeometry(0.265, 24, 20);
+const sharedEarGeo = new THREE.SphereGeometry(0.05, 8, 8);
+const sharedRingGeo = new THREE.RingGeometry(0.55, 0.72, 28);
+function makeSkinTex(baseHex, stubble = false) {
+return makeTex(256, (ctx, s) => {
+ctx.fillStyle = baseHex; ctx.fillRect(0, 0, s, s);
+for (let i = 0; i < 650; i++) {
+ctx.fillStyle = Math.random() > 0.5 ? 'rgba(130,72,42,0.06)' : 'rgba(255,220,190,0.06)';
+ctx.fillRect(Math.random() * s, Math.random() * s, 3, 2);
+}
+if (stubble) {
+ctx.fillStyle = 'rgba(42,32,26,0.22)';
+for (let i = 0; i < 1200; i++) {
+const x = Math.random() * s, y = s * 0.56 + Math.random() * s * 0.34;
+ctx.fillRect(x, y, 1.5, 1.5);
+}
+}
+});
+}
+function createCharacter({ name, robeColor, trimColor, cloakColor, headColor, sashColor, skinHex = '#d8a57d', irisHex = 0x452b18, hairHex = 0x2a1b12, isMaster = false, style = 'turban', beardType = 'none', worried = false }) {
+const root = new THREE.Group();
+root.userData = { name, isMaster };
+const robeTex = createFabricTex(robeColor, trimColor);
+const robeMat = new THREE.MeshStandardMaterial({ map: robeTex, bumpMap: weaveBump, bumpScale: 0.022, roughness: 0.86, metalness: 0.03 });
+const cloakMat = new THREE.MeshStandardMaterial({ color: cloakColor, bumpMap: weaveBump, bumpScale: 0.02, roughness: 0.84, side: THREE.DoubleSide });
+const headClothMat = new THREE.MeshStandardMaterial({ color: headColor, bumpMap: weaveBump, bumpScale: 0.02, roughness: 0.85, side: THREE.DoubleSide });
+const sashMat = new THREE.MeshStandardMaterial({ color: sashColor || trimColor, roughness: isMaster ? 0.42 : 0.72, metalness: isMaster ? 0.38 : 0.06 });
+const skinMat = new THREE.MeshStandardMaterial({ map: makeSkinTex(skinHex, worried), roughness: 0.58, metalness: 0.02 });
+const hairMat = new THREE.MeshStandardMaterial({ color: hairHex, roughness: 0.86 });
+const leatherMat = new THREE.MeshStandardMaterial({ color: 0x472d1b, roughness: 0.80 });
+const bodyGroup = new THREE.Group();
+root.add(bodyGroup);
+[-0.125, 0.125].forEach((lx) => {
+const foot = new THREE.Mesh(new THREE.CapsuleGeometry(0.062, 0.13, 5, 8), leatherMat);
+foot.rotation.x = Math.PI / 2; foot.scale.set(1.05, 1, 0.7);
+foot.position.set(lx, 0.045, 0.055); foot.castShadow = true;
+const ankle = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.062, 0.22, 8), skinMat);
+ankle.position.set(lx, 0.13, 0);
+bodyGroup.add(foot, ankle);
+});
+const robe = new THREE.Mesh(sharedRobeGeo, robeMat);
+robe.scale.set(0.92, 1.03, 0.88);
+robe.position.y = 0.15; robe.castShadow = true; robe.receiveShadow = true;
+bodyGroup.add(robe);
+const collar = new THREE.Mesh(new THREE.TorusGeometry(0.145, 0.036, 8, 18), sashMat);
+collar.rotation.x = Math.PI / 2; collar.position.set(0, 1.56, 0.01);
+bodyGroup.add(collar);
+if (isMaster) {
+const cape = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.46, 1.18, 16, 1, true, Math.PI * 0.62, Math.PI * 0.76), cloakMat);
+cape.position.set(0, 1.0, -0.02); cape.rotation.y = Math.PI; cape.castShadow = true;
+const shoulderTrimL = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.68, 0.05), sashMat);
+shoulderTrimL.position.set(-0.18, 1.26, 0.21); shoulderTrimL.rotation.set(-0.12, 0, -0.14);
+const shoulderTrimR = shoulderTrimL.clone(); shoulderTrimR.position.x = 0.18; shoulderTrimR.rotation.z = 0.14;
+bodyGroup.add(cape, shoulderTrimL, shoulderTrimR);
+} else {
+const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.048, 8, 18), cloakMat);
+scarf.rotation.set(Math.PI * 0.48, 0, 0.22); scarf.scale.set(1.02, 1.65, 1.0);
+scarf.position.set(0.02, 1.25, 0.02); scarf.castShadow = true;
+bodyGroup.add(scarf);
+}
+const sash = new THREE.Mesh(new THREE.TorusGeometry(0.265, 0.046, 8, 20), sashMat);
+sash.rotation.x = Math.PI / 2; sash.position.y = 1.06;
+const knot = new THREE.Mesh(new THREE.SphereGeometry(0.052, 8, 8), sashMat);
+knot.position.set(0.08, 1.05, 0.27);
+const tail = new THREE.Mesh(new THREE.CapsuleGeometry(0.032, 0.24, 4, 6), sashMat);
+tail.position.set(0.11, 0.89, 0.27); tail.rotation.z = 0.12;
+bodyGroup.add(sash, knot, tail);
+[-1, 1].forEach((side) => {
+const sh = new THREE.Group();
+sh.position.set(side * 0.28, 1.43, 0.0);
+const shBall = new THREE.Mesh(new THREE.SphereGeometry(0.088, 10, 8), isMaster ? cloakMat : robeMat);
+const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.068, 0.28, 12), robeMat);
+upper.position.y = -0.14; upper.castShadow = true;
+const el = new THREE.Group();
+el.position.y = -0.28;
+const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.015, 6, 14), sashMat);
+cuff.rotation.x = Math.PI / 2; cuff.position.y = 0.012;
+const elBall = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), skinMat);
+const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.044, 0.25, 10), skinMat);
+forearm.position.y = -0.125; forearm.castShadow = true;
+const wr = new THREE.Group();
+wr.position.y = -0.25;
+const hand = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), skinMat);
+hand.scale.set(0.85, 1.12, 0.68); hand.position.y = -0.038;
+const thumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.013, 0.032, 4, 6), skinMat);
+thumb.position.set(-side * 0.034, -0.02, 0.024); thumb.rotation.z = side * 0.55;
+wr.add(hand, thumb);
+el.add(cuff, elBall, forearm, wr);
+sh.add(shBall, upper, el);
+if (isMaster) {
+if (side === 1) { sh.rotation.set(-0.22, 0, 0.16); el.rotation.set(-0.78, 0, -0.1); }
+else { sh.rotation.set(-0.18, 0, -0.14); el.rotation.set(-0.5, 0, 0.08); }
+} else {
+sh.rotation.set(-0.34, 0, side * 0.14);
+el.rotation.set(-0.98, 0, side * -0.2);
+}
+bodyGroup.add(sh);
+});
+if (isMaster) {
+const staff = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.028, 2.02, 8), matWood);
+staff.position.set(0.35, 1.01, 0.27); staff.rotation.z = -0.02; staff.castShadow = true;
+const finial = new THREE.Mesh(new THREE.TorusGeometry(0.072, 0.018, 8, 14, Math.PI * 1.45), matBrass);
+finial.position.set(0.33, 2.02, 0.27); finial.rotation.z = -0.3;
+bodyGroup.add(staff, finial);
+}
+const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.112, 0.2, 12), skinMat);
+neck.position.set(0, 1.62, 0.01); bodyGroup.add(neck);
+const headGroup = new THREE.Group();
+headGroup.position.set(0, 1.85, 0.02);
+bodyGroup.add(headGroup);
+const head = new THREE.Mesh(sharedHeadGeo, skinMat);
+head.scale.set(0.88, 1.04, 0.92); head.castShadow = true;
+headGroup.add(head);
+[-0.225, 0.225].forEach((ex) => {
+const ear = new THREE.Mesh(sharedEarGeo, skinMat);
+ear.scale.set(0.5, 1.15, 0.7); ear.position.set(ex, 0.0, -0.02);
+headGroup.add(ear);
+});
+const scleraMat = new THREE.MeshStandardMaterial({ color: 0xf6f2ec, roughness: 0.2 });
+const irisMat = new THREE.MeshStandardMaterial({ color: irisHex, roughness: 0.22 });
+const pupilMat = new THREE.MeshPhysicalMaterial({ color: 0x0d0907, roughness: 0.08, clearcoat: 1.0 });
+const shineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+const eyelids = [];
+[-0.082, 0.082].forEach((ex) => {
+const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.04, 12, 10), scleraMat);
+sclera.scale.set(1.22, 0.78, 0.55); sclera.position.set(ex, 0.032, 0.212);
+const iris = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 10), irisMat);
+iris.scale.set(1, 1, 0.45); iris.position.set(ex, 0.032, 0.231);
+const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.013, 8, 8), pupilMat);
+pupil.scale.set(1, 1, 0.4); pupil.position.set(ex, 0.032, 0.241);
+const shine = new THREE.Mesh(new THREE.SphereGeometry(0.0055, 6, 6), shineMat);
+shine.position.set(ex + 0.008, 0.041, 0.246);
+const lash = new THREE.Mesh(new THREE.TorusGeometry(0.038, 0.007, 5, 10, Math.PI), hairMat);
+lash.position.set(ex, 0.038, 0.228); lash.scale.set(1.18, 0.65, 1);
+const lid = new THREE.Mesh(new THREE.SphereGeometry(0.043, 8, 6), skinMat);
+lid.scale.set(1.18, 0.28, 0.58); lid.position.set(ex, 0.056, 0.216);
+eyelids.push(lid);
+const brow = new THREE.Mesh(new THREE.TorusGeometry(0.046, 0.009, 5, 10, Math.PI), hairMat);
+brow.position.set(ex, 0.082, 0.222);
+brow.scale.set(1.05, worried ? 0.52 : 0.45, 1);
+brow.rotation.z = worried ? (ex < 0 ? 0.34 : -0.34) : (ex < 0 ? -0.1 : 0.1);
+headGroup.add(sclera, iris, pupil, shine, lash, lid, brow);
+});
+const nose = new THREE.Mesh(new THREE.CapsuleGeometry(0.025, 0.072, 5, 8), skinMat);
+nose.position.set(0, -0.015, 0.248); nose.rotation.x = 0.26;
+const noseTip = new THREE.Mesh(new THREE.SphereGeometry(0.031, 8, 8), skinMat);
+noseTip.scale.set(1.25, 0.85, 0.95); noseTip.position.set(0, -0.056, 0.262);
+headGroup.add(nose, noseTip);
+const lipMat = new THREE.MeshStandardMaterial({ color: worried ? 0x945a4f : 0xa34e44, roughness: 0.55 });
+const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.042, 0.01, 6, 14, Math.PI), lipMat);
+mouth.position.set(0, worried ? -0.14 : -0.105, 0.218);
+mouth.rotation.z = worried ? 0 : Math.PI;
+headGroup.add(mouth);
+const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.238, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
+hairCap.scale.set(0.92, 1.0, 0.96); hairCap.position.set(0, 0.045, -0.035);
+headGroup.add(hairCap);
+if (style === 'royal') {
+const t1 = new THREE.Mesh(new THREE.TorusGeometry(0.208, 0.072, 10, 22), headClothMat);
+t1.rotation.x = Math.PI * 0.43; t1.position.set(0, 0.165, -0.01); t1.castShadow = true;
+const t2 = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.064, 10, 22), headClothMat);
+t2.rotation.x = Math.PI * 0.43; t2.position.set(0, 0.235, -0.02); t2.castShadow = true;
+const dome = new THREE.Mesh(new THREE.SphereGeometry(0.18, 14, 10), sashMat);
+dome.scale.set(1, 0.85, 1); dome.position.set(0, 0.255, -0.02);
+const band = new THREE.Mesh(new THREE.TorusGeometry(0.228, 0.018, 6, 22), matBrass);
+band.rotation.x = Math.PI * 0.43; band.position.set(0, 0.175, -0.006);
+const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.034, 0), new THREE.MeshPhysicalMaterial({ color: 0xc92a3d, roughness: 0.15, clearcoat: 1 }));
+gem.position.set(0, 0.18, 0.242);
+headGroup.add(t1, t2, dome, band, gem);
+} else if (style === 'turban') {
+const t1 = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.065, 10, 20), headClothMat);
+t1.rotation.x = Math.PI * 0.42; t1.position.set(0, 0.165, -0.015); t1.castShadow = true;
+const top = new THREE.Mesh(new THREE.SphereGeometry(0.215, 14, 10), headClothMat);
+top.scale.set(1.02, 0.72, 1.04); top.position.set(0, 0.2, -0.03); top.castShadow = true;
+const accent = new THREE.Mesh(new THREE.TorusGeometry(0.222, 0.015, 6, 20), sashMat);
+accent.rotation.x = Math.PI * 0.42; accent.position.set(0, 0.165, -0.012);
+headGroup.add(t1, top, accent);
+} else if (style === 'keffiyeh') {
+const wrap = new THREE.Mesh(new THREE.SphereGeometry(0.242, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.56), headClothMat);
+wrap.scale.set(1.0, 0.96, 1.04); wrap.position.set(0, 0.075, -0.03); wrap.castShadow = true;
+const drape = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.27, 0.38, 12, 1, true, Math.PI * 0.65, Math.PI * 0.7), headClothMat);
+drape.position.set(0, -0.09, -0.06); drape.rotation.y = Math.PI;
+const cord = new THREE.Mesh(new THREE.TorusGeometry(0.218, 0.02, 8, 20), new THREE.MeshStandardMaterial({ color: 0x241a12, roughness: 0.75 }));
+cord.rotation.x = Math.PI * 0.44; cord.position.set(0, 0.165, -0.01);
+headGroup.add(wrap, drape, cord);
+} else {
+const hood = new THREE.Mesh(new THREE.SphereGeometry(0.252, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.58), headClothMat);
+hood.scale.set(1.02, 0.98, 1.06); hood.position.set(0, 0.06, -0.055); hood.castShadow = true;
+const trim = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.024, 8, 18), headClothMat);
+trim.rotation.x = Math.PI * 0.34; trim.position.set(0, 0.14, -0.025);
+headGroup.add(hood, trim);
+}
+if (beardType === 'full') {
+const b1 = new THREE.Mesh(new THREE.SphereGeometry(0.145, 12, 10), hairMat);
+b1.scale.set(1.18, 0.92, 0.85); b1.position.set(0, -0.175, 0.105);
+const b2 = new THREE.Mesh(new THREE.SphereGeometry(0.112, 10, 8), hairMat);
+b2.scale.set(1.0, 1.25, 0.78); b2.position.set(0, -0.255, 0.115);
+const m = new THREE.Mesh(new THREE.TorusGeometry(0.065, 0.02, 6, 12, Math.PI), hairMat);
+m.position.set(0, -0.105, 0.21); m.scale.set(1.2, 0.65, 0.8);
+headGroup.add(b1, b2, m);
+} else if (beardType === 'short') {
+const b = new THREE.Mesh(new THREE.SphereGeometry(0.132, 12, 10), hairMat);
+b.scale.set(1.16, 0.78, 0.76); b.position.set(0, -0.19, 0.11);
+const m = new THREE.Mesh(new THREE.TorusGeometry(0.058, 0.015, 6, 12, Math.PI), hairMat);
+m.position.set(0, -0.095, 0.212); m.scale.set(1.18, 0.52, 0.75);
+headGroup.add(b, m);
+} else if (beardType === 'goatee') {
+const b = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 8), hairMat);
+b.scale.set(0.95, 1.15, 0.78); b.position.set(0, -0.195, 0.175);
+const m = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.012, 6, 12, Math.PI), hairMat);
+m.position.set(0, -0.095, 0.214); m.scale.set(1.12, 0.45, 0.7);
+headGroup.add(b, m);
+}
+const talentHolder = new THREE.Group();
+talentHolder.position.set(0, 1.08, 0.36);
+bodyGroup.add(talentHolder);
+const ringMat = new THREE.MeshBasicMaterial({ color: 0xf7cf60, transparent: true, opacity: 0, side: THREE.DoubleSide });
+const ring = new THREE.Mesh(sharedRingGeo, ringMat);
+ring.rotation.x = -Math.PI / 2; ring.position.y = 0.035;
+root.add(ring);
+root.userData.bodyGroup = bodyGroup;
+root.userData.headGroup = headGroup;
+root.userData.eyelids = eyelids;
+root.userData.blinkTimer = 1.5 + Math.random() * 3.5;
+root.userData.talentHolder = talentHolder;
+root.userData.ring = ring;
+root.userData.ringMat = ringMat;
+root.userData.phase = Math.random() * Math.PI * 2;
+root.userData.talentCount = 0;
+return root;
+}
+function updateCharacterTalents(char, count, isDirty = false) {
+char.userData.talentCount = count;
+const holder = char.userData.talentHolder;
+while (holder.children.length > 0) holder.remove(holder.children[0]);
+if (count <= 0) return;
+const tray = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.3, 0.03, 18), matBrass);
+tray.position.y = -0.03; holder.add(tray);
+const cMat = isDirty ? matDirtyGold : matGold;
+for (let i = 0; i < count; i++) {
+const coin = new THREE.Mesh(sharedCoinGeo, cMat);
+coin.position.set(((i % 3) - 1) * 0.2, Math.floor(i / 3) * 0.056 + 0.012, (i % 2 === 0 ? -0.02 : 0.02));
+coin.castShadow = true;
+holder.add(coin);
+}
+}
+const master = createCharacter({
+name: 'Ông Chủ', robeColor: '#4e1d36', trimColor: '#e2b54d', cloakColor: '#2a101d',
+headColor: '#f4ebd8', sashColor: '#d9a53b', skinHex: '#d9a37b', irisHex: 0x3b2416, hairHex: 0xe3e0da,
+isMaster: true, style: 'royal', beardType: 'full'
+});
+scene.add(master);
+const servant1 = createCharacter({
+name: 'Người thứ nhất', robeColor: '#1d4f91', trimColor: '#e0b85c', cloakColor: '#e9d6b3',
+headColor: '#efe2c7', sashColor: '#c99335', skinHex: '#e0ac84', irisHex: 0x452a16, hairHex: 0x2c1c12,
+style: 'turban', beardType: 'short'
+});
+const servant2 = createCharacter({
+name: 'Người thứ hai', robeColor: '#236e55', trimColor: '#d9a94c', cloakColor: '#b5633c',
+headColor: '#f2e8d5', sashColor: '#a84f2f', skinHex: '#d6a37c', irisHex: 0x4d311c, hairHex: 0x362316,
+style: 'keffiyeh', beardType: 'goatee'
+});
+const servant3 = createCharacter({
+name: 'Người thứ ba', robeColor: '#695e50', trimColor: '#918574', cloakColor: '#4a4237',
+headColor: '#a89c8b', sashColor: '#7d6e59', skinHex: '#cf9e78', irisHex: 0x3e2b1d, hairHex: 0x2b2017,
+style: 'hood', worried: true
+});
+scene.add(servant1, servant2, servant3);
+const allCharacters = [master, servant1, servant2, servant3];
+function createInteractiveOrb(x, y, z, color = 0xf5c856) {
+const g = new THREE.Group();
+const core = new THREE.Mesh(
+new THREE.OctahedronGeometry(0.26, 1),
+new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.65, roughness: 0.25 })
+);
+const halo = new THREE.Mesh(
+new THREE.RingGeometry(0.36, 0.5, 22),
+new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.62, side: THREE.DoubleSide })
+);
+halo.rotation.x = -Math.PI / 2; halo.position.y = -0.34;
+g.add(core, halo); g.position.set(x, y, z); g.visible = false;
+scene.add(g);
+return g;
+}
+const orb2A = createInteractiveOrb(22, 1.32, -1.5, 0xf5c856);
+const orb2B = createInteractiveOrb(-22, 1.32, -1.5, 0x7adba6);
+const orb2C = createInteractiveOrb(0, 0.65, 24.5, 0xe2af60);
+const dustCount = IS_MOBILE ? 90 : 180;
+const dustGeo = new THREE.BufferGeometry();
+const dustPos = new Float32Array(dustCount * 3);
+for (let i = 0; i < dustCount; i++) {
+dustPos[i * 3] = (Math.random() - 0.5) * 56;
+dustPos[i * 3 + 1] = Math.random() * 7 + 0.6;
+dustPos[i * 3 + 2] = (Math.random() - 0.5) * 56;
+}
+dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+const dustPoints = new THREE.Points(dustGeo, new THREE.PointsMaterial({
+color: 0xe8c98a, size: 0.11, transparent: true, opacity: 0.42
+}));
+scene.add(dustPoints);
+const flyingCoins = [];
+const burstParticles = [];
+const sharedBurstGeo = new THREE.SphereGeometry(0.06, 6, 5);
+const burstMatCache = {};
+function getBurstMat(hex) {
+if (!burstMatCache[hex]) burstMatCache[hex] = new THREE.MeshBasicMaterial({ color: hex });
+return burstMatCache[hex];
+}
+function spawnFlyingCoins(fromVec, toVec, count, onArrive) {
+for (let i = 0; i < count; i++) {
+const coin = new THREE.Mesh(sharedCoinGeo, matGold);
+coin.position.copy(fromVec); scene.add(coin);
+flyingCoins.push({
+mesh: coin, start: fromVec.clone(), end: toVec.clone(),
+progress: -i * 0.14, speed: 1.55, arcHeight: 1.7 + Math.random() * 0.55,
+onDone: i === count - 1 ? onArrive : null
+});
+}
+}
+function spawnBurst(origin, colorHex, count = 14) {
+const mat = getBurstMat(colorHex);
+const n = IS_MOBILE ? Math.ceil(count * 0.65) : count;
+for (let i = 0; i < n; i++) {
+const p = new THREE.Mesh(sharedBurstGeo, mat);
+p.position.copy(origin); scene.add(p);
+const a = Math.random() * Math.PI * 2, spd = 1.1 + Math.random() * 2.3;
+burstParticles.push({
+mesh: p,
+vel: new THREE.Vector3(Math.cos(a) * spd, 2.0 + Math.random() * 2.3, Math.sin(a) * spd),
+life: 1.0
+});
+}
+}
+const camGoalPos = new THREE.Vector3(0, 3.2, 7.6);
+const camGoalTarget = new THREE.Vector3(0, 1.35, -0.6);
+let isCamTransitioning = false;
+controls.addEventListener('start', () => { isCamTransitioning = false; });
+function setCameraView(pos, target) {
+const distMult = window.innerHeight > window.innerWidth ? 1.28 : 1.0;
+camGoalPos.copy(target).add(pos.clone().sub(target).multiplyScalar(distMult));
+camGoalTarget.copy(target);
+isCamTransitioning = true;
+}
+const ui = {
+startScreen: document.getElementById('start-screen'),
+summaryScreen: document.getElementById('summary-screen'),
+hudLayer: document.getElementById('hud-layer'),
+step1: document.getElementById('step-1'),
+step2: document.getElementById('step-2'),
+step3: document.getElementById('step-3'),
+stageBadge: document.getElementById('stage-badge'),
+speakerTag: document.getElementById('speaker-tag'),
+talentCounter: document.getElementById('talent-counter'),
+dialogueText: document.getElementById('dialogue-text'),
+hintText: document.getElementById('hint-text'),
+btnAction: document.getElementById('btn-action'),
+toast: document.getElementById('toast')
+};
+let toastTimer = null;
+function showToast(msg) {
+ui.toast.textContent = msg;
+ui.toast.classList.add('show');
+clearTimeout(toastTimer);
+toastTimer = setTimeout(() => ui.toast.classList.remove('show'), 2200);
+}
+function setHUD({ speaker, counter, text, hint, btnLabel, btnDisabled = false, voiceKey = null }) {
+ui.speakerTag.textContent = speaker;
+ui.talentCounter.textContent = counter;
+ui.dialogueText.textContent = text;
+ui.hintText.textContent = hint;
+ui.btnAction.textContent = btnLabel;
+ui.btnAction.disabled = btnDisabled;
+if (voiceKey) AudioSys.playVoice(voiceKey, text);
+}
+function updateStepPills(activeRound) {
+[ui.step1, ui.step2, ui.step3].forEach((el, idx) => {
+el.classList.remove('active', 'done');
+if (idx + 1 < activeRound) el.classList.add('done');
+if (idx + 1 === activeRound) el.classList.add('active');
+});
+}
+function setLightingMood(name) {
+const m = MOODS[name] || MOODS.day;
+skyUniforms.uTop.value.set(m.skyTop);
+skyUniforms.uMid.value.set(m.skyMid);
+skyUniforms.uBot.value.set(m.skyBot);
+skyUniforms.uSunCol.value.setHex(m.sun);
+scene.background.set(m.fog);
+scene.fog.color.set(m.fog);
+scene.fog.density = m.fogD;
+dirLight.color.setHex(m.sun);
+dirLight.intensity = m.sunI;
+hemiLight.color.setHex(m.hemiS);
+hemiLight.groundColor.setHex(m.hemiG);
+hemiLight.intensity = m.hemiI;
+faceFillLight.intensity = m.fillI;
+renderer.toneMappingExposure = m.exp;
+if (name !== 'sunset') praiseSpot.intensity = 0;
+AudioSys.setBgmMood(name);
+}
+function placeCourtyardCast() {
+master.visible = true;
+master.position.set(0, 0.45, -2.35);
+master.rotation.y = 0;
+servant1.position.set(-2.55, 0.24, -0.35);
+servant1.rotation.y = 0.56;
+servant2.position.set(1.38, 0.24, -0.45);
+servant2.rotation.y = -0.42;
+servant3.position.set(2.92, 0.24, 0.45);
+servant3.rotation.y = -0.68;
+}
+const Game = {
+phase: 'START', r1Step: 0, r2aEarned: 0, r2bEarned: 0, r2cStep: 0, r3Step: 0, busy: false,
+reset() {
+this.phase = 'R1';
+this.r1Step = 0; this.r2aEarned = 0; this.r2bEarned = 0; this.r2cStep = 0; this.r3Step = 0; this.busy = false;
+placeCourtyardCast();
+updateCharacterTalents(servant1, 0);
+updateCharacterTalents(servant2, 0);
+updateCharacterTalents(servant3, 0);
+orb2A.visible = orb2B.visible = orb2C.visible = false;
+holeMesh.scale.set(0.01, 1, 0.01);
+dirtMound.scale.set(0.01, 0.01, 0.01);
+dirtMound.position.set(1.15, 0, 0.5);
+buriedTalent.visible = false;
+ui.summaryScreen.classList.add('hidden');
+ui.startScreen.classList.add('hidden');
+ui.hudLayer.classList.remove('hidden');
+this.enterRound1();
+},
+enterRound1() {
+this.phase = 'R1';
+updateStepPills(1);
+setLightingMood('day');
+ui.stageBadge.textContent = 'Vòng 1: Ba người nhận ta-lâng từ Chủ';
+setCameraView(new THREE.Vector3(0.2, 3.1, 7.2), new THREE.Vector3(0.15, 1.42, -0.9));
+this.updateR1Prompt();
+},
+updateR1Prompt() {
+[servant1, servant2, servant3].forEach((s) => (s.userData.ringMat.opacity = 0));
+if (this.r1Step === 0) {
+servant1.userData.ringMat.opacity = 0.85;
+setHUD({
+speaker: 'Ông Chủ', counter: 'Đã trao: 0 / 8 ta-lâng',
+text: 'Trước khi đi phương xa, ta giao tài sản cho các ngươi. Người thứ nhất, hãy nhận 5 ta-lâng theo khả năng của ngươi.',
+hint: 'Chạm vào Người thứ nhất (áo xanh lam) hoặc nhấn nút', btnLabel: 'Trao 5 ta-lâng', voiceKey: 'r1_s1'
+});
+} else if (this.r1Step === 1) {
+servant2.userData.ringMat.opacity = 0.85;
+setHUD({
+speaker: 'Ông Chủ', counter: 'Đã trao: 5 / 8 ta-lâng',
+text: 'Người thứ hai, ta giao cho ngươi 2 ta-lâng. Hãy quản lý thật tốt nhé.',
+hint: 'Chạm vào Người thứ hai (áo xanh lục) hoặc nhấn nút', btnLabel: 'Trao 2 ta-lâng', voiceKey: 'r1_s2'
+});
+} else if (this.r1Step === 2) {
+servant3.userData.ringMat.opacity = 0.85;
+setHUD({
+speaker: 'Ông Chủ', counter: 'Đã trao: 7 / 8 ta-lâng',
+text: 'Và người thứ ba, ta giao cho ngươi 1 ta-lâng. Chúc các ngươi bình an!',
+hint: 'Chạm vào Người thứ ba (áo xám đất) hoặc nhấn nút', btnLabel: 'Trao 1 ta-lâng', voiceKey: 'r1_s3'
+});
+} else {
+setHUD({
+speaker: 'Người dẫn chuyện', counter: 'Đã trao: 8 / 8 ta-lâng',
+text: 'Trao xong tài sản cho cả ba người đầy tớ, Ông Chủ liền lên đường đi phương xa.',
+hint: 'Sẵn sàng bước sang Vòng 2', btnLabel: 'Sang Vòng 2 →', voiceKey: 'r1_done'
+});
+}
+},
+handleR1Action() {
+if (this.busy) return;
+if (this.r1Step === 3) { master.visible = false; this.enterRound2A(); return; }
+this.busy = true; ui.btnAction.disabled = true;
+const current = [{ char: servant1, amount: 5 }, { char: servant2, amount: 2 }, { char: servant3, amount: 1 }][this.r1Step];
+const fromPos = chestGroup.position.clone().add(new THREE.Vector3(0, 0.88, 0));
+const toPos = current.char.position.clone().add(new THREE.Vector3(0, 1.12, 0));
+AudioSys.playCoin(this.r1Step);
+spawnFlyingCoins(fromPos, toPos, current.amount, () => {
+updateCharacterTalents(current.char, current.amount);
+spawnBurst(toPos, 0xf5c856, 14);
+showToast(`${current.char.userData.name} đã nhận ${current.amount} ta-lâng!`);
+this.r1Step++; this.busy = false; this.updateR1Prompt();
+});
+},
+enterRound2A() {
+this.phase = 'R2A'; this.r2aEarned = 0;
+updateStepPills(2); setLightingMood('day');
+ui.stageBadge.textContent = 'Vòng 2A: Người thứ nhất đi buôn bán (5 ta-lâng)';
+servant1.position.set(22, 0.16, 0.55); servant1.rotation.y = 0.14;
+orb2A.visible = true;
+setCameraView(new THREE.Vector3(22.2, 2.75, 5.2), new THREE.Vector3(22, 1.45, -0.4));
+setHUD({
+speaker: 'Người thứ nhất (Áo xanh lam)', counter: 'Ta-lâng: 5 / 10',
+text: 'Ta sẽ lập tức đem 5 ta-lâng này ra khu chợ giao thương lụa là và gia vị để sinh lời cho Chủ!',
+hint: 'Chạm vào điểm sáng tại sạp chợ 3D hoặc nhấn nút', btnLabel: 'Giao dịch (+1 ta-lâng)', voiceKey: 'r2a_start'
+});
+},
+handleR2AAction() {
+if (this.busy) return;
+if (this.r2aEarned >= 5) { orb2A.visible = false; this.enterRound2B(); return; }
+this.r2aEarned++; AudioSys.playCoin(this.r2aEarned);
+const total = 5 + this.r2aEarned;
+updateCharacterTalents(servant1, total);
+spawnBurst(orb2A.position.clone(), 0xf5c856, 14);
+showToast(`Sinh lời +1 ta-lâng! (Tổng: ${total})`);
+orb2A.position.x = 22 + [-2.2, 0, 2.2, -1.5, 1.5][this.r2aEarned % 5];
+if (this.r2aEarned < 5) {
+setHUD({
+speaker: 'Người thứ nhất (Áo xanh lam)', counter: `Ta-lâng: ${total} / 10`,
+text: `Công việc buôn bán rất thuận lợi! Đã sinh lời thêm ${this.r2aEarned} ta-lâng.`,
+hint: 'Tiếp tục chạm điểm sáng 3D để giao dịch', btnLabel: 'Giao dịch (+1 ta-lâng)'
+});
+} else {
+AudioSys.playComplete(); orb2A.visible = false;
+setHUD({
+speaker: 'Người thứ nhất (Áo xanh lam)', counter: 'Ta-lâng: 10 / 10 ✓',
+text: 'Tuyệt vời! Từ 5 ta-lâng ban đầu, ta đã chăm chỉ làm lợi thêm được 5 ta-lâng nữa, tổng cộng là 10 ta-lâng!',
+hint: 'Chuyển sang người đầy tớ thứ hai', btnLabel: 'Sang Người thứ hai →', voiceKey: 'r2a_done'
+});
+}
+},
+enterRound2B() {
+this.phase = 'R2B'; this.r2bEarned = 0;
+ui.stageBadge.textContent = 'Vòng 2B: Người thứ hai làm việc (2 ta-lâng)';
+servant2.position.set(-22, 0.16, 0.55); servant2.rotation.y = -0.14;
+orb2B.visible = true;
+setCameraView(new THREE.Vector3(-22.2, 2.75, 5.2), new THREE.Vector3(-22, 1.45, -0.4));
+setHUD({
+speaker: 'Người thứ hai (Áo xanh lục)', counter: 'Ta-lâng: 2 / 4',
+text: 'Ta cũng sẽ dùng 2 ta-lâng này để trao đổi đồ gốm và nông sản thật chăm chỉ!',
+hint: 'Chạm vào điểm sáng xanh tại xưởng 3D hoặc nhấn nút', btnLabel: 'Làm việc (+1 ta-lâng)', voiceKey: 'r2b_start'
+});
+},
+handleR2BAction() {
+if (this.busy) return;
+if (this.r2bEarned >= 2) { orb2B.visible = false; this.enterRound2C(); return; }
+this.r2bEarned++; AudioSys.playCoin(this.r2bEarned + 1);
+const total = 2 + this.r2bEarned;
+updateCharacterTalents(servant2, total);
+spawnBurst(orb2B.position.clone(), 0x7adba6, 14);
+showToast(`Sinh lời +1 ta-lâng! (Tổng: ${total})`);
+orb2B.position.x = -22 + (this.r2bEarned % 2 === 0 ? -1.8 : 1.8);
+if (this.r2bEarned < 2) {
+setHUD({
+speaker: 'Người thứ hai (Áo xanh lục)', counter: `Ta-lâng: ${total} / 4`,
+text: 'Xưởng gốm làm ăn phát đạt! Chỉ còn một chút nữa là nhân đôi số vốn.',
+hint: 'Chạm điểm sáng để tiếp tục làm việc', btnLabel: 'Làm việc (+1 ta-lâng)'
+});
+} else {
+AudioSys.playComplete(); orb2B.visible = false;
+setHUD({
+speaker: 'Người thứ hai (Áo xanh lục)', counter: 'Ta-lâng: 4 / 4 ✓',
+text: 'Hoàn thành rồi! Từ 2 ta-lâng, ta đã làm lợi thêm được 2 ta-lâng nữa, tổng cộng là 4 ta-lâng!',
+hint: 'Xem người đầy tớ thứ ba làm gì', btnLabel: 'Sang Người thứ ba →', voiceKey: 'r2b_done'
+});
+}
+},
+enterRound2C() {
+this.phase = 'R2C'; this.r2cStep = 0;
+setLightingMood('quiet');
+ui.stageBadge.textContent = 'Vòng 2C: Người thứ ba đem chôn 1 ta-lâng';
+servant3.position.set(-1.15, 0, 24.3); servant3.rotation.y = 0.48;
+orb2C.visible = true;
+setCameraView(new THREE.Vector3(0.45, 2.75, 28.8), new THREE.Vector3(-0.25, 1.18, 24.3));
+setHUD({
+speaker: 'Người thứ ba (Áo xám đất)', counter: 'Ta-lâng: 1 (Chưa chôn)',
+text: 'Chủ ta là người nghiêm khắc... Ta sợ bị mất tiền lắm. Tốt nhất là đào một cái hố dưới gốc cây này để chôn giấu nó đi!',
+hint: 'Chạm vào vị trí đất phát sáng 3D để đào hố', btnLabel: 'Đào đất (1/3)', voiceKey: 'r2c_start'
+});
+},
+handleR2CAction() {
+if (this.busy) return;
+const holeWorld = new THREE.Vector3(0, 0.2, 24.5);
+if (this.r2cStep < 3) {
+this.r2cStep++; AudioSys.playDig(); spawnBurst(holeWorld, 0x6b4a2b, 14);
+const s = this.r2cStep / 3;
+holeMesh.scale.set(s, 1, s); dirtMound.scale.set(s, s * 0.8, s);
+if (this.r2cStep < 3) {
+setHUD({
+speaker: 'Người thứ ba (Áo xám đất)', counter: `Đào hố: ${this.r2cStep}/3`,
+text: 'Đào sâu thêm chút nữa để không ai tìm thấy...',
+hint: 'Chạm tiếp vào vị trí đất để đào sâu hơn', btnLabel: `Đào đất (${this.r2cStep + 1}/3)`
+});
+} else {
+setHUD({
+speaker: 'Người thứ ba (Áo xám đất)', counter: 'Hố đã đào xong',
+text: 'Hố đã đủ sâu rồi. Bây giờ hãy đặt 1 ta-lâng xuống hố.',
+hint: 'Chạm vào hố đất hoặc nhấn nút', btnLabel: 'Đặt 1 ta-lâng xuống hố'
+});
+}
+} else if (this.r2cStep === 3) {
+this.r2cStep = 4; AudioSys.playCoin(-2);
+updateCharacterTalents(servant3, 0); buriedTalent.visible = true;
+setHUD({
+speaker: 'Người thứ ba (Áo xám đất)', counter: 'Ta-lâng đang ở dưới hố',
+text: 'Đã đặt đồng vàng xuống hố. Giờ lấp đất lại cho kín đáo.',
+hint: 'Chạm vào hố đất để lấp lại', btnLabel: 'Lấp đất chôn giấu'
+});
+} else if (this.r2cStep === 4) {
+this.r2cStep = 5; AudioSys.playDig(); spawnBurst(holeWorld, 0x7a5735, 16);
+buriedTalent.visible = false; holeMesh.scale.set(0.01, 1, 0.01);
+dirtMound.position.set(0, 0, 24.5); dirtMound.scale.set(0.9, 0.45, 0.9);
+orb2C.visible = false;
+setHUD({
+speaker: 'Người dẫn chuyện', counter: '1 ta-lâng đã bị chôn giấu',
+text: 'Sau một thời gian dài, Ông Chủ của các đầy tớ ấy trở về để tính sổ với họ.',
+hint: 'Bước vào Vòng 3: Ngày Chủ trở về', btnLabel: 'Sang Vòng 3 →', voiceKey: 'r2c_done'
+});
+} else {
+dirtMound.position.set(1.15, 0, 0.5);
+this.enterRound3();
+}
+},
+enterRound3() {
+this.phase = 'R3'; this.r3Step = 0;
+updateStepPills(3); setLightingMood('sunset');
+ui.stageBadge.textContent = 'Vòng 3: Ông Chủ trở về tính sổ';
+placeCourtyardCast();
+updateCharacterTalents(servant1, 10, false);
+updateCharacterTalents(servant2, 4, false);
+updateCharacterTalents(servant3, 1, true);
+setCameraView(new THREE.Vector3(0.2, 3.1, 7.2), new THREE.Vector3(0.15, 1.42, -0.9));
+setHUD({
+speaker: 'Ông Chủ', counter: 'Ngày tính sổ',
+text: 'Ta đã trở về! Hãy gọi từng người đầy tớ bước lên trình báo kết quả công việc của mình.',
+hint: 'Nhấn nút để gặp từng người đầy tớ', btnLabel: 'Gặp Người thứ nhất', voiceKey: 'r3_intro'
+});
+},
+handleR3Action() {
+if (this.busy) return;
+this.r3Step++;
+if (this.r3Step === 1) {
+servant1.position.set(-1.3, 0.24, -0.85); servant1.rotation.y = 0.48;
+praiseSpot.target = servant1; praiseSpot.intensity = 14;
+AudioSys.setBgmMood('joy'); AudioSys.playCelebration();
+spawnBurst(servant1.position.clone().add(new THREE.Vector3(0, 1.6, 0)), 0xf5c856, 22);
+setCameraView(new THREE.Vector3(-0.3, 2.55, 3.65), new THREE.Vector3(-0.7, 1.58, -1.55));
+setHUD({
+speaker: 'Ông Chủ khen ngợi Người thứ nhất', counter: '5 + 5 = 10 ta-lâng',
+text: '“Hỡi đầy tớ ngay lành trung tín kia, được lắm! Ngươi đã trung tín trong việc nhỏ, ta sẽ lập ngươi coi sóc nhiều; hãy đến hưởng sự vui mừng của chúa ngươi.”',
+hint: 'Người thứ nhất được ban thưởng rực rỡ', btnLabel: 'Gặp Người thứ hai', voiceKey: 'r3_s1'
+});
+} else if (this.r3Step === 2) {
+servant1.position.set(-2.55, 0.24, -0.35); servant1.rotation.y = 0.56;
+servant2.position.set(1.15, 0.24, -0.85); servant2.rotation.y = -0.45;
+praiseSpot.target = servant2; praiseSpot.intensity = 14;
+AudioSys.playCelebration();
+spawnBurst(servant2.position.clone().add(new THREE.Vector3(0, 1.6, 0)), 0x7adba6, 22);
+setCameraView(new THREE.Vector3(0.3, 2.55, 3.65), new THREE.Vector3(0.55, 1.58, -1.55));
+setHUD({
+speaker: 'Ông Chủ khen ngợi Người thứ hai', counter: '2 + 2 = 4 ta-lâng',
+text: '“Hỡi đầy tớ ngay lành trung tín kia, được lắm! Ngươi đã trung tín trong việc nhỏ, ta sẽ lập ngươi coi sóc nhiều; hãy đến hưởng sự vui mừng của chúa ngươi.”',
+hint: 'Người thứ hai cũng được ban thưởng xứng đáng', btnLabel: 'Gặp Người thứ ba', voiceKey: 'r3_s2'
+});
+} else if (this.r3Step === 3) {
+servant2.position.set(2.92, 0.24, 0.45); servant2.rotation.y = -0.68;
+servant3.position.set(1.18, 0.24, -0.82); servant3.rotation.y = -0.36;
+setLightingMood('dramatic'); AudioSys.playDramaticLow();
+setCameraView(new THREE.Vector3(0.45, 2.55, 3.8), new THREE.Vector3(0.65, 1.58, -1.55));
+this.busy = true; ui.btnAction.disabled = true;
+const fromPos = servant3.position.clone().add(new THREE.Vector3(0, 1.1, 0));
+const toPos = servant1.position.clone().add(new THREE.Vector3(0, 1.1, 0));
+setTimeout(() => {
+updateCharacterTalents(servant3, 0);
+spawnFlyingCoins(fromPos, toPos, 1, () => {
+updateCharacterTalents(servant1, 11, false);
+AudioSys.playCoin(2); this.busy = false; ui.btnAction.disabled = false;
+});
+}, 900);
+setHUD({
+speaker: 'Ông Chủ khiển trách Người thứ ba', counter: '1 ta-lâng → Trao cho người có 10',
+text: '“Hỡi đầy tớ dữ và biếng nhác kia! Ngươi đã sợ hãi chôn giấu ta-lâng dưới đất. Vậy hãy lấy ta-lâng đó mà trao cho người đã có mười ta-lâng!”',
+hint: 'Xem tổng kết & bài học Kinh Thánh', btnLabel: 'Xem Tổng Kết', voiceKey: 'r3_s3'
+});
+} else {
+ui.hudLayer.classList.add('hidden');
+ui.summaryScreen.classList.remove('hidden');
+AudioSys.setBgmMood('joy'); AudioSys.playCelebration(); AudioSys.playVoice('epilogue');
+}
+}
+};
+const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
+let downPos = { x: 0, y: 0 };
+renderer.domElement.addEventListener('pointerdown', (e) => { downPos = { x: e.clientX, y: e.clientY }; });
+renderer.domElement.addEventListener('pointerup', (e) => {
+if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 10) return;
+const rect = renderer.domElement.getBoundingClientRect();
+pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+raycaster.setFromCamera(pointer, camera);
+if (Game.phase === 'R1' && Game.r1Step < 3) {
+if (raycaster.intersectObjects([servant1, servant2, servant3][Game.r1Step].children, true).length > 0) Game.handleR1Action();
+} else if (Game.phase === 'R2A' && orb2A.visible) {
+if (raycaster.intersectObjects(orb2A.children, true).length > 0) Game.handleR2AAction();
+} else if (Game.phase === 'R2B' && orb2B.visible) {
+if (raycaster.intersectObjects(orb2B.children, true).length > 0) Game.handleR2BAction();
+} else if (Game.phase === 'R2C' && orb2C.visible) {
+if (raycaster.intersectObjects([orb2C, digPatch, holeMesh], true).length > 0) Game.handleR2CAction();
+}
+});
+ui.btnAction.addEventListener('click', () => {
+AudioSys.init();
+if (Game.phase === 'R1') Game.handleR1Action();
+else if (Game.phase === 'R2A') Game.handleR2AAction();
+else if (Game.phase === 'R2B') Game.handleR2BAction();
+else if (Game.phase === 'R2C') Game.handleR2CAction();
+else if (Game.phase === 'R3') Game.handleR3Action();
+});
+document.getElementById('btn-play-intro').addEventListener('click', () => { AudioSys.init(); AudioSys.playVoice('intro'); });
+document.getElementById('btn-start-game').addEventListener('click', () => { AudioSys.init(); AudioSys.playComplete(); Game.reset(); });
+document.getElementById('btn-restart').addEventListener('click', () => { AudioSys.init(); Game.reset(); });
+const btnBgm = document.getElementById('btn-bgm'), btnSfx = document.getElementById('btn-sfx'), btnTts = document.getElementById('btn-tts');
+const sBgm = document.getElementById('start-bgm-toggle'), sSfx = document.getElementById('start-sfx-toggle'), sTts = document.getElementById('start-tts-toggle');
+function syncAudioButtons() {
+btnBgm.textContent = AudioSys.bgmEnabled ? '🎵' : '🔇'; btnBgm.classList.toggle('muted', !AudioSys.bgmEnabled);
+sBgm.textContent = AudioSys.bgmEnabled ? '🎵 Nhạc nền: Bật' : '🔇 Nhạc nền: Tắt'; sBgm.classList.toggle('active', AudioSys.bgmEnabled);
+btnSfx.textContent = AudioSys.sfxEnabled ? '🔊' : '🔇'; btnSfx.classList.toggle('muted', !AudioSys.sfxEnabled);
+sSfx.textContent = AudioSys.sfxEnabled ? '🔊 Hiệu ứng: Bật' : '🔇 Hiệu ứng: Tắt'; sSfx.classList.toggle('active', AudioSys.sfxEnabled);
+btnTts.textContent = AudioSys.ttsEnabled ? '🗣️' : '🤫'; btnTts.classList.toggle('muted', !AudioSys.ttsEnabled);
+sTts.textContent = AudioSys.ttsEnabled ? '🗣️ Giọng đọc: Bật' : '🤫 Giọng đọc: Tắt'; sTts.classList.toggle('active', AudioSys.ttsEnabled);
+}
+[btnBgm, sBgm].forEach((b) => b.addEventListener('click', () => { AudioSys.bgmEnabled = !AudioSys.bgmEnabled; AudioSys.duckBGM(Boolean(AudioSys.currentVoice)); syncAudioButtons(); }));
+[btnSfx, sSfx].forEach((b) => b.addEventListener('click', () => { AudioSys.sfxEnabled = !AudioSys.sfxEnabled; syncAudioButtons(); }));
+[btnTts, sTts].forEach((b) => b.addEventListener('click', () => { AudioSys.ttsEnabled = !AudioSys.ttsEnabled; if (!AudioSys.ttsEnabled) AudioSys.stopVoice(); syncAudioButtons(); }));
+const clock = new THREE.Clock();
+function handleResize() {
+const w = window.innerWidth, h = window.innerHeight;
+camera.aspect = w / h; camera.fov = h > w ? 52 : 44; camera.updateProjectionMatrix();
+renderer.setSize(w, h);
+}
+window.addEventListener('resize', handleResize);
+handleResize();
+function animate() {
+requestAnimationFrame(animate);
+const dt = Math.min(clock.getDelta(), 0.05);
+const t = clock.getElapsedTime();
+allCharacters.forEach((c) => {
+const p = c.userData.phase;
+c.userData.bodyGroup.position.y = Math.sin(t * 2.0 + p) * 0.022;
+c.userData.headGroup.rotation.y = Math.sin(t * 0.9 + p) * 0.06;
+c.userData.headGroup.rotation.x = Math.sin(t * 1.3 + p) * 0.025;
+c.userData.blinkTimer -= dt;
+const bt = c.userData.blinkTimer;
+let lidScale = 0.28;
+if (bt < 0.14 && bt > 0) lidScale = 0.28 + Math.sin((bt / 0.14) * Math.PI) * 0.95;
+else if (bt <= 0) c.userData.blinkTimer = 2.6 + Math.random() * 3.4;
+c.userData.eyelids.forEach((lid) => { lid.scale.y = lidScale; });
+if (c.userData.ringMat.opacity > 0) {
+const pulse = 1 + Math.sin(t * 4.5) * 0.07;
+c.userData.ring.scale.set(pulse, pulse, 1);
+}
+});
+palmCrowns.forEach((cr, i) => { cr.rotation.z = Math.sin(t * 0.8 + i) * 0.025; });
+[orb2A, orb2B, orb2C].forEach((orb) => {
+if (orb.visible) {
+orb.children[0].rotation.y = t * 2.2;
+orb.children[0].position.y = Math.sin(t * 3.5) * 0.12;
+}
+});
+dustPoints.rotation.y = t * 0.014;
+for (let i = flyingCoins.length - 1; i >= 0; i--) {
+const fc = flyingCoins[i];
+fc.progress += dt * fc.speed;
+if (fc.progress < 0) continue;
+const p = Math.min(fc.progress, 1);
+fc.mesh.position.lerpVectors(fc.start, fc.end, p);
+fc.mesh.position.y += Math.sin(p * Math.PI) * fc.arcHeight;
+fc.mesh.rotation.x += dt * 10; fc.mesh.rotation.z += dt * 6;
+if (p >= 1) {
+scene.remove(fc.mesh);
+if (fc.onDone) fc.onDone();
+flyingCoins.splice(i, 1);
+}
+}
+for (let i = burstParticles.length - 1; i >= 0; i--) {
+const bp = burstParticles[i];
+bp.life -= dt * 1.35;
+bp.vel.y -= 7.2 * dt;
+bp.mesh.position.addScaledVector(bp.vel, dt);
+bp.mesh.scale.setScalar(Math.max(bp.life, 0.01));
+if (bp.life <= 0) { scene.remove(bp.mesh); burstParticles.splice(i, 1); }
+}
+if (isCamTransitioning) {
+camera.position.lerp(camGoalPos, 0.06);
+controls.target.lerp(camGoalTarget, 0.075);
+if (camera.position.distanceTo(camGoalPos) < 0.05 && controls.target.distanceTo(camGoalTarget) < 0.05) {
+isCamTransitioning = false;
+}
+}
+controls.update();
+renderer.render(scene, camera);
+}
+placeCourtyardCast();
+window.addEventListener('load', () => animate());
+</script>
+</body>
+</html>

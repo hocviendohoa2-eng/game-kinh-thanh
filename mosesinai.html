@@ -1,0 +1,1108 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover"/>
+<title>Hành Trình Sa Mạc Sinai — Phép Lạ Của Moses</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap&subset=vietnamese" rel="stylesheet"/>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+<style>
+:root{--vf:'Be Vietnam Pro','Segoe UI',Roboto,'Noto Sans',Arial,sans-serif;--gold:#e6b24c;--gd:#b8741f;--bg:rgba(20,14,10,.78);--bd:rgba(230,178,76,.32);--tm:#f7eedc;--td:#dac8ae}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#16100b;font-family:var(--vf);font-feature-settings:"kern" 1,"liga" 1;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;color:var(--tm);touch-action:none;overscroll-behavior:none}
+button,a{font-family:var(--vf);touch-action:manipulation}
+#game-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:1;display:block;touch-action:none}
+#hud{position:fixed;inset:0;z-index:10;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:env(safe-area-inset-top,10px) 12px env(safe-area-inset-bottom,12px) 12px}
+.glass-panel{background:var(--bg);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--bd);border-radius:16px;box-shadow:0 8px 26px rgba(0,0,0,.4)}
+.hud-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;width:100%}
+.stats-panel{padding:8px 12px;min-width:170px;max-width:228px;display:flex;flex-direction:column;gap:5px}
+.stage-badge{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.03em;color:var(--gold);text-transform:uppercase;line-height:1.4}
+.stat-row{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;line-height:1.35}
+.stat-label{width:64px;color:var(--td);white-space:nowrap}
+.stat-bar-bg{flex:1;height:7px;background:rgba(255,255,255,.14);border-radius:999px;overflow:hidden}
+.stat-bar-fill{height:100%;border-radius:999px;transition:width .45s cubic-bezier(.22,1,.36,1)}
+.fill-water{background:linear-gradient(90deg,#0369a1,#38bdf8)}
+.fill-food{background:linear-gradient(90deg,#c2410c,#f59e0b)}
+.fill-faith{background:linear-gradient(90deg,#a16207,#ecc94b)}
+.top-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;pointer-events:auto}
+.icon-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--tm);font-size:17px;display:flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none;transition:transform .15s,background .2s,border-color .2s}
+.icon-btn:active{transform:scale(.92)}
+.icon-btn.active{border-color:var(--gold);background:rgba(196,118,22,.38);color:#fde68a}
+.cam-btn{width:auto;padding:0 10px;gap:5px;font-size:11px;font-weight:700;line-height:1.35}
+.stage-pills{display:flex;gap:4px;margin-top:2px;pointer-events:auto}
+.stage-pill{flex:1;padding:4px 0;border-radius:8px;border:1px solid rgba(230,178,76,.22);background:rgba(255,255,255,.08);color:var(--td);font-size:11px;font-weight:700;line-height:1.35;cursor:pointer;transition:all .2s}
+.stage-pill.active{background:linear-gradient(135deg,#d99124,#9a5410);border-color:#f3d286;color:#fff8e8}
+.mission-wrap{width:100%;display:flex;justify-content:center;margin-top:6px}
+.mission-bar{padding:7px 14px;border-radius:999px;font-size:12.5px;font-weight:600;line-height:1.45;color:var(--tm);display:inline-flex;align-items:center;gap:8px;max-width:92vw;text-align:center}
+.mission-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold);flex-shrink:0;animation:pulse 1.6s infinite}
+.manna-timer{display:none;margin-left:6px;padding:2px 8px;border-radius:999px;background:rgba(230,178,76,.2);color:#f5cd73;font-size:11px;font-weight:700}
+#toast{position:fixed;top:128px;left:50%;transform:translateX(-50%) translateY(-10px);z-index:15;padding:8px 16px;border-radius:999px;background:rgba(18,13,9,.90);border:1px solid rgba(230,178,76,.48);color:#fef0c7;font-size:13px;font-weight:600;line-height:1.45;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.hud-bottom{display:flex;justify-content:space-between;align-items:flex-end;width:100%;padding:0 4px 6px}
+.joystick-zone{position:relative;width:110px;height:110px;border-radius:50%;background:rgba(255,245,225,.09);border:1.5px solid rgba(230,178,76,.32);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);pointer-events:auto;touch-action:none;display:flex;align-items:center;justify-content:center}
+.joystick-knob{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f5d796,#b4731f);box-shadow:0 4px 14px rgba(0,0,0,.48),inset 0 1px 3px rgba(255,255,255,.5);pointer-events:none}
+.action-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:auto}
+.hint-desktop{font-size:11px;line-height:1.4;color:rgba(247,238,220,.78);text-shadow:0 1px 4px rgba(0,0,0,.85);display:none}
+@media(min-width:768px){.hint-desktop{display:block}}
+#action-btn{min-width:136px;min-height:56px;padding:12px 18px;border-radius:999px;border:2px solid rgba(238,204,132,.52);background:linear-gradient(135deg,#c97619,#964b0f);color:#fff8ea;font-size:14px;font-weight:700;line-height:1.35;cursor:pointer;box-shadow:0 8px 22px rgba(150,75,15,.44);display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .14s,box-shadow .2s,opacity .2s}
+#action-btn:active{transform:scale(.94)}
+#action-btn.ready{background:linear-gradient(135deg,#df9424,#b86314);box-shadow:0 0 22px rgba(230,178,76,.65);animation:btnGlow 1.5s infinite alternate}
+#action-btn.disabled{opacity:.56;filter:grayscale(.32);animation:none}
+.overlay{position:fixed;inset:0;z-index:30;background:rgba(12,8,5,.68);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:18px;opacity:1;transition:opacity .35s}
+.overlay.hidden{opacity:0;pointer-events:none}
+.modal-card{width:100%;max-width:468px;padding:24px 22px;text-align:center;background:linear-gradient(160deg,rgba(36,24,15,.95),rgba(20,13,9,.97));border:1px solid rgba(230,178,76,.42);border-radius:22px;box-shadow:0 20px 50px rgba(0,0,0,.68);max-height:90dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.modal-tag{display:inline-block;padding:5px 12px;border-radius:999px;background:rgba(217,145,36,.16);border:1px solid rgba(230,178,76,.36);color:var(--gold);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;line-height:1.4;margin-bottom:12px}
+.modal-title{font-size:23px;font-weight:800;line-height:1.36;margin-bottom:12px;color:#fff3d6}
+.modal-desc{font-size:14px;line-height:1.66;color:var(--td);margin-bottom:18px;white-space:pre-line}
+.modal-controls-tip{font-size:12.5px;color:#d8c4a6;background:rgba(255,255,255,.06);border-radius:12px;padding:10px 12px;margin-bottom:18px;line-height:1.58}
+.primary-btn{width:100%;padding:13px 20px;border-radius:14px;border:none;background:linear-gradient(135deg,#e0982a,#a85c12);color:#fff8ea;font-size:15px;font-weight:700;line-height:1.4;cursor:pointer;box-shadow:0 8px 20px rgba(168,92,18,.42);transition:transform .15s,filter .2s}
+.primary-btn:hover{filter:brightness(1.07)}
+.primary-btn:active{transform:scale(.97)}
+.secondary-link{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin-top:12px;padding:9px 16px;border-radius:12px;border:1px solid rgba(230,178,76,.26);background:rgba(255,255,255,.05);color:var(--td);font-size:13px;font-weight:600;line-height:1.4;text-decoration:none}
+.secondary-link:hover{background:rgba(255,255,255,.12);color:var(--gold)}
+.victory-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.v-stat{background:rgba(255,255,255,.06);border:1px solid rgba(230,178,76,.18);border-radius:12px;padding:10px 6px}
+.v-stat-val{font-size:20px;font-weight:800;color:var(--gold);line-height:1.3}
+.v-stat-lbl{font-size:11px;color:var(--td);margin-top:2px;line-height:1.35}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.3);opacity:.6}}
+@keyframes btnGlow{from{box-shadow:0 0 12px rgba(230,178,76,.5)}to{box-shadow:0 0 24px rgba(245,204,96,.88)}}
+@media(max-width:900px),(hover:none) and (pointer:coarse){*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+@media(max-width:640px){.modal-card{max-width:calc(100vw - 16px);padding:20px 16px}.stats-panel{min-width:152px}}
+</style>
+<script>window.__IS_MOBILE_PERF__=window.innerWidth<=900||(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches);</script>
+</head>
+<body>
+<canvas id="game-canvas"></canvas>
+<div id="hud" style="display:none">
+  <div>
+    <div class="hud-top">
+      <div class="glass-panel stats-panel">
+        <div class="stage-badge"><span id="stage-name">Màn 1: Ma-ra</span><span id="stage-num">1/4</span></div>
+        <div class="stat-row"><span class="stat-label">Nước</span><div class="stat-bar-bg"><div id="bar-water" class="stat-bar-fill fill-water" style="width:25%"></div></div></div>
+        <div class="stat-row"><span class="stat-label">Lương thực</span><div class="stat-bar-bg"><div id="bar-food" class="stat-bar-fill fill-food" style="width:20%"></div></div></div>
+        <div class="stat-row"><span class="stat-label">Đức Tin</span><div class="stat-bar-bg"><div id="bar-faith" class="stat-bar-fill fill-faith" style="width:30%"></div></div></div>
+        <div class="stage-pills" aria-label="Chọn nhanh màn chơi">
+          <button class="stage-pill active" data-stage="1">1</button><button class="stage-pill" data-stage="2">2</button>
+          <button class="stage-pill" data-stage="3">3</button><button class="stage-pill" data-stage="4">4</button>
+        </div>
+      </div>
+      <div class="top-actions">
+        <a href="giaoduc.html" class="icon-btn" title="Quay về trang Giáo Dục" aria-label="Quay về trang Giáo Dục">🏠</a>
+        <button id="btn-cam" class="icon-btn cam-btn active" title="Đổi góc camera" aria-label="Góc camera">🎥 <span id="cam-mode-lbl">Linh hoạt</span></button>
+        <button id="btn-voice" class="icon-btn active" title="Bật/Tắt giọng đọc dẫn chuyện" aria-label="Thuyết minh">🗣️</button>
+        <button id="btn-sound" class="icon-btn active" title="Bật/Tắt nhạc &amp; âm thanh" aria-label="Âm thanh">🔊</button>
+        <button id="btn-story" class="icon-btn" title="Cốt truyện màn hiện tại" aria-label="Cốt truyện">📜</button>
+      </div>
+    </div>
+    <div class="mission-wrap"><div class="glass-panel mission-bar"><span class="mission-dot"></span><span id="mission-text">Tìm khúc cây thiêng trong vòng sáng ở giữa trại</span><span id="manna-timer" class="manna-timer">⏱ 55s</span></div></div>
+  </div>
+  <div class="hud-bottom">
+    <div id="joystick-zone" class="joystick-zone" aria-label="Cần điều khiển"><div id="joystick-knob" class="joystick-knob"></div></div>
+    <div class="action-wrap">
+      <div class="hint-desktop">WASD / Mũi tên di chuyển • Space / E tương tác • Kéo chuột xoay góc nhìn</div>
+      <button id="action-btn" class="disabled"><span id="action-icon">✨</span><span id="action-label">Tương Tác</span></button>
+    </div>
+  </div>
+</div>
+<div id="toast">Thông báo</div>
+<div id="start-overlay" class="overlay">
+  <div class="modal-card">
+    <div class="modal-tag">Sa Mạc Sinai • 3D</div>
+    <h1 class="modal-title">Hành Trình Sa Mạc Sinai<br/>Phép Lạ Của Moses</h1>
+    <p class="modal-desc">Sau khi vượt qua Biển Đỏ an toàn, Moses dẫn dắt dân Israel tiến sâu vào hoang mạc Sinai khô cằn. Trước cơn khát và cái đói tột độ, hãy cùng Moses thực hiện <strong>4 phép lạ thiêng liêng</strong> để nuôi sống dân chúng và củng cố đức tin.</p>
+    <div class="modal-controls-tip">📱 <strong>Điện thoại:</strong> Dùng cần xoay góc dưới trái hoặc chạm trực tiếp vào vật thể 3D.<br/>💻 <strong>Máy tính:</strong> Phím WASD / Mũi tên, Space/E để hành động, kéo chuột để xoay góc nhìn.</div>
+    <button id="btn-start" class="primary-btn">Bắt Đầu Hành Trình</button>
+    <a href="giaoduc.html" class="secondary-link">⬅ Quay về trang Giáo Dục</a>
+  </div>
+</div>
+<div id="story-overlay" class="overlay hidden">
+  <div class="modal-card">
+    <div id="story-tag" class="modal-tag">Phép Lạ Hoàn Thành</div>
+    <h2 id="story-title" class="modal-title">Tiêu đề</h2>
+    <p id="story-desc" class="modal-desc"></p>
+    <button id="btn-story-continue" class="primary-btn">Tiếp Tục Hành Trình</button>
+  </div>
+</div>
+<div id="victory-overlay" class="overlay hidden">
+  <div class="modal-card">
+    <div class="modal-tag">Hoàn Thành Hành Trình</div>
+    <h2 class="modal-title">Phép Lạ Tại Sinai</h2>
+    <p class="modal-desc">Tạ ơn Chúa! Dòng nước mát lành từ tảng đá tại Hô-rếp ở Rê-phi-đim đã giải cơn khát cho toàn dân Israel ngay trước khi đặt chân tới núi Si-na-i vào đầu tháng thứ ba (Xuất Ê-díp-tô Ký 17:1–7; 19:1).</p>
+    <div class="victory-stats">
+      <div class="v-stat"><div id="v-faith" class="v-stat-val">100%</div><div class="v-stat-lbl">Đức Tin</div></div>
+      <div class="v-stat"><div id="v-miracles" class="v-stat-val">4/4</div><div class="v-stat-lbl">Phép Lạ</div></div>
+      <div class="v-stat"><div id="v-time" class="v-stat-val">0:00</div><div class="v-stat-lbl">Thời Gian</div></div>
+    </div>
+    <a href="10dieuran.html" class="primary-btn" style="display:block;text-decoration:none;margin-bottom:10px">Phần Tiếp Theo: Mười Điều Răn ⛰️</a>
+    <button id="btn-replay" class="primary-btn" style="background:rgba(255,255,255,.12);box-shadow:none;border:1px solid rgba(230,178,76,.28)">Chơi Lại Từ Đầu</button>
+    <a href="giaoduc.html" class="secondary-link">⬅ Quay về trang Giáo Dục</a>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const IS_MOBILE = !!window.__IS_MOBILE_PERF__;
+const rng = (s) => { let x = s >>> 0; return () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296); };
+class SoundEngine {
+constructor() { this.ctx = null; this.muted = false; this.musicGain = null; this.sfxGain = null; this.waterLoopNode = null; this.waterLoopGain = null; this.musicTimer = null; this.currentStage = 1; this.ducked = false; this.stepIdx = 0; }
+init() {
+if (!this.ctx) {
+const AC = window.AudioContext || window.webkitAudioContext;
+this.ctx = new AC();
+this.musicGain = this.ctx.createGain(); this.musicGain.gain.value = 0.16; this.musicGain.connect(this.ctx.destination);
+this.sfxGain = this.ctx.createGain(); this.sfxGain.gain.value = 0.85; this.sfxGain.connect(this.ctx.destination);
+this._startAmbience();
+}
+if (this.ctx.state === 'suspended') this.ctx.resume();
+}
+setDucked(d) { this.ducked = d; if (this.ctx && this.musicGain) this.musicGain.gain.setTargetAtTime(this.muted ? 0 : (d ? 0.055 : 0.16), this.ctx.currentTime, 0.25); }
+toggleMute() {
+this.muted = !this.muted;
+if (this.ctx) {
+const n = this.ctx.currentTime;
+if (this.musicGain) this.musicGain.gain.setTargetAtTime(this.muted ? 0 : (this.ducked ? 0.055 : 0.16), n, 0.12);
+if (this.sfxGain) this.sfxGain.gain.setTargetAtTime(this.muted ? 0 : 0.85, n, 0.08);
+if (this.waterLoopGain) this.waterLoopGain.gain.setTargetAtTime(this.muted ? 0 : 0.11, n, 0.1);
+}
+return this.muted;
+}
+_startAmbience() {
+const n = this.ctx.currentTime, fl = this.ctx.createBiquadFilter(), sg = this.ctx.createGain();
+fl.type = 'lowpass'; fl.frequency.value = 260; sg.gain.value = 0.26; fl.connect(sg).connect(this.musicGain);
+[73.42, 110].forEach((f, i) => { const o = this.ctx.createOscillator(); o.type = i ? 'sine' : 'triangle'; o.frequency.setValueAtTime(f, n); o.connect(fl); o.start(n); });
+const bl = this.ctx.sampleRate * 3, wb = this.ctx.createBuffer(1, bl, this.ctx.sampleRate), wd = wb.getChannelData(0);
+let last = 0; for (let i = 0; i < bl; i++) { last = (last + 0.03 * (Math.random() * 2 - 1)) / 1.03; wd[i] = last * 2.2; }
+const ws = this.ctx.createBufferSource(); ws.buffer = wb; ws.loop = true;
+const wf = this.ctx.createBiquadFilter(); wf.type = 'bandpass'; wf.frequency.value = 380; wf.Q.value = 1.6;
+const wg = this.ctx.createGain(); wg.gain.value = 0.08;
+ws.connect(wf).connect(wg).connect(this.musicGain); ws.start(n);
+const P = {
+1: { t: 780, n: [293.66, 311.13, 369.99, 392, 440, 369.99, 311.13, 293.66] },
+2: { t: 560, n: [293.66, 440, 466.16, 440, 392, 369.99, 311.13, 369.99] },
+3: { t: 520, n: [440, 587.33, 622.25, 587.33, 523.25, 466.16, 440, 587.33] },
+4: { t: 600, n: [293.66, 369.99, 440, 587.33, 523.25, 440, 369.99, 440] }
+};
+const tick = () => {
+if (this.ctx && !this.muted && this.ctx.state === 'running') {
+const p = P[this.currentStage] || P[1];
+this._oud(p.n[this.stepIdx++ % p.n.length], 0.22);
+}
+this.musicTimer = setTimeout(tick, (P[this.currentStage] || P[1]).t);
+};
+this.musicTimer = setTimeout(tick, 450);
+}
+setStageMood(s) { this.currentStage = s; }
+_oud(f, v) {
+const n = this.ctx.currentTime, o = this.ctx.createOscillator(), h = this.ctx.createOscillator(), fl = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+o.type = 'triangle'; o.frequency.setValueAtTime(f, n); h.type = 'sine'; h.frequency.setValueAtTime(f * 2, n);
+fl.type = 'lowpass'; fl.frequency.setValueAtTime(f * 4, n); fl.frequency.exponentialRampToValueAtTime(f * 1.2, n + 0.9);
+g.gain.setValueAtTime(0.001, n); g.gain.linearRampToValueAtTime(v, n + 0.02); g.gain.exponentialRampToValueAtTime(0.0008, n + 1.25);
+o.connect(fl); h.connect(fl); fl.connect(g).connect(this.musicGain); o.start(n); h.start(n); o.stop(n + 1.3); h.stop(n + 1.3);
+}
+_noise(dur, fType, fStart, fEnd, vol, q = 1) {
+if (this.muted || !this.ctx) return;
+const n = this.ctx.currentTime, sz = Math.floor(this.ctx.sampleRate * dur), b = this.ctx.createBuffer(1, sz, this.ctx.sampleRate), d = b.getChannelData(0);
+for (let i = 0; i < sz; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sz * 0.35));
+const s = this.ctx.createBufferSource(); s.buffer = b;
+const fl = this.ctx.createBiquadFilter(); fl.type = fType; fl.frequency.setValueAtTime(fStart, n); if (fEnd) fl.frequency.exponentialRampToValueAtTime(fEnd, n + dur * 0.9); fl.Q.value = q;
+const g = this.ctx.createGain(); g.gain.setValueAtTime(vol, n); g.gain.exponentialRampToValueAtTime(0.001, n + dur);
+s.connect(fl).connect(g).connect(this.sfxGain); s.start(n);
+}
+playFootstep() { this._noise(0.055, 'bandpass', 600 + Math.random() * 250, 0, 0.06, 1.2); }
+playSplash() { this._noise(0.55, 'bandpass', 1250, 320, 0.26); }
+playMiracleChord() {
+if (this.muted || !this.ctx) return;
+const n = this.ctx.currentTime;
+[293.66, 369.99, 440, 587.33, 739.99, 880].forEach((f, i) => {
+const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+o.type = 'triangle'; o.frequency.setValueAtTime(f, n + i * 0.08);
+g.gain.setValueAtTime(0.001, n + i * 0.08); g.gain.linearRampToValueAtTime(0.11, n + i * 0.08 + 0.04); g.gain.exponentialRampToValueAtTime(0.0008, n + i * 0.08 + 2.0);
+o.connect(g).connect(this.sfxGain); o.start(n + i * 0.08); o.stop(n + i * 0.08 + 2.1);
+});
+}
+playPickup() {
+if (this.muted || !this.ctx) return;
+const n = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+o.type = 'sine'; o.frequency.setValueAtTime(523.25, n); o.frequency.exponentialRampToValueAtTime(880, n + 0.14);
+g.gain.setValueAtTime(0.14, n); g.gain.exponentialRampToValueAtTime(0.001, n + 0.24);
+o.connect(g).connect(this.sfxGain); o.start(n); o.stop(n + 0.25);
+}
+playQuailChirp() {
+if (this.muted || !this.ctx) return;
+const n = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+o.type = 'sine'; o.frequency.setValueAtTime(1400, n); o.frequency.linearRampToValueAtTime(1950, n + 0.06); o.frequency.linearRampToValueAtTime(1200, n + 0.14);
+g.gain.setValueAtTime(0.11, n); g.gain.exponentialRampToValueAtTime(0.001, n + 0.17);
+o.connect(g).connect(this.sfxGain); o.start(n); o.stop(n + 0.18);
+}
+playRockStrike() {
+if (this.muted || !this.ctx) return;
+const n = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+o.type = 'triangle'; o.frequency.setValueAtTime(160, n); o.frequency.exponentialRampToValueAtTime(42, n + 0.25);
+g.gain.setValueAtTime(0.38, n); g.gain.exponentialRampToValueAtTime(0.001, n + 0.3);
+o.connect(g).connect(this.sfxGain); o.start(n); o.stop(n + 0.32);
+this._noise(0.16, 'highpass', 900, 0, 0.24);
+}
+startWaterFlow() {
+if (!this.ctx || this.waterLoopNode) return;
+const sz = this.ctx.sampleRate * 2, b = this.ctx.createBuffer(1, sz, this.ctx.sampleRate), d = b.getChannelData(0);
+let last = 0; for (let i = 0; i < sz; i++) { last = (last + 0.05 * (Math.random() * 2 - 1)) / 1.05; d[i] = last * 2.5; }
+const s = this.ctx.createBufferSource(); s.buffer = b; s.loop = true;
+const fl = this.ctx.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.value = 750; fl.Q.value = 0.7;
+const g = this.ctx.createGain(); g.gain.setValueAtTime(0.001, this.ctx.currentTime);
+g.gain.linearRampToValueAtTime(this.muted ? 0 : 0.11, this.ctx.currentTime + 0.8);
+s.connect(fl).connect(g).connect(this.sfxGain); s.start(); this.waterLoopNode = s; this.waterLoopGain = g;
+}
+stopWaterFlow() { if (this.waterLoopNode) { try { this.waterLoopNode.stop(); } catch (e) {} this.waterLoopNode = null; this.waterLoopGain = null; } }
+}
+const sound = new SoundEngine();
+let voiceEnabled = true, currentVoiceAudio = null;
+function stopVoice() {
+if (currentVoiceAudio) { currentVoiceAudio.pause(); currentVoiceAudio.currentTime = 0; currentVoiceAudio = null; }
+if ('speechSynthesis' in window) try { window.speechSynthesis.cancel(); } catch (e) {}
+sound.setDucked(false);
+}
+function playVoiceClip(key, fallback = '') {
+if (!voiceEnabled) return;
+stopVoice();
+const a = new Audio(`Voise/mosesinai/${key}.mp3`); currentVoiceAudio = a; sound.setDucked(true);
+a.addEventListener('ended', () => { if (currentVoiceAudio === a) currentVoiceAudio = null; sound.setDucked(false); });
+a.addEventListener('error', () => {
+if (currentVoiceAudio === a) currentVoiceAudio = null; sound.setDucked(false);
+if (fallback && 'speechSynthesis' in window) try { const u = new SpeechSynthesisUtterance(fallback); u.lang = 'vi-VN'; u.rate = 0.98; window.speechSynthesis.speak(u); } catch (e) {}
+});
+a.play().catch(() => sound.setDucked(false));
+}
+const canvas = document.getElementById('game-canvas');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !IS_MOBILE, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.25 : 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.88;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = IS_MOBILE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+const maxAniso = Math.min(IS_MOBILE ? 2 : 4, renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 1);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#a47952');
+scene.fog = new THREE.FogExp2('#a67c56', 0.0108);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.28;
+const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.2, 260);
+camera.position.set(2.5, 4.2, 10.2);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.07; controls.enablePan = false;
+controls.minDistance = 4.2; controls.maxDistance = 30; controls.minPolarAngle = 0.28; controls.maxPolarAngle = Math.PI * 0.46;
+const hemiLight = new THREE.HemisphereLight('#d6e5f5', '#6b482e', 0.52); scene.add(hemiLight);
+const sunLight = new THREE.DirectionalLight('#ffdfb0', 1.48);
+sunLight.position.set(26, 30, 20); sunLight.castShadow = true;
+sunLight.shadow.mapSize.set(IS_MOBILE ? 512 : 1024, IS_MOBILE ? 512 : 1024);
+sunLight.shadow.camera.near = 5; sunLight.shadow.camera.far = 115;
+const sd = 40; sunLight.shadow.camera.left = -sd; sunLight.shadow.camera.right = sd; sunLight.shadow.camera.top = sd; sunLight.shadow.camera.bottom = -sd;
+sunLight.shadow.bias = -0.0005; sunLight.shadow.normalBias = 0.03; scene.add(sunLight);
+const fillLight = new THREE.DirectionalLight('#9ab8df', 0.28); fillLight.position.set(-18, 12, -16); scene.add(fillLight);
+const faceFillLight = new THREE.PointLight('#ffe8c4', 0.65, 9, 1.5); scene.add(faceFillLight);
+const skyCanvas = document.createElement('canvas'); skyCanvas.width = 32; skyCanvas.height = 256;
+const skyTex = new THREE.CanvasTexture(skyCanvas); skyTex.colorSpace = THREE.SRGBColorSpace;
+const skyDome = new THREE.Mesh(new THREE.SphereGeometry(200, 22, 14), new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false, depthWrite: false }));
+scene.add(skyDome);
+function setSkyGrad(top, mid, bot) {
+const ctx = skyCanvas.getContext('2d'), gr = ctx.createLinearGradient(0, 0, 0, 256);
+gr.addColorStop(0, top); gr.addColorStop(0.45, mid); gr.addColorStop(0.72, bot); gr.addColorStop(1, bot);
+ctx.fillStyle = gr; ctx.fillRect(0, 0, 32, 256); skyTex.needsUpdate = true;
+}
+setSkyGrad('#4b627d', '#8e7a68', '#c68d57');
+function makeTex(size, rx, ry, isColor, fn) {
+const c = document.createElement('canvas'); c.width = size; c.height = size;
+fn(c.getContext('2d'), size);
+const t = new THREE.CanvasTexture(c);
+t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = maxAniso;
+if (isColor) t.colorSpace = THREE.SRGBColorSpace;
+return t;
+}
+const ts = IS_MOBILE ? 128 : 256;
+const sandTex = {
+map: makeTex(ts, 16, 16, true, (ctx, s) => {
+const r = rng(11); ctx.fillStyle = '#a87d54'; ctx.fillRect(0, 0, s, s);
+for (let y = 0; y < s; y += 2) { const w = Math.sin(y * 0.16) * 0.5 + 0.5; ctx.fillStyle = `rgba(${132 + w * 48 | 0},${94 + w * 35 | 0},${58 + w * 22 | 0},.6)`; ctx.fillRect(0, y, s, 2); }
+for (let i = 0; i < s * 10; i++) { ctx.fillStyle = r() > 0.45 ? 'rgba(225,192,150,.18)' : 'rgba(82,52,28,.22)'; ctx.fillRect(r() * s, r() * s, 2, 2); }
+}),
+bumpMap: makeTex(ts, 16, 16, false, (ctx, s) => {
+const r = rng(12); ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, s, s);
+for (let y = 0; y < s; y += 2) { const g = 96 + Math.sin(y * 0.16) * 48 | 0; ctx.fillStyle = `rgb(${g},${g},${g})`; ctx.fillRect(0, y, s, 2); }
+for (let i = 0; i < s * 6; i++) { const g = r() > 0.5 ? 172 : 84; ctx.fillStyle = `rgba(${g},${g},${g},.3)`; ctx.fillRect(r() * s, r() * s, 2, 2); }
+})
+};
+const sandstoneTex = {
+map: makeTex(ts, 2, 2, true, (ctx, s) => {
+const r = rng(21), cols = ['#7f563a', '#6e472f', '#926748', '#5e3c28', '#865b3e', '#523423'];
+for (let y = 0; y < s; ) { const h = 8 + r() * 20; ctx.fillStyle = cols[r() * cols.length | 0]; ctx.fillRect(0, y, s, h); y += h; }
+ctx.strokeStyle = 'rgba(28,18,12,.52)'; ctx.lineWidth = 1.2;
+for (let i = 0; i < 10; i++) { ctx.beginPath(); let x = r() * s, y = r() * s; ctx.moveTo(x, y); for (let j = 0; j < 4; j++) { x += (r() - 0.5) * 26; y += r() * 14; ctx.lineTo(x, y); } ctx.stroke(); }
+for (let i = 0; i < s * 8; i++) { ctx.fillStyle = r() > 0.5 ? 'rgba(205,172,138,.12)' : 'rgba(32,18,10,.22)'; ctx.fillRect(r() * s, r() * s, 2, 2); }
+}),
+bumpMap: makeTex(ts, 2, 2, false, (ctx, s) => {
+const r = rng(22); ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, s, s);
+for (let y = 0; y < s; ) { const h = 8 + r() * 18, g = 75 + r() * 98 | 0; ctx.fillStyle = `rgb(${g},${g},${g})`; ctx.fillRect(0, y, s, h); y += h; }
+ctx.strokeStyle = '#1d1d1d'; ctx.lineWidth = 1.8;
+for (let i = 0; i < 9; i++) { ctx.beginPath(); let x = r() * s, y = r() * s; ctx.moveTo(x, y); for (let j = 0; j < 3; j++) { x += (r() - 0.5) * 22; y += r() * 16; ctx.lineTo(x, y); } ctx.stroke(); }
+})
+};
+const fabricBump = makeTex(128, 3, 3, false, (ctx, s) => {
+ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, s, s); ctx.fillStyle = '#aaaaaa';
+for (let i = 0; i < s; i += 3) { ctx.fillRect(i, 0, 1, s); ctx.fillRect(0, i, s, 1); }
+});
+const createFabricTex = (base, stripe) => makeTex(128, 2, 2, true, (ctx, s) => {
+ctx.fillStyle = base; ctx.fillRect(0, 0, s, s);
+ctx.fillStyle = 'rgba(255,255,255,.06)'; for (let i = 0; i < s; i += 3) { ctx.fillRect(i, 0, 1, s); ctx.fillRect(0, i, s, 1); }
+ctx.fillStyle = stripe; ctx.fillRect(0, s * 0.72, s, 9); ctx.fillRect(0, s * 0.84, s, 4);
+});
+const woodTex = makeTex(128, 2, 3, true, (ctx, s) => {
+const r = rng(61); ctx.fillStyle = '#53351f'; ctx.fillRect(0, 0, s, s);
+for (let i = 0; i < 70; i++) { ctx.fillStyle = i % 2 ? 'rgba(32,18,9,.36)' : 'rgba(116,78,44,.26)'; ctx.fillRect(r() * s, 0, 2 + r() * 3, s); }
+});
+const waterTex = {
+map: makeTex(ts, 2, 2, true, (ctx, s) => {
+const r = rng(41); ctx.fillStyle = '#1d6974'; ctx.fillRect(0, 0, s, s);
+for (let i = 0; i < 70; i++) { const x = r() * s, y = r() * s; ctx.strokeStyle = 'rgba(148,220,235,.26)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 12, y + 5, x + 24, y - 2); ctx.stroke(); }
+}),
+bumpMap: makeTex(ts, 2, 2, false, (ctx, s) => {
+const r = rng(42); ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, s, s);
+for (let i = 0; i < 65; i++) { const g = r() > 0.5 ? 208 : 52; ctx.strokeStyle = `rgba(${g},${g},${g},.45)`; ctx.lineWidth = 2; const x = r() * s, y = r() * s; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 14, y + 4, x + 28, y); ctx.stroke(); }
+})
+};
+const MARAH_POS = new THREE.Vector3(-16, 0, -8);
+const REPHIDIM_POS = new THREE.Vector3(18, 0, -10);
+const CAMP_CENTER_POS = new THREE.Vector3(0, 0, 2);
+const WORLD_RADIUS = 36;
+function getTerrainHeight(x, z) {
+let h = Math.sin(x * 0.07) * Math.cos(z * 0.07) * 1.15 + Math.sin(x * 0.16 + z * 0.11) * 0.32;
+const dc = Math.hypot(x, z);
+if (dc < 12) h *= THREE.MathUtils.smoothstep(dc, 3, 12);
+const dm = Math.hypot(x - MARAH_POS.x, z - MARAH_POS.z);
+if (dm < 8.5) h -= (1 - THREE.MathUtils.smoothstep(dm, 2.5, 8.5)) * 1.65;
+if (dc > 34) h += (dc - 34) * 0.28;
+return h;
+}
+const segs = IS_MOBILE ? 56 : 84;
+const terrainGeo = new THREE.PlaneGeometry(140, 140, segs, segs); terrainGeo.rotateX(-Math.PI / 2);
+const posAttr = terrainGeo.attributes.position;
+for (let i = 0; i < posAttr.count; i++) posAttr.setY(i, getTerrainHeight(posAttr.getX(i), posAttr.getZ(i)));
+terrainGeo.computeVertexNormals();
+const terrainMesh = new THREE.Mesh(terrainGeo, new THREE.MeshStandardMaterial({ map: sandTex.map, bumpMap: sandTex.bumpMap, bumpScale: 0.16, roughness: 0.94, metalness: 0.02 }));
+terrainMesh.receiveShadow = true; terrainMesh.name = 'terrain'; scene.add(terrainMesh);
+const cliffMat = new THREE.MeshStandardMaterial({ map: sandstoneTex.map, bumpMap: sandstoneTex.bumpMap, bumpScale: 0.28, roughness: 0.92, metalness: 0.03 });
+const rockGeo = new THREE.DodecahedronGeometry(1, IS_MOBILE ? 1 : 2);
+{
+const p = rockGeo.attributes.position, r = rng(99), cache = {};
+for (let i = 0; i < p.count; i++) {
+const k = `${p.getX(i).toFixed(2)},${p.getY(i).toFixed(2)},${p.getZ(i).toFixed(2)}`;
+if (cache[k] === undefined) cache[k] = 0.80 + r() * 0.36;
+const s = cache[k]; p.setXYZ(i, p.getX(i) * s, p.getY(i) * s * 0.92, p.getZ(i) * s);
+}
+rockGeo.computeVertexNormals();
+}
+for (let i = 0; i < 16; i++) {
+const a = (i / 16) * Math.PI * 2 + (Math.random() - 0.5) * 0.2, dist = 46 + Math.random() * 14, w = 10 + Math.random() * 14, h = 8 + Math.random() * 14;
+const m = new THREE.Mesh(rockGeo, cliffMat); m.scale.set(w, h, w * 0.75);
+m.position.set(Math.cos(a) * dist, h * 0.32, Math.sin(a) * dist); m.rotation.y = Math.random() * Math.PI;
+m.receiveShadow = true; scene.add(m);
+}
+const scrubMat = new THREE.MeshStandardMaterial({ color: '#6b6a3c', bumpMap: sandTex.bumpMap, bumpScale: 0.05, roughness: 0.92 });
+for (let i = 0; i < 20; i++) {
+const a = (i / 20) * Math.PI * 2 + 0.2, rad = 14 + (i % 4) * 5.2, sx = Math.cos(a) * rad, sz = Math.sin(a) * rad;
+const b = new THREE.Mesh(rockGeo, scrubMat); b.scale.set(0.55 + (i % 3) * 0.16, 0.24, 0.52);
+b.position.set(sx, getTerrainHeight(sx, sz) + 0.1, sz); b.receiveShadow = true; scene.add(b);
+}
+const marahGroup = new THREE.Group(); scene.add(marahGroup);
+const marahWaterMat = new THREE.MeshStandardMaterial({ color: new THREE.Color('#3b593f'), map: waterTex.map, bumpMap: waterTex.bumpMap, bumpScale: 0.06, roughness: 0.16, metalness: 0.28, transparent: true, opacity: 0.92 });
+const marahWater = new THREE.Mesh(new THREE.CircleGeometry(6.3, 36), marahWaterMat);
+marahWater.rotation.x = -Math.PI / 2; marahWater.position.set(MARAH_POS.x, -0.58, MARAH_POS.z); marahWater.receiveShadow = true;
+marahWater.userData = { interactType: 'marah_pool' }; marahGroup.add(marahWater);
+const rippleMat = new THREE.MeshBasicMaterial({ color: '#9ee8d6', transparent: true, opacity: 0, side: THREE.DoubleSide });
+const marahRipple = new THREE.Mesh(new THREE.RingGeometry(0.4, 0.75, 32), rippleMat);
+marahRipple.rotation.x = -Math.PI / 2; marahRipple.position.set(MARAH_POS.x, -0.52, MARAH_POS.z); marahGroup.add(marahRipple);
+function createPalmTree(x, z, scale = 1) {
+const g = new THREE.Group(), tm = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.92 });
+let py = 0;
+for (let i = 0; i < 5; i++) { const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.18 - i * 0.02, 0.22 - i * 0.02, 1.1, 7), tm); seg.position.set(i * 0.14, py + 0.5, 0); seg.rotation.z = -0.12; seg.castShadow = !IS_MOBILE; g.add(seg); py += 1.02; }
+const fm = new THREE.MeshStandardMaterial({ color: '#3b6a32', roughness: 0.78, side: THREE.DoubleSide });
+for (let i = 0; i < 7; i++) { const fr = new THREE.Mesh(new THREE.ConeGeometry(0.55, 2.8, 4), fm); fr.scale.set(1, 1, 0.18); const a = (i / 7) * Math.PI * 2; fr.position.set(0.65 + Math.cos(a) * 1.1, py + 0.15, Math.sin(a) * 1.1); fr.rotation.z = -Math.PI * 0.42; fr.rotation.y = -a; fr.castShadow = !IS_MOBILE; g.add(fr); }
+g.position.set(x, getTerrainHeight(x, z) - 0.1, z); g.scale.setScalar(scale); g.rotation.y = Math.random() * Math.PI * 2; marahGroup.add(g);
+}
+createPalmTree(-22.5, -10.5, 1.05); createPalmTree(-20.5, -3.5, 0.9); createPalmTree(-11.5, -13.5, 0.85);
+const tentFabric1 = createFabricTex('#86593a', '#442816'), tentFabric2 = createFabricTex('#9e7450', '#5a361f');
+const campTents = [];
+function createTent(x, z, rotY, alt = false) {
+const g = new THREE.Group();
+const mat = new THREE.MeshStandardMaterial({ map: alt ? tentFabric2 : tentFabric1, bumpMap: fabricBump, bumpScale: 0.04, roughness: 0.92, side: THREE.DoubleSide });
+const canopy = new THREE.Mesh(new THREE.ConeGeometry(2.6, 2.2, 4), mat);
+canopy.position.y = 1.1; canopy.rotation.y = Math.PI / 4; canopy.castShadow = !IS_MOBILE; canopy.receiveShadow = true; g.add(canopy);
+const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 2.4, 6), new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.9 }));
+pole.position.y = 1.2; g.add(pole);
+g.position.set(x, getTerrainHeight(x, z) - 0.05, z); g.rotation.y = rotY; scene.add(g); campTents.push(g);
+}
+const CAMP_LAYOUTS = {
+1: [[-8.5,6.5,.7],[-4,11.5,.25],[4.5,11.5,-.35],[9.5,6,-.85],[9.5,-2.5,-1.65],[3.5,-8.5,2.8],[-5.5,-6,2.2]],
+2: [[-11,-6,1.2],[-11,1,1.5],[-10,8,1.8],[11,-6,-1.2],[11,1,-1.5],[10,8,-1.8],[0,12.5,0]],
+3: [[-13,-3,1.1],[-9,-10,2.2],[-2,-12,3],[7,-11,-2.5],[13,-4,-1.4],[12,5,-.9],[-12,7,.8]],
+4: [[-2,-9,-1.3],[4,-13,-1.1],[-6,1,-1.8],[2,5,-2.1],[9,6,-2.5],[16,5,-2.9],[-9,-5,-1.5]]
+};
+CAMP_LAYOUTS[1].forEach(([x, z, r], i) => createTent(x, z, r, i % 2 === 1));
+const CAMPFIRE_POS = new THREE.Vector3(0, 0, 0);
+const campfireGroup = new THREE.Group(); campfireGroup.position.set(0, getTerrainHeight(0, 0), 0);
+for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2, s = new THREE.Mesh(rockGeo, cliffMat); s.scale.setScalar(0.24); s.position.set(Math.cos(a) * 0.95, 0.12, Math.sin(a) * 0.95); campfireGroup.add(s); }
+const fireLogMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.9 });
+for (let i = 0; i < 3; i++) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 1.3, 6), fireLogMat); l.position.y = 0.18; l.rotation.z = Math.PI / 2 - 0.18; l.rotation.y = (i / 3) * Math.PI; campfireGroup.add(l); }
+const flameOuter = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.35, 8), new THREE.MeshBasicMaterial({ color: '#ea7a2a', transparent: true, opacity: 0.88 })); flameOuter.position.y = 0.72; campfireGroup.add(flameOuter);
+const flameInner = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.9, 7), new THREE.MeshBasicMaterial({ color: '#f9dc7a', transparent: true, opacity: 0.92 })); flameInner.position.y = 0.58; campfireGroup.add(flameInner);
+const fireLight = new THREE.PointLight('#ff9436', 3.4, 16); fireLight.position.set(0, 1.4, 0); campfireGroup.add(fireLight);
+campfireGroup.visible = false; scene.add(campfireGroup);
+const MANNA_FEAST_POS = new THREE.Vector3(0, 0, 2);
+const mannaFeastGroup = new THREE.Group(); mannaFeastGroup.position.set(0, getTerrainHeight(0, 2), 2);
+const feastMat = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.85, 0.08, 22), new THREE.MeshStandardMaterial({ map: tentFabric2, bumpMap: fabricBump, bumpScale: 0.04, roughness: 0.9 }));
+feastMat.position.y = 0.04; feastMat.receiveShadow = true; mannaFeastGroup.add(feastMat);
+const basketMat = new THREE.MeshStandardMaterial({ color: '#875b34', roughness: 0.88 }), mannaCakeMat = new THREE.MeshStandardMaterial({ color: '#f5ebd6', emissive: '#e0b85c', emissiveIntensity: 0.25 });
+for (let i = 0; i < 4; i++) {
+const a = (i / 4) * Math.PI * 2 + 0.4, bx = Math.cos(a) * 0.72, bz = Math.sin(a) * 0.72;
+const bk = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.22, 0.22, 10), basketMat); bk.position.set(bx, 0.16, bz); mannaFeastGroup.add(bk);
+const ck = new THREE.Mesh(new THREE.SphereGeometry(0.24, 9, 7), mannaCakeMat); ck.scale.y = 0.55; ck.position.set(bx, 0.28, bz); mannaFeastGroup.add(ck);
+}
+mannaFeastGroup.visible = false; scene.add(mannaFeastGroup);
+const sinaiMountain = new THREE.Mesh(new THREE.ConeGeometry(18, 24, 7), cliffMat);
+sinaiMountain.position.set(34, 10, -34); sinaiMountain.receiveShadow = true; sinaiMountain.visible = false; scene.add(sinaiMountain);
+const dewCount = IS_MOBILE ? 60 : 100, dewGeo = new THREE.BufferGeometry(), dewPos = new Float32Array(dewCount * 3);
+for (let i = 0; i < dewCount; i++) { const a = Math.random() * Math.PI * 2, rad = 2 + Math.random() * 20; dewPos[i * 3] = Math.cos(a) * rad; dewPos[i * 3 + 1] = 0.45 + Math.random() * 0.9; dewPos[i * 3 + 2] = 2 + Math.sin(a) * rad; }
+dewGeo.setAttribute('position', new THREE.BufferAttribute(dewPos, 3));
+const dewMat = new THREE.PointsMaterial({ color: '#d8e8f2', size: 1.2, transparent: true, opacity: 0, depthWrite: false });
+const dewParticles = new THREE.Points(dewGeo, dewMat); dewParticles.visible = false; scene.add(dewParticles);
+const rephidimGroup = new THREE.Group(); rephidimGroup.position.set(REPHIDIM_POS.x, getTerrainHeight(REPHIDIM_POS.x, REPHIDIM_POS.z), REPHIDIM_POS.z);
+const rockMain = new THREE.Mesh(rockGeo, cliffMat); rockMain.scale.set(4.1, 4.9, 3.6); rockMain.position.y = 2.6; rockMain.castShadow = true; rockMain.receiveShadow = true; rockMain.userData = { interactType: 'rephidim_rock' }; rephidimGroup.add(rockMain);
+const rockSide = new THREE.Mesh(rockGeo, cliffMat); rockSide.scale.setScalar(2.15); rockSide.position.set(2.2, 1.4, 1.1); rockSide.castShadow = true; rockSide.receiveShadow = true; rockSide.userData = { interactType: 'rephidim_rock' }; rephidimGroup.add(rockSide);
+const crackMat = new THREE.MeshBasicMaterial({ color: '#7cc7eb', transparent: true, opacity: 0 });
+const rockCracks = new THREE.Mesh(new THREE.BoxGeometry(0.22, 2.6, 0.25), crackMat); rockCracks.position.set(-2.9, 2.6, 1.6); rockCracks.rotation.z = 0.25; rephidimGroup.add(rockCracks);
+const streamMat = new THREE.MeshStandardMaterial({ color: '#2ea0c4', map: waterTex.map, bumpMap: waterTex.bumpMap, bumpScale: 0.05, roughness: 0.14, metalness: 0.28, transparent: true, opacity: 0 });
+const rephidimStream = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 10), streamMat); rephidimStream.rotation.x = -Math.PI / 2; rephidimStream.rotation.z = 0.65; rephidimStream.position.set(-4.2, 0.08, 2.9); rephidimGroup.add(rephidimStream);
+const REPHIDIM_POOL_LOCAL = new THREE.Vector3(-6.4, 0.09, 4.6);
+const REPHIDIM_POOL_POS = new THREE.Vector3(REPHIDIM_POS.x + REPHIDIM_POOL_LOCAL.x, 0, REPHIDIM_POS.z + REPHIDIM_POOL_LOCAL.z);
+const rephidimPool = new THREE.Mesh(new THREE.CircleGeometry(3.3, 30), streamMat); rephidimPool.rotation.x = -Math.PI / 2; rephidimPool.position.copy(REPHIDIM_POOL_LOCAL); rephidimGroup.add(rephidimPool);
+scene.add(rephidimGroup);
+function makeFaceTex(baseHex, isElderly) {
+const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+const ctx = c.getContext('2d'), cx = 64; // u=0.25 hướng +Z trên SphereGeometry
+ctx.fillStyle = baseHex; ctx.fillRect(0, 0, 256, 256);
+[-20, 20].forEach(ox => {
+const gr = ctx.createRadialGradient(cx + ox, 142, 4, cx + ox, 142, 26);
+gr.addColorStop(0, 'rgba(160,72,52,.24)'); gr.addColorStop(1, 'rgba(160,72,52,0)');
+ctx.fillStyle = gr; ctx.fillRect(cx + ox - 28, 114, 56, 56);
+});
+if (isElderly) {
+ctx.strokeStyle = 'rgba(104,64,38,.28)'; ctx.lineWidth = 1.6;
+[86, 94].forEach(y => { ctx.beginPath(); ctx.moveTo(cx - 18, y); ctx.quadraticCurveTo(cx, y - 3, cx + 18, y); ctx.stroke(); });
+}
+[-14, 14].forEach(ox => {
+const ex = cx + ox, ey = 120;
+const es = ctx.createRadialGradient(ex, ey - 2, 2, ex, ey - 2, 13);
+es.addColorStop(0, 'rgba(85,48,30,.28)'); es.addColorStop(1, 'rgba(85,48,30,0)');
+ctx.fillStyle = es; ctx.fillRect(ex - 14, ey - 16, 28, 28);
+ctx.fillStyle = '#f2ece3'; ctx.beginPath(); ctx.ellipse(ex, ey, 7.6, 5.0, 0, 0, Math.PI * 2); ctx.fill();
+ctx.fillStyle = isElderly ? '#4b382a' : '#382518'; ctx.beginPath(); ctx.arc(ex, ey, 4.2, 0, Math.PI * 2); ctx.fill();
+ctx.fillStyle = '#120c08'; ctx.beginPath(); ctx.arc(ex, ey, 2.2, 0, Math.PI * 2); ctx.fill();
+ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(ex - 1.5, ey - 1.6, 1.4, 0, Math.PI * 2); ctx.fill();
+ctx.strokeStyle = '#281810'; ctx.lineWidth = 2.1; ctx.beginPath(); ctx.arc(ex, ey + 1.2, 7.6, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke();
+});
+ctx.fillStyle = 'rgba(242,208,176,.3)'; ctx.fillRect(cx - 2.5, 118, 5, 22);
+ctx.fillStyle = 'rgba(105,58,34,.28)'; ctx.beginPath(); ctx.arc(cx - 4.5, 142, 2.2, 0, Math.PI * 2); ctx.arc(cx + 4.5, 142, 2.2, 0, Math.PI * 2); ctx.fill();
+ctx.strokeStyle = '#6b3324'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(cx - 9, 159); ctx.quadraticCurveTo(cx, 162, cx + 9, 159); ctx.stroke();
+ctx.fillStyle = 'rgba(140,64,50,.32)'; ctx.beginPath(); ctx.ellipse(cx, 161.5, 7.5, 2.6, 0, 0, Math.PI); ctx.fill();
+const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function createMoses() {
+const g = new THREE.Group(), bp = new THREE.Group(); g.add(bp);
+const linenMat = new THREE.MeshStandardMaterial({ map: createFabricTex('#dfd0b8', '#bfa989'), bumpMap: fabricBump, bumpScale: 0.035, roughness: 0.9 });
+const mantleMat = new THREE.MeshStandardMaterial({ map: createFabricTex('#7c2b1e', '#b98d3c'), bumpMap: fabricBump, bumpScale: 0.04, roughness: 0.86, side: THREE.DoubleSide });
+const sashMat = new THREE.MeshStandardMaterial({ map: createFabricTex('#8a4916', '#c9963b'), roughness: 0.8 });
+const wrapMat = new THREE.MeshStandardMaterial({ map: createFabricTex('#d9c8ac', '#ad936e'), bumpMap: fabricBump, bumpScale: 0.03, roughness: 0.9, side: THREE.DoubleSide });
+const leatherMat = new THREE.MeshStandardMaterial({ color: '#3b2416', roughness: 0.6 });
+const goldMat = new THREE.MeshStandardMaterial({ color: '#c49236', roughness: 0.34, metalness: 0.7 });
+const skinMat = new THREE.MeshStandardMaterial({ color: '#c58c62', roughness: 0.62 });
+const faceMat = new THREE.MeshStandardMaterial({ map: makeFaceTex('#c58c62', true), roughness: 0.58 });
+const beardMat = new THREE.MeshStandardMaterial({ color: '#dad6ce', bumpMap: woodTex, bumpScale: 0.02, roughness: 0.88 });
+const staffMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.84 });
+const staffGlowMat = new THREE.MeshStandardMaterial({ color: '#ecd07a', emissive: '#c98a1e', emissiveIntensity: 0.2, roughness: 0.35 });
+const pts = [new THREE.Vector2(0.54,0.02),new THREE.Vector2(0.48,0.35),new THREE.Vector2(0.41,0.78),new THREE.Vector2(0.35,1.12),new THREE.Vector2(0.39,1.48),new THREE.Vector2(0.24,1.62)];
+const robe = new THREE.Mesh(new THREE.LatheGeometry(pts, 18), linenMat); robe.castShadow = true; robe.receiveShadow = true; bp.add(robe);
+const mantle = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.53, 0.94, 16, 1, true, Math.PI * 0.28, Math.PI * 1.44), mantleMat);
+mantle.position.y = 1.18; mantle.castShadow = true; bp.add(mantle);
+const shoulder = new THREE.Mesh(new THREE.TorusGeometry(0.30, 0.088, 8, 16), mantleMat); shoulder.position.y = 1.56; shoulder.rotation.x = Math.PI / 2; shoulder.scale.set(1.22, 0.92, 0.82); bp.add(shoulder);
+const sash = new THREE.Mesh(new THREE.TorusGeometry(0.355, 0.062, 8, 18), sashMat); sash.rotation.x = Math.PI / 2; sash.position.y = 1.08; bp.add(sash);
+const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.09, 0.05), goldMat); buckle.position.set(0, 1.08, 0.38); bp.add(buckle);
+const sDrop = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.5, 0.04), sashMat); sDrop.position.set(0.14, 0.82, 0.36); sDrop.rotation.z = -0.08; bp.add(sDrop);
+const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.12, 0.22, 10), skinMat); neck.position.set(0, 1.66, 0.01); bp.add(neck);
+const hg = new THREE.Group(); hg.position.set(0, 1.90, 0.02); bp.add(hg);
+const head = new THREE.Mesh(new THREE.SphereGeometry(0.248, 20, 18), faceMat); head.scale.set(0.94, 1.06, 0.98); head.castShadow = true; hg.add(head);
+const nose = new THREE.Mesh(new THREE.ConeGeometry(0.036, 0.098, 6), skinMat); nose.position.set(0, -0.02, 0.248); nose.rotation.x = Math.PI * 0.44; hg.add(nose);
+[-0.228, 0.228].forEach(ex => { const ear = new THREE.Mesh(new THREE.SphereGeometry(0.04, 6, 6), skinMat); ear.position.set(ex, -0.01, -0.01); ear.scale.set(0.55, 1.15, 0.8); hg.add(ear); });
+[-1, 1].forEach(sd => {
+const br = new THREE.Mesh(new THREE.BoxGeometry(0.092, 0.026, 0.034), beardMat); br.position.set(sd * 0.08, 0.088, 0.232); br.rotation.z = sd * -0.10; hg.add(br);
+const ms = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.035, 0.052), beardMat); ms.position.set(sd * 0.046, -0.072, 0.235); ms.rotation.z = sd * -0.18; hg.add(ms);
+});
+const bChin = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), beardMat); bChin.position.set(0, -0.19, 0.14); bChin.scale.set(1.02, 0.82, 0.76); hg.add(bChin);
+const bLong = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.48, 10), beardMat); bLong.position.set(0, -0.40, 0.15); bLong.rotation.x = Math.PI - 0.08; bLong.castShadow = true; hg.add(bLong);
+const kef = new THREE.Mesh(new THREE.SphereGeometry(0.268, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.48), wrapMat);
+kef.position.set(0, 0.05, -0.05); kef.rotation.x = -0.28; kef.castShadow = true; hg.add(kef);
+const agal = new THREE.Mesh(new THREE.TorusGeometry(0.242, 0.03, 8, 20), leatherMat); agal.rotation.x = Math.PI / 2 - 0.22; agal.position.set(0, 0.13, -0.02); hg.add(agal);
+const flap = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.30, 0.44, 10, 1, true, Math.PI * 0.65, Math.PI * 0.7), wrapMat); flap.position.set(0, -0.16, -0.06); hg.add(flap);
+const lArm = new THREE.Group(); lArm.position.set(-0.42, 1.48, 0);
+const lS = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.15, 0.55, 10), linenMat); lS.position.y = -0.26; lS.castShadow = true; lArm.add(lS);
+const lH = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 8), skinMat); lH.position.y = -0.56; lArm.add(lH); bp.add(lArm);
+const rArm = new THREE.Group(); rArm.position.set(0.42, 1.48, 0);
+const rS = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.15, 0.55, 10), mantleMat); rS.position.y = -0.26; rS.castShadow = true; rArm.add(rS);
+const rH = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 8), skinMat); rH.position.y = -0.56; rArm.add(rH);
+const cc = new THREE.CatmullRomCurve3([new THREE.Vector3(0,-1.25,0),new THREE.Vector3(0,0.85,0),new THREE.Vector3(0,1.15,0.08),new THREE.Vector3(0,1.24,0.24),new THREE.Vector3(0,1.12,0.36),new THREE.Vector3(0,0.96,0.31)]);
+const staff = new THREE.Mesh(new THREE.TubeGeometry(cc, 20, 0.035, 8, false), staffMat); staff.position.set(0.05, -0.2, 0.18); staff.rotation.x = 0.1; staff.castShadow = true; rArm.add(staff);
+const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.044, 0.22, 8), leatherMat); grip.position.set(0.05, -0.45, 0.16); grip.rotation.x = 0.1; rArm.add(grip);
+const tip = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), staffGlowMat); tip.position.set(0.05, 0.98, 0.42); rArm.add(tip); bp.add(rArm);
+const hbCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(-0.4,0,0),new THREE.Vector3(0,0.08,0.06),new THREE.Vector3(0.45,-0.04,0)]);
+const heldBranch = new THREE.Mesh(new THREE.TubeGeometry(hbCurve, 10, 0.05, 7, false), new THREE.MeshStandardMaterial({ map: woodTex, emissive: '#c98a1e', emissiveIntensity: 0.45 }));
+heldBranch.position.set(-0.48, 1.0, 0.36); heldBranch.visible = false; bp.add(heldBranch);
+g.userData = { bodyPivot: bp, leftArm: lArm, rightArm: rArm, heldBranch, staffGlowMat, walkCycle: 0, strikeAnim: 0 };
+return g;
+}
+const moses = createMoses(); moses.position.set(-3.2, getTerrainHeight(-3.2, 4.8), 4.8); scene.add(moses);
+const israelites = [];
+const npcPal = [
+{ robe: '#9b6e44', wrap: '#cfc0a6', skin: '#c79066' },
+{ robe: '#4f6340', wrap: '#c8bc9e', skin: '#b97e54' },
+{ robe: '#44586e', wrap: '#cec3af', skin: '#ce976d' },
+{ robe: '#7c573c', wrap: '#bfaa88', skin: '#af744b' },
+{ robe: '#8b4634', wrap: '#d2c4ae', skin: '#c38b61' }
+];
+const npcCfg = [[-4.5,6.2,0,1.02],[-2,8.2,1,.95],[3.2,8.5,0,1.06],[6.2,6,1,.92],[-7.5,3,0,.98],[8.5,4.5,0,1.04],[11.5,-4,0,.96],[13.5,-6.2,1,.94],[12.2,-12.8,0,1],[-8.2,-11.5,0,.97]];
+npcCfg.forEach(([x, z, sit, sc], i) => {
+const p = npcPal[i % npcPal.length], g = new THREE.Group();
+const rm = new THREE.MeshStandardMaterial({ color: p.robe, bumpMap: fabricBump, bumpScale: 0.03, roughness: 0.9 });
+const wm = new THREE.MeshStandardMaterial({ color: p.wrap, bumpMap: fabricBump, bumpScale: 0.025, roughness: 0.9 });
+const sm = new THREE.MeshStandardMaterial({ color: p.skin, roughness: 0.64 });
+const eyeM = new THREE.MeshBasicMaterial({ color: '#1b120c' });
+const body = new THREE.Mesh(new THREE.CylinderGeometry(sit ? 0.28 : 0.25, sit ? 0.44 : 0.42, sit ? 0.88 : 1.48, 10), rm);
+body.position.y = sit ? 0.48 : 0.78; body.castShadow = !IS_MOBILE; g.add(body);
+const hy = sit ? 1.1 : 1.66;
+const head = new THREE.Mesh(new THREE.SphereGeometry(0.21, 10, 10), sm); head.position.y = hy; g.add(head);
+const eL = new THREE.Mesh(new THREE.SphereGeometry(0.02, 6, 6), eyeM); eL.position.set(-0.068, hy + 0.02, 0.195); g.add(eL);
+const eR = eL.clone(); eR.position.x = 0.068; g.add(eR);
+const wrap = new THREE.Mesh(new THREE.SphereGeometry(0.228, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.5), wm);
+wrap.position.set(0, hy + 0.03, -0.04); wrap.rotation.x = -0.26; g.add(wrap);
+const ay = sit ? 0.78 : 1.25;
+const armL = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.38, 4, 6), rm); armL.position.set(-0.34, ay, 0); g.add(armL);
+const armR = armL.clone(); armR.position.x = 0.34; g.add(armR);
+g.scale.setScalar(sc); g.position.set(x, getTerrainHeight(x, z), z); g.rotation.y = Math.atan2(-x, -z);
+g.userData = { armL, armR, phase: Math.random() * Math.PI * 2, cheerTimer: 0, sit: !!sit, gatherTarget: null, gatherLookAt: null, gatherObstacle: null, arrived: false };
+scene.add(g); israelites.push(g);
+});
+const triggerIsraelitesCheer = (d = 5) => israelites.forEach(n => n.userData.cheerTimer = d);
+function getActiveAvoidObstacles() {
+const o = [];
+if (marahGroup.visible) o.push({ x: MARAH_POS.x, z: MARAH_POS.z, r: 7.2 });
+if (campfireGroup.visible) o.push({ x: CAMPFIRE_POS.x, z: CAMPFIRE_POS.z, r: 2.5 });
+if (mannaFeastGroup.visible) o.push({ x: MANNA_FEAST_POS.x, z: MANNA_FEAST_POS.z, r: 2.7 });
+if (rephidimGroup.visible) { o.push({ x: REPHIDIM_POS.x, z: REPHIDIM_POS.z, r: 4.8 }); if (game.waterFlowing) o.push({ x: REPHIDIM_POOL_POS.x, z: REPHIDIM_POOL_POS.z, r: 3.8 }); }
+campTents.forEach(t => o.push({ x: t.position.x, z: t.position.z, r: 2.95 }));
+return o;
+}
+function pushOutsideObstacles(pos, extra = []) {
+const list = getActiveAvoidObstacles().concat(extra);
+for (let p = 0; p < 2; p++) for (const o of list) {
+const dx = pos.x - o.x, dz = pos.z - o.z, d = Math.hypot(dx, dz);
+if (d < o.r) { const nx = d > 0.001 ? dx / d : 1, nz = d > 0.001 ? dz / d : 0; pos.x = o.x + nx * (o.r + 0.15); pos.z = o.z + nz * (o.r + 0.15); }
+}
+}
+const setNpcFacing = (n, tx, tz) => { const dx = tx - n.position.x, dz = tz - n.position.z; if (Math.hypot(dx, dz) > 0.001) n.rotation.set(0, Math.atan2(dx, dz), 0); };
+function gatherIsraelitesAround(c, rad, mode, ac = null, ar = 0) {
+const po = ac ? { x: ac.x, z: ac.z, r: ar } : { x: c.x, z: c.z, r: rad - 0.6 };
+israelites.forEach((n, i) => {
+n.visible = true;
+const a = (i / israelites.length) * Math.PI * 2 + (Math.random() - 0.5) * 0.16, r = rad + (i % 2) * 0.75;
+const tp = new THREE.Vector3(c.x + Math.cos(a) * r, 0, c.z + Math.sin(a) * r);
+pushOutsideObstacles(tp, [po]); tp.y = getTerrainHeight(tp.x, tp.z);
+Object.assign(n.userData, { gatherTarget: tp, gatherLookAt: c.clone(), gatherMode: mode, gatherObstacle: po, arrived: false, gatherElapsed: 0 });
+});
+}
+const NPC_STAGE_POSITIONS = {
+1: [[-5.5,5.5],[-2.5,8.2],[3.5,8.5],[6.5,5.2],[-7.5,2.2],[7.8,1.5],[4.2,-5.2],[-4.8,-3.8],[-6.8,-1.2],[0.2,-6.5]],
+2: [[-7.2,-4.5],[-7.4,1.5],[-6.8,6.2],[7.2,-4.2],[7.4,1.8],[6.8,6.2],[-3.2,9],[3.2,9],[-4,-7.2],[4,-7.2]],
+3: [[-8.5,-1.5],[-5.8,-6.8],[0.5,-8.2],[5.8,-6.8],[8.5,-1.5],[8.2,4.5],[-8.2,5.2],[-3.5,7.8],[3.8,7.8],[0.2,-3.8]],
+4: [[0.5,-6.5],[5.2,-9.8],[-3.5,-1.5],[3.5,2.2],[8.5,2.2],[12.5,1.2],[-5.2,-4.8],[6.8,-3.2],[9.5,-13.5],[13,-15.5]]
+};
+function applyStageCamp(s) {
+const lay = CAMP_LAYOUTS[s] || CAMP_LAYOUTS[1];
+campTents.forEach((t, i) => { const [x, z, r] = lay[i % lay.length]; t.position.set(x, getTerrainHeight(x, z) - 0.05, z); t.rotation.y = r; });
+const pts = NPC_STAGE_POSITIONS[s] || NPC_STAGE_POSITIONS[1];
+israelites.forEach((n, i) => {
+const [nx, nz] = pts[i % pts.length], p = new THREE.Vector3(nx, 0, nz); pushOutsideObstacles(p);
+n.visible = true; n.position.set(p.x, getTerrainHeight(p.x, p.z), p.z);
+Object.assign(n.userData, { gatherTarget: null, gatherLookAt: null, gatherObstacle: null, arrived: false, cheerTimer: 0 });
+setNpcFacing(n, 0, 0);
+});
+}
+const sacredBranchGroup = new THREE.Group();
+const mound = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 1.1, 0.28, 16), new THREE.MeshStandardMaterial({ map: sandTex.map, roughness: 0.92 })); mound.position.y = 0.12; mound.receiveShadow = true; sacredBranchGroup.add(mound);
+const oliveCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(-0.72,0.38,0.12),new THREE.Vector3(-0.2,0.54,-0.08),new THREE.Vector3(0.3,0.46,0.1),new THREE.Vector3(0.75,0.6,-0.05)]);
+const branchMesh = new THREE.Mesh(new THREE.TubeGeometry(oliveCurve, 16, 0.085, 8, false), new THREE.MeshStandardMaterial({ map: woodTex, emissive: '#c98a1e', emissiveIntensity: 0.45, roughness: 0.65 }));
+branchMesh.castShadow = true; branchMesh.userData = { interactType: 'marah_branch', parentGroup: sacredBranchGroup }; sacredBranchGroup.add(branchMesh);
+const leafMat = new THREE.MeshStandardMaterial({ color: '#4d7f1f', emissive: '#2f5212', emissiveIntensity: 0.22, roughness: 0.7 });
+[[-0.3,0.6,-0.1],[0.15,0.56,0.14],[0.55,0.64,-0.04]].forEach(([x,y,z]) => { const l = new THREE.Mesh(new THREE.SphereGeometry(0.11, 7, 7), leafMat); l.scale.set(1.6, 0.4, 0.7); l.position.set(x, y, z); sacredBranchGroup.add(l); });
+const branchGlowRing = new THREE.Mesh(new THREE.RingGeometry(0.95, 1.32, 32), new THREE.MeshBasicMaterial({ color: '#ebd06b', side: THREE.DoubleSide, transparent: true, opacity: 0.75 })); branchGlowRing.rotation.x = -Math.PI / 2; branchGlowRing.position.y = 0.09; sacredBranchGroup.add(branchGlowRing);
+const branchOuterRing = new THREE.Mesh(new THREE.RingGeometry(1.75, 1.98, 32), new THREE.MeshBasicMaterial({ color: '#d89b32', side: THREE.DoubleSide, transparent: true, opacity: 0.45 })); branchOuterRing.rotation.x = -Math.PI / 2; branchOuterRing.position.y = 0.07; sacredBranchGroup.add(branchOuterRing);
+const branchBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 1.1, 4.8, 18, 1, true), new THREE.MeshBasicMaterial({ color: '#f2d982', transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false })); branchBeam.position.y = 2.4; sacredBranchGroup.add(branchBeam);
+const branchPointer = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.52, 4), new THREE.MeshBasicMaterial({ color: '#efd065' })); branchPointer.rotation.x = Math.PI; branchPointer.position.y = 1.75; sacredBranchGroup.add(branchPointer);
+const branchHitbox = new THREE.Mesh(new THREE.SphereGeometry(1.9, 10, 10), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); branchHitbox.position.y = 0.8; branchHitbox.userData = { interactType: 'marah_branch', parentGroup: sacredBranchGroup }; sacredBranchGroup.add(branchHitbox);
+sacredBranchGroup.position.set(CAMP_CENTER_POS.x, getTerrainHeight(CAMP_CENTER_POS.x, CAMP_CENTER_POS.z), CAMP_CENTER_POS.z); scene.add(sacredBranchGroup);
+const quails = [];
+function createQuailMesh() {
+const g = new THREE.Group(), bm = new THREE.MeshStandardMaterial({ color: '#7a5c40', roughness: 0.86 }), wm = new THREE.MeshStandardMaterial({ color: '#4f3824', roughness: 0.86 });
+const body = new THREE.Mesh(new THREE.SphereGeometry(0.28, 9, 8), bm); body.scale.set(0.85, 0.8, 1.3); body.userData = { interactType: 'quail', parentGroup: g }; g.add(body);
+const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 7, 7), bm); head.position.set(0, 0.22, 0.28); g.add(head);
+const wingL = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.05, 0.26), wm); wingL.position.set(-0.28, 0.06, 0); g.add(wingL);
+const wingR = wingL.clone(); wingR.position.x = 0.28; g.add(wingR);
+const hb = new THREE.Mesh(new THREE.SphereGeometry(1.15, 8, 8), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); hb.userData = { interactType: 'quail', parentGroup: g }; g.add(hb);
+g.userData = { interactType: 'quail', wingL, wingR, state: 'flying', targetPos: new THREE.Vector3(), flapPhase: Math.random() * Math.PI * 2, speed: 5 + Math.random() * 2.5 };
+return g;
+}
+const mannaItems = [];
+function createMannaMesh() {
+const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: '#f5eedc', emissive: '#e0b85c', emissiveIntensity: 0.35, roughness: 0.5 });
+for (let i = 0; i < 4; i++) { const fl = new THREE.Mesh(new THREE.DodecahedronGeometry(0.14 + Math.random() * 0.06, 0), m); fl.position.set((Math.random() - 0.5) * 0.4, 0.12, (Math.random() - 0.5) * 0.4); fl.scale.y = 0.5; fl.userData = { interactType: 'manna', parentGroup: g }; g.add(fl); }
+const halo = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.42, 16), new THREE.MeshBasicMaterial({ color: '#f0cf6b', transparent: true, opacity: 0.55, side: THREE.DoubleSide })); halo.rotation.x = -Math.PI / 2; halo.position.y = 0.05; g.add(halo);
+const hb = new THREE.Mesh(new THREE.SphereGeometry(1.1, 8, 8), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); hb.position.y = 0.35; hb.userData = { interactType: 'manna', parentGroup: g }; g.add(hb);
+g.userData = { interactType: 'manna', collected: false, phase: Math.random() * Math.PI * 2 };
+return g;
+}
+const dustCount = IS_MOBILE ? 75 : 140, dustGeo = new THREE.BufferGeometry(), dustPos = new Float32Array(dustCount * 3);
+for (let i = 0; i < dustCount; i++) { dustPos[i * 3] = (Math.random() - 0.5) * 70; dustPos[i * 3 + 1] = 0.5 + Math.random() * 10; dustPos[i * 3 + 2] = (Math.random() - 0.5) * 70; }
+dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+scene.add(new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: '#e6cfa3', size: 0.16, transparent: true, opacity: 0.38 })));
+const miracleCount = IS_MOBILE ? 55 : 90, miracleGeo = new THREE.BufferGeometry(), miraclePos = new Float32Array(miracleCount * 3), miracleVel = new Float32Array(miracleCount * 3);
+miracleGeo.setAttribute('position', new THREE.BufferAttribute(miraclePos, 3));
+const miracleMat = new THREE.PointsMaterial({ color: '#f3d474', size: 0.30, transparent: true, opacity: 0 });
+scene.add(new THREE.Points(miracleGeo, miracleMat));
+let miracleBurstTimer = 0;
+function triggerMiracleBurst(o) {
+const a = miracleGeo.attributes.position.array;
+for (let i = 0; i < miracleCount; i++) {
+a[i * 3] = o.x + (Math.random() - 0.5) * 3.5; a[i * 3 + 1] = o.y + 0.5 + Math.random() * 1.5; a[i * 3 + 2] = o.z + (Math.random() - 0.5) * 3.5;
+miracleVel[i * 3] = (Math.random() - 0.5) * 1.2; miracleVel[i * 3 + 1] = 1.6 + Math.random() * 2.4; miracleVel[i * 3 + 2] = (Math.random() - 0.5) * 1.2;
+}
+miracleGeo.attributes.position.needsUpdate = true; miracleBurstTimer = 3.2; miracleMat.opacity = 1;
+}
+const waterCount = IS_MOBILE ? 180 : 300, waterGeo = new THREE.BufferGeometry(), waterPos = new Float32Array(waterCount * 3), waterVel = new Float32Array(waterCount * 3);
+waterGeo.setAttribute('position', new THREE.BufferAttribute(waterPos, 3));
+const waterFountain = new THREE.Points(waterGeo, new THREE.PointsMaterial({ color: '#a2d9f2', size: 0.28, transparent: true, opacity: 0.85 }));
+waterFountain.visible = false; scene.add(waterFountain);
+function resetWaterDrop(i) {
+const ox = REPHIDIM_POS.x - 2.9, oy = getTerrainHeight(REPHIDIM_POS.x, REPHIDIM_POS.z) + 2.5, oz = REPHIDIM_POS.z + 1.6;
+waterPos[i * 3] = ox + (Math.random() - 0.5) * 0.25; waterPos[i * 3 + 1] = oy + (Math.random() - 0.5) * 0.25; waterPos[i * 3 + 2] = oz + (Math.random() - 0.5) * 0.25;
+waterVel[i * 3] = -4.2 - Math.random() * 2.5; waterVel[i * 3 + 1] = 2 + Math.random() * 2.2; waterVel[i * 3 + 2] = 2.6 + Math.random() * 2;
+}
+for (let i = 0; i < waterCount; i++) resetWaterDrop(i);
+const camState = { mode: 'auto', cinematicTimer: 0, desiredCamPos: new THREE.Vector3(2.5, 4.2, 10.2), desiredTarget: new THREE.Vector3(-2, 1.5, 4) };
+controls.addEventListener('start', () => { camState.cinematicTimer = 0; });
+function triggerStoryCamera(t, off, dur = 2.6) {
+if (camState.mode !== 'auto') return;
+camState.desiredTarget.copy(t); camState.desiredCamPos.copy(t).add(off); camState.cinematicTimer = dur;
+}
+const ATMOSPHERES = {
+1: { sky: ['#4b627d','#8e7a68','#c68d57'], fog: new THREE.Color('#a67c56'), fogDens: 0.0108, sunCol: new THREE.Color('#ffdfb0'), sunInt: 1.48, sunPos: new THREE.Vector3(26,30,20), hemiInt: 0.52 },
+2: { sky: ['#32354f','#8d4d3e','#c46d40'], fog: new THREE.Color('#964b34'), fogDens: 0.0128, sunCol: new THREE.Color('#ff9d62'), sunInt: 1.38, sunPos: new THREE.Vector3(-34,14,-18), hemiInt: 0.44 },
+3: { sky: ['#4c5d78','#928aa3','#c4b2be'], fog: new THREE.Color('#9c91a6'), fogDens: 0.0155, sunCol: new THREE.Color('#ffe0e2'), sunInt: 1.28, sunPos: new THREE.Vector3(32,16,-24), hemiInt: 0.56 },
+4: { sky: ['#425b78','#8f846b','#c9a265'], fog: new THREE.Color('#ad8c5a'), fogDens: 0.0092, sunCol: new THREE.Color('#ffe7b8'), sunInt: 1.56, sunPos: new THREE.Vector3(18,38,16), hemiInt: 0.56 }
+};
+const STAGE_INFO = {
+1: { name: 'Màn 1: Ma-ra', title: 'Nguồn Nước Đắng Ma-ra (Xuất 15:22–27)', story: 'Sau ba ngày đi trong đồng vắng Su-rơ không có nước, dân Israel đến Ma-ra nhưng nước ở đây rất đắng không uống được. Đức Giê-hô-va chỉ cho Mô-se một khúc cây; hãy nhặt khúc cây thiêng trong vòng sáng giữa trại và ném xuống hồ Ma-ra để hóa ngọt nguồn nước!' },
+2: { name: 'Màn 2: Chim Cút', title: 'Đàn Chim Cút Tại Đồng Vắng Sin (Xuất 16:1–13)', story: 'Chiều ngày 15 tháng thứ 2 (đúng 1 tháng sau ngày xuất hành), khi tiến vào đồng vắng Sin giữa Ê-lim và Si-na-i, lương thực từ Ai Cập đã cạn kiệt. Vào buổi chiều tối hôm đó, Chúa cho đàn chim cút bay rợp trời đậu kín khu trại. Hãy bắt đủ 8 con cho dân chúng!' },
+3: { name: 'Màn 3: Bánh Manna', title: 'Bánh Man-na Phủ Mặt Đất (Xuất 16:13–35)', story: 'Sáng ngày 16 tháng thứ 2, khi lớp sương quanh trại tan đi, những vảy trắng mịn vị ngọt như bánh tẩm mật ong (Man-na) lần đầu xuất hiện — phép lạ duy trì suốt 40 năm (trừ ngày Sa-bát) tới tận Ca-na-an. Hãy thu gom đủ 12 phần trước khi nắng lên!' },
+4: { name: 'Màn 4: Rê-phi-đim', title: 'Nước Từ Đá Tảng Hô-rếp (Xuất 17:1–7)', story: 'Nửa cuối tháng thứ 2 (ngay trước khi tới núi Si-na-i đầu tháng thứ 3, Xuất 19:1), dân chúng đóng trại tại Rê-phi-đim nhưng không có nước uống. Hãy đưa Mô-se đến tảng đá tại Hô-rếp và dùng gậy đập 3 lần để nước phun trào!' }
+};
+const game = {
+started: false, paused: false, stage: 1, startTime: 0, water: 25, food: 20, faith: 30,
+hasBranch: false, marahPurified: false, rippleProgress: 0, quailsCaught: 0, quailsTarget: 8,
+mannaCollected: 0, mannaTarget: 12, mannaTimer: 55, dewOpacity: 0, rockStrikes: 0,
+waterFlowing: false, cameraShake: 0, autoMoveTarget: null, autoInteractType: null, autoInteractObj: null, desiredFacingAngle: null, stepTimer: 0
+};
+const hudEl = document.getElementById('hud'), startOverlay = document.getElementById('start-overlay'), storyOverlay = document.getElementById('story-overlay'), victoryOverlay = document.getElementById('victory-overlay');
+const stageNameEl = document.getElementById('stage-name'), stageNumEl = document.getElementById('stage-num'), barWater = document.getElementById('bar-water'), barFood = document.getElementById('bar-food'), barFaith = document.getElementById('bar-faith');
+const missionTextEl = document.getElementById('mission-text'), mannaTimerEl = document.getElementById('manna-timer'), actionBtn = document.getElementById('action-btn'), actionIcon = document.getElementById('action-icon'), actionLabel = document.getElementById('action-label'), toastEl = document.getElementById('toast');
+let toastTimeout = null;
+function showToast(msg) { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastTimeout); toastTimeout = setTimeout(() => toastEl.classList.remove('show'), 2600); }
+function updateHUD() {
+stageNameEl.textContent = STAGE_INFO[game.stage].name; stageNumEl.textContent = `${game.stage}/4`;
+barWater.style.width = `${Math.min(100, game.water)}%`; barFood.style.width = `${Math.min(100, game.food)}%`; barFaith.style.width = `${Math.min(100, game.faith)}%`;
+document.querySelectorAll('.stage-pill').forEach(b => b.classList.toggle('active', Number(b.dataset.stage) === game.stage));
+mannaTimerEl.style.display = game.stage === 3 ? 'inline-block' : 'none';
+missionTextEl.textContent = game.stage === 1 ? (!game.hasBranch ? 'Tìm và nhặt khúc cây thiêng trong vòng sáng giữa trại' : 'Mang khúc cây thiêng đến hồ nước đắng Marah (phía Tây) và ném xuống')
+: game.stage === 2 ? `Bắt đàn chim cút đậu trên cát: ${game.quailsCaught}/${game.quailsTarget} con`
+: game.stage === 3 ? `Thu gom Bánh Manna trên cát: ${game.mannaCollected}/${game.mannaTarget} phần`
+: `Đập cây gậy vào tảng đá Rephidim: ${game.rockStrikes}/3 lần`;
+}
+function openStoryModal(tag, title, desc, btnText = 'Tiếp Tục') {
+game.paused = true;
+document.getElementById('story-tag').textContent = tag; document.getElementById('story-title').textContent = title;
+document.getElementById('story-desc').textContent = desc; document.getElementById('btn-story-continue').textContent = btnText;
+storyOverlay.classList.remove('hidden');
+}
+function clearStageEntities() { quails.forEach(q => scene.remove(q)); quails.length = 0; mannaItems.forEach(m => scene.remove(m)); mannaItems.length = 0; }
+function setupStage(s) {
+game.stage = s; sound.setStageMood(s); clearStageEntities(); applyStageCamp(s);
+const atm = ATMOSPHERES[s]; setSkyGrad(atm.sky[0], atm.sky[1], atm.sky[2]);
+campfireGroup.visible = false; mannaFeastGroup.visible = false;
+game.autoMoveTarget = null; game.autoInteractType = null; game.autoInteractObj = null;
+if (s === 1) {
+marahGroup.visible = true; rephidimGroup.visible = false; sinaiMountain.visible = false; dewParticles.visible = false;
+game.hasBranch = false; game.marahPurified = false; game.rippleProgress = 0;
+sacredBranchGroup.visible = true; moses.userData.heldBranch.visible = false;
+moses.position.set(-3.2, getTerrainHeight(-3.2, 4.8), 4.8);
+game.desiredFacingAngle = Math.atan2(sacredBranchGroup.position.x - moses.position.x, sacredBranchGroup.position.z - moses.position.z);
+moses.rotation.y = game.desiredFacingAngle;
+marahWaterMat.color.set('#3b593f'); waterFountain.visible = false; streamMat.opacity = 0; crackMat.opacity = 0; sound.stopWaterFlow();
+triggerStoryCamera(new THREE.Vector3(-2.4, 1.5, 4.3), new THREE.Vector3(4.6, 2.2, 3.8), 2.8);
+} else if (s === 2) {
+marahGroup.visible = false; rephidimGroup.visible = false; sinaiMountain.visible = false; sacredBranchGroup.visible = false; dewParticles.visible = false;
+moses.userData.heldBranch.visible = false; sound.stopWaterFlow(); game.quailsCaught = 0;
+for (let i = 0; i < 14; i++) {
+const q = createQuailMesh(), a = Math.random() * Math.PI * 2, d = 30 + Math.random() * 14;
+q.position.set(Math.cos(a) * d, 10 + Math.random() * 6, Math.sin(a) * d);
+const tx = (Math.random() - 0.5) * 20, tz = 2 + (Math.random() - 0.5) * 18;
+q.userData.targetPos.set(tx, getTerrainHeight(tx, tz) + 0.28, tz); scene.add(q); quails.push(q);
+}
+triggerStoryCamera(new THREE.Vector3(moses.position.x, moses.position.y + 1.5, moses.position.z), new THREE.Vector3(0, 11.5, 17.5), 2.6);
+} else if (s === 3) {
+marahGroup.visible = false; rephidimGroup.visible = false; sinaiMountain.visible = false; sacredBranchGroup.visible = false;
+moses.userData.heldBranch.visible = false; sound.stopWaterFlow();
+dewParticles.visible = true; game.dewOpacity = 0.62; dewMat.opacity = 0.62; game.mannaCollected = 0; game.mannaTimer = 55;
+for (let i = 0; i < 16; i++) {
+const m = createMannaMesh(), a = (i / 16) * Math.PI * 2 + Math.random() * 0.3, d = 3.5 + Math.random() * 14;
+const mx = Math.cos(a) * d, mz = 2 + Math.sin(a) * d; m.position.set(mx, getTerrainHeight(mx, mz), mz); scene.add(m); mannaItems.push(m);
+}
+triggerStoryCamera(new THREE.Vector3(0, 1.2, 2), new THREE.Vector3(9, 13.5, 15), 2.5);
+} else if (s === 4) {
+marahGroup.visible = false; rephidimGroup.visible = true; sinaiMountain.visible = true; sacredBranchGroup.visible = false; dewParticles.visible = false;
+moses.userData.heldBranch.visible = false; game.rockStrikes = 0; game.waterFlowing = false; crackMat.opacity = 0; streamMat.opacity = 0; waterFountain.visible = false;
+moses.position.set(11.5, getTerrainHeight(11.5, -5.5), -5.5);
+game.desiredFacingAngle = Math.atan2(REPHIDIM_POS.x - moses.position.x, REPHIDIM_POS.z - moses.position.z); moses.rotation.y = game.desiredFacingAngle;
+triggerStoryCamera(new THREE.Vector3(12.2, 1.7, -5.8), new THREE.Vector3(1.8, 2.3, 6.2), 3.0);
+}
+updateHUD();
+}
+function advanceToNextStage(next, title, msg, vk, fb) {
+sound.playMiracleChord(); triggerIsraelitesCheer(14.5); updateHUD();
+setTimeout(() => {
+setupStage(next);
+openStoryModal(`Hoàn Thành Màn ${next - 1}/4`, title, `${msg}\n\n👉 Thử thách kế tiếp — ${STAGE_INFO[next].title}: ${STAGE_INFO[next].story}`, `Vào Màn ${next}`);
+storyOverlay.dataset.nextVoice = vk; storyOverlay.dataset.nextFallback = fb;
+}, 10000);
+}
+function triggerVictory() {
+sound.playMiracleChord(); triggerIsraelitesCheer(14.5);
+gatherIsraelitesAround(REPHIDIM_POOL_POS, 4.1, 'drink', REPHIDIM_POOL_POS, 3.8);
+game.water = 100; game.food = 100; game.faith = 100; updateHUD();
+triggerStoryCamera(new THREE.Vector3(REPHIDIM_POOL_POS.x, 1.5, REPHIDIM_POOL_POS.z), new THREE.Vector3(-10, 8.5, 13.5), 5.0);
+playVoiceClip('victory', 'Dòng nước mát lành đã tuôn trào từ tảng đá Rephidim!');
+setTimeout(() => {
+game.paused = true;
+const el = Math.floor((performance.now() - game.startTime) / 1000);
+document.getElementById('v-faith').textContent = `${game.faith}%`; document.getElementById('v-miracles').textContent = '4/4';
+document.getElementById('v-time').textContent = `${Math.floor(el / 60)}:${String(el % 60).padStart(2, '0')}`;
+victoryOverlay.classList.remove('hidden');
+}, 10000);
+}
+let currentAction = null;
+function evaluateNearbyAction() {
+currentAction = null;
+const mx = moses.position.x, mz = moses.position.z;
+if (game.stage === 1 && !game.marahPurified) {
+if (!game.hasBranch) { if (Math.hypot(mx - sacredBranchGroup.position.x, mz - sacredBranchGroup.position.z) < 4.5) currentAction = { type: 'pickup_branch', label: 'Nhặt Khúc Cây', icon: '🌿' }; }
+else if (Math.hypot(mx - MARAH_POS.x, mz - MARAH_POS.z) < 9.5) currentAction = { type: 'throw_branch', label: 'Ném Xuống Hồ', icon: '💧' };
+} else if (game.stage === 2) {
+let cl = null, md = 3.2; for (const q of quails) { if (q.userData.state !== 'landed') continue; const d = Math.hypot(mx - q.position.x, mz - q.position.z); if (d < md) { md = d; cl = q; } }
+if (cl) currentAction = { type: 'catch_quail', label: 'Bắt Chim Cút', icon: '🐦', targetObj: cl };
+} else if (game.stage === 3) {
+let cl = null, md = 3.0; for (const m of mannaItems) { if (m.userData.collected) continue; const d = Math.hypot(mx - m.position.x, mz - m.position.z); if (d < md) { md = d; cl = m; } }
+if (cl) currentAction = { type: 'collect_manna', label: 'Nhặt Manna', icon: '✨', targetObj: cl };
+} else if (game.stage === 4 && !game.waterFlowing && Math.hypot(mx - REPHIDIM_POS.x, mz - REPHIDIM_POS.z) < 7.2) {
+currentAction = { type: 'strike_rock', label: `Đập Gậy (${game.rockStrikes}/3)`, icon: '⚡' };
+}
+actionBtn.classList.toggle('disabled', !currentAction); actionBtn.classList.toggle('ready', !!currentAction);
+actionIcon.textContent = currentAction ? currentAction.icon : '✨'; actionLabel.textContent = currentAction ? currentAction.label : 'Di Chuyển Lại Gần';
+}
+function performCurrentAction() {
+if (!currentAction || game.paused) return;
+const t = currentAction.type;
+if (t === 'pickup_branch') {
+game.hasBranch = true; sacredBranchGroup.visible = false; moses.userData.heldBranch.visible = true; moses.userData.strikeAnim = 0.7;
+sound.playPickup(); showToast('Đã nhặt khúc cây thiêng! Hãy mang đến hồ Marah phía Tây.');
+playVoiceClip('branch_carry', 'Mô-se đã cầm khúc cây thiêng. Hãy mang đến hồ nước đắng Ma-ra ở phía tây.'); updateHUD();
+triggerStoryCamera(new THREE.Vector3(-7.5, 1.2, -3), new THREE.Vector3(10.5, 9.5, 12), 2.6);
+} else if (t === 'throw_branch') {
+game.marahPurified = true; moses.userData.heldBranch.visible = false; moses.userData.strikeAnim = 1; moses.userData.staffGlowMat.emissiveIntensity = 1.2;
+game.rippleProgress = 0.01; game.water = 60; game.faith = 48; sound.playSplash();
+triggerMiracleBurst(new THREE.Vector3(MARAH_POS.x, 0.2, MARAH_POS.z));
+showToast('Phép lạ! Cả đoàn dân đang ùa tới bên hồ Ma-ra uống nước!');
+playVoiceClip('marah_purified', 'Phép lạ đã ứng nghiệm! Nước đắng tại Marah lập tức hóa thành dòng nước ngọt trong vắt.');
+gatherIsraelitesAround(MARAH_POS, 7.6, 'drink', MARAH_POS, 7.2);
+triggerStoryCamera(new THREE.Vector3(MARAH_POS.x, 0.8, MARAH_POS.z), new THREE.Vector3(9.5, 9, 12), 5);
+advanceToNextStage(2, 'Nước Đắng Hóa Ngọt Tại Ma-ra', 'Khi khúc cây chạm mặt hồ, làn nước đắng lập tức chuyển thành xanh ngọc bích ngọt mát, giải khát cho hàng trăm nghìn người.', 'stage2_quails', STAGE_INFO[2].story);
+} else if (t === 'catch_quail') {
+const q = currentAction.targetObj; q.userData.state = 'caught'; q.visible = false;
+game.quailsCaught++; game.food = Math.min(60, 20 + Math.floor((game.quailsCaught / game.quailsTarget) * 40)); game.faith = Math.min(68, 48 + Math.floor((game.quailsCaught / game.quailsTarget) * 20));
+sound.playQuailChirp(); triggerMiracleBurst(q.position); showToast(`Đã bắt ${game.quailsCaught}/${game.quailsTarget} con chim cút!`); updateHUD();
+if (game.quailsCaught >= game.quailsTarget) {
+campfireGroup.visible = true; gatherIsraelitesAround(CAMPFIRE_POS, 3.2, 'eat_fire', CAMPFIRE_POS, 2.5);
+triggerStoryCamera(new THREE.Vector3(0, 1.2, 0), new THREE.Vector3(6.5, 6.8, 9.2), 5);
+showToast('Cả đoàn dân nhóm lửa quây quần dùng bữa chim cút!'); playVoiceClip('stage2_done', 'Tạ ơn Chúa! Đàn chim cút đã mang lại nguồn thức ăn dồi dào.');
+advanceToNextStage(3, 'Bữa Tối Từ Đàn Chim Cút', 'Đàn chim cút đã mang lại nguồn thịt dồi dào cho toàn trại dân Israel trong buổi chiều tối tại đồng vắng Sin.', 'stage3_manna', STAGE_INFO[3].story);
+}
+} else if (t === 'collect_manna') {
+const m = currentAction.targetObj; m.userData.collected = true; m.visible = false;
+game.mannaCollected++; game.food = Math.min(100, 60 + Math.floor((game.mannaCollected / game.mannaTarget) * 40)); game.faith = Math.min(85, 68 + Math.floor((game.mannaCollected / game.mannaTarget) * 17));
+sound.playPickup(); triggerMiracleBurst(m.position); updateHUD();
+if (game.mannaCollected >= game.mannaTarget) {
+mannaFeastGroup.visible = true; gatherIsraelitesAround(MANNA_FEAST_POS, 3.3, 'eat_manna', MANNA_FEAST_POS, 2.7);
+triggerStoryCamera(new THREE.Vector3(0, 1.1, 2), new THREE.Vector3(6.5, 6.8, 9.2), 5);
+showToast('Cả đoàn dân quây quần dùng bữa bánh Man-na!'); playVoiceClip('stage3_done', 'Tạ ơn Chúa! Bánh Man-na từ trời ban xuống đã nuôi sống toàn dân.');
+advanceToNextStage(4, 'Bánh Man-na Ngọt Như Mật Ong', 'Dân Israel đã thu gom đủ lương thực Manna tinh khiết từ trời ban xuống trong buổi bình minh.', 'stage4_rephidim', STAGE_INFO[4].story);
+}
+} else if (t === 'strike_rock') {
+moses.userData.strikeAnim = 1; game.rockStrikes++; game.cameraShake = 0.36; sound.playRockStrike(); crackMat.opacity = game.rockStrikes / 3;
+triggerMiracleBurst(new THREE.Vector3(REPHIDIM_POS.x - 2.8, 2.6, REPHIDIM_POS.z + 1.5)); showToast(`Đập gậy vào đá tảng lần ${game.rockStrikes}/3!`); updateHUD();
+if (game.rockStrikes >= 3) { game.waterFlowing = true; waterFountain.visible = true; sound.startWaterFlow(); showToast('PHÉP LẠ! Dòng nước mát lành phun trào từ tảng đá Rephidim!'); triggerVictory(); }
+}
+}
+const keys = {};
+window.addEventListener('keydown', e => { keys[e.code] = true; if ((e.code === 'Space' || e.code === 'KeyE') && game.started && !game.paused) { e.preventDefault(); performCurrentAction(); } });
+window.addEventListener('keyup', e => { keys[e.code] = false; });
+const joyZone = document.getElementById('joystick-zone'), joyKnob = document.getElementById('joystick-knob');
+const joyInput = { x: 0, y: 0, active: false, pointerId: null };
+function updateJoy(cx0, cy0) {
+const r = joyZone.getBoundingClientRect(), maxR = r.width * 0.38;
+let dx = cx0 - (r.left + r.width / 2), dy = cy0 - (r.top + r.height / 2), d = Math.hypot(dx, dy);
+if (d > maxR) { dx = (dx / d) * maxR; dy = (dy / d) * maxR; }
+joyKnob.style.transform = `translate(${dx}px,${dy}px)`; joyInput.x = dx / maxR; joyInput.y = dy / maxR;
+if (d > 6) game.autoMoveTarget = null;
+}
+joyZone.addEventListener('pointerdown', e => { e.stopPropagation(); joyInput.active = true; joyInput.pointerId = e.pointerId; joyZone.setPointerCapture(e.pointerId); updateJoy(e.clientX, e.clientY); });
+joyZone.addEventListener('pointermove', e => { if (joyInput.active && e.pointerId === joyInput.pointerId) updateJoy(e.clientX, e.clientY); });
+const resetJoy = e => { if (e.pointerId !== joyInput.pointerId) return; joyInput.active = false; joyInput.x = 0; joyInput.y = 0; joyKnob.style.transform = 'translate(0,0)'; };
+joyZone.addEventListener('pointerup', resetJoy); joyZone.addEventListener('pointercancel', resetJoy);
+const raycaster = new THREE.Raycaster(), pNDC = new THREE.Vector2(), pDown = { x: 0, y: 0 };
+canvas.addEventListener('pointerdown', e => { pDown.x = e.clientX; pDown.y = e.clientY; });
+canvas.addEventListener('pointerup', e => {
+if (!game.started || game.paused || Math.hypot(e.clientX - pDown.x, e.clientY - pDown.y) > 10) return;
+pNDC.x = (e.clientX / window.innerWidth) * 2 - 1; pNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+raycaster.setFromCamera(pNDC, camera);
+const ints = [terrainMesh];
+if (marahGroup.visible) ints.push(marahWater);
+if (rephidimGroup.visible) ints.push(rockMain, rockSide);
+if (sacredBranchGroup.visible) ints.push(branchMesh, branchHitbox);
+quails.forEach(q => { if (q.visible && q.userData.state === 'landed') ints.push(q); });
+mannaItems.forEach(m => { if (m.visible && !m.userData.collected) ints.push(m); });
+const hits = raycaster.intersectObjects(ints, true);
+if (!hits.length) return;
+const h = hits[0], ud = h.object.userData; let dest = null;
+if (ud && ud.interactType) {
+const obj = ud.parentGroup || h.object, pos = new THREE.Vector3(); obj.getWorldPosition(pos);
+game.autoMoveTarget = pos; game.autoInteractType = ud.interactType; game.autoInteractObj = obj; dest = pos;
+} else if (h.object === terrainMesh) { game.autoMoveTarget = h.point.clone(); game.autoInteractType = null; game.autoInteractObj = null; dest = h.point; }
+if (dest && Math.hypot(dest.x - moses.position.x, dest.z - moses.position.z) > 0.05) game.desiredFacingAngle = Math.atan2(dest.x - moses.position.x, dest.z - moses.position.z);
+});
+actionBtn.addEventListener('click', e => { e.stopPropagation(); performCurrentAction(); });
+document.getElementById('btn-start').addEventListener('click', () => {
+sound.init(); sound.playMiracleChord(); startOverlay.classList.add('hidden'); hudEl.style.display = 'flex';
+game.started = true; game.paused = false; game.startTime = performance.now();
+setupStage(1); showToast('Chạm vào khúc cây thiêng trong vòng sáng giữa trại!'); playVoiceClip('intro', STAGE_INFO[1].story);
+});
+const camLbls = { auto: 'Linh hoạt', wide: 'Toàn cảnh', close: 'Cận cảnh' };
+document.getElementById('btn-cam').addEventListener('click', e => {
+e.stopPropagation();
+const order = ['auto', 'wide', 'close'], next = order[(order.indexOf(camState.mode) + 1) % 3];
+camState.mode = next; document.getElementById('cam-mode-lbl').textContent = camLbls[next]; e.currentTarget.classList.toggle('active', next === 'auto');
+if (next === 'wide') { camState.cinematicTimer = 1.4; camState.desiredTarget.set(moses.position.x, moses.position.y + 1.2, moses.position.z); camState.desiredCamPos.copy(camState.desiredTarget).add(new THREE.Vector3(0, 15, 21)); }
+else if (next === 'close') {
+const fx = Math.sin(moses.rotation.y), fz = Math.cos(moses.rotation.y);
+camState.cinematicTimer = 1.4; camState.desiredTarget.set(moses.position.x, moses.position.y + 1.82, moses.position.z);
+camState.desiredCamPos.set(moses.position.x + fx * 3.8 + fz * 1.4, moses.position.y + 2.25, moses.position.z + fz * 3.8 - fx * 1.4);
+} else showToast('Camera linh hoạt theo nội dung câu chuyện');
+});
+document.getElementById('btn-voice').addEventListener('click', e => {
+voiceEnabled = !voiceEnabled; e.currentTarget.classList.toggle('active', voiceEnabled); e.currentTarget.textContent = voiceEnabled ? '🗣️' : '🤫';
+if (!voiceEnabled) stopVoice(); else showToast('Đã bật giọng nam dẫn chuyện');
+});
+const stageVoiceMap = { 1: 'intro', 2: 'stage2_quails', 3: 'stage3_manna', 4: 'stage4_rephidim' };
+document.querySelectorAll('.stage-pill').forEach(b => b.addEventListener('click', e => {
+e.stopPropagation(); const ts0 = Number(b.dataset.stage); if (ts0 === game.stage) return;
+setupStage(ts0); showToast(`Chuyển sang ${STAGE_INFO[ts0].name}`); playVoiceClip(stageVoiceMap[ts0], STAGE_INFO[ts0].story);
+}));
+document.getElementById('btn-story').addEventListener('click', () => { storyOverlay.dataset.nextVoice = ''; openStoryModal(STAGE_INFO[game.stage].name, STAGE_INFO[game.stage].title, STAGE_INFO[game.stage].story, 'Đóng'); });
+document.getElementById('btn-story-continue').addEventListener('click', () => {
+storyOverlay.classList.add('hidden'); game.paused = false;
+if (storyOverlay.dataset.nextVoice) { playVoiceClip(storyOverlay.dataset.nextVoice, storyOverlay.dataset.nextFallback || ''); storyOverlay.dataset.nextVoice = ''; }
+});
+document.getElementById('btn-sound').addEventListener('click', e => { const m = sound.toggleMute(); e.currentTarget.textContent = m ? '🔇' : '🔊'; e.currentTarget.classList.toggle('active', !m); });
+document.getElementById('btn-replay').addEventListener('click', () => {
+victoryOverlay.classList.add('hidden'); game.water = 25; game.food = 20; game.faith = 30;
+game.startTime = performance.now(); game.paused = false; setupStage(1); playVoiceClip('intro', STAGE_INFO[1].story);
+});
+const clock = new THREE.Clock(), moveVec = new THREE.Vector3(), camForward = new THREE.Vector3(), camRight = new THREE.Vector3(), targetCamPos = new THREE.Vector3(), prevMosesPos = new THREE.Vector3(), sweetWaterCol = new THREE.Color('#199e94');
+function animate() {
+requestAnimationFrame(animate);
+const dt = Math.min(clock.getDelta(), 0.05), el = clock.elapsedTime;
+const atm = ATMOSPHERES[game.stage];
+scene.fog.color.lerp(atm.fog, dt * 1.2); scene.fog.density = THREE.MathUtils.lerp(scene.fog.density, atm.fogDens, dt * 1.2);
+sunLight.color.lerp(atm.sunCol, dt * 1.2); sunLight.intensity = THREE.MathUtils.lerp(sunLight.intensity, atm.sunInt, dt * 1.2);
+sunLight.position.lerp(atm.sunPos, dt * 0.8); hemiLight.intensity = THREE.MathUtils.lerp(hemiLight.intensity, atm.hemiInt, dt * 1.2);
+faceFillLight.position.set(moses.position.x + Math.sin(moses.rotation.y) * 2.1 + 0.4, moses.position.y + 2.4, moses.position.z + Math.cos(moses.rotation.y) * 2.1 + 0.6);
+waterTex.map.offset.y -= dt * 0.08; waterTex.bumpMap.offset.y -= dt * 0.08;
+const dArr = dustGeo.attributes.position.array;
+for (let i = 0; i < dustCount; i++) { dArr[i * 3] += dt * 1.2; if (dArr[i * 3] > 35) dArr[i * 3] = -35; }
+dustGeo.attributes.position.needsUpdate = true;
+if (game.started && !game.paused) {
+let ix = 0, iz = 0;
+if (keys['KeyW'] || keys['ArrowUp']) iz -= 1; if (keys['KeyS'] || keys['ArrowDown']) iz += 1;
+if (keys['KeyA'] || keys['ArrowLeft']) ix -= 1; if (keys['KeyD'] || keys['ArrowRight']) ix += 1;
+if (joyInput.active) { ix += joyInput.x; iz += joyInput.y; }
+if (Math.hypot(ix, iz) > 0.08) {
+game.autoMoveTarget = null; camera.getWorldDirection(camForward); camForward.y = 0; camForward.normalize();
+camRight.crossVectors(camForward, THREE.Object3D.DEFAULT_UP).normalize();
+moveVec.set(0, 0, 0).addScaledVector(camRight, ix).addScaledVector(camForward, -iz);
+if (moveVec.lengthSq() > 1) moveVec.normalize();
+} else if (game.autoMoveTarget) {
+moveVec.subVectors(game.autoMoveTarget, moses.position); moveVec.y = 0;
+const dist = moveVec.length(), stopD = game.autoInteractType === 'marah_pool' ? 6.8 : game.autoInteractType === 'rephidim_rock' ? 5.2 : 1.8;
+if (dist > stopD) moveVec.normalize();
+else { moveVec.set(0, 0, 0); game.autoMoveTarget = null; evaluateNearbyAction(); if (currentAction) performCurrentAction(); }
+} else moveVec.set(0, 0, 0);
+if (moveVec.lengthSq() > 0.01) {
+prevMosesPos.copy(moses.position);
+moses.position.x += moveVec.x * 7.2 * dt; moses.position.z += moveVec.z * 7.2 * dt;
+const r = Math.hypot(moses.position.x, moses.position.z);
+if (r > WORLD_RADIUS) { moses.position.x = (moses.position.x / r) * WORLD_RADIUS; moses.position.z = (moses.position.z / r) * WORLD_RADIUS; }
+if (marahGroup.visible && Math.hypot(moses.position.x - MARAH_POS.x, moses.position.z - MARAH_POS.z) < 5.5) moses.position.copy(prevMosesPos);
+if (rephidimGroup.visible && Math.hypot(moses.position.x - REPHIDIM_POS.x, moses.position.z - REPHIDIM_POS.z) < 4.2) moses.position.copy(prevMosesPos);
+moses.position.y = getTerrainHeight(moses.position.x, moses.position.z);
+game.desiredFacingAngle = Math.atan2(moveVec.x, moveVec.z);
+moses.userData.walkCycle += dt * 10;
+const sw = Math.sin(moses.userData.walkCycle) * 0.45;
+moses.userData.leftArm.rotation.x = sw; if (moses.userData.strikeAnim <= 0) moses.userData.rightArm.rotation.x = -sw * 0.7;
+moses.position.y += Math.abs(Math.sin(moses.userData.walkCycle)) * 0.08;
+game.stepTimer -= dt; if (game.stepTimer <= 0) { sound.playFootstep(); game.stepTimer = 0.34; }
+} else {
+moses.position.y = getTerrainHeight(moses.position.x, moses.position.z);
+moses.userData.leftArm.rotation.x = THREE.MathUtils.lerp(moses.userData.leftArm.rotation.x, 0, dt * 8);
+if (moses.userData.strikeAnim <= 0) moses.userData.rightArm.rotation.x = THREE.MathUtils.lerp(moses.userData.rightArm.rotation.x, 0, dt * 8);
+}
+if (game.desiredFacingAngle !== null) {
+let df = game.desiredFacingAngle - moses.rotation.y;
+while (df > Math.PI) df -= Math.PI * 2; while (df < -Math.PI) df += Math.PI * 2;
+moses.rotation.y += df * Math.min(1, dt * 14);
+}
+if (dewParticles.visible && game.dewOpacity > 0) { game.dewOpacity = Math.max(0, game.dewOpacity - dt * 0.055); dewMat.opacity = game.dewOpacity; if (game.dewOpacity <= 0.01) dewParticles.visible = false; }
+if (moses.userData.strikeAnim > 0) { moses.userData.strikeAnim = Math.max(0, moses.userData.strikeAnim - dt * 3.2); moses.userData.rightArm.rotation.x = -Math.sin(moses.userData.strikeAnim * Math.PI) * 1.9; }
+moses.userData.bodyPivot.scale.y = 1 + Math.sin(el * 2.6) * 0.014;
+moses.userData.staffGlowMat.emissiveIntensity = THREE.MathUtils.lerp(moses.userData.staffGlowMat.emissiveIntensity, 0.22 + Math.sin(el * 3) * 0.06, dt * 2.5);
+if (sacredBranchGroup.visible) {
+branchGlowRing.scale.setScalar(1 + Math.sin(el * 4) * 0.14); branchGlowRing.rotation.z += dt * 0.9;
+branchOuterRing.scale.setScalar(1 + Math.cos(el * 3) * 0.08);
+branchPointer.position.y = 1.75 + Math.sin(el * 4.5) * 0.2; branchPointer.rotation.y += dt * 2.0;
+}
+if (game.marahPurified) {
+marahWaterMat.color.lerp(sweetWaterCol, dt * 2.2);
+if (game.rippleProgress > 0 && game.rippleProgress < 1) { game.rippleProgress += dt * 0.75; marahRipple.scale.setScalar(1 + game.rippleProgress * 9.5); rippleMat.opacity = (1 - game.rippleProgress) * 0.85; }
+}
+if (game.stage === 2) for (const q of quails) {
+if (!q.visible) continue;
+if (q.userData.state === 'flying') {
+q.userData.flapPhase += dt * 18; const fl = Math.sin(q.userData.flapPhase) * 0.7;
+q.userData.wingL.rotation.z = fl; q.userData.wingR.rotation.z = -fl;
+const dx = q.userData.targetPos.x - q.position.x, dy = q.userData.targetPos.y - q.position.y, dz = q.userData.targetPos.z - q.position.z, d = Math.hypot(dx, dy, dz);
+if (d > 0.4) { q.position.x += (dx / d) * q.userData.speed * dt; q.position.y += (dy / d) * q.userData.speed * dt; q.position.z += (dz / d) * q.userData.speed * dt; q.lookAt(q.userData.targetPos); }
+else { q.userData.state = 'landed'; q.userData.wingL.rotation.z = 0; q.userData.wingR.rotation.z = 0; }
+} else if (q.userData.state === 'landed') q.position.y = q.userData.targetPos.y + Math.abs(Math.sin(el * 4 + q.userData.flapPhase)) * 0.08;
+}
+if (game.stage === 3) {
+game.mannaTimer = Math.max(0, game.mannaTimer - dt); mannaTimerEl.textContent = `⏱ ${Math.ceil(game.mannaTimer)}s`;
+if (game.mannaTimer <= 0 && game.mannaCollected < game.mannaTarget) { showToast('Nắng lên cao làm tan Manna! Bình minh mới lại bắt đầu...'); setupStage(3); }
+for (const m of mannaItems) {
+if (!m.visible) continue;
+m.rotation.y += dt * 0.8; m.position.y = getTerrainHeight(m.position.x, m.position.z) + Math.sin(el * 3 + m.userData.phase) * 0.04;
+if (Math.hypot(moses.position.x - m.position.x, moses.position.z - m.position.z) < 1.85) { currentAction = { type: 'collect_manna', label: 'Nhặt Manna', icon: '✨', targetObj: m }; performCurrentAction(); }
+}
+}
+if (game.waterFlowing) {
+streamMat.opacity = THREE.MathUtils.lerp(streamMat.opacity, 0.82, dt * 1.2);
+const wArr = waterGeo.attributes.position.array;
+for (let i = 0; i < waterCount; i++) {
+waterVel[i * 3 + 1] -= 9.8 * dt; wArr[i * 3] += waterVel[i * 3] * dt; wArr[i * 3 + 1] += waterVel[i * 3 + 1] * dt; wArr[i * 3 + 2] += waterVel[i * 3 + 2] * dt;
+if (wArr[i * 3 + 1] < getTerrainHeight(wArr[i * 3], wArr[i * 3 + 2])) resetWaterDrop(i);
+}
+waterGeo.attributes.position.needsUpdate = true;
+}
+evaluateNearbyAction();
+}
+if (miracleBurstTimer > 0) {
+miracleBurstTimer -= dt; const ma = miracleGeo.attributes.position.array;
+for (let i = 0; i < miracleCount; i++) { ma[i * 3] += miracleVel[i * 3] * dt; ma[i * 3 + 1] += miracleVel[i * 3 + 1] * dt; ma[i * 3 + 2] += miracleVel[i * 3 + 2] * dt; }
+miracleGeo.attributes.position.needsUpdate = true; miracleMat.opacity = Math.max(0, miracleBurstTimer / 3.2);
+}
+if (campfireGroup.visible) { flameOuter.scale.set(1, 1 + Math.sin(el * 16) * 0.12, 1); flameInner.scale.set(1, 1 + Math.cos(el * 20) * 0.14, 1); fireLight.intensity = 3.2 + Math.sin(el * 14) * 0.6; }
+for (const n of israelites) {
+const ud = n.userData;
+if (ud.gatherTarget && !ud.arrived) {
+ud.gatherElapsed = (ud.gatherElapsed || 0) + dt;
+const gdx = ud.gatherTarget.x - n.position.x, gdz = ud.gatherTarget.z - n.position.z, gDist = Math.hypot(gdx, gdz);
+if (gDist > 0.45 && ud.gatherElapsed < 5.5) {
+let dirX = gdx / gDist, dirZ = gdz / gDist;
+const obs = getActiveAvoidObstacles(); if (ud.gatherObstacle) obs.push(ud.gatherObstacle);
+for (const o of obs) {
+const ox = o.x - n.position.x, oz = o.z - n.position.z, dO = Math.hypot(ox, oz);
+if (dO < o.r + 1.1 && dO > 0.01) {
+const tx = ox / dO, tz = oz / dO;
+if (dirX * tx + dirZ * tz > -0.1) {
+let tanX = -tz, tanZ = tx; if (tanX * dirX + tanZ * dirZ < 0) { tanX = -tanX; tanZ = -tanZ; }
+const po = dO < o.r ? -0.45 : 0; dirX = tanX + tx * po; dirZ = tanZ + tz * po; const ln = Math.hypot(dirX, dirZ) || 1; dirX /= ln; dirZ /= ln;
+}
+}
+}
+n.position.x += dirX * 4.5 * dt; n.position.z += dirZ * 4.5 * dt;
+pushOutsideObstacles(n.position, ud.gatherObstacle ? [ud.gatherObstacle] : []);
+n.position.y = getTerrainHeight(n.position.x, n.position.z); setNpcFacing(n, n.position.x + dirX, n.position.z + dirZ);
+const sw = Math.sin(el * 10 + ud.phase) * 0.45; ud.armL.rotation.x = sw; ud.armR.rotation.x = -sw;
+} else { ud.arrived = true; n.position.y = getTerrainHeight(n.position.x, n.position.z); if (ud.gatherLookAt) setNpcFacing(n, ud.gatherLookAt.x, ud.gatherLookAt.z); ud.armL.rotation.set(0, 0, 0.1); ud.armR.rotation.set(0, 0, -0.1); }
+} else if (ud.arrived) { n.position.y = getTerrainHeight(n.position.x, n.position.z); if (ud.gatherLookAt) setNpcFacing(n, ud.gatherLookAt.x, ud.gatherLookAt.z); }
+else if (ud.cheerTimer > 0) {
+ud.cheerTimer -= dt; const w = Math.sin(el * 12 + ud.phase) * 0.5;
+ud.armL.rotation.set(0, 0, 2.6 + w); ud.armR.rotation.set(0, 0, -2.6 - w);
+n.position.y = getTerrainHeight(n.position.x, n.position.z) + Math.abs(Math.sin(el * 8 + ud.phase)) * 0.16;
+} else {
+ud.armL.rotation.x = THREE.MathUtils.lerp(ud.armL.rotation.x, 0, dt * 5); ud.armR.rotation.x = THREE.MathUtils.lerp(ud.armR.rotation.x, 0, dt * 5);
+ud.armL.rotation.z = THREE.MathUtils.lerp(ud.armL.rotation.z, 0.1, dt * 5); ud.armR.rotation.z = THREE.MathUtils.lerp(ud.armR.rotation.z, -0.1, dt * 5);
+n.position.y = getTerrainHeight(n.position.x, n.position.z);
+}
+}
+if (camState.cinematicTimer > 0) {
+camState.cinematicTimer = Math.max(0, camState.cinematicTimer - dt);
+camera.position.lerp(camState.desiredCamPos, dt * 3.2); controls.target.lerp(camState.desiredTarget, dt * 3.8);
+} else {
+targetCamPos.set(moses.position.x, moses.position.y + 1.45, moses.position.z);
+if (game.cameraShake > 0) { game.cameraShake = Math.max(0, game.cameraShake - dt * 1.4); targetCamPos.x += (Math.random() - 0.5) * game.cameraShake; targetCamPos.y += (Math.random() - 0.5) * game.cameraShake; }
+controls.target.lerp(targetCamPos, dt * 6);
+}
+controls.update(); renderer.render(scene, camera);
+}
+window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+window.onload = () => { animate(); };
+</script>
+</body>
+</html>

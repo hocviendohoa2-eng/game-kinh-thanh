@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Kéo Co Kinh Thánh - Offline</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #111118; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+
+        /* Chế độ xem của Host (Thấy cả 2 nhưng không bấm được) */
+        .host-view button {
+            pointer-events: none;
+            opacity: 0.9;
+            cursor: not-allowed;
+        }
+
+        /* Animation kéo co */
+        @keyframes pull-left {
+            0% { transform: rotate(0deg) translateX(0px); }
+            100% { transform: rotate(-4deg) translateX(-2px); }
+        }
+        @keyframes pull-right {
+            0% { transform: scaleX(-1) rotate(0deg) translateX(0px); }
+            100% { transform: scaleX(-1) rotate(-4deg) translateX(-2px); }
+        }
+        .anim-pull-blue { animation: pull-left 0.8s infinite alternate ease-in-out; transform-origin: bottom center; }
+        .anim-pull-red { animation: pull-right 0.8s infinite alternate ease-in-out; transform-origin: bottom center; }
+    </style>
+  <style id="mobile-perf-patch">
+    html, body {
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, a, input, select, textarea, [role="button"] {
+      touch-action: manipulation;
+    }
+    canvas {
+      touch-action: none;
+    }
+    @media (max-width: 900px), (hover: none) and (pointer: coarse) {
+      * {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+    }
+    @media (max-width: 640px) {
+      .modal-card, .modal-content, .game-modal, [role="dialog"] {
+        max-width: calc(100vw - 16px) !important;
+        max-height: 90dvh !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
+  </style>
+  <script id="mobile-webgl-perf">
+    window.__IS_MOBILE_PERF__ = window.innerWidth <= 900 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  </script>
+</head>
+<body class="bg-slate-900 text-white overflow-x-hidden overflow-y-auto select-none">
+
+    <!-- ================= THƯ VIỆN ĐỒ HỌA SVG ================= -->
+    <svg class="absolute w-0 h-0 pointer-events-none" style="visibility: hidden;">
+        <defs>
+            <g id="puller-svg">
+                <!-- Tay sau -->
+                <path d="M18 32 L32 35" stroke="currentColor" stroke-width="7" stroke-linecap="round" />
+                <path d="M32 35 L45 37" stroke="#fcd34d" stroke-width="6" stroke-linecap="round" />
+                <!-- Chân sau -->
+                <path d="M15 48 L2 75" stroke="#1e293b" stroke-width="10" stroke-linecap="round" />
+                <!-- Thân -->
+                <path d="M22 25 L15 50" stroke="currentColor" stroke-width="14" stroke-linecap="round" />
+                <!-- Chân trước -->
+                <path d="M15 48 L25 75" stroke="#1e293b" stroke-width="10" stroke-linecap="round" />
+                <!-- Đầu -->
+                <circle cx="22" cy="12" r="9" fill="#fcd34d" />
+                <!-- Tay trước -->
+                <path d="M20 28 L35 30" stroke="currentColor" stroke-width="7" stroke-linecap="round" />
+                <path d="M35 30 L45 35" stroke="#fcd34d" stroke-width="6" stroke-linecap="round" />
+            </g>
+        </defs>
+    </svg>
+
+    <!-- ================= MÀN HÌNH BẮT ĐẦU ================= -->
+    <div id="start-screen" class="flex min-h-screen flex-col items-center justify-center font-sans absolute inset-0 z-50 bg-slate-900">
+        <a href="ketnoi.html" class="mb-4 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-semibold text-slate-200 transition-all">
+            ← Quay lại Game Kết Nối
+        </a>
+        <div class="bg-slate-800 p-8 md:p-10 rounded-2xl shadow-2xl text-center max-w-2xl w-full mx-4 border border-slate-700">
+            <svg class="w-20 h-20 md:w-24 md:h-24 mx-auto text-yellow-400 mb-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+            <h1 class="text-3xl md:text-5xl font-bold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-red-400">
+                KÉO CO KINH THÁNH
+            </h1>
+            <p class="text-slate-400 mb-8 text-base md:text-lg">Chế độ chơi Offline (Chơi chung trên 1 màn hình)</p>
+            
+            <button onclick="window.startGameOffline()" class="flex items-center justify-center gap-2 w-full py-4 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 rounded-xl text-xl md:text-2xl font-bold transition-all transform hover:scale-105 shadow-lg">
+                BẮT ĐẦU TRÒ CHƠI
+            </button>
+            <button onclick="window.openSettings()" class="mt-4 flex items-center justify-center gap-2 w-full py-3 bg-slate-700 hover:bg-slate-600 rounded-xl text-lg font-bold transition-all shadow-md">
+                ⚙️ CÀI ĐẶT CÂU HỎI
+            </button>
+        </div>
+    </div>
+
+    <!-- ================= MÀN HÌNH CÀI ĐẶT CÂU HỎI & THỜI GIAN ================= -->
+    <div id="settings-screen" class="hidden min-h-screen flex-col items-center justify-center font-sans absolute inset-0 z-50 bg-slate-900 p-4">
+        <div class="bg-slate-800 p-6 md:p-8 rounded-2xl shadow-2xl w-full max-w-4xl border border-slate-700 flex flex-col h-[90vh]">
+            <h2 class="text-2xl md:text-3xl font-bold text-white mb-4">⚙️ Cài Đặt Trò Chơi &amp; Câu Hỏi</h2>
+
+            <!-- Chỉnh Thời Gian Trò Chơi -->
+            <div class="bg-slate-700/80 p-4 rounded-xl mb-4 border border-slate-600 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+                <div>
+                    <label for="game-duration-input" class="font-bold text-yellow-400 text-base block">⏱️ Thời gian trò chơi (giây):</label>
+                    <span class="text-xs text-slate-300">Mặc định 180 giây (3 phút). Có thể chọn nhanh hoặc nhập số giây tùy ý.</span>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <input type="number" id="game-duration-input" min="15" max="1800" step="15" value="180" class="w-24 bg-slate-900 text-yellow-300 font-bold text-center py-2 px-3 rounded-lg border border-slate-500 focus:outline-none focus:border-blue-500" />
+                    <button type="button" onclick="document.getElementById('game-duration-input').value=60" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-600 rounded-lg text-xs font-semibold">1 phút</button>
+                    <button type="button" onclick="document.getElementById('game-duration-input').value=120" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-600 rounded-lg text-xs font-semibold">2 phút</button>
+                    <button type="button" onclick="document.getElementById('game-duration-input').value=180" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-600 rounded-lg text-xs font-semibold">3 phút</button>
+                    <button type="button" onclick="document.getElementById('game-duration-input').value=300" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-600 rounded-lg text-xs font-semibold">5 phút</button>
+                </div>
+            </div>
+
+            <div class="bg-slate-700 p-4 rounded-lg mb-4 text-sm text-slate-300 shrink-0">
+                <p class="font-bold text-yellow-400 mb-1">Hướng dẫn nhập câu hỏi (Mỗi dòng 1 câu):</p>
+                <p>Cú pháp: <code class="bg-slate-900 px-2 py-1 rounded text-green-400">Câu hỏi | Đáp án đúng | Sai 1 | Sai 2 | Sai 3</code></p>
+                <p class="mt-1 italic opacity-80">Ví dụ: Ai là người đánh bại Gô-li-át? | Đa-vít | Sau-lơ | Sa-lô-môn | Môi-se</p>
+            </div>
+            <textarea id="questions-input" class="flex-1 w-full bg-slate-900 text-white p-4 rounded-xl border border-slate-600 focus:outline-none focus:border-blue-500 font-mono text-sm leading-relaxed whitespace-pre overflow-y-auto resize-none"></textarea>
+            
+            <div class="flex flex-col md:flex-row gap-3 mt-4 shrink-0">
+                <button onclick="window.saveSettings()" class="flex-1 py-3 bg-blue-600 hover:bg-blue-500 rounded-xl font-bold transition-all">💾 LƯU CÀI ĐẶT</button>
+                <button onclick="window.resetSettings()" class="flex-1 py-3 bg-red-600 hover:bg-red-500 rounded-xl font-bold transition-all">🔄 KHÔI PHỤC MẶC ĐỊNH</button>
+                <button onclick="window.returnHome()" class="flex-1 py-3 bg-slate-600 hover:bg-slate-500 rounded-xl font-bold transition-all">❌ HỦY &amp; QUAY LẠI</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MÀN HÌNH CHƠI ================= -->
+    <div id="playing-screen" class="hidden h-screen w-full bg-[#111118] flex-col font-sans relative overflow-hidden">
+        <!-- HEADER -->
+        <div class="h-14 md:h-16 bg-[#1a1a2e] flex items-center justify-between px-3 lg:px-8 border-b border-white/10 shrink-0 gap-2">
+            <div class="flex items-center gap-3">
+                <a href="ketnoi.html" class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-lg text-xs md:text-sm font-semibold transition-colors">
+                    ← Quay lại Kết Nối
+                </a>
+                <div class="text-yellow-400 font-bold text-base md:text-xl lg:text-2xl tracking-wide hidden sm:block">
+                    KÉO CO KINH THÁNH
+                </div>
+            </div>
+            
+            <!-- Timer & Controls -->
+            <div class="flex items-center gap-3 md:gap-4">
+                <div class="flex items-center gap-2 bg-[#0f0f1a] px-4 md:px-5 py-1.5 rounded-full border border-white/10 shadow-inner">
+                    <svg class="text-rose-500 w-5 h-5 md:w-6 md:h-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/><path d="M6.38 18.7 4 21"/><path d="M17.64 18.67 20 21"/></svg>
+                    <span id="timer-display" class="text-white font-mono font-bold text-xl md:text-2xl tracking-widest">
+                        3:00
+                    </span>
+                </div>
+
+                <button id="sound-toggle-btn" onclick="window.toggleSound()" class="flex items-center gap-1.5 text-white bg-white/10 px-3 py-1.5 rounded-lg hover:bg-white/20 text-xs md:text-sm font-medium transition-colors shadow-sm" title="Bật / Tắt âm thanh">
+                    <span id="sound-toggle-icon">🔊</span>
+                    <span id="sound-toggle-label" class="hidden md:inline">Âm thanh</span>
+                </button>
+
+                <button onclick="window.toggleFullscreen()" class="hidden md:flex items-center gap-2 text-white bg-white/10 px-3 py-1.5 rounded-lg hover:bg-white/20 text-sm font-medium transition-colors shadow-sm">
+                    <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+                    Toàn Màn Hình
+                </button>
+            </div>
+        </div>
+
+        <!-- MAIN CONTENT AREA -->
+        <div class="flex-1 min-h-0 flex flex-col lg:flex-row p-2 md:p-3 gap-2 md:gap-3 overflow-hidden">
+            
+            <!-- ĐỘI XANH -->
+            <div id="blue-zone" class="flex-1 bg-[#1f3b60] rounded-2xl flex flex-col p-4 border border-blue-400/20 shadow-2xl transition-all duration-300 overflow-y-auto">
+                <div class="flex justify-between items-center mb-2 shrink-0">
+                    <h2 class="text-white text-2xl md:text-3xl font-black tracking-tight drop-shadow-md">Đội Xanh</h2>
+                    <div id="blue-score" class="bg-[#0f213b] text-yellow-400 font-black text-2xl md:text-4xl px-4 md:px-6 py-1 md:py-2 rounded-xl border border-white/10 shadow-inner">0</div>
+                </div>
+                <div class="flex-1 flex flex-col h-full justify-between mt-2">
+                    <div class="bg-white/10 p-4 md:p-6 rounded-xl flex-1 flex items-center justify-center mb-3 border border-white/5 relative min-h-[80px]">
+                        <h2 id="blue-question-text" class="text-lg md:text-xl lg:text-2xl font-bold text-center leading-snug">Đang tải...</h2>
+                    </div>
+                    <div id="blue-options" class="grid grid-cols-2 gap-2 md:gap-3 shrink-0"></div>
+                    <div id="blue-counter" class="text-center mt-2 text-white/50 text-xs md:text-sm font-semibold shrink-0"></div>
+                </div>
+            </div>
+
+            <!-- KHU VỰC KÉO CO (GIỮA) -->
+            <div class="w-full lg:w-[400px] xl:w-[500px] min-h-[160px] md:min-h-[220px] lg:min-h-0 bg-slate-50 rounded-2xl flex items-center justify-center relative overflow-hidden shrink-0 border-4 border-[#1a1a2e] shadow-inner">
+                <!-- Nền vạch sọc -->
+                <div class="absolute inset-0 opacity-5 bg-[repeating-linear-gradient(0deg,transparent,transparent_20px,#000_20px,#000_21px)]"></div>
+                
+                <!-- Vạch đích -->
+                <div class="absolute left-[10%] top-0 bottom-0 w-1 bg-blue-500/20 border-l-4 border-blue-500 border-dashed"></div>
+                <div class="absolute right-[10%] top-0 bottom-0 w-1 bg-red-500/20 border-r-4 border-red-500 border-dashed"></div>
+                <!-- Vạch giữa sân -->
+                <div class="absolute left-1/2 top-0 bottom-0 w-[4px] bg-emerald-500 border-x border-emerald-300 z-0 transform -translate-x-1/2 shadow-[0_0_10px_rgba(16,185,129,0.5)]"></div>
+
+                <!-- Container Dây thừng di chuyển -->
+                <div id="rope-container" class="absolute z-10 w-[200%] h-full flex items-center justify-center transition-all duration-500 ease-out" style="left: 50%; transform: translateX(-50%);">
+                    <!-- Dây thừng -->
+                    <div class="absolute w-full h-2 md:h-3 bg-[#a67c52] rounded-full shadow-md border-y border-[#7d5632]"></div>
+                    <!-- Ruy băng đỏ -->
+                    <div class="absolute left-1/2 transform -translate-x-1/2 w-4 md:w-6 h-8 md:h-10 bg-red-600 rounded-sm z-20 shadow-lg border border-red-800"></div>
+
+                    <!-- Nhân vật Xanh -->
+                    <div class="absolute flex gap-1 md:gap-3 z-20" style="right: calc(50% + 15px); top: 50%; transform: translateY(-70%);">
+                        <svg viewBox="0 0 50 80" class="w-12 h-20 md:w-16 md:h-24 text-blue-600 anim-pull-blue drop-shadow-md"><use href="#puller-svg"/></svg>
+                        <svg viewBox="0 0 50 80" class="w-12 h-20 md:w-16 md:h-24 text-blue-600 anim-pull-blue drop-shadow-md hidden sm:block" style="animation-delay: 0.2s;"><use href="#puller-svg"/></svg>
+                        <svg viewBox="0 0 50 80" class="w-12 h-20 md:w-16 md:h-24 text-blue-600 anim-pull-blue drop-shadow-md hidden md:block" style="animation-delay: 0.4s;"><use href="#puller-svg"/></svg>
+                    </div>
+
+                    <!-- Nhân vật Đỏ -->
+                    <div class="absolute flex gap-1 md:gap-3 z-20" style="left: calc(50% + 15px); top: 50%; transform: translateY(-70%);">
+                        <svg viewBox="0 0 50 80" class="w-12 h-20 md:w-16 md:h-24 text-red-600 anim-pull-red drop-shadow-md"><use href="#puller-svg"/></svg>
+                        <svg viewBox="0 0 50 80" class="w-12 h-20 md:w-16 md:h-24 text-red-600 anim-pull-red drop-shadow-md hidden sm:block" style="animation-delay: 0.2s;"><use href="#puller-svg"/></svg>
+                        <svg viewBox="0 0 50 80" class="w-12 h-20 md:w-16 md:h-24 text-red-600 anim-pull-red drop-shadow-md hidden md:block" style="animation-delay: 0.4s;"><use href="#puller-svg"/></svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ĐỘI ĐỎ -->
+            <div id="red-zone" class="flex-1 bg-[#8b2626] rounded-2xl flex flex-col p-4 border border-red-400/20 shadow-2xl transition-all duration-300 overflow-y-auto">
+                <div class="flex justify-between items-center mb-2 shrink-0">
+                    <h2 class="text-white text-2xl md:text-3xl font-black tracking-tight drop-shadow-md">Đội Đỏ</h2>
+                    <div id="red-score" class="bg-[#4a1010] text-yellow-400 font-black text-2xl md:text-4xl px-4 md:px-6 py-1 md:py-2 rounded-xl border border-white/10 shadow-inner">0</div>
+                </div>
+                <div class="flex-1 flex flex-col h-full justify-between mt-2">
+                    <div class="bg-white/10 p-4 md:p-6 rounded-xl flex-1 flex items-center justify-center mb-3 border border-white/5 relative min-h-[80px]">
+                        <h2 id="red-question-text" class="text-lg md:text-xl lg:text-2xl font-bold text-center leading-snug">Đang tải...</h2>
+                    </div>
+                    <div id="red-options" class="grid grid-cols-2 gap-2 md:gap-3 shrink-0"></div>
+                    <div id="red-counter" class="text-center mt-2 text-white/50 text-xs md:text-sm font-semibold shrink-0"></div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <!-- ================= MÀN HÌNH KẾT THÚC ================= -->
+    <div id="end-screen" class="hidden min-h-screen flex-col items-center justify-center font-sans absolute inset-0 z-50 bg-slate-900">
+        <div class="bg-slate-800 p-8 md:p-10 rounded-2xl shadow-2xl text-center max-w-2xl w-full mx-4 border border-slate-700">
+            <h1 class="text-4xl md:text-5xl font-bold mb-6">KẾT THÚC</h1>
+            <div id="winner-announcement" class="text-3xl md:text-4xl font-bold mb-6"></div>
+            
+            <div class="flex justify-around bg-slate-900 p-6 rounded-xl mb-8">
+                <div class="text-center">
+                    <p class="text-blue-400 font-bold text-lg md:text-xl">ĐỘI XANH</p>
+                    <p id="final-blue-score" class="text-4xl font-black mt-2">0</p>
+                    <p class="text-sm text-slate-400">câu đúng</p>
+                </div>
+                <div class="text-center">
+                    <p class="text-red-400 font-bold text-lg md:text-xl">ĐỘI ĐỎ</p>
+                    <p id="final-red-score" class="text-4xl font-black mt-2">0</p>
+                    <p class="text-sm text-slate-400">câu đúng</p>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button onclick="window.returnHome()" class="flex-1 flex items-center justify-center gap-2 py-4 bg-slate-700 hover:bg-slate-600 rounded-xl text-lg md:text-xl font-bold transition-all shadow-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                    VỀ TRANG CHỦ
+                </button>
+                <a href="ketnoi.html" class="flex-1 flex items-center justify-center gap-2 py-4 bg-blue-600 hover:bg-blue-500 rounded-xl text-lg md:text-xl font-bold transition-all shadow-lg">
+                    ← QUAY LẠI KẾT NỐI
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= JAVASCRIPT ================= -->
+    <script>
+        // MASTER DATA (100 Câu hỏi không trùng lặp)
+        const defaultQuestions = [
+            { q: "Cuốn sách đầu tiên trong Kinh Thánh là gì?", options: ["Sáng Thế Ký", "Xuất Ê-díp-tô Ký", "Lê-vi Ký", "Phục Truyền Luật Lệ Ký"], a: "Sáng Thế Ký" },
+            { q: "Đức Chúa Trời đã tạo dựng trời đất trong bao nhiêu ngày?", options: ["6 ngày", "7 ngày", "5 ngày", "40 ngày"], a: "6 ngày" },
+            { q: "Ai là người bị quăng vào hang sư tử?", options: ["Đa-ni-ên", "Đa-vít", "Giô-sép", "Môi-se"], a: "Đa-ni-ên" },
+            { q: "Vị vua nào nổi tiếng khôn ngoan nhất?", options: ["Sa-lô-môn", "Đa-vít", "Sau-lơ", "Ê-xê-chia"], a: "Sa-lô-môn" },
+            { q: "Người khổng lồ Gô-li-át đã bị ai đánh bại?", options: ["Đa-vít", "Sam-sôn", "Giô-suê", "Ca-lép"], a: "Đa-vít" },
+            { q: "Đức Chúa Jêsus hóa nước thành rượu ở tiệc cưới tại đâu?", options: ["Ca-na", "Bê-tha-ni", "Giê-ru-sa-lem", "Na-xa-rét"], a: "Ca-na" },
+            { q: "Ai là người đã dọn đường cho Chúa Jêsus?", options: ["Giăng Báp-tít", "Phi-e-rơ", "Phao-lô", "Ê-li"], a: "Giăng Báp-tít" },
+            { q: "Chúa Jêsus có bao nhiêu sứ đồ?", options: ["12", "10", "14", "7"], a: "12" },
+            { q: "Sách nào cuối cùng trong Kinh Thánh?", options: ["Khải Huyền", "Gia-cơ", "Giăng", "Hê-bơ-rơ"], a: "Khải Huyền" },
+            { q: "Môi-se nhận Mười Điều Răn ở núi nào?", options: ["Si-na-i", "Cạt-mên", "Hô-rếp", "A-ra-rát"], a: "Si-na-i" },
+            { q: "Ai bị cá lớn nuốt vào bụng trong 3 ngày?", options: ["Giô-na", "Phao-lô", "Giô-b", "Nô-ê"], a: "Giô-na" },
+            { q: "Thành phố nào bị sụp đổ khi dân Y-sơ-ra-ên đi vòng quanh và thổi kèn?", options: ["Giê-ri-cô", "A-i", "Giê-ru-sa-lem", "Ba-by-lôn"], a: "Giê-ri-cô" },
+            { q: "Ai là người bán Chúa Jêsus?", options: ["Giu-đa Ích-ca-ri-ốt", "Phi-e-rơ", "Thô-ma", "Phi-líp"], a: "Giu-đa Ích-ca-ri-ốt" },
+            { q: "Tên của khu vườn nơi Chúa Jêsus cầu nguyện trước khi bị bắt?", options: ["Ghết-sê-ma-nê", "Ê-đen", "Gô-gô-tha", "Ô-li-ve"], a: "Ghết-sê-ma-nê" },
+            { q: "Kinh Thánh Cựu Ước có bao nhiêu sách?", options: ["39", "27", "66", "40"], a: "39" },
+            { q: "Kinh Thánh Tân Ước có bao nhiêu sách?", options: ["27", "39", "66", "24"], a: "27" },
+            { q: "Kinh Thánh có tổng cộng bao nhiêu sách?", options: ["66", "73", "39", "27"], a: "66" },
+            { q: "Ai là người chối Chúa 3 lần?", options: ["Phi-e-rơ", "Giu-đa", "Giăng", "Phao-lô"], a: "Phi-e-rơ" },
+            { q: "Chúa Jêsus giáng sinh tại đâu?", options: ["Bết-lê-hem", "Na-xa-rét", "Giê-ru-sa-lem", "Ca-bê-na-um"], a: "Bết-lê-hem" },
+            { q: "Sứ đồ nào từng là người bắt bớ Cơ Đốc nhân?", options: ["Phao-lô", "Phi-e-rơ", "Anh-rê", "Ma-thi-ơ"], a: "Phao-lô" },
+            { q: "Ai đã đóng tàu để cứu gia đình khỏi cơn nước lụt?", options: ["Nô-ê", "Lót", "Áp-ra-ham", "Y-sác"], a: "Nô-ê" },
+            { q: "Cha của đức tin là ai?", options: ["Áp-ra-ham", "Gia-cốp", "Y-sác", "Môi-se"], a: "Áp-ra-ham" },
+            { q: "Người thanh niên đánh bại 1000 người Phi-li-tin bằng ngàm lừa?", options: ["Sam-sôn", "Ghê-đê-ôn", "Đa-vít", "Bô-a"], a: "Sam-sôn" },
+            { q: "Ai được Chúa cất lên trời trong một cơn gió lốc?", options: ["Ê-li", "Ê-nóc", "Môi-se", "Ê-li-sê"], a: "Ê-li" },
+            { q: "Người phụ nữ nào đã giấu các thám tử Y-sơ-ra-ên tại Giê-ri-cô?", options: ["Ra-háp", "Ru-tơ", "Ma-ri", "Ê-xơ-tê"], a: "Ra-háp" },
+            { q: "Chúa Jêsus làm phép lạ hóa 5 bánh 2 cá cho bao nhiêu người nam ăn?", options: ["5000", "4000", "3000", "10000"], a: "5000" },
+            { q: "Tên người vợ của Y-sác là gì?", options: ["Rê-bê-ca", "Ra-chên", "Lê-a", "Sa-ra"], a: "Rê-bê-ca" },
+            { q: "Ai là người khóc nhiều nhất trong Kinh Thánh (Tiên tri hay khóc)?", options: ["Giê-rê-mi", "Ê-sai", "Giô-na", "Ô-sê"], a: "Giê-rê-mi" },
+            { q: "Sứ đồ nào được gọi là 'người Chúa yêu'?", options: ["Giăng", "Phi-e-rơ", "Gia-cơ", "Phao-lô"], a: "Giăng" },
+            { q: "Ai đã được Chúa gọi khi còn là một cậu bé đang ngủ trong đền thờ?", options: ["Sa-mu-ên", "Đa-vít", "Giô-si-a", "Ti-mô-thê"], a: "Sa-mu-ên" },
+            { q: "Đức Thánh Linh giáng lâm vào ngày lễ nào?", options: ["Ngũ Tuần", "Vượt Qua", "Lều Tạm", "Chuộc Tội"], a: "Ngũ Tuần" },
+            { q: "Chúa Jêsus chịu phép báp-tem ở sông nào?", options: ["Giô-đanh", "Ni-lơ", "Ti-gơ-rơ", "Ơ-phơ-rát"], a: "Giô-đanh" },
+            { q: "Căn bệnh nào Na-a-man được chữa lành khi tắm ở sông Giô-đanh?", options: ["Phun (Phong cùi)", "Mù", "Què", "Sốt rét"], a: "Phun (Phong cùi)" },
+            { q: "Chúa Jêsus phục sinh sau bao nhiêu ngày?", options: ["3 ngày", "7 ngày", "40 ngày", "1 ngày"], a: "3 ngày" },
+            { q: "Loài chim nào mang nhánh ô-li-ve về cho Nô-ê?", options: ["Bồ câu", "Quạ", "Đại bàng", "Sẻ"], a: "Bồ câu" },
+            { q: "Hoàng hậu nào đã cứu dân Do Thái khỏi sự tàn sát?", options: ["Ê-xơ-tê", "Vả-thi", "Ru-tơ", "Sê-ba"], a: "Ê-xơ-tê" },
+            { q: "Ai là người đã sống lâu nhất trong Kinh Thánh (969 tuổi)?", options: ["Mê-tu-sê-la", "Nô-ê", "A-đam", "Áp-ra-ham"], a: "Mê-tu-sê-la" },
+            { q: "Người mù được Chúa Jêsus chữa lành ở Giê-ri-cô tên là gì?", options: ["Ba-ti-mê", "Xa-chê", "La-xa-rơ", "Si-môn"], a: "Ba-ti-mê" },
+            { q: "Cây nào trổ hoa và sinh trái hạnh nhân để minh chứng sự chọn lựa của Chúa?", options: ["Gậy của A-rôn", "Cây vả", "Cây ô-li-ve", "Cây nho"], a: "Gậy của A-rôn" },
+            { q: "Em trai của Môi-se, cũng là thầy tế lễ thượng phẩm đầu tiên?", options: ["A-rôn", "Mi-ri-am", "Giô-suê", "Cáp-lép"], a: "A-rôn" },
+            { q: "Vợ của A-đam tên là gì?", options: ["Ê-va", "Sa-ra", "Ra-chên", "Lê-a"], a: "Ê-va" },
+            { q: "Con trai đầu lòng của A-đam và Ê-va là ai?", options: ["Ca-in", "A-bên", "Sết", "Hê-nóc"], a: "Ca-in" },
+            { q: "Ai là người bị anh em bán sang Ai Cập?", options: ["Giô-sép", "Bên-gia-min", "Giô-suê", "Môi-se"], a: "Giô-sép" },
+            { q: "Giô-sép đã giải mộng cho ai trong ngục?", options: ["Quan tửu chánh", "Pha-ra-ôn", "Đại đội trưởng", "Thầy tế lễ"], a: "Quan tửu chánh" },
+            { q: "Vua Ai Cập thời Cựu Ước thường được gọi là gì?", options: ["Pha-ra-ôn", "Sê-sa", "Hê-rốt", "A-háp"], a: "Pha-ra-ôn" },
+            { q: "Tai vạ thứ 10 giáng xuống Ai Cập là gì?", options: ["Giết con đầu lòng", "Châu chấu", "Nước hóa huyết", "Ếch nhái"], a: "Giết con đầu lòng" },
+            { q: "Biển nào đã rẽ ra cho dân Y-sơ-ra-ên đi qua?", options: ["Biển Đỏ", "Biển Chết", "Biển Ga-li-lê", "Biển Địa Trung Hải"], a: "Biển Đỏ" },
+            { q: "Thức ăn Chúa ban cho dân Y-sơ-ra-ên trong đồng vắng là gì?", options: ["Ma-na", "Bánh mì", "Trái cây", "Mật ong"], a: "Ma-na" },
+            { q: "Mẹ của tiên tri Sa-mu-ên tên là gì?", options: ["An-ne", "Na-ô-mi", "Ru-tơ", "Ê-li-sa-bét"], a: "An-ne" },
+            { q: "Vua đầu tiên của nước Y-sơ-ra-ên là ai?", options: ["Sau-lơ", "Đa-vít", "Sa-lô-môn", "Sa-mu-ên"], a: "Sau-lơ" },
+            { q: "Bạn thân thiết nhất của Đa-vít là ai?", options: ["Giô-na-than", "Áp-sa-lôm", "Na-than", "Si-môn"], a: "Giô-na-than" },
+            { q: "Con trai của Đa-vít từng phản nghịch cha mình là ai?", options: ["Áp-sa-lôm", "Sa-lô-môn", "Am-nôn", "A-đô-ni-gia"], a: "Áp-sa-lôm" },
+            { q: "Tiên tri nào đã gọi lửa từ trời xuống núi Cạt-mên?", options: ["Ê-li", "Ê-sai", "Ê-li-sê", "Môi-se"], a: "Ê-li" },
+            { q: "Người kế vị tiên tri Ê-li là ai?", options: ["Ê-li-sê", "Ê-sai", "Giê-rê-mi", "Ô-sê"], a: "Ê-li-sê" },
+            { q: "Hoàng hậu độc ác, vợ của vua A-háp tên gì?", options: ["Giê-sa-bên", "A-tha-li", "Vả-thi", "Ê-xơ-tê"], a: "Giê-sa-bên" },
+            { q: "Vua nào đã ném 3 người Do Thái vào lò lửa hực?", options: ["Nê-bu-cát-nết-xa", "Đa-ri-út", "Si-ru", "Pha-ra-ôn"], a: "Nê-bu-cát-nết-xa" },
+            { q: "Tên một trong 3 người bạn của Đa-ni-ên bị ném vào lò lửa?", options: ["Sa-đơ-rắc", "Giu-đa", "Mác", "Ê-li-a"], a: "Sa-đơ-rắc" },
+            { q: "Chim gì đã ngậm bánh và thịt đến nuôi tiên tri Ê-li?", options: ["Chim quạ", "Chim bồ câu", "Đại bàng", "Chim sẻ"], a: "Chim quạ" },
+            { q: "Phao-lô và Si-la đã hát ngợi khen Chúa trong ngục tại thành nào?", options: ["Phi-líp", "Rô-ma", "Cô-rinh-tô", "Ê-phê-sô"], a: "Phi-líp" },
+            { q: "Chúa Jêsus lớn lên ở thành phố nào?", options: ["Na-xa-rét", "Bết-lê-hem", "Giê-ru-sa-lem", "Ca-na"], a: "Na-xa-rét" },
+            { q: "Nghề nghiệp trần gian của Chúa Jêsus là gì?", options: ["Thợ mộc", "Thợ rèn", "Người chăn chiên", "Ngư phủ"], a: "Thợ mộc" },
+            { q: "Ai là người đã làm báp-tem cho Chúa Jêsus?", options: ["Giăng Báp-tít", "Phi-e-rơ", "Anh-rê", "Phao-lô"], a: "Giăng Báp-tít" },
+            { q: "Chúa Jêsus kiêng ăn trong đồng vắng bao nhiêu ngày?", options: ["40 ngày", "7 ngày", "3 ngày", "12 ngày"], a: "40 ngày" },
+            { q: "Ma quỷ cám dỗ Chúa Jêsus biến đá thành gì?", options: ["Bánh", "Vàng", "Cá", "Rượu"], a: "Bánh" },
+            { q: "Môn đồ nào làm nghề thu thuế trước khi theo Chúa?", options: ["Ma-thi-ơ", "Phi-e-rơ", "Giăng", "Thô-ma"], a: "Ma-thi-ơ" },
+            { q: "Chúa Jêsus ví sánh những người Pha-ri-si giả hình giống như gì?", options: ["Mồ mả tô trắng", "Cây vả không trái", "Cỏ lùng", "Con sói"], a: "Mồ mả tô trắng" },
+            { q: "Ai đã trèo lên cây sung để nhìn thấy Chúa Jêsus?", options: ["Xa-chê", "Ba-ti-mê", "La-xa-rơ", "Ni-cô-đêm"], a: "Xa-chê" },
+            { q: "Chúa Jêsus bảo người mù bẩm sinh đi rửa mắt tại ao nào?", options: ["Si-lô-ê", "Bê-tết-đa", "Giô-đanh", "Ga-li-lê"], a: "Si-lô-ê" },
+            { q: "Chị gái của Ma-thê tên là gì?", options: ["Ma-ri", "Ru-tơ", "Đa-bi-tha", "Rê-bê-ca"], a: "Ma-ri" },
+            { q: "Người chết được Chúa Jêsus kêu sống lại sau 4 ngày tên gì?", options: ["La-xa-rơ", "Giai-ru", "Ê-ty-cơ", "Đa-bi-tha"], a: "La-xa-rơ" },
+            { q: "Môn đồ nào không tin Chúa sống lại cho đến khi sờ vào vết thương?", options: ["Thô-ma", "Phi-e-rơ", "Giu-đa", "Bác-thô-lê-mê"], a: "Thô-ma" },
+            { q: "Sau khi phục sinh, Chúa Jêsus hiện ra với ai đầu tiên?", options: ["Ma-ri Ma-đơ-len", "Ma-ri mẹ Chúa", "Phi-e-rơ", "Giăng"], a: "Ma-ri Ma-đơ-len" },
+            { q: "Chúa Jêsus thăng thiên tại núi nào?", options: ["Núi Ô-li-ve", "Núi Si-na-i", "Núi Cạt-mên", "Núi Ga-ri-xim"], a: "Núi Ô-li-ve" },
+            { q: "Cơ Đốc nhân đầu tiên tử vì đạo là ai?", options: ["Ê-tiên", "Gia-cơ", "Phi-e-rơ", "Phao-lô"], a: "Ê-tiên" },
+            { q: "Ai là người đã giữ áo cho những kẻ ném đá Ê-tiên?", options: ["Sau-lơ (Phao-lô)", "Phi-e-rơ", "Hê-rốt", "Quan tổng đốc"], a: "Sau-lơ (Phao-lô)" },
+            { q: "Phao-lô đã gặp Chúa và bị mù trên đường đến thành nào?", options: ["Đách-mách", "Tạt-sơ", "Rô-ma", "Ê-phê-sô"], a: "Đách-mách" },
+            { q: "Ai đã được Chúa sai đến cầu nguyện cho Phao-lô sáng mắt lại?", options: ["A-na-ni-a", "Ba-na-ba", "Phi-líp", "Ti-mô-thê"], a: "A-na-ni-a" },
+            { q: "Trên đảo Mê-li-tơ, con vật gì đã cắn vào tay Phao-lô?", options: ["Rắn lục", "Bọ cạp", "Chó dại", "Nhện độc"], a: "Rắn lục" },
+            { q: "Cuốn sách nào nói về sự khôn ngoan do Sa-lô-môn viết?", options: ["Châm Ngôn", "Truyền Đạo", "Thi Thiên", "Nhã Ca"], a: "Châm Ngôn" },
+            { q: "Sách dài nhất trong Kinh Thánh là sách nào?", options: ["Thi Thiên", "Ê-sai", "Sáng Thế Ký", "Giê-rê-mi"], a: "Thi Thiên" },
+            { q: "Ai đã viết phần lớn các thư tín trong Tân Ước?", options: ["Phao-lô", "Phi-e-rơ", "Giăng", "Gia-cơ"], a: "Phao-lô" },
+            { q: "Bác sĩ nào đã viết một sách Phúc Âm và sách Công Vụ Các Sứ Đồ?", options: ["Lu-ca", "Mác", "Ma-thi-ơ", "Phao-lô"], a: "Lu-ca" },
+            { q: "Đảo nào là nơi sứ đồ Giăng bị lưu đày và viết sách Khải Huyền?", options: ["Bát-mô", "Síp", "Mê-li-tơ", "Cơ-rết"], a: "Bát-mô" },
+            { q: "Vua nào đã ra lệnh giết các bé trai tại Bết-lê-hem?", options: ["Hê-rốt", "Phi-lát", "Sê-sa", "A-háp"], a: "Hê-rốt" },
+            { q: "Lễ vật mà các thuật sĩ phương Đông dâng cho Chúa Hài Đồng?", options: ["Vàng, nhũ hương, một dược", "Lúa mì, dầu, rượu", "Chiên con và chim bồ câu", "Bạc và quần áo"], a: "Vàng, nhũ hương, một dược" },
+            { q: "Ai là mẹ trần gian của Chúa Jêsus?", options: ["Ma-ri", "Ê-li-sa-bét", "Ma-thê", "Sa-ra"], a: "Ma-ri" },
+            { q: "Cha nuôi trần gian của Chúa Jêsus làm nghề gì?", options: ["Thợ mộc", "Thợ chăn chiên", "Ngư phủ", "Thợ rèn"], a: "Thợ mộc" },
+            { q: "Thiên sứ nào đã hiện ra báo tin cho nữ đồng trinh Ma-ri?", options: ["Gáp-ri-ên", "Mi-ca-ên", "Lu-xi-phe", "U-ri-ên"], a: "Gáp-ri-ên" },
+            { q: "Dân Y-sơ-ra-ên đi lưu lạc trong đồng vắng bao nhiêu năm?", options: ["40 năm", "70 năm", "7 năm", "12 năm"], a: "40 năm" },
+            { q: "Lễ hội kỷ niệm thiên sứ vượt qua nhà người Y-sơ-ra-ên ở Ai Cập?", options: ["Lễ Vượt Qua", "Lễ Ngũ Tuần", "Lễ Lều Tạm", "Lễ Chuộc Tội"], a: "Lễ Vượt Qua" },
+            { q: "Trong Mười Điều Răn, điều răn thứ năm khuyên dạy điều gì?", options: ["Hiếu kính cha mẹ", "Không được giết người", "Không được trộm cắp", "Giữ ngày Sa-bát"], a: "Hiếu kính cha mẹ" },
+            { q: "Người đàn bà nào đã ngoái lại nhìn và bị biến thành tượng muối?", options: ["Vợ của Lót", "Vợ của Nô-ê", "Sa-ra", "A-ga"], a: "Vợ của Lót" },
+            { q: "Khi Môi-se lên núi, dân Y-sơ-ra-ên đã đúc tượng con vật gì để thờ lạy?", options: ["Con bò vàng", "Con rắn đồng", "Con chiên", "Con sư tử"], a: "Con bò vàng" },
+            { q: "Dấu giao ước của Đức Chúa Trời với Nô-ê sau cơn lụt là gì?", options: ["Cầu vồng", "Đám mây", "Ngôi sao", "Chim bồ câu"], a: "Cầu vồng" },
+            { q: "Tên ngọn tháp mà loài người xây dựng để chạm đến trời là gì?", options: ["Ba-bên", "Si-na-i", "Giê-ri-cô", "Đền thờ"], a: "Ba-bên" },
+            { q: "Chàng trai nào đã dâng 5 cái bánh và 2 con cá cho Chúa Jêsus?", options: ["Một bé trai", "Phi-líp", "Anh-rê", "Giăng"], a: "Một bé trai" },
+            { q: "Ai được Chúa Jêsus nói: 'Ngươi là đá, trên đá này ta sẽ lập Hội Thánh'?", options: ["Phi-e-rơ", "Phao-lô", "Giăng", "Gia-cơ"], a: "Phi-e-rơ" },
+            { q: "Trong các trái của Thánh Linh (Ga-la-ti 5:22), điều đầu tiên là gì?", options: ["Yêu thương", "Vui mừng", "Bình an", "Nhịn nhục"], a: "Yêu thương" },
+            { q: "Người đàn ông thấp lùn đã trèo lên cây sung làm nghề gì?", options: ["Thu thuế", "Đánh cá", "Chăn chiên", "Thợ mộc"], a: "Thu thuế" },
+            { q: "Vua Đa-vít đã dùng vũ khí gì để đánh bại Gô-li-át?", options: ["Trạc ném đá", "Gươm", "Giáo", "Cung tên"], a: "Trạc ném đá" }
+        ];
+
+        let masterQuestions = [];
+        let gameDurationSeconds = 180;
+
+        function loadQuestions() {
+            const savedDuration = parseInt(localStorage.getItem('bibleTugOfWarDuration'), 10);
+            if (!isNaN(savedDuration) && savedDuration >= 15) {
+                gameDurationSeconds = savedDuration;
+            } else {
+                gameDurationSeconds = 180;
+            }
+
+            const saved = localStorage.getItem('bibleTugOfWarQuestions');
+            if (saved) {
+                try {
+                    masterQuestions = JSON.parse(saved);
+                    return;
+                } catch(e) {}
+            }
+            masterQuestions = [...defaultQuestions];
+        }
+
+        // Gọi ngay khi tải trang
+        loadQuestions();
+
+        // ================= CÀI ĐẶT CÂU HỎI & THỜI GIAN =================
+        window.openSettings = () => {
+            const durationInput = document.getElementById('game-duration-input');
+            if (durationInput) durationInput.value = gameDurationSeconds;
+
+            const textarea = document.getElementById('questions-input');
+            textarea.value = masterQuestions.map(q => {
+                const wrongs = q.options.filter(o => o !== q.a);
+                return `${q.q} | ${q.a} | ${wrongs.join(' | ')}`;
+            }).join('\n');
+            showScreen('settings-screen');
+        };
+
+        window.saveSettings = () => {
+            const durationInput = document.getElementById('game-duration-input');
+            const parsedDuration = durationInput ? parseInt(durationInput.value, 10) : 180;
+            if (!isNaN(parsedDuration) && parsedDuration >= 15 && parsedDuration <= 1800) {
+                gameDurationSeconds = parsedDuration;
+                localStorage.setItem('bibleTugOfWarDuration', String(gameDurationSeconds));
+            } else {
+                alert('Thời gian trò chơi phải từ 15 đến 1800 giây!');
+                return;
+            }
+
+            const text = document.getElementById('questions-input').value;
+            const lines = text.split('\n');
+            const newQ = [];
+            for(let line of lines) {
+                if(!line.trim()) continue;
+                const parts = line.split('|').map(p => p.trim());
+                if(parts.length >= 2) {
+                    const q = parts[0];
+                    const a = parts[1];
+                    const options = [a];
+                    for(let i=2; i<parts.length; i++) {
+                        if(parts[i]) options.push(parts[i]);
+                    }
+                    newQ.push({ q, a, options });
+                }
+            }
+            if(newQ.length > 0) {
+                masterQuestions = newQ;
+                localStorage.setItem('bibleTugOfWarQuestions', JSON.stringify(masterQuestions));
+                alert(`Đã lưu thành công ${newQ.length} câu hỏi và thời gian ${formatTime(gameDurationSeconds)}!`);
+                showScreen('start-screen');
+            } else {
+                alert('Định dạng không hợp lệ, không có câu hỏi nào được lưu.');
+            }
+        };
+
+        window.resetSettings = () => {
+            if(confirm('Bạn có chắc muốn khôi phục bộ câu hỏi và thời gian mặc định (3:00)?')) {
+                localStorage.removeItem('bibleTugOfWarQuestions');
+                localStorage.removeItem('bibleTugOfWarDuration');
+                loadQuestions();
+                window.openSettings(); 
+                alert('Đã khôi phục mặc định!');
+            }
+        };
+
+        // ================= TRẠNG THÁI GAME OFFLINE =================
+        let gameState = {
+            blueScore: 0,
+            redScore: 0,
+            ropePosition: 50,
+            currentBlueIndex: 0,
+            currentRedIndex: 0,
+            blueQuestions: [],
+            redQuestions: [],
+            isEnded: false
+        };
+        let timerInterval = null;
+
+        // HELPERS
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function formatTime(seconds) {
+            if (seconds < 0) seconds = 0;
+            const m = Math.floor(seconds / 60);
+            const s = seconds % 60;
+            return `${m}:${s < 10 ? '0' : ''}${s}`;
+        }
+
+        window.toggleFullscreen = () => {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    console.log(`Lỗi phóng to: ${err.message}`);
+                });
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        };
+
+        function showScreen(screenId) {
+            ['start-screen', 'playing-screen', 'end-screen', 'settings-screen'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (id === screenId) {
+                    el.classList.remove('hidden');
+                    el.classList.add('flex');
+                } else {
+                    el.classList.add('hidden');
+                    el.classList.remove('flex');
+                }
+            });
+        }
+
+        // ================= SOUND EFFECTS (WEB AUDIO API) =================
+        const SoundFX = (() => {
+            let ctx = null;
+            let muted = false;
+            try { muted = localStorage.getItem('keoco_muted') === '1'; } catch (e) {}
+
+            function getCtx() {
+                if (muted) return null;
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) return null;
+                if (!ctx) ctx = new AC();
+                if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+                return ctx;
+            }
+
+            function tone(freq, dur, type = 'sine', vol = 0.14, delay = 0) {
+                const c = getCtx();
+                if (!c) return;
+                const t = c.currentTime + delay;
+                const osc = c.createOscillator();
+                const g = c.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, t);
+                g.gain.setValueAtTime(0.0001, t);
+                g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+                g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+                osc.connect(g);
+                g.connect(c.destination);
+                osc.start(t);
+                osc.stop(t + dur + 0.02);
+            }
+
+            function playStartWhistle() {
+                // Tiếng còi trọng tài khai cuộc
+                const c = getCtx();
+                if (!c) return;
+                const t = c.currentTime;
+                const osc = c.createOscillator();
+                const lfo = c.createOscillator();
+                const lfoGain = c.createGain();
+                const g = c.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(2400, t);
+                lfo.frequency.setValueAtTime(32, t);
+                lfoGain.gain.setValueAtTime(140, t);
+                lfo.connect(lfoGain);
+                lfoGain.connect(osc.frequency);
+                g.gain.setValueAtTime(0.0001, t);
+                g.gain.exponentialRampToValueAtTime(0.14, t + 0.03);
+                g.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
+                osc.connect(g);
+                g.connect(c.destination);
+                osc.start(t);
+                lfo.start(t);
+                osc.stop(t + 0.44);
+                lfo.stop(t + 0.44);
+            }
+
+            function playPullCorrect(team) {
+                if (team === 'blue') {
+                    tone(523.25, 0.12, 'triangle', 0.14, 0);
+                    tone(659.25, 0.16, 'sine', 0.15, 0.06);
+                    tone(783.99, 0.22, 'sine', 0.14, 0.12);
+                } else {
+                    tone(587.33, 0.12, 'triangle', 0.14, 0);
+                    tone(739.99, 0.16, 'sine', 0.15, 0.06);
+                    tone(880.0, 0.22, 'sine', 0.14, 0.12);
+                }
+            }
+
+            function playFreezeWrong() {
+                tone(260, 0.16, 'sawtooth', 0.1, 0);
+                tone(180, 0.28, 'sawtooth', 0.1, 0.12);
+            }
+
+            function playUnfreeze() {
+                tone(659.25, 0.14, 'sine', 0.08, 0);
+            }
+
+            function playTimerTick() {
+                tone(880, 0.06, 'square', 0.05, 0);
+            }
+
+            function playVictory(winner) {
+                if (winner === 'tie') {
+                    [440, 554.37, 659.25].forEach((f, i) => tone(f, 0.4, 'sine', 0.12, i * 0.1));
+                } else {
+                    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.45, 'triangle', 0.14, i * 0.09));
+                    tone(1046.5, 0.6, 'sine', 0.15, 0.36);
+                }
+            }
+
+            function syncUI() {
+                const icon = document.getElementById('sound-toggle-icon');
+                const label = document.getElementById('sound-toggle-label');
+                if (icon) icon.textContent = muted ? '🔇' : '🔊';
+                if (label) label.textContent = muted ? 'Đã tắt' : 'Âm thanh';
+            }
+
+            function toggle() {
+                muted = !muted;
+                try { localStorage.setItem('keoco_muted', muted ? '1' : '0'); } catch (e) {}
+                syncUI();
+                if (!muted) tone(659.25, 0.12, 'sine', 0.1, 0);
+            }
+
+            syncUI();
+            return { playStartWhistle, playPullCorrect, playFreezeWrong, playUnfreeze, playTimerTick, playVictory, toggle };
+        })();
+
+        window.toggleSound = () => SoundFX.toggle();
+
+        // ================= GAME LOGIC =================
+
+        window.startGameOffline = () => {
+            SoundFX.playStartWhistle();
+            // Chuẩn bị câu hỏi (chia đôi cho 2 đội)
+            const shuffledMaster = shuffleArray(masterQuestions);
+            const halfLength = Math.floor(shuffledMaster.length / 2);
+            const blueRaw = shuffledMaster.slice(0, halfLength).map(q => ({ ...q, options: shuffleArray(q.options) }));
+            const redRaw = shuffledMaster.slice(halfLength, shuffledMaster.length).map(q => ({ ...q, options: shuffleArray(q.options) }));
+
+            // Reset dữ liệu trận đấu
+            gameState = {
+                blueScore: 0,
+                redScore: 0,
+                ropePosition: 50,
+                currentBlueIndex: 0,
+                currentRedIndex: 0,
+                blueQuestions: blueRaw,
+                redQuestions: redRaw,
+                isEnded: false,
+                blueFrozen: false,
+                redFrozen: false
+            };
+
+            updateUI();
+            showScreen('playing-screen');
+            startTimer(gameDurationSeconds);
+        };
+
+        window.returnHome = () => {
+            if (timerInterval) clearInterval(timerInterval);
+            showScreen('start-screen');
+        };
+
+        const updateUI = () => {
+            document.getElementById('blue-score').innerText = gameState.blueScore;
+            document.getElementById('red-score').innerText = gameState.redScore;
+            
+            // Container di chuyển theo vị trí dây (50% là ở giữa, ít hơn là lệch trái/xanh, nhiều hơn là lệch phải/đỏ)
+            document.getElementById('rope-container').style.left = `${gameState.ropePosition}%`;
+
+            renderQuestionUI('blue', gameState.blueQuestions, gameState.currentBlueIndex);
+            renderQuestionUI('red', gameState.redQuestions, gameState.currentRedIndex);
+        };
+
+        const renderQuestionUI = (team, questions, currentIndex) => {
+            const qTextEl = document.getElementById(`${team}-question-text`);
+            const optionsEl = document.getElementById(`${team}-options`);
+            const counterEl = document.getElementById(`${team}-counter`);
+
+            if (gameState[`${team}Frozen`]) {
+                return; // Đang bị đóng băng, giữ nguyên giao diện phạt
+            }
+
+            if (currentIndex >= questions.length || !questions || !questions[currentIndex]) {
+                qTextEl.innerHTML = '<span class="text-xl md:text-2xl font-bold opacity-50">Đã hoàn thành! Đợi đội kia...</span>';
+                optionsEl.innerHTML = '';
+                counterEl.innerText = '';
+                return;
+            }
+
+            const qData = questions[currentIndex];
+            qTextEl.innerText = qData.q;
+            optionsEl.innerHTML = '';
+
+            qData.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'bg-white text-slate-900 py-3 md:py-4 px-3 md:px-4 rounded-xl font-bold text-sm md:text-lg hover:bg-slate-200 active:scale-95 transition-all shadow-md flex items-center justify-center text-center min-h-[60px] md:min-h-[80px] w-full';
+                btn.innerText = opt;
+                btn.onclick = () => window.handleAnswer(team, opt, qData.a);
+                optionsEl.appendChild(btn);
+            });
+
+            counterEl.innerText = `Câu hỏi: ${currentIndex + 1} / ${questions.length}`;
+        };
+
+        window.handleAnswer = (team, selectedAns, correctAns) => {
+            if (gameState.isEnded || gameState[`${team}Frozen`]) return;
+
+            const isBlue = (team === 'blue');
+
+            // Tính điểm nếu chọn đúng
+            if (selectedAns === correctAns) {
+                SoundFX.playPullCorrect(team);
+                if (isBlue) {
+                    gameState.blueScore += 1;
+                    gameState.ropePosition -= 4; 
+                    gameState.currentBlueIndex += 1;
+                } else {
+                    gameState.redScore += 1;
+                    gameState.ropePosition += 4; 
+                    gameState.currentRedIndex += 1;
+                }
+                updateUI();
+                checkWinCondition();
+            } else {
+                // Trả lời sai -> Phạt đóng băng
+                SoundFX.playFreezeWrong();
+                freezeTeam(team);
+            }
+        };
+
+        const freezeTeam = (team) => {
+            const isBlue = (team === 'blue');
+            gameState[`${team}Frozen`] = true;
+            
+            const qTextEl = document.getElementById(`${team}-question-text`);
+            const optionsEl = document.getElementById(`${team}-options`);
+            
+            // Hiện thông báo đóng băng
+            optionsEl.innerHTML = '';
+            qTextEl.innerHTML = `
+                <div class="flex flex-col items-center justify-center animate-pulse w-full">
+                    <span class="text-red-500 font-bold text-2xl md:text-3xl mb-2 drop-shadow-md">❌ SAI RỒI!</span>
+                    <span class="text-white/90 text-sm md:text-lg">Đóng băng <span id="freeze-timer-${team}" class="font-bold text-yellow-400 text-xl md:text-2xl mx-1">3</span>giây</span>
+                </div>
+            `;
+            
+            let timeLeft = 3;
+            const interval = setInterval(() => {
+                if (gameState.isEnded) {
+                    clearInterval(interval);
+                    return;
+                }
+                timeLeft -= 1;
+                const timerEl = document.getElementById(`freeze-timer-${team}`);
+                if(timerEl) timerEl.innerText = timeLeft;
+                
+                if(timeLeft <= 0) {
+                    clearInterval(interval);
+                    gameState[`${team}Frozen`] = false;
+                    SoundFX.playUnfreeze();
+                    
+                    // Sang câu tiếp theo sau khi hết đóng băng
+                    if (isBlue) {
+                        gameState.currentBlueIndex += 1;
+                    } else {
+                        gameState.currentRedIndex += 1;
+                    }
+                    updateUI();
+                    checkWinCondition();
+                }
+            }, 1000);
+        };
+
+        const startTimer = (totalSeconds) => {
+            if (timerInterval) clearInterval(timerInterval);
+            const display = document.getElementById('timer-display');
+            
+            let remaining = totalSeconds;
+            display.innerText = formatTime(remaining);
+
+            timerInterval = setInterval(() => {
+                remaining -= 1;
+                if (remaining <= 0) {
+                    clearInterval(timerInterval);
+                    display.innerText = "0:00";
+                    triggerEndGameByTime();
+                } else {
+                    display.innerText = formatTime(remaining);
+                    if (remaining <= 10) SoundFX.playTimerTick();
+                }
+            }, 1000);
+        };
+
+        const checkWinCondition = () => {
+            let winner = null;
+            if (gameState.ropePosition <= 10) winner = 'blue'; // Dây kéo quá mốc trái
+            else if (gameState.ropePosition >= 90) winner = 'red'; // Dây kéo quá mốc phải
+            else if (gameState.currentBlueIndex >= gameState.blueQuestions.length && gameState.currentRedIndex >= gameState.redQuestions.length) {
+                // Cả hai đã làm hết bộ câu hỏi
+                if (gameState.ropePosition < 50) winner = 'blue';
+                else if (gameState.ropePosition > 50) winner = 'red';
+                else winner = 'tie';
+            }
+
+            if (winner) {
+                endGame(winner);
+            }
+        };
+
+        const triggerEndGameByTime = () => {
+            if (gameState.isEnded) return;
+            
+            let winner = 'tie';
+            if (gameState.ropePosition < 50) winner = 'blue';
+            else if (gameState.ropePosition > 50) winner = 'red';
+            else {
+                // Nếu dây ngay giữa, xét ai nhiều điểm hơn
+                if (gameState.blueScore > gameState.redScore) winner = 'blue';
+                else if (gameState.redScore > gameState.blueScore) winner = 'red';
+            }
+            endGame(winner);
+        };
+
+        const endGame = (winner) => {
+            gameState.isEnded = true;
+            if (timerInterval) clearInterval(timerInterval);
+            SoundFX.playVictory(winner);
+            
+            showScreen('end-screen');
+            
+            document.getElementById('final-blue-score').innerText = gameState.blueScore;
+            document.getElementById('final-red-score').innerText = gameState.redScore;
+
+            const annEl = document.getElementById('winner-announcement');
+            if (winner === 'tie') {
+                annEl.className = 'text-3xl md:text-4xl text-yellow-400 font-bold mb-6';
+                annEl.innerText = 'HÒA NHAU! CẢ HAI ĐỘI ĐỀU XUẤT SẮC';
+            } else if (winner === 'blue') {
+                annEl.className = 'text-3xl md:text-4xl font-bold mb-6 text-blue-400';
+                annEl.innerText = 'ĐỘI XANH CHIẾN THẮNG!';
+            } else {
+                annEl.className = 'text-3xl md:text-4xl font-bold mb-6 text-red-400';
+                annEl.innerText = 'ĐỘI ĐỎ CHIẾN THẮNG!';
+            }
+        };
+
+    </script>
+</body>
+</html>

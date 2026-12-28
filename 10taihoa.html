@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>10 Tai Họa Ở Ai Cập 3D - Xuất Ê-díp-tô Ký</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=Playfair+Display:wght@600;700;800&display=swap&subset=vietnamese" rel="stylesheet">
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#1a1107;font-family:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+.font-cinzel,.font-display{font-family:'Playfair Display','Be Vietnam Pro',Georgia,serif;line-height:1.25;letter-spacing:.01em}
+#canvas-container{position:fixed;inset:0;width:100vw;height:100vh;z-index:1}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+button,a,input,select,textarea,[role="button"]{touch-action:manipulation}
+.glass-panel{background:rgba(20,13,6,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(245,158,11,.36);box-shadow:0 12px 32px rgba(0,0,0,.6)}
+.gold-btn{background:linear-gradient(135deg,#f59e0b 0%,#b45309 100%);border:1px solid #fde68a;box-shadow:0 4px 16px rgba(245,158,11,.42);transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s}
+.gold-btn:hover:not(:disabled){transform:translateY(-2px) scale(1.02);box-shadow:0 6px 22px rgba(251,191,36,.62)}
+.gold-btn:active:not(:disabled){transform:translateY(1px) scale(.98)}
+.gold-btn:disabled{opacity:.5;cursor:not-allowed}
+.no-scrollbar::-webkit-scrollbar{display:none}
+.no-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 10px rgba(245,158,11,.38)}50%{box-shadow:0 0 22px rgba(245,158,11,.85)}}
+.active-plague-pill{animation:pulseGlow 2s infinite}
+.speaking-highlight{border-color:#fbbf24!important;box-shadow:0 0 16px rgba(251,191,36,.42);background:rgba(120,53,15,.72)!important}
+.speaking-highlight-red{border-color:#f87171!important;box-shadow:0 0 16px rgba(248,113,113,.42);background:rgba(127,29,29,.68)!important}
+@media(max-width:900px),(hover:none) and (pointer:coarse){
+*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.glass-panel{background:rgba(18,11,5,.91)}
+}
+@media(max-width:640px){
+#victory-modal>div{max-width:calc(100vw - 16px);max-height:90dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+}
+</style>
+<script>window.__IS_MOBILE_PERF__=window.innerWidth<=900||(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches);</script>
+</head>
+<body class="text-amber-50">
+<div id="canvas-container"></div>
+<div class="fixed inset-0 z-10 pointer-events-none flex flex-col justify-between p-2.5 sm:p-4">
+  <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 pointer-events-none">
+    <div class="flex items-center gap-2 pointer-events-auto">
+      <a href="giaoduc.html" class="glass-panel hover:bg-amber-900/60 rounded-2xl px-3 py-2 sm:px-3.5 sm:py-2.5 text-amber-200 hover:text-white border border-amber-500/40 hover:border-amber-400 transition flex items-center gap-1.5 text-xs sm:text-sm font-bold shadow-lg" title="Quay về Thư mục Game Giáo Dục">
+        <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+        <span class="whitespace-nowrap">Quay Lại</span>
+      </a>
+      <div class="glass-panel rounded-2xl px-3 py-2 flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-lg shrink-0">📜</div>
+        <div>
+          <h1 class="font-display text-sm sm:text-base font-bold text-amber-300 whitespace-nowrap">10 Tai Họa Ở Ai Cập</h1>
+          <p class="text-[11px] text-amber-200/80 whitespace-nowrap">Sách Xuất Ê-díp-tô Ký (Đoạn 7 – 12)</p>
+        </div>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 self-end sm:self-auto pointer-events-auto">
+      <div class="glass-panel rounded-xl px-3 py-2 text-xs font-semibold text-amber-200 flex items-center gap-1.5">
+        <span>Tiến độ:</span><span id="progress-text" class="text-amber-400 font-bold tabular-nums">0 / 10</span>
+      </div>
+      <button id="toggle-voice-btn" title="Bật/Tắt Giọng Đọc" class="glass-panel hover:bg-amber-900/50 rounded-xl px-2.5 py-2 text-xs font-semibold text-amber-300 transition cursor-pointer flex items-center gap-1">
+        <span id="voice-icon">🔊</span><span id="voice-status" class="hidden sm:inline">Giọng đọc: Bật</span>
+      </button>
+      <button id="reset-cam-btn" title="Đặt lại góc nhìn toàn cảnh" class="glass-panel hover:bg-amber-900/50 rounded-xl p-2 text-amber-300 transition cursor-pointer text-sm">🎥</button>
+    </div>
+  </div>
+  <div class="w-full max-w-4xl mx-auto pointer-events-none flex flex-col gap-1.5 sm:gap-2">
+    <div class="flex items-center justify-between px-2 text-[11px] text-amber-200/85">
+      <span class="glass-panel px-2.5 py-1 rounded-full hidden sm:inline-flex items-center gap-1.5">
+        <span>💡</span><span>Kéo chuột xoay 360° • Cuộn/Chụm để phóng to • Quan sát đồng cỏ &amp; gia súc bên kia sông Nin</span>
+      </span>
+    </div>
+    <div id="dialogue-panel" class="glass-panel pointer-events-auto rounded-2xl p-2.5 sm:p-4 border border-amber-500/50 shadow-2xl transition-all duration-300 max-h-[38vh] sm:max-h-none overflow-y-auto no-scrollbar">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-500/20 pb-2 mb-2.5">
+        <div class="flex items-center gap-2">
+          <span id="dlg-badge" class="px-2 py-0.5 rounded-md bg-amber-500/20 text-[11px] font-bold uppercase tracking-wider text-amber-300">Đối Thoại Trước Tai Họa 1 / 10</span>
+          <span id="dlg-ref" class="text-xs text-stone-300 italic">Xuất 7:14–24</span>
+        </div>
+        <button id="proceed-cast-btn" class="gold-btn py-1.5 px-4 rounded-xl font-bold text-white text-xs sm:text-sm uppercase tracking-wide flex items-center gap-1.5 cursor-pointer">
+          <span>🪄</span><span>Sẵn Sàng Giơ Gậy</span>
+        </button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+        <div id="moses-box" class="flex items-start gap-2 bg-amber-950/60 px-3 py-2 rounded-xl border border-amber-500/35 transition-all duration-300">
+          <span class="text-base mt-0.5 shrink-0">🧔🏽‍♂️</span>
+          <div class="min-w-0">
+            <span class="text-[11px] font-bold text-amber-300 uppercase tracking-wide mr-1">Môi-se:</span>
+            <span id="moses-quote" class="text-xs text-stone-100 leading-relaxed italic">"Đức Giê-hô-va phán như vầy: Hãy tha dân Ta đi đặng chúng nó hầu việc Ta!"</span>
+          </div>
+        </div>
+        <div id="pharaoh-box" class="flex items-start gap-2 bg-red-950/55 px-3 py-2 rounded-xl border border-red-500/35 transition-all duration-300">
+          <span class="text-base mt-0.5 shrink-0">👑</span>
+          <div class="min-w-0">
+            <span class="text-[11px] font-bold text-red-300 uppercase tracking-wide mr-1">Pha-ra-ô:</span>
+            <span id="pharaoh-quote" class="text-xs text-stone-200 leading-relaxed">"Đức Giê-hô-va là ai mà ta phải vâng lời Người? Ta chẳng biết Đức Giê-hô-va!"</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="action-panel" class="hidden flex-col gap-1.5 sm:gap-2 pointer-events-auto">
+      <div class="glass-panel rounded-2xl p-2.5 sm:p-3.5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2 sm:gap-2.5">
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2 mb-0.5">
+            <span id="plague-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40">Tai Họa 1 / 10</span>
+            <span id="plague-ref" class="text-xs text-amber-200/80 font-medium">Xuất Ê-díp-tô Ký 7:14–24</span>
+          </div>
+          <h2 id="plague-title" class="font-display text-base sm:text-lg font-bold text-white truncate">1. Nước Sông Nin Hóa Thành Máu</h2>
+          <p id="plague-desc" class="text-xs text-stone-200 mt-0.5 line-clamp-2 leading-relaxed">Môi-se giơ gậy đập xuống nước sông Nin. Toàn bộ dòng sông biến thành máu đỏ, cá chết và dân Ai Cập không thể uống nước.</p>
+        </div>
+        <div class="flex flex-row items-center justify-end gap-2 shrink-0">
+          <button id="cast-btn" class="gold-btn px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white flex items-center justify-center gap-1.5 cursor-pointer">
+            <span id="cast-icon">🪄</span><span id="cast-label">Giơ Gậy Giáng Tai Họa</span>
+          </button>
+          <button id="next-btn" class="hidden px-3.5 py-2.5 rounded-xl font-semibold text-xs sm:text-sm bg-emerald-600/90 hover:bg-emerald-500 border border-emerald-300/50 text-white transition cursor-pointer">Tiếp Theo ➡️</button>
+        </div>
+      </div>
+      <div id="plagues-stepper" class="glass-panel rounded-2xl p-1.5 flex flex-wrap items-center justify-center gap-1 sm:gap-1.5"></div>
+    </div>
+  </div>
+</div>
+<div id="victory-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75">
+  <div class="glass-panel max-w-md w-full rounded-3xl p-6 text-center border-2 border-amber-400/60">
+    <div class="text-5xl mb-3">🕊️🔥</div>
+    <h2 class="font-display text-2xl font-bold text-amber-300 mb-2">Dân Y-sơ-ra-ên Được Giải Phóng!</h2>
+    <p class="text-sm text-stone-200 leading-relaxed mb-5">Sau 10 tai họa kinh hoàng giáng xuống xứ Ai Cập và đêm Lễ Vượt Qua được bảo vệ bởi huyết chiên con bôi trên khung cửa tại Gô-sen, Pha-ra-ô buộc phải để dân Đức Chúa Trời ra đi!</p>
+    <div class="flex flex-wrap gap-2.5 justify-center">
+      <button id="restart-game-btn" class="gold-btn px-5 py-2.5 rounded-xl font-bold text-white text-sm cursor-pointer">Trải Nghiệm Lại</button>
+      <button id="close-modal-btn" class="px-4 py-2.5 rounded-xl font-semibold text-sm bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-200 cursor-pointer">Xem Tiếp 3D</button>
+      <a href="giaoduc.html" class="px-4 py-2.5 rounded-xl font-bold text-sm bg-amber-950/80 hover:bg-amber-900 border border-amber-500/50 text-amber-300 hover:text-white transition flex items-center gap-1.5 cursor-pointer">← Về Giáo Dục</a>
+    </div>
+  </div>
+</div>
+<script>
+const PLAGUES=[
+{id:1,title:"1. Nước Sông Nin Hóa Thành Máu",short:"Nước Máu",icon:"🩸",ref:"Xuất 7:14–24",desc:"Môi-se giơ gậy đập xuống sông Nin. Dòng nước biến thành máu đỏ thẫm, cá chết nổi đầy mặt sông suốt 7 ngày, nhưng lòng Pha-ra-ô vẫn cứng cỏi.",actionText:"Đập Gậy Xuống Sông Nin",mosesSpeech:"Đức Giê-hô-va phán: Ta sẽ lấy cây gậy trong tay Ta đập trên nước sông, thì nước sẽ biến ra máu!",pharaohSpeech:"Đức Giê-hô-va là ai mà ta phải vâng lời Người? Các thuật sĩ ta cũng làm được như vậy!"},
+{id:2,title:"2. Tai Họa Loài Ếch",short:"Đàn Ếch",icon:"🐸",ref:"Xuất 8:1–15",desc:"Vô số ếch nhái từ sông Nin bò lên nhảy khắp bờ tây, đồng cỏ, cung điện và phòng ngủ của Pha-ra-ô.",actionText:"Triệu Hồi Đàn Ếch",mosesSpeech:"Hãy tha dân Ta đi đặng chúng nó hầu việc Ta! Nếu ngươi từ chối, Ta sẽ dùng loài ếch hành hại khắp bờ cõi ngươi.",pharaohSpeech:"Ta chẳng sợ lời đe dọa của các ngươi. Dân Y-sơ-ra-ên phải ở lại làm nô lệ cho vương quốc Ai Cập!"},
+{id:3,title:"3. Bụi Đất Hóa Thành Muỗi",short:"Bầy Muỗi",icon:"🦟",ref:"Xuất 8:16–19",desc:"A-rôn giơ gậy đập vào bụi đất; từng cuộn bụi bốc lên hóa thành hàng vạn con muỗi dày đặc bám vào người và súc vật khắp Ai Cập.",actionText:"Đập Gậy Vào Bụi Đất",mosesSpeech:"Hãy để dân Y-sơ-ra-ên đi lễ cho Đức Chúa Trời. Nếu không, bụi đất khắp xứ sẽ hóa thành muỗi!",pharaohSpeech:"Không bao giờ! Các ngươi chỉ kiếm cớ trốn việc nặng nhọc mà thôi. Hãy cút khỏi mặt ta!"},
+{id:4,title:"4. Tai Họa Ruồi Mòng",short:"Ruồi Mòng",icon:"🪰",ref:"Xuất 8:20–32",desc:"Từng bầy ruồi mòng đen kịt bay rợp trời tấn công cung điện và nhà dân Ai Cập, riêng đất Gô-sen của dân Y-sơ-ra-ên hoàn toàn bình yên.",actionText:"Giáng Bầy Ruồi Mòng",mosesSpeech:"Ngày mai, Ta sẽ khiến ruồi mòng bay đầy nhà ngươi, nhưng Ta sẽ biệt riêng đất Gô-sen nơi dân Ta ở.",pharaohSpeech:"Ta không tin có sự phân biệt nào cả. Ta nhất định không thả dân Y-sơ-ra-ên đi!"},
+{id:5,title:"5. Dịch Lệ Trên Súc Vật",short:"Dịch Gia Súc",icon:"🐂",ref:"Xuất 9:1–7",desc:"Một cơn dịch lệ khủng khiếp kèm khí độc giáng xuống làm gục chết toàn bộ đàn bò, cừu, dê ngoài đồng cỏ bên kia sông của Ai Cập, riêng gia súc tại Gô-sen vẫn khỏe mạnh.",actionText:"Giáng Dịch Lệ Gia Súc",mosesSpeech:"Nếu ngươi cứ cầm giữ dân Ta, tay Đức Giê-hô-va sẽ giáng dịch lệ rất nặng trên bầy súc vật ngoài đồng của ngươi.",pharaohSpeech:"Lòng ta đã quyết! Không một người Y-sơ-ra-ên nào được bước chân ra khỏi Ai Cập."},
+{id:6,title:"6. Ung Nhọt Trên Người & Vật",short:"Ung Nhọt",icon:"🔥",ref:"Xuất 9:8–12",desc:"Môi-se tung nắm tro lò nóng rực lên trời; bụi tro bay mù mịt khắp xứ Ai Cập gây ra những vết ung nhọt đau đớn trên cả Pha-ra-ô, dân chúng lẫn súc vật.",actionText:"Tung Tro Lò Lên Trời",mosesSpeech:"Tro bụi này sẽ bay khắp xứ Ai Cập và hóa thành ung nhọt trên người cùng súc vật từ đầu đến chân!",pharaohSpeech:"Ngươi dám đứng trước mặt Pha-ra-ô mà nói lời ngạo mạn sao? Ta không bao giờ khuất phục!"},
+{id:7,title:"7. Mưa Đá Kèm Lửa Sét",short:"Mưa Đá Lửa",icon:"⛈️",ref:"Xuất 9:13–35",desc:"Môi-se giơ gậy lên trời; mây bão kéo đến, tia sét xé toạc bầu trời, mưa đá khổng lồ kèm lửa giáng xuống thiêu rụi cây chà là và đồng cỏ khắp Ai Cập.",actionText:"Giơ Gậy Gọi Mưa Đá",mosesSpeech:"Ngày mai, Ta sẽ giáng trận mưa đá dữ dội chưa từng có từ ngày lập nước Ai Cập đến nay!",pharaohSpeech:"Cứ làm điều ngươi muốn! Ta sẽ không bao giờ nhượng bộ trước lời đe dọa của ngươi."},
+{id:8,title:"8. Tai Họa Châu Chấu",short:"Châu Chấu",icon:"🦗",ref:"Xuất 10:1–20",desc:"Gió đông thổi suốt ngày đêm mang theo đàn châu chấu khổng lồ che kín bầu trời, ăn sạch lá cây chà là và toàn bộ đồng cỏ xanh bên kia sông Nin.",actionText:"Triệu Hồi Đàn Châu Chấu",mosesSpeech:"Ngươi còn cứng lòng không chịu hạ mình trước mặt Ta cho đến chừng nào? Ngày mai châu chấu sẽ phủ kín mặt đất!",pharaohSpeech:"Chỉ đàn ông được đi thôi, còn đàn bà và con trẻ phải ở lại làm con tin! Nếu không thì đừng hòng đi!"},
+{id:9,title:"9. Bóng Tối Dày Đặc Ba Ngày",short:"Bóng Tối 3 Ngày",icon:"🌑",ref:"Xuất 10:21–29",desc:"Bóng tối dày đặc như màn đêm đặc quánh bao trùm toàn cõi Ai Cập suốt 3 ngày không ai thấy mặt nhau, riêng tại vùng đất Gô-sen vẫn rực sáng ánh mặt trời.",actionText:"Giơ Tay Gọi Bóng Tối",mosesSpeech:"Ta sẽ giơ tay lên trời để bóng tối dày đặc bao phủ khắp Ai Cập đến nỗi người ta rờ được bóng tối ấy!",pharaohSpeech:"Hãy lui ra khỏi mặt ta! Giữ lấy mình, chớ hòng thấy mặt ta nữa, vì ngày nào ngươi thấy mặt ta, ngươi sẽ chết!"},
+{id:10,title:"10. Lễ Vượt Qua & Con Đầu Lòng",short:"Lễ Vượt Qua",icon:"🩸🚪",ref:"Xuất 11:1 – 12:36",desc:"Đúng nửa đêm, luồng mây hủy diệt đi qua xứ Ai Cập. Nhờ huyết chiên con bôi trên thanh ngang và hai trụ cửa tại Gô-sen, dân Y-sơ-ra-ên được bình an và giải phóng.",actionText:"Bôi Huyết Chiên Con & Vượt Qua",mosesSpeech:"Đúng nửa đêm, Đức Giê-hô-va sẽ đi qua giữa xứ Ai Cập. Bấy giờ tất cả tôi tớ ngươi sẽ đến sấp mình cầu xin chúng ta ra đi!",pharaohSpeech:"Ta không muốn nghe thêm một lời nào nữa! Hãy cút khỏi cung điện của ta ngay lập tức!"}
+];
+
+const IS_MOB=!!window.__IS_MOBILE_PERF__;
+const smat=o=>new THREE.MeshStandardMaterial(o),
+bmat=o=>new THREE.MeshBasicMaterial(o),
+pmat=o=>new THREE.MeshPhysicalMaterial(o),
+SG=(...a)=>new THREE.SphereGeometry(...a),
+CG=(...a)=>new THREE.CylinderGeometry(...a),
+BG=(...a)=>new THREE.BoxGeometry(...a),
+clamp=THREE.MathUtils.clamp,
+lerp=THREE.MathUtils.lerp,
+rnd=Math.random;
+function msh(p,g,m,x=0,y=0,z=0,cast=0,recv=0){
+  const o=new THREE.Mesh(g,m);
+  if(x||y||z)o.position.set(x,y,z);
+  if(cast)o.castShadow=true;
+  if(recv)o.receiveShadow=true;
+  if(p)p.add(o);
+  return o;
+}
+
+// === BIẾN TOÀN CỤC ===
+let scene,camera,renderer,clock;
+let hemiLight,sunLight,rimLight,lightningLight,goshenLight,moonLight,brazierLight;
+let skyDomeMat,sunDir=new THREE.Vector3(0.55,0.48,-0.68).normalize();
+let riverMesh,riverMat,sandMesh,goshenMesh,westPastureMesh,eastPastureMesh;
+let riverTexture,riverBumpTex,riverBaseY=null;
+let sunDiscMesh,moonMesh,feluccaGroup;
+let staffOrb,staffLight,staffGlowSprite;
+let mosesGroup,mosesRightArm,mosesLeftArm,mosesHead,mosesTorso,mosesForeR,mosesForeL,mosesCloak;
+let pharaohGroup,pharaohRightArm,pharaohLeftArm,pharaohHead,pharaohTorso,pharaohForeR,pharaohForeL,pharaohBoilsGroup;
+let isDialogueActive=true,currentSpeaker=null,eyeBlinkers=[];
+let pyramids=[],palmTrees=[],houses=[],banners=[],brazierFlames=[],skyClouds=[];
+let egyptLivestock=[],goshenLivestock=[],birds=[],liveFish=[];
+let westGrassInstanced,reedInstanced,papyrusInstanced,flowerInstanced,rockInstanced;
+let grassMatEgypt,grassMatGoshen,contactShadowTex;
+let frogsGroup=new THREE.Group(),insectsGroup=new THREE.Group(),hailGroup=new THREE.Group(),ashGroup=new THREE.Group(),
+soulsGroup=new THREE.Group(),riverEffectsGroup=new THREE.Group(),stormCloudsGroup=new THREE.Group(),
+lightningBoltsGroup=new THREE.Group(),miasmaGroup=new THREE.Group(),groundFiresGroup=new THREE.Group();
+let bloodDoorParts=[],currentPlagueIndex=0,activePlagueId=0,completedPlagues=new Set();
+let isCasting=false,castAnimProgress=0,screenShake=0,soundEnabled=true,lightningTimer=0;
+let frameCount=0,isPageHidden=false;
+
+const envState={
+  skyColor:new THREE.Color(0x5fa8e8),
+  fogColor:new THREE.Color(0xe6c38d),
+  sunGlowColor:new THREE.Color(0xfff1c2),
+  fogDensity:0.0075,
+  sunIntensity:1.65,
+  hemiIntensity:0.85,
+  riverColor:new THREE.Color(0x0c7ea8),
+  sandColor:new THREE.Color(0xe8c488),
+  westPastureColor:new THREE.Color(0x5da030),
+  grassColor:new THREE.Color(0x5aa62c),
+  goshenLightIntensity:0.75,
+  cloudColor:new THREE.Color(0xfff6e5),
+  exposure:1.12
+};
+let camAngle=0.42,camElevation=0.40,camDistance=37,targetCamAngle=0.42,targetCamElevation=0.40,targetCamDistance=37;
+const camLookAt=new THREE.Vector3(-2,1.4,0),targetCamLookAt=new THREE.Vector3(-2,1.4,0);
+let isDragging=false,prevMouse={x:0,y:0},pinchDist=0;
+
+function focusDialogueCamera(zoomIn){
+  isDialogueActive=zoomIn;
+  if(zoomIn){targetCamLookAt.set(3.2,1.22,10.6);targetCamDistance=5.6;targetCamAngle=-0.16;targetCamElevation=0.16;}
+  else{targetCamLookAt.set(-2.0,1.3,0.5);targetCamDistance=37;targetCamAngle=0.42;targetCamElevation=0.40;}
+}
+
+// === CHẤT LIỆU PBR ĐỘ CHI TIẾT CAO (PROCEDURAL PBR + ROUGHNESS/BUMP) ===
+function makeTex(size,drawFn,rx=1,ry=1,srgb=false){
+  const c=document.createElement('canvas');c.width=c.height=size;
+  drawFn(c.getContext('2d'),size);
+  const t=new THREE.CanvasTexture(c);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;
+  t.repeat.set(rx,ry);
+  t.anisotropy=IS_MOB?2:4;
+  if(srgb)t.encoding=THREE.sRGBEncoding;
+  return t;
+}
+function createContactShadowTex(){
+  const c=document.createElement('canvas');c.width=c.height=64;
+  const ctx=c.getContext('2d'),g=ctx.createRadialGradient(32,32,3,32,32,30);
+  g.addColorStop(0,'rgba(22,12,4,0.52)');g.addColorStop(0.55,'rgba(22,12,4,0.20)');g.addColorStop(1,'rgba(22,12,4,0)');
+  ctx.fillStyle=g;ctx.fillRect(0,0,64,64);
+  return new THREE.CanvasTexture(c);
+}
+function addContactShadow(parent,rx=0.65,rz=0.65,y=0.025){
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(rx*2,rz*2),bmat({map:contactShadowTex,transparent:true,depthWrite:false,opacity:0.85}));
+  m.rotation.x=-Math.PI/2;m.position.y=y;parent.add(m);return m;
+}
+function createGlowSprite(colorHex,size=0.9){
+  const c=document.createElement('canvas');c.width=c.height=64;
+  const ctx=c.getContext('2d'),g=ctx.createRadialGradient(32,32,2,32,32,31);
+  g.addColorStop(0,'rgba(255,250,220,0.95)');g.addColorStop(0.3,'rgba(253,224,71,0.55)');g.addColorStop(0.7,'rgba(245,158,11,0.14)');g.addColorStop(1,'rgba(245,158,11,0)');
+  ctx.fillStyle=g;ctx.fillRect(0,0,64,64);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),color:colorHex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
+  sp.scale.set(size,size,1);return sp;
+}
+function createSandTextures(){
+  const sz=IS_MOB?256:512;
+  const map=makeTex(sz,(ctx,s)=>{
+    ctx.fillStyle='#e5be7c';ctx.fillRect(0,0,s,s);
+    for(let y=0;y<s;y+=5){
+      const ph=(y/s)*Math.PI*14;
+      ctx.fillStyle=y%10===0?'rgba(176,120,52,.20)':'rgba(255,241,204,.16)';
+      ctx.beginPath();ctx.moveTo(0,y);
+      for(let x=0;x<=s;x+=24)ctx.lineTo(x,y+Math.sin((x/s)*Math.PI*4+ph)*3.5);
+      ctx.lineTo(s,y+5);ctx.lineTo(0,y+5);ctx.closePath();ctx.fill();
+    }
+    for(let i=0;i<(IS_MOB?2200:5800);i++){
+      const v=rnd();
+      ctx.fillStyle=v>0.62?'rgba(255,248,225,.28)':(v>0.25?'rgba(145,98,42,.22)':'rgba(92,58,24,.18)');
+      ctx.fillRect(rnd()*s,rnd()*s,1.5,1.5);
+    }
+  },10,10,true);
+  const bump=makeTex(256,(ctx,s)=>{
+    ctx.fillStyle='#808080';ctx.fillRect(0,0,s,s);
+    for(let y=0;y<s;y+=6){
+      const g=ctx.createLinearGradient(0,y,0,y+6);
+      g.addColorStop(0,'#585858');g.addColorStop(0.5,'#c4c4c4');g.addColorStop(1,'#585858');
+      ctx.fillStyle=g;ctx.fillRect(0,y,s,6);
+    }
+    for(let i=0;i<1800;i++){const v=96+((rnd()*70)|0);ctx.fillStyle=`rgb(${v},${v},${v})`;ctx.fillRect(rnd()*s,rnd()*s,2,2);}
+  },10,10);
+  const rough=makeTex(256,(ctx,s)=>{
+    ctx.fillStyle='#eaeaea';ctx.fillRect(0,0,s,s);
+    for(let i=0;i<1800;i++){const v=rnd()>0.9?140:(215+((rnd()*38)|0));ctx.fillStyle=`rgb(${v},${v},${v})`;ctx.fillRect(rnd()*s,rnd()*s,2,2);}
+  },10,10);
+  return{map,bump,rough};
+}
+function createWaterTextures(){
+  const sz=IS_MOB?256:512;
+  const map=makeTex(sz,(ctx,s)=>{
+    const g=ctx.createLinearGradient(0,0,s,0);
+    g.addColorStop(0,'#09587a');g.addColorStop(0.18,'#0e79a6');g.addColorStop(0.5,'#1ba3d4');g.addColorStop(0.82,'#0e79a6');g.addColorStop(1,'#09587a');
+    ctx.fillStyle=g;ctx.fillRect(0,0,s,s);
+    for(let i=0;i<220;i++){
+      const x=rnd()*s,y=rnd()*s,w=12+rnd()*42,h=1.8+rnd()*3.5;
+      ctx.fillStyle=rnd()>0.42?'rgba(235,250,255,.22)':'rgba(4,34,58,.24)';
+      ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,Math.PI*2);ctx.fill();
+    }
+    // Nhẹ hiệu ứng caustics
+    ctx.strokeStyle='rgba(190,242,255,0.12)';ctx.lineWidth=1.5;
+    for(let i=0;i<42;i++){ctx.beginPath();ctx.arc(rnd()*s,rnd()*s,8+rnd()*18,0,Math.PI*2);ctx.stroke();}
+  },1.4,10,true);
+  const bump=makeTex(256,(ctx,s)=>{
+    ctx.fillStyle='#808080';ctx.fillRect(0,0,s,s);
+    for(let i=0;i<210;i++){
+      const v=rnd()>0.5?218:42;
+      ctx.fillStyle=`rgba(${v},${v},${v},.36)`;
+      ctx.beginPath();ctx.ellipse(rnd()*s,rnd()*s,8+rnd()*26,2+rnd()*4.5,0,0,Math.PI*2);ctx.fill();
+    }
+  },1.6,11);
+  return{map,bump};
+}
+function createGrassTextures(){
+  const sz=IS_MOB?256:512;
+  const map=makeTex(sz,(ctx,s)=>{
+    ctx.fillStyle='#4a8524';ctx.fillRect(0,0,s,s);
+    const pal=['#3a6c1a','#5ca32c','#70b83a','#457920','#849e34','#614d26'];
+    for(let i=0;i<(IS_MOB?2400:6000);i++){
+      ctx.fillStyle=pal[(rnd()*pal.length)|0];
+      ctx.fillRect(rnd()*s,rnd()*s,2+rnd()*2,4+rnd()*5);
+    }
+  },5,5,true);
+  const bump=makeTex(256,(ctx,s)=>{
+    ctx.fillStyle='#787878';ctx.fillRect(0,0,s,s);
+    for(let i=0;i<2600;i++){const v=88+((rnd()*128)|0);ctx.fillStyle=`rgb(${v},${v},${v})`;ctx.fillRect(rnd()*s,rnd()*s,2,4);}
+  },5,5);
+  return{map,bump};
+}
+function createStoneTex(base,mortar,rows=14,rx=3,ry=3){
+  const sz=IS_MOB?256:512;
+  const map=makeTex(sz,(ctx,s)=>{
+    ctx.fillStyle=base;ctx.fillRect(0,0,s,s);
+    const rh=s/rows,cols=6,cw=s/cols;
+    for(let r=0;r<rows;r++){
+      const y=r*rh,off=(r%2)*(cw*.5);
+      for(let c=-1;c<=cols;c++){
+        const x=c*cw+off,sh=(rnd()-.5)*30;
+        ctx.fillStyle=`rgba(${sh>0?255:48},${sh>0?238:32},${sh>0?196:14},${Math.abs(sh)/135})`;
+        ctx.fillRect(x+2,y+2,cw-4,rh-4);
+        ctx.fillStyle='rgba(255,245,220,.14)';ctx.fillRect(x+2,y+2,cw-4,2);
+        ctx.fillStyle='rgba(55,35,14,.18)';ctx.fillRect(x+2,y+rh-4,cw-4,2);
+        ctx.strokeStyle=mortar;ctx.lineWidth=2.5;ctx.strokeRect(x,y,cw,rh);
+      }
+    }
+    for(let i=0;i<(IS_MOB?1100:2600);i++){ctx.fillStyle='rgba(56,36,14,.14)';ctx.fillRect(rnd()*s,rnd()*s,2,2);}
+  },rx,ry,true);
+  const bump=makeTex(256,(ctx,s)=>{
+    ctx.fillStyle='#a8a8a8';ctx.fillRect(0,0,s,s);
+    const rh=s/rows,cols=6,cw=s/cols;
+    ctx.strokeStyle='#2f2f2f';ctx.lineWidth=2.5;
+    for(let r=0;r<rows;r++){
+      const y=r*rh,off=(r%2)*(cw*.5);
+      for(let c=-1;c<=cols;c++)ctx.strokeRect(c*cw+off,y,cw,rh);
+    }
+    for(let i=0;i<1400;i++){const v=110+((rnd()*80)|0);ctx.fillStyle=`rgb(${v},${v},${v})`;ctx.fillRect(rnd()*s,rnd()*s,2,2);}
+  },rx,ry);
+  const rough=makeTex(128,(ctx,s)=>{
+    ctx.fillStyle='#e2e2e2';ctx.fillRect(0,0,s,s);
+    for(let i=0;i<600;i++){const v=195+((rnd()*55)|0);ctx.fillStyle=`rgb(${v},${v},${v})`;ctx.fillRect(rnd()*s,rnd()*s,3,3);}
+  },rx,ry);
+  return{map,bump,rough};
+}
+function createFabricTex(base,stripe=null,wa=0.14){
+  const map=makeTex(256,(ctx,s)=>{
+    ctx.fillStyle=base;ctx.fillRect(0,0,s,s);
+    for(let i=0;i<s;i+=4){ctx.fillStyle=`rgba(0,0,0,${wa})`;ctx.fillRect(0,i,s,1);ctx.fillRect(i,0,1,s);}
+    if(stripe){ctx.fillStyle=stripe;for(let i=0;i<s;i+=24)ctx.fillRect(0,i,s,8);ctx.fillStyle='rgba(255,220,140,.14)';for(let i=0;i<s;i+=24)ctx.fillRect(0,i+8,s,2);}
+  },2,2,true);
+  const bump=makeTex(128,(ctx,s)=>{
+    ctx.fillStyle='#787878';ctx.fillRect(0,0,s,s);
+    for(let i=0;i<s;i+=4){ctx.fillStyle='#b8b8b8';ctx.fillRect(0,i,s,1);ctx.fillRect(i,0,1,s);}
+  },4,4);
+  return{map,bump};
+}
+function createSkinTex(base,cheek,isMoses){
+  return makeTex(256,(ctx,s)=>{
+    ctx.fillStyle=base;ctx.fillRect(0,0,s,s);
+    [[.36,.54,36],[.64,.54,36],[.5,.57,20]].forEach(([px,py,r])=>{
+      const g=ctx.createRadialGradient(s*px,s*py,3,s*px,s*py,r);
+      g.addColorStop(0,cheek);g.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=g;ctx.fillRect(0,0,s,s);
+    });
+    // Nhẹ vùng bóng mắt & nếp nhăn tự nhiên cho Môi-se
+    if(isMoses){
+      ctx.strokeStyle='rgba(90,48,22,0.16)';ctx.lineWidth=1.5;
+      for(let y=82;y<=98;y+=7){ctx.beginPath();ctx.moveTo(s*0.34,y);ctx.quadraticCurveTo(s*0.5,y-3,s*0.66,y);ctx.stroke();}
+    }
+    for(let i=0;i<2200;i++){
+      ctx.fillStyle=rnd()>0.5?'rgba(78,34,14,.07)':'rgba(255,228,204,.07)';
+      ctx.fillRect(rnd()*s,rnd()*s,1.5,1.5);
+    }
+  },1,1,true);
+}
+function createNemesTex(){
+  return makeTex(256,(ctx,s)=>{
+    for(let y=0;y<s;y+=16){
+      const blue=(y/16)%2===0;
+      ctx.fillStyle=blue?'#142e72':'#eab308';ctx.fillRect(0,y,s,16);
+      ctx.fillStyle=blue?'rgba(59,130,246,.22)':'rgba(255,248,185,.32)';ctx.fillRect(0,y,s,3);
+      ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(0,y+14,s,2);
+    }
+  },1,1,true);
+}
+function createBarkTex(){
+  const map=makeTex(256,(ctx,s)=>{
+    ctx.fillStyle='#6d4426';ctx.fillRect(0,0,s,s);
+    for(let y=0;y<s;y+=12){
+      ctx.fillStyle='#452915';ctx.fillRect(0,y,s,3);
+      ctx.fillStyle='#8c5c39';ctx.fillRect(0,y+3,s,3);
+      for(let x=(y%24===0?0:16);x<s;x+=32){ctx.fillStyle='rgba(40,20,8,.32)';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+14,y+6);ctx.lineTo(x,y+12);ctx.lineTo(x-14,y+6);ctx.closePath();ctx.fill();}
+    }
+  },1,5,true);
+  const bump=makeTex(128,(ctx,s)=>{
+    ctx.fillStyle='#808080';ctx.fillRect(0,0,s,s);
+    for(let y=0;y<s;y+=10){ctx.fillStyle='#3c3c3c';ctx.fillRect(0,y,s,3);ctx.fillStyle='#c4c4c4';ctx.fillRect(0,y+3,s,3);}
+  },1,5);
+  return{map,bump};
+}
+
+// === TẠO TEXTURE HẠT MỀM CHO BỤI / SƯƠNG MÙ / KHÍ ĐỘC ===
+let softPuffTex=null;
+function getSoftPuffTex(){
+  if(softPuffTex)return softPuffTex;
+  const c=document.createElement('canvas');c.width=c.height=64;
+  const ctx=c.getContext('2d'),g=ctx.createRadialGradient(32,32,2,32,32,30);
+  g.addColorStop(0,'rgba(255,255,255,0.65)');g.addColorStop(0.45,'rgba(255,255,255,0.28)');g.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle=g;ctx.fillRect(0,0,64,64);
+  softPuffTex=new THREE.CanvasTexture(c);return softPuffTex;
+}
+
+// === ÂM THANH & GIỌNG ĐỌC ===
+let synth,noiseSynth,voiceEnabled=true,currentVoiceAudio=null,voicePlayToken=0,introAutoplayHooked=false;
+function stopVoice(){
+  voicePlayToken++;
+  if(currentVoiceAudio){try{currentVoiceAudio.pause();currentVoiceAudio.src='';}catch{}currentVoiceAudio=null;}
+}
+function playVoice(trackName,retry=false){
+  if(!voiceEnabled)return;
+  stopVoice();
+  const token=voicePlayToken,audio=new Audio(`Voise/10taihoa/${trackName}.mp3`);
+  currentVoiceAudio=audio;
+  audio.onended=audio.onerror=()=>{if(token===voicePlayToken)currentVoiceAudio=null;};
+  audio.play().catch(()=>{
+    if(token===voicePlayToken){
+      currentVoiceAudio=null;
+      if(retry&&!introAutoplayHooked){
+        introAutoplayHooked=true;
+        const resume=()=>{
+          window.removeEventListener('pointerdown',resume);window.removeEventListener('keydown',resume);
+          setTimeout(()=>{if(voiceEnabled&&!currentVoiceAudio&&currentPlagueIndex===0&&completedPlagues.size===0)playVoice(trackName,false);},0);
+        };
+        window.addEventListener('pointerdown',resume,{once:true});
+        window.addEventListener('keydown',resume,{once:true});
+      }
+    }
+  });
+}
+function setVoiceEnabled(en){
+  voiceEnabled=en;if(!en)stopVoice();
+  const ic=document.getElementById('voice-icon'),st=document.getElementById('voice-status');
+  if(ic)ic.textContent=en?'🔊':'🔇';
+  if(st)st.textContent=en?'Giọng đọc: Bật':'Giọng đọc: Tắt';
+}
+async function initAudio(){
+  try{
+    await Tone.start();
+    if(!synth){
+      synth=new Tone.PolySynth(Tone.Synth,{oscillator:{type:'triangle'},envelope:{attack:.05,decay:.35,sustain:.25,release:1.4}}).toDestination();
+      synth.volume.value=-8;
+      noiseSynth=new Tone.NoiseSynth({noise:{type:'brown'},envelope:{attack:.08,decay:.7,sustain:.15,release:.9}}).toDestination();
+      noiseSynth.volume.value=-9;
+    }
+  }catch(e){console.warn('Audio init skipped:',e);}
+}
+function playVictoryFanfare(){
+  if(!soundEnabled||!synth)return;
+  const t=Tone.now();
+  synth.triggerAttackRelease(['D4','F#4','A4'],'8n',t);
+  synth.triggerAttackRelease(['G4','B4','D5'],'8n',t+.2);
+  synth.triggerAttackRelease(['A4','C#5','E5'],'8n',t+.4);
+  synth.triggerAttackRelease(['D4','F#4','A4','D5'],'1.5n',t+.62);
+}
+function playPlagueSound(id){
+  if(!soundEnabled)return;initAudio();if(!synth)return;const t=Tone.now();
+  if(id===1){noiseSynth.triggerAttackRelease('1n',t);synth.triggerAttackRelease(['D3','F3','Ab3'],'1.2n',t);}
+  else if(id===2){['G4','B4','G4','D5'].forEach((n,i)=>synth.triggerAttackRelease(n,'16n',t+i*.11));}
+  else if(id===3||id===4||id===8){noiseSynth.triggerAttackRelease('1.4n',t);synth.triggerAttackRelease(['E5','F5','G5'],'8n',t);}
+  else if(id===5||id===6){synth.triggerAttackRelease(['C2','Eb2','Gb2'],'1.5n',t);}
+  else if(id===7){noiseSynth.triggerAttackRelease('2n',t);synth.triggerAttackRelease(['A1','E2','Bb2'],'1.2n',t);}
+  else if(id===9){synth.triggerAttackRelease(['C2','G2','Db3'],'2n',t);}
+  else if(id===10){synth.triggerAttackRelease(['C4','E4','G4','C5'],'1.8n',t);}
+}
+
+// === KHỞI TẠO THREE.JS, ÁNH SÁNG TỰ NHIÊN & BẦU TRỜI ===
+function initThreeJS(){
+  const container=document.getElementById('canvas-container');
+  const w=window.innerWidth||800,h=window.innerHeight||600;
+  scene=new THREE.Scene();
+  scene.background=envState.skyColor.clone();
+  scene.fog=new THREE.FogExp2(envState.fogColor.getHex(),envState.fogDensity);
+  camera=new THREE.PerspectiveCamera(44,w/h,0.1,240);
+  updateCameraPosition();
+  renderer=new THREE.WebGLRenderer({antialias:!IS_MOB,powerPreference:'high-performance',stencil:false});
+  renderer.setSize(w,h);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOB?1.4:2));
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=IS_MOB?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=envState.exposure;
+  renderer.outputEncoding=THREE.sRGBEncoding;
+  container.appendChild(renderer.domElement);
+  clock=new THREE.Clock();
+  contactShadowTex=createContactShadowTex();
+
+  // Sky Dome GLSL với hiệu ứng tán xạ chân trời + vầng mặt trời tự nhiên
+  skyDomeMat=new THREE.ShaderMaterial({
+    side:THREE.BackSide,depthWrite:false,
+    uniforms:{
+      uTopColor:{value:envState.skyColor.clone()},
+      uHorizonColor:{value:envState.fogColor.clone()},
+      uBottomColor:{value:new THREE.Color(0x4a3219)},
+      uSunDir:{value:sunDir.clone()},
+      uSunColor:{value:envState.sunGlowColor.clone()},
+      uSunStrength:{value:1.0}
+    },
+    vertexShader:'varying vec3 vD;void main(){vD=normalize((modelMatrix*vec4(position,1.0)).xyz);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+    fragmentShader:`uniform vec3 uTopColor,uHorizonColor,uBottomColor,uSunDir,uSunColor;uniform float uSunStrength;varying vec3 vD;
+void main(){
+  float h=vD.y;
+  vec3 c=h>=0.0?mix(uHorizonColor,uTopColor,pow(clamp(h,0.0,1.0),0.52)):mix(uHorizonColor,uBottomColor,clamp(-h*2.8,0.0,1.0));
+  float sd=max(dot(vD,uSunDir),0.0);
+  c+=uSunColor*(pow(sd,10.0)*0.26+pow(sd,180.0)*0.9)*uSunStrength;
+  gl_FragColor=vec4(c,1.0);
+}`
+  });
+  scene.add(new THREE.Mesh(SG(168,28,18),skyDomeMat));
+
+  // Ánh sáng 3 điểm chuẩn điện ảnh (chiếu thuận từ góc camera giúp nổi rõ chất liệu PBR)
+  hemiLight=new THREE.HemisphereLight(0xfff6e0,0xaa7840,envState.hemiIntensity);
+  scene.add(hemiLight);
+  sunLight=new THREE.DirectionalLight(0xffefc8,envState.sunIntensity);
+  sunLight.position.set(28,38,24);
+  sunLight.castShadow=true;
+  sunLight.shadow.mapSize.set(IS_MOB?1024:2048,IS_MOB?1024:2048);
+  sunLight.shadow.camera.near=5;sunLight.shadow.camera.far=115;
+  const sd=34;
+  sunLight.shadow.camera.left=-sd;sunLight.shadow.camera.right=sd;sunLight.shadow.camera.top=sd;sunLight.shadow.camera.bottom=-sd;
+  sunLight.shadow.bias=-0.00045;
+  if(sunLight.shadow.normalBias!==undefined)sunLight.shadow.normalBias=0.03;
+  scene.add(sunLight);
+
+  rimLight=new THREE.DirectionalLight(0xdbeafe,0.62);
+  rimLight.position.set(-24,18,-22);
+  scene.add(rimLight);
+
+  lightningLight=new THREE.PointLight(0xbae6fd,0,100);
+  lightningLight.position.set(-2,26,0);
+  scene.add(lightningLight);
+
+  sunDiscMesh=msh(scene,SG(3.0,18,16),bmat({color:0xfff7cc}),58,50,-72);
+  moonMesh=msh(scene,SG(2.5,18,16),bmat({color:0xe2e8f0}),-38,36,-46);
+  moonMesh.visible=false;
+  moonLight=new THREE.DirectionalLight(0x93c5fd,0);
+  moonLight.position.set(-25,30,-25);
+  scene.add(moonLight);
+
+  buildEgyptWorld();
+  setupCameraControls();
+  window.addEventListener('resize',onWindowResize);
+  document.addEventListener('visibilitychange',()=>{isPageHidden=document.hidden;if(!isPageHidden&&clock)clock.getDelta();});
+}
+
+// === XÂY DỰNG BỐI CẢNH AI CẬP ===
+function buildEgyptWorld(){
+  const sandTex=createSandTextures();
+  const waterTex=createWaterTextures();
+  riverTexture=waterTex.map;riverBumpTex=waterTex.bump;
+  const grassTex=createGrassTextures();
+  const pyramidTex=createStoneTex('#d8a85c','#9a6e30',18,3,3);
+  const palaceTex=createStoneTex('#f2e4c2','#bba170',12,3,2);
+  const mudTex=createStoneTex('#d9bc8a','#9c7f52',10,2,2);
+  const barkTex=createBarkTex();
+
+  // Cát sa mạc rộng liền mạch + cồn cát nhấp nhô tự nhiên phía xa
+  const sandMat=smat({color:envState.sandColor,map:sandTex.map,bumpMap:sandTex.bump,bumpScale:0.2,roughnessMap:sandTex.rough,roughness:0.94,metalness:0.02});
+  sandMesh=msh(scene,CG(58,60,1.8,48,1),sandMat,0,-0.92,0,0,1);
+
+  const duneGeo=new THREE.PlaneGeometry(118,118,IS_MOB?28:44,IS_MOB?28:44);
+  duneGeo.rotateX(-Math.PI/2);
+  const dp=duneGeo.attributes.position;
+  for(let i=0;i<dp.count;i++){
+    const dx=dp.getX(i),dz=dp.getZ(i);
+    const distR=Math.abs(dx+5),distC=Math.hypot(dx-4,dz-4),distG=Math.hypot(dx-14.5,dz+13.5);
+    const edge=clamp((Math.hypot(dx,dz)-24)/22,0,1);
+    const mask=clamp((distR-5.6)*0.24,0,1)*clamp((distC-11.5)*0.14,0,1)*clamp((distG-10.5)*0.18,0,1);
+    const wave=Math.sin(dx*0.11+0.4)*Math.cos(dz*0.10)*1.3+Math.sin(dx*0.26+dz*0.19)*0.35;
+    dp.setY(i,Math.max(-0.04,(wave+edge*2.6)*mask)-0.02);
+  }
+  duneGeo.computeVertexNormals();
+  msh(scene,duneGeo,sandMat,0,0,0,0,1);
+
+  // Sông Nin PBR phản chiếu bầu trời + bờ ẩm ướt + bến đá cung điện
+  const riverGeo=new THREE.PlaneGeometry(7.9,92,IS_MOB?12:18,IS_MOB?32:52);
+  riverGeo.rotateX(-Math.PI/2);
+  riverBaseY=new Float32Array(riverGeo.attributes.position.count);
+  for(let i=0;i<riverBaseY.length;i++)riverBaseY[i]=riverGeo.attributes.position.getY(i);
+  riverMat=pmat({color:envState.riverColor,map:riverTexture,bumpMap:riverBumpTex,bumpScale:0.10,roughness:0.18,metalness:0.22,clearcoat:0.75,clearcoatRoughness:0.12});
+  riverMesh=msh(scene,riverGeo,riverMat,-5,0.05,0,0,1);
+
+  const wetBankMat=smat({color:0x664928,bumpMap:sandTex.bump,bumpScale:0.16,roughness:0.68,metalness:0.05});
+  [-9.1,-0.9].forEach(bx=>msh(scene,BG(1.3,0.22,88),wetBankMat,bx,0.01,0,0,1));
+
+  // Bến đá Ai Cập nhỏ bên bờ đông trước cung điện
+  const quayMat=smat({map:palaceTex.map,bumpMap:palaceTex.bump,bumpScale:0.1,color:0xe8d5ac,roughness:0.86});
+  msh(scene,BG(2.2,0.32,4.4),quayMat,-0.25,0.12,9.8,1,1);
+  [-1.0,-0.45].forEach((sx,i)=>msh(scene,BG(0.55,0.16,3.6),quayMat,sx,0.08+i*0.08,9.8,0,1));
+
+  // Thuyền lau sậy (Felucca) Ai Cập nhẹ nhàng trôi trên sông Nin
+  buildFeluccaBoat(barkTex);
+
+  // Đồng cỏ Tây, Đông & Vùng đất Gô-sen được bảo vệ
+  const pastureMat=smat({color:envState.westPastureColor,map:grassTex.map,bumpMap:grassTex.bump,bumpScale:0.12,roughness:0.92,metalness:0.02});
+  westPastureMesh=msh(scene,CG(6.8,7.3,0.2,32),pastureMat,-16.5,-0.02,1.5,0,1);
+  westPastureMesh.scale.set(0.92,1,2.35);
+  eastPastureMesh=msh(scene,CG(4.3,4.6,0.2,24),pastureMat,5.4,-0.02,-6.5,0,1);
+
+  const goshenMat=smat({color:0x4f9624,map:grassTex.map,bumpMap:grassTex.bump,bumpScale:0.12,roughness:0.88});
+  goshenMesh=msh(scene,CG(10.2,10.9,0.28,32),goshenMat,14.5,0.02,-13.5,0,1);
+  goshenLight=new THREE.PointLight(0xfef08a,envState.goshenLightIntensity,26);
+  goshenLight.position.set(14.5,6.8,-13.5);
+  scene.add(goshenLight);
+
+  buildLushGrassAndReeds();
+  buildSkyClouds();
+
+  // Kim tự tháp Giza vĩ đại với chóp vàng phản quang
+  const pyrMat=smat({map:pyramidTex.map,bumpMap:pyramidTex.bump,bumpScale:0.18,roughnessMap:pyramidTex.rough,roughness:0.9,metalness:0.03});
+  const pyrCapMat=smat({color:0xf8c845,emissive:0x523404,emissiveIntensity:0.22,metalness:0.78,roughness:0.22});
+  [{x:-25,z:-14,r:6.8,h:9.6},{x:-24.5,z:4.5,r:5.2,h:7.2},{x:-25,z:17,r:3.9,h:5.4}].forEach(c=>{
+    const g=new THREE.Group();
+    const b=msh(g,new THREE.ConeGeometry(c.r,c.h,4),pyrMat,0,c.h/2,0,1,1);
+    b.rotation.y=Math.PI/4;
+    const ch=c.h*0.145;
+    const cap=msh(g,new THREE.ConeGeometry(c.r*0.145,ch,4),pyrCapMat,0,c.h-ch/2+0.03,0);
+    cap.rotation.y=Math.PI/4;
+    g.position.set(c.x,0,c.z);
+    scene.add(g);pyramids.push(g);
+  });
+
+  buildPharaohPalace(palaceTex);
+  buildGoshenHouses(mudTex,barkTex);
+
+  // Rừng cây chà là lá cong tự nhiên
+  const palmCoords=[
+    [-0.3,-15],[-0.2,-4],[0.2,13.4],[10.6,-2.5],[13.5,11.6],
+    [-10.5,-14],[-11.2,-5],[-10.4,6],[-12.5,15],[-18.5,-6],[-19.0,9],
+    [18.8,-15.5],[10.2,-12.2],[16.8,-9.5]
+  ];
+  palmCoords.forEach(([x,z])=>{
+    const t=createRealisticPalmTree(barkTex);
+    t.position.set(x,0,z);t.rotation.y=rnd()*Math.PI*2;
+    const sc=0.86+rnd()*0.38;t.scale.set(sc,sc,sc);
+    t.userData.isGoshen=(x>8&&z<-7);
+    scene.add(t);palmTrees.push(t);
+  });
+
+  buildAllLivestock();
+  buildBirdsAndFish();
+  buildRealisticCharacters();
+  [frogsGroup,insectsGroup,hailGroup,ashGroup,soulsGroup,riverEffectsGroup,stormCloudsGroup,lightningBoltsGroup,miasmaGroup,groundFiresGroup].forEach(g=>scene.add(g));
+}
+
+function buildFeluccaBoat(barkTex){
+  feluccaGroup=new THREE.Group();
+  const hullMat=smat({map:barkTex.map,bumpMap:barkTex.bump,bumpScale:0.08,color:0x784822,roughness:0.84});
+  const sailMat=smat({color:0xf8efe0,roughness:0.88,side:THREE.DoubleSide});
+  const hullCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,-0.08,-1.65),new THREE.Vector3(0,0.06,-1.1),new THREE.Vector3(0,0.04,0),new THREE.Vector3(0,0.06,1.1),new THREE.Vector3(0,0.34,1.65)]);
+  const hull=msh(feluccaGroup,CG(0.46,0.32,2.7,10),hullMat,0,0.14,0,1);
+  hull.rotation.x=Math.PI/2;hull.scale.set(1,1,0.52);
+  msh(feluccaGroup,new THREE.TubeGeometry(hullCurve,12,0.06,6,false),hullMat,0,0.22,0);
+  // Cột buồm & cánh buồm tam giác Ai Cập (Lateen Sail)
+  msh(feluccaGroup,CG(0.032,0.045,2.2,6),hullMat,0,1.25,0.1,1);
+  const yard=msh(feluccaGroup,CG(0.022,0.022,2.55,6),hullMat,0,1.72,-0.1);
+  yard.rotation.x=0.62;
+  const sShape=new THREE.Shape();sShape.moveTo(0,0);sShape.lineTo(1.5,1.05);sShape.lineTo(0.25,1.85);sShape.closePath();
+  const sail=msh(feluccaGroup,new THREE.ShapeGeometry(sShape),sailMat,0.03,0.72,-0.75,1);
+  sail.rotation.y=Math.PI/2+0.12;
+  feluccaGroup.position.set(-5.2,0.08,-8.5);
+  scene.add(feluccaGroup);
+}
+
+function buildSkyClouds(){
+  const cGeo=SG(1.0,8,6);
+  const cMat=smat({color:0xfff6e5,roughness:1,metalness:0,transparent:true,opacity:0.78});
+  const count=IS_MOB?7:11;
+  for(let i=0;i<count;i++){
+    const g=new THREE.Group();
+    const n=2+(i%3);
+    for(let j=0;j<n;j++){
+      const p=msh(g,cGeo,cMat,(j-1)*2.4+rnd()*0.8,rnd()*0.5,rnd()*0.9);
+      p.scale.set(2.4+rnd()*1.6,0.65+rnd()*0.35,1.8+rnd()*1.0);
+    }
+    const z=-48+i*9.5;
+    g.position.set((rnd()-0.5)*58,19+rnd()*6,z);
+    g.userData={speed:0.35+rnd()*0.35};
+    scene.add(g);skyClouds.push(g);
+  }
+}
+
+function buildLushGrassAndReeds(){
+  const bladeGeo=new THREE.ConeGeometry(0.11,0.56,4);bladeGeo.translate(0,0.28,0);
+  grassMatEgypt=smat({color:envState.grassColor,roughness:0.86});
+  const gCount=IS_MOB?300:500;
+  westGrassInstanced=new THREE.InstancedMesh(bladeGeo,grassMatEgypt,gCount);
+  const d=new THREE.Object3D();let idx=0,wp=0,westMax=Math.floor(gCount*0.8);
+  while(wp<westMax){
+    const a=rnd()*Math.PI*2,r=Math.sqrt(rnd()),x=-16.5+Math.cos(a)*r*6.0,z=1.5+Math.sin(a)*r*15.8;
+    if(x>-10.3)continue;
+    d.position.set(x,0.06,z);d.rotation.set((rnd()-.5)*.25,rnd()*Math.PI*2,(rnd()-.5)*.25);
+    const s=.7+rnd()*1.05;d.scale.set(s,s*(.8+rnd()*.8),s);d.updateMatrix();
+    westGrassInstanced.setMatrixAt(idx++,d.matrix);wp++;
+  }
+  while(idx<gCount){
+    const a=rnd()*Math.PI*2,r=Math.sqrt(rnd())*4.2,x=5.4+Math.cos(a)*r,z=-6.5+Math.sin(a)*r;
+    if(x<1.1)continue;
+    d.position.set(x,0.06,z);d.rotation.set(0,rnd()*Math.PI*2,(rnd()-.5)*.2);
+    const s=.65+rnd()*.9;d.scale.set(s,s,s);d.updateMatrix();
+    westGrassInstanced.setMatrixAt(idx++,d.matrix);
+  }
+  westGrassInstanced.instanceMatrix.needsUpdate=true;westGrassInstanced.receiveShadow=true;
+  scene.add(westGrassInstanced);
+
+  grassMatGoshen=smat({color:0x4da626,roughness:0.85});
+  const gGoshen=new THREE.InstancedMesh(bladeGeo,grassMatGoshen,IS_MOB?90:140);
+  for(let i=0;i<gGoshen.count;i++){
+    const a=rnd()*Math.PI*2,r=1.8+Math.sqrt(rnd())*7.8;
+    d.position.set(14.5+Math.cos(a)*r,0.14,-13.5+Math.sin(a)*r);
+    d.rotation.set(0,rnd()*Math.PI*2,(rnd()-.5)*.15);
+    const s=.7+rnd()*.95;d.scale.set(s,s,s);d.updateMatrix();gGoshen.setMatrixAt(i,d.matrix);
+  }
+  gGoshen.instanceMatrix.needsUpdate=true;scene.add(gGoshen);
+
+  // Lau sậy & bông cói giấy Papyrus ven sông Nin
+  const reedGeo=CG(0.026,0.048,1.4,5);reedGeo.translate(0,0.7,0);
+  const rCount=IS_MOB?80:130;
+  reedInstanced=new THREE.InstancedMesh(reedGeo,smat({color:0x387826,roughness:0.82}),rCount);
+  const papGeo=new THREE.ConeGeometry(0.14,0.22,6);papGeo.rotateX(Math.PI);
+  papyrusInstanced=new THREE.InstancedMesh(papGeo,smat({color:0x65a30d,roughness:0.78}),rCount);
+  for(let i=0;i<rCount;i++){
+    const x=(i%2===0?-9.15:-0.85)+(rnd()-.5)*0.7,z=(rnd()-.5)*58;
+    const s=0.65+rnd()*0.78,rx=(rnd()-.5)*.22,rz=(rnd()-.5)*.22;
+    d.position.set(x,0.02,z);d.rotation.set(rx,rnd()*Math.PI,rz);d.scale.set(s,s,s);d.updateMatrix();
+    reedInstanced.setMatrixAt(i,d.matrix);
+    d.position.set(x+Math.sin(rz)*s*0.6,0.02+1.38*s,z);d.scale.set(s,s,s);d.updateMatrix();
+    papyrusInstanced.setMatrixAt(i,d.matrix);
+  }
+  reedInstanced.instanceMatrix.needsUpdate=true;papyrusInstanced.instanceMatrix.needsUpdate=true;
+  scene.add(reedInstanced);scene.add(papyrusInstanced);
+
+  // Hoa dại & đá sa mạc (InstancedMesh)
+  const fCount=IS_MOB?48:80;
+  flowerInstanced=new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.085,0),smat({color:0xfde047,roughness:0.62}),fCount);
+  for(let i=0;i<fCount;i++){
+    const inG=i<fCount*0.45,ang=rnd()*Math.PI*2,r=inG?(2+Math.sqrt(rnd())*7.2):(Math.sqrt(rnd())*5.2);
+    d.position.set(inG?14.5+Math.cos(ang)*r:-16.5+Math.cos(ang)*r,inG?0.22:0.14,inG?-13.5+Math.sin(ang)*r:1.5+Math.sin(ang)*r*2.1);
+    d.rotation.set(0,rnd()*Math.PI,0);const s=0.7+rnd()*0.7;d.scale.set(s,s*0.65,s);d.updateMatrix();
+    flowerInstanced.setMatrixAt(i,d.matrix);
+  }
+  flowerInstanced.instanceMatrix.needsUpdate=true;scene.add(flowerInstanced);
+
+  const rockCount=IS_MOB?26:44;
+  rockInstanced=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.36,0),smat({color:0xa88a5e,roughness:0.94}),rockCount);
+  for(let i=0;i<rockCount;i++){
+    const ang=rnd()*Math.PI*2,r=14+rnd()*26;
+    let rx=Math.cos(ang)*r,rz=Math.sin(ang)*r;
+    if(Math.abs(rx+5)<6.5)rx-=8;
+    d.position.set(rx,0.08,rz);d.rotation.set(rnd()*3,rnd()*3,rnd()*3);
+    d.scale.set(0.6+rnd()*1.5,0.4+rnd()*0.7,0.6+rnd()*1.3);d.updateMatrix();
+    rockInstanced.setMatrixAt(i,d.matrix);
+  }
+  rockInstanced.instanceMatrix.needsUpdate=true;scene.add(rockInstanced);
+}
+
+function buildPharaohPalace(palaceTex){
+  const g=new THREE.Group();
+  const pMat=smat({map:palaceTex.map,bumpMap:palaceTex.bump,bumpScale:0.14,roughnessMap:palaceTex.rough,color:0xf6e8c5,roughness:0.86});
+  const goldM=smat({color:0xf5bc32,emissive:0x4a2f03,emissiveIntensity:0.18,metalness:0.78,roughness:0.22});
+  const lapisM=smat({color:0x1d4ed8,roughness:0.4,metalness:0.22});
+  const turqM=smat({color:0x0d9488,roughness:0.38,metalness:0.18});
+  const bannerM=smat({color:0x991b1b,roughness:0.78,side:THREE.DoubleSide});
+  const bronzeM=smat({color:0x4b321c,metalness:0.72,roughness:0.36});
+
+  msh(g,BG(10.0,0.46,8.6),pMat,0,0.23,0,0,1);
+  msh(g,BG(7.6,4.1,5.8),pMat,0,2.5,0,1,1);
+  // Hai tháp Pylon uy nghi với viền đá vương giả
+  [-4.4,4.4].forEach(px=>{
+    const py=msh(g,CG(1.12,1.52,5.3,4),pMat,px,2.85,2.3,1,1);py.rotation.y=Math.PI/4;
+    msh(g,BG(1.86,0.28,1.86),goldM,px,5.55,2.3);
+    msh(g,BG(1.76,0.18,1.76),lapisM,px,5.32,2.3);
+  });
+  msh(g,BG(8.3,0.34,6.4),goldM,0,4.72,0);
+  msh(g,BG(7.9,0.26,6.0),lapisM,0,4.42,0);
+  msh(g,BG(7.7,0.12,5.9),turqM,0,4.24,0);
+  // Biểu tượng đĩa mặt trời có cánh (Winged Sun Disk) trên cổng chính
+  msh(g,SG(0.32,12,10),goldM,0,3.72,3.02);
+  [-0.75,0.75].forEach(wx=>{const w=msh(g,BG(1.1,0.18,0.08),goldM,wx,3.74,3.0);w.rotation.z=wx>0?0.12:-0.12;});
+
+  // Cột hoa sen (Lotus Columns) trước cung điện
+  for(let i=-2.4;i<=2.4;i+=1.6){
+    msh(g,CG(0.26,0.36,3.8,14),pMat,i,2.36,3.38,1);
+    msh(g,CG(0.42,0.44,0.16,12),pMat,i,0.52,3.38);
+    msh(g,CG(0.5,0.27,0.44,12),goldM,i,4.36,3.38);
+    msh(g,CG(0.52,0.52,0.08,12),lapisM,i,4.16,3.38);
+  }
+  msh(g,BG(2.15,2.95,0.22),smat({color:0x221409,roughness:0.92}),0,1.93,2.92);
+  // Cờ hiệu cung điện đung đưa theo gió
+  [-1.75,1.75].forEach((bx,idx)=>{
+    const bf=msh(g,new THREE.PlaneGeometry(0.48,2.0,1,4),bannerM,bx,3.0,3.02);
+    bf.userData={phase:idx*1.7};banners.push(bf);
+  });
+  // Hai lò lửa đồng trước cổng cung điện (cháy bập bùng)
+  const flameMat=bmat({color:0xfb923c,transparent:true,opacity:0.92});
+  [-2.5,2.5].forEach((bx,i)=>{
+    msh(g,CG(0.3,0.16,0.75,10),bronzeM,bx,0.82,4.4,1);
+    msh(g,CG(0.38,0.22,0.22,10),goldM,bx,1.26,4.4);
+    const fl=msh(g,new THREE.ConeGeometry(0.2,0.58,6),flameMat,bx,1.58,4.4);
+    fl.userData={phase:i*2.1};brazierFlames.push(fl);
+    const gs=createGlowSprite(0xff9f33,1.25);gs.position.set(bx,1.55,4.4);g.add(gs);
+  });
+  brazierLight=new THREE.PointLight(0xff9d3b,1.2,14);
+  brazierLight.position.set(0,2.2,4.6);g.add(brazierLight);
+
+  msh(g,BG(9.0,0.08,6.6),pMat,-2.5,0.04,5.6,0,1);
+  g.position.set(6.2,0,4.8);
+  scene.add(g);
+}
+
+function buildGoshenHouses(mudTex,barkTex){
+  const hMat=smat({map:mudTex.map,bumpMap:mudTex.bump,bumpScale:0.14,roughness:0.92});
+  const roofM=smat({color:0x6e4724,roughness:0.9});
+  const winGlow=bmat({color:0xfef08a});
+  const potMat=smat({color:0xb45309,roughness:0.78});
+  [[11.2,-15.5,0.2],[15.6,-16.8,-0.15],[18.0,-11.8,-0.45],[12.0,-10.4,0.3]].forEach(([x,z,rot])=>{
+    const h=new THREE.Group();
+    msh(h,BG(2.55,1.78,2.35),hMat,0,0.89,0,1,1);
+    msh(h,BG(2.7,0.22,2.5),roofM,0,1.86,0);
+    // Mái che vải nhỏ ấm cúng trước nhà
+    const awning=msh(h,BG(1.6,0.06,0.9),smat({color:0xc9a876,roughness:0.9}),0,1.42,1.5);
+    awning.rotation.x=0.22;
+    [-0.72,0.72].forEach(px=>msh(h,CG(0.035,0.04,1.35,6),roofM,px,0.68,1.85));
+    // Cửa & khung cửa bôi huyết chiên con (Lễ Vượt Qua)
+    msh(h,BG(0.76,1.2,0.1),smat({color:0x29180c,roughness:0.95}),0,0.6,1.15);
+    const pm=smat({color:0x78350f,roughness:0.82});
+    bloodDoorParts.push(msh(h,BG(1.1,0.16,0.18),pm.clone(),0,1.26,1.19));
+    [-0.46,0.46].forEach(px=>bloodDoorParts.push(msh(h,BG(0.16,1.28,0.18),pm.clone(),px,0.64,1.19)));
+    // Cửa sổ đèn dầu ấm áp + bình gốm bên hiên
+    msh(h,BG(0.32,0.32,0.08),winGlow,-0.78,1.08,1.16);
+    msh(h,SG(0.16,8,7),potMat,0.92,0.2,1.35);
+    addContactShadow(h,1.8,1.65,0.02);
+    h.position.set(x,0.14,z);h.rotation.y=rot;scene.add(h);houses.push(h);
+  });
+}
+
+// Tạo lá cây chà là cong hình lông vũ thực tế
+let sharedFrondGeo=null;
+function getFrondGeo(){
+  if(sharedFrondGeo)return sharedFrondGeo;
+  const g=new THREE.PlaneGeometry(0.46,2.25,2,8);
+  const p=g.attributes.position;
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i),y=p.getY(i)+1.125,t=y/2.25;
+    const widthScale=Math.sin(t*Math.PI)*(1.05-t*0.2);
+    p.setX(i,x*widthScale);
+    p.setY(i,Math.sin(t*1.9)*0.58-t*t*0.92);
+    p.setZ(i,y*0.86);
+  }
+  g.computeVertexNormals();sharedFrondGeo=g;return g;
+}
+function createRealisticPalmTree(barkTex){
+  const g=new THREE.Group();
+  const trunkMat=smat({map:barkTex.map,bumpMap:barkTex.bump,bumpScale:0.15,roughness:0.94});
+  const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,0,0),new THREE.Vector3(0.16,1.3,0.08),new THREE.Vector3(0.05,2.7,-0.06),new THREE.Vector3(-0.08,4.0,0.06)]);
+  msh(g,new THREE.TubeGeometry(curve,10,0.2,7,false),trunkMat,0,0,0,1);
+  addContactShadow(g,0.95,0.95,0.03);
+  const dateMat=smat({color:0xb45309,roughness:0.58});
+  for(let i=0;i<3;i++){const a=(i/3)*Math.PI*2;msh(g,SG(0.15,6,6),dateMat,-0.08+Math.cos(a)*0.24,3.72,0.06+Math.sin(a)*0.24);}
+  const lv=new THREE.Group();lv.position.set(-0.08,4.0,0.06);
+  const fGeo=getFrondGeo(),fMat=smat({color:0x2e7d24,roughness:0.68,side:THREE.DoubleSide});
+  for(let i=0;i<10;i++){
+    const f=msh(lv,fGeo,fMat);
+    f.rotation.y=(i/10)*Math.PI*2+(rnd()-.5)*0.18;
+    f.rotation.x=-0.12-(i%2)*0.32;
+  }
+  g.add(lv);g.userData.leaves=lv;return g;
+}
+
+// === GIA SÚC, CHIM TRỜI & CÁ ===
+const cowCache={};
+function getCowCache(){
+  if(cowCache.ok)return cowCache;
+  cowCache.torso=CG(0.32,0.34,1.06,12);cowCache.sph=SG(0.33,10,8);cowCache.head=SG(0.21,12,10);cowCache.snout=SG(0.13,10,8);
+  const hc=new THREE.CatmullRomCurve3([new THREE.Vector3(0,0,0),new THREE.Vector3(-0.04,0.12,0.06),new THREE.Vector3(0.02,0.22,0.12)]);
+  cowCache.horn=new THREE.TubeGeometry(hc,7,0.026,6,false);cowCache.leg=CG(0.066,0.046,0.56,7);cowCache.hoof=CG(0.052,0.058,0.08,7);
+  cowCache.hMat=smat({color:0xe7dcc3,roughness:0.42});cowCache.fMat=smat({color:0x241f1b,roughness:0.7});cowCache.ok=true;return cowCache;
+}
+function createRealisticCow(v=0){
+  const c=getCowCache(),g=new THREE.Group();
+  const pal=[{b:0xf4ead5,s:0x6b3e1e,n:0xd9a79c},{b:0x8a5228,s:0x4a2912,n:0x3f2a1d},{b:0xe6dcc8,s:0x3b2f28,n:0xc9968b}][v%3];
+  const bm=smat({color:pal.b,roughness:0.88}),sm=smat({color:pal.s,roughness:0.88}),nm=smat({color:pal.n,roughness:0.72});
+  const t=msh(g,c.torso,bm,0,0.68,0,1);t.rotation.z=Math.PI/2;
+  msh(g,c.sph,bm,0.48,0.69,0,1);msh(g,c.sph,bm,-0.5,0.68,0);
+  const patch=msh(g,c.sph,sm,-0.08,0.78,0.14);patch.scale.set(1.05,0.6,0.8);
+  const ng=new THREE.Group();ng.position.set(0.56,0.76,0);
+  const nk=msh(ng,CG(0.18,0.24,0.42,9),bm,0.16,0.1,0);nk.rotation.z=-0.55;
+  const hd=msh(ng,c.head,sm,0.38,0.22,0,1);hd.scale.set(1.28,0.92,0.88);
+  const sn=msh(ng,c.snout,nm,0.59,0.17,0);sn.scale.set(1.05,0.85,1);
+  [-1,1].forEach(sd=>{const hr=msh(ng,c.horn,c.hMat,0.32,0.34,sd*0.11);if(sd<0)hr.scale.z=-1;const er=msh(ng,c.snout,bm,0.28,0.28,sd*0.2);er.scale.set(0.45,0.35,0.9);});
+  g.add(ng);g.userData.neck=ng;
+  [[.42,.18],[.42,-.18],[-.44,.18],[-.44,-.18]].forEach(([lx,lz])=>{msh(g,c.leg,bm,lx,0.28,lz,1);msh(g,c.hoof,c.fMat,lx,0.04,lz);});
+  const tg=new THREE.Group();tg.position.set(-0.78,0.72,0);
+  const tl=msh(tg,CG(0.022,0.014,0.46,5),sm,-0.06,-0.2,0);tl.rotation.z=-0.25;
+  g.add(tg);g.userData.tail=tg;
+  addContactShadow(g,0.78,0.42,0.015);
+  g.userData.phase=rnd()*Math.PI*2;g.userData.animalType='cow';return g;
+}
+function createRealisticSheep(isBr=false){
+  const g=new THREE.Group(),wm=smat({color:isBr?0xcbb695:0xf5f2ea,roughness:0.96}),fm=smat({color:0x3b312a,roughness:0.86});
+  const bd=msh(g,SG(0.32,10,8),wm,0,0.48,0,1);bd.scale.set(1.32,0.95,0.92);
+  msh(g,SG(0.24,9,7),wm,0.16,0.56,0.06);msh(g,SG(0.22,8,6),wm,-0.18,0.54,-0.06);
+  const ng=new THREE.Group();ng.position.set(0.36,0.54,0);
+  const hd=msh(ng,SG(0.16,10,8),fm,0.14,0.06,0);hd.scale.set(1.25,0.9,0.85);
+  msh(ng,SG(0.11,7,7),wm,0.06,0.16,0);
+  [-0.14,0.14].forEach(ez=>{const e=msh(ng,SG(0.055,6,6),fm,0.08,0.08,ez);e.scale.set(0.6,0.5,1.3);});
+  g.add(ng);g.userData.neck=ng;
+  [[.22,.12],[.22,-.12],[-.22,.12],[-.22,-.12]].forEach(([lx,lz])=>msh(g,CG(0.038,0.032,0.36,6),fm,lx,0.18,lz,1));
+  addContactShadow(g,0.48,0.32,0.015);
+  g.userData.phase=rnd()*Math.PI*2;g.userData.animalType='sheep';return g;
+}
+function buildBirdsAndFish(){
+  const bb=SG(0.11,7,5);bb.scale(1.6,0.7,0.7);
+  const wg=new THREE.PlaneGeometry(0.46,0.16),bm=smat({color:0xf8fafc,roughness:0.7,side:THREE.DoubleSide});
+  for(let i=0;i<(IS_MOB?6:10);i++){
+    const b=new THREE.Group();msh(b,bb,bm);
+    const wl=msh(b,wg,bm,0,0.03,0.22);wl.rotation.x=Math.PI/2;
+    const wr=msh(b,wg,bm,0,0.03,-0.22);wr.rotation.x=Math.PI/2;
+    b.userData={cx:i<5?-5:12,cz:i<5?0:-11,radius:4+rnd()*6,height:6.5+rnd()*4.5,speed:.35+rnd()*.25,phase:rnd()*Math.PI*2,wl,wr};
+    scene.add(b);birds.push(b);
+  }
+  const fGeo=new THREE.LatheGeometry([new THREE.Vector2(0,-.2),new THREE.Vector2(.08,-.04),new THREE.Vector2(.07,.12),new THREE.Vector2(0,.22)],7);
+  fGeo.rotateX(Math.PI/2);
+  const fm=smat({color:0x94a3b8,metalness:0.55,roughness:0.25});
+  for(let i=0;i<(IS_MOB?8:14);i++){
+    const f=msh(scene,fGeo,fm,-5+(rnd()-.5)*6.0,0.02,(rnd()-.5)*52);
+    f.userData={speed:.9+rnd()*.9,phase:rnd()*Math.PI*2};liveFish.push(f);
+  }
+}
+function buildAllLivestock(){
+  const spawn=(list,by,arr)=>list.forEach(([x,z,t,v])=>{
+    const a=t===0?createRealisticCow(v):createRealisticSheep(!!v);
+    a.position.set(x,by,z);a.rotation.y=rnd()*Math.PI*2;
+    const s=0.9+rnd()*(t===0?0.22:0.24);a.scale.set(s,s,s);
+    a.userData.baseY=by;scene.add(a);arr.push(a);
+  });
+  spawn([
+    [-11.5,-9.5,0,0],[-13.4,-8.0,0,1],[-15.2,-10.2,0,2],[-12.0,-2.2,0,1],[-14.8,-1.0,0,0],
+    [-17.0,-3.2,0,2],[-12.2,4.5,0,0],[-15.0,6.2,0,1],[-17.5,3.0,0,2],[-13.6,11.2,0,1],
+    [-16.4,12.6,0,0],[-11.0,-5.5,1,0],[-12.2,-6.2,1,1],[-13.0,-4.8,1,0],[-16.2,0.4,1,0],
+    [-17.4,1.2,1,1],[-14.2,2.6,1,0],[-11.6,8.2,1,0],[-12.8,9.0,1,1],[-15.8,8.8,1,0],
+    [-18.2,-7.5,1,1],[-19.0,6.5,1,0],
+    [2.5,-6.2,0,1],[4.6,-7.4,0,0],[6.2,-4.8,0,2],[3.4,-8.6,1,0],[5.5,-8.2,1,1],[7.4,-6.5,1,0]
+  ],0.08,egyptLivestock);
+  spawn([[14.2,-13.0,0,0],[16.0,-13.8,0,1],[13.5,-11.8,1,0],[14.8,-11.2,1,0],[15.8,-12.0,1,1],[13.2,-14.2,1,0]],0.14,goshenLivestock);
+}
+
+// === NHÂN VẬT 3D CHÂN THẬT: MÔI-SE & PHA-RA-Ô ===
+function createSculptedHeadGeo(){
+  const g=SG(0.21,IS_MOB?32:44,IS_MOB?26:36),p=g.attributes.position;
+  for(let i=0;i<p.count;i++){
+    let x=p.getX(i)*0.89,y=p.getY(i)*1.09,z=p.getZ(i);
+    if(y<0){const jt=Math.min(1,-y/0.22);x*=(1-jt*0.28);if(y<-0.1&&z>0.05)z+=0.016*jt;}
+    if(z>0.04){
+      const eMin=Math.min(Math.hypot(x+0.068,y-0.032),Math.hypot(x-0.068,y-0.032));
+      if(eMin<0.052)z-=Math.cos((eMin/0.052)*Math.PI*0.5)*0.026;
+      const bMin=Math.min(Math.hypot(x+0.065,y-0.072),Math.hypot(x-0.065,y-0.072));
+      if(bMin<0.048)z+=Math.cos((bMin/0.048)*Math.PI*0.5)*0.017;
+      if(Math.abs(x)<0.038&&y>-0.058&&y<0.075){
+        const nx=1-Math.abs(x)/0.038,ny=y<-0.025?Math.max(0,(y+0.058)/0.033):(1-Math.max(0,(y-0.04)/0.035));
+        const tip=y<0?(1-Math.abs(y+0.022)/0.045):0.45;
+        z+=nx*Math.min(1,ny)*(0.024+Math.max(0,tip)*0.029);
+      }
+      const chMin=Math.min(Math.hypot(x+0.095,y+0.025),Math.hypot(x-0.095,y+0.025));
+      if(chMin<0.055)z+=Math.cos((chMin/0.055)*Math.PI*0.5)*0.015;
+      if(Math.abs(x)<0.055&&y>-0.125&&y<-0.068){z+=(1-Math.abs(x)/0.055)*Math.sin(((y+0.125)/0.057)*Math.PI*2)*0.012;}
+    }
+    p.setXYZ(i,x,y,z);
+  }
+  g.computeVertexNormals();return g;
+}
+function applyClothFolds(g,amp=0.016,freq=10){
+  const p=g.attributes.position;
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.atan2(z,x),r=Math.hypot(x,z);
+    if(r>0.05){const f=Math.sin(a*freq+y*2.6)*amp;p.setX(i,x+Math.cos(a)*f);p.setZ(i,z+Math.sin(a)*f);}
+  }
+  g.computeVertexNormals();return g;
+}
+let sharedHeadGeo=null;
+function createDetailedHead(skinMat,isPharaoh){
+  const hg=new THREE.Group();
+  if(!sharedHeadGeo)sharedHeadGeo=createSculptedHeadGeo();
+  msh(hg,sharedHeadGeo,skinMat,0,0,0,1);
+  const eyeW=pmat({color:0xf8fafc,roughness:0.1,clearcoat:0.9});
+  const irisM=smat({color:isPharaoh?0x451a03:0x5c3a21,roughness:0.22});
+  const pupilM=bmat({color:0x09090b}),catchM=bmat({color:0xffffff});
+  const browM=smat({color:isPharaoh?0x0f172a:0xd1d5db,roughness:0.9});
+  const kohlM=bmat({color:0x0b0f17});
+  [-0.068,0.068].forEach(ex=>{
+    msh(hg,SG(0.025,11,9),eyeW,ex,0.03,0.165);
+    const ir=msh(hg,SG(0.014,9,9),irisM,ex,0.03,0.184);ir.scale.z=0.45;
+    const pu=msh(hg,SG(0.008,7,7),pupilM,ex,0.03,0.188);pu.scale.z=0.45;
+    msh(hg,SG(0.0034,6,6),catchM,ex+0.005,0.035,0.191);
+    // Viền mắt Kohl Ai Cập đặc trưng cho Pha-ra-ô
+    if(isPharaoh){
+      const k1=msh(hg,BG(0.062,0.007,0.012),kohlM,ex+(ex>0?0.008:-0.008),0.046,0.182);
+      k1.rotation.z=ex>0?-0.12:0.12;
+      const k2=msh(hg,BG(0.028,0.006,0.012),kohlM,ex+(ex>0?0.034:-0.034),0.034,0.175);
+      k2.rotation.z=ex>0?-0.22:0.22;
+    }
+    const lid=msh(hg,SG(0.027,9,7,0,Math.PI*2,0,Math.PI*0.52),skinMat,ex,0.031,0.166);
+    lid.rotation.x=-0.35;
+    eyeBlinkers.push({lid,nextBlink:1.5+rnd()*3.5,blinkProg:-1});
+    const br=msh(hg,BG(0.062,0.014,0.02),browM,ex,0.072,0.182);
+    br.rotation.z=isPharaoh?(ex>0?0.16:-0.16):0;
+    const ear=msh(hg,SG(0.036,8,7),skinMat,ex>0?0.188:-0.188,0,0);ear.scale.set(0.45,1.0,0.75);
+  });
+  // Đôi môi tự nhiên
+  const lip=msh(hg,BG(0.068,0.018,0.018),smat({color:isPharaoh?0x9e5440:0xa8624b,roughness:0.55}),0,-0.095,0.176);
+  lip.scale.set(1,0.8,0.7);
+  return hg;
+}
+
+function buildRealisticCharacters(){
+  const mSkin=pmat({map:createSkinTex('#cf8f5e','rgba(205,92,75,.28)',true),roughness:0.60,clearcoat:0.1,clearcoatRoughness:0.6});
+  const pSkin=pmat({map:createSkinTex('#b97646','rgba(195,82,68,.24)',false),roughness:0.52,clearcoat:0.12,clearcoatRoughness:0.55});
+  const goldM=smat({color:0xf6c23a,emissive:0x4a2f03,emissiveIntensity:0.18,metalness:0.76,roughness:0.22});
+  const leatherM=smat({color:0x45230e,roughness:0.84});
+  const linen=createFabricTex('#d7c7a9',null,0.13);
+  const cloak=createFabricTex('#6c2e14','#8e4220',0.16);
+  const royal=createFabricTex('#f8f5e8',null,0.09);
+  const nemesTex=createNemesTex(),barkTex=createBarkTex();
+
+  // === MÔI-SE ===
+  mosesGroup=new THREE.Group();
+  const tunicM=smat({map:linen.map,bumpMap:linen.bump,bumpScale:0.045,roughness:0.88});
+  const cloakM=smat({map:cloak.map,bumpMap:cloak.bump,bumpScale:0.055,roughness:0.86,side:THREE.DoubleSide});
+  const beardM=smat({color:0xe5e7eb,roughness:0.92});
+
+  [-0.12,0.12].forEach(fx=>{
+    msh(mosesGroup,BG(0.11,0.05,0.25),leatherM,fx,0.025,0.04);
+    msh(mosesGroup,BG(0.115,0.022,0.04),leatherM,fx,0.058,0.06);
+  });
+  msh(mosesGroup,applyClothFolds(CG(0.24,0.40,1.06,22,5),0.019,9),tunicM,0,0.58,0,1);
+  mosesTorso=msh(mosesGroup,CG(0.255,0.22,0.52,14),tunicM,0,1.24,0,1);
+  mosesTorso.scale.set(1.18,1,0.82);
+  const belt=msh(mosesGroup,CG(0.258,0.262,0.1,14),leatherM,0,1.02,0);belt.scale.set(1.12,1,0.86);
+  msh(mosesGroup,BG(0.08,0.1,0.06),goldM,0,1.02,0.23);
+  const sash=msh(mosesGroup,BG(0.11,0.52,0.03),cloakM,0.1,0.75,0.28);sash.rotation.z=-0.08;
+  const sw=msh(mosesGroup,new THREE.TorusGeometry(0.265,0.086,9,18),cloakM,0,1.46,0);
+  sw.rotation.x=Math.PI/2;sw.scale.set(1.22,0.85,1);
+  mosesCloak=msh(mosesGroup,applyClothFolds(CG(0.26,0.44,1.3,16,5,true,Math.PI*0.65,Math.PI*0.7),0.022,8),cloakM,0,0.84,-0.05,1);
+  msh(mosesGroup,CG(0.085,0.1,0.16,10),mSkin,0,1.54,0);
+
+  mosesHead=createDetailedHead(mSkin,false);mosesHead.position.y=1.76;
+  msh(mosesHead,SG(0.225,12,10,0,Math.PI*2,0,Math.PI*0.65),beardM,0,0.04,-0.03);
+  msh(mosesHead,CG(0.23,0.27,0.34,12,1,true,Math.PI*0.3,Math.PI*1.4),smat({map:linen.map,roughness:0.88,side:THREE.DoubleSide}),0,0.02,-0.04);
+  const hBand=msh(mosesHead,new THREE.TorusGeometry(0.215,0.024,7,18),leatherM,0,0.13,-0.01);hBand.rotation.x=Math.PI/2;
+  msh(mosesHead,BG(0.16,0.038,0.045),beardM,0,-0.08,0.19);
+  const bm=msh(mosesHead,new THREE.ConeGeometry(0.148,0.38,10),beardM,0,-0.25,0.13);bm.rotation.x=Math.PI+0.14;
+  [-0.095,0.095].forEach(bx=>msh(mosesHead,SG(0.09,8,7),beardM,bx,-0.14,0.11));
+  mosesGroup.add(mosesHead);
+
+  // Tay phải Môi-se + Cây Gậy Quyền Năng có vòng da & hào quang
+  mosesRightArm=new THREE.Group();mosesRightArm.position.set(-0.34,1.44,0);
+  msh(mosesRightArm,SG(0.096,9,9),cloakM);
+  msh(mosesRightArm,CG(0.075,0.096,0.36,9),tunicM,0,-0.18,0);
+  mosesForeR=new THREE.Group();mosesForeR.position.set(0,-0.34,0);
+  const mfr=msh(mosesForeR,CG(0.052,0.045,0.32,9),mSkin,0,-0.12,0.08);mfr.rotation.x=-0.45;
+  msh(mosesForeR,SG(0.055,8,7),mSkin,0,-0.25,0.16);
+  const staffMat=smat({map:barkTex.map,bumpMap:barkTex.bump,bumpScale:0.09,color:0x5e3415,roughness:0.76});
+  const sCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,-1.05,0.12),new THREE.Vector3(0.02,-0.25,0.18),new THREE.Vector3(-0.02,0.55,0.26),new THREE.Vector3(0.03,1.22,0.34),new THREE.Vector3(0,1.45,0.48),new THREE.Vector3(0,1.35,0.62)]);
+  msh(mosesForeR,new THREE.TubeGeometry(sCurve,18,0.034,7,false),staffMat,0,0,0,1);
+  msh(mosesForeR,CG(0.042,0.042,0.16,8),leatherM,0,-0.25,0.17);
+  staffOrb=msh(mosesForeR,new THREE.OctahedronGeometry(0.085,1),bmat({color:0xfde047,transparent:true,opacity:0.85}),0,1.38,0.56);
+  staffGlowSprite=createGlowSprite(0xfcd34d,0.85);staffGlowSprite.position.set(0,1.38,0.56);mosesForeR.add(staffGlowSprite);
+  staffLight=new THREE.PointLight(0xfbbf24,0.55,8);staffLight.position.set(0,1.38,0.56);mosesForeR.add(staffLight);
+  mosesRightArm.add(mosesForeR);mosesGroup.add(mosesRightArm);
+
+  mosesLeftArm=new THREE.Group();mosesLeftArm.position.set(0.34,1.44,0);
+  msh(mosesLeftArm,SG(0.096,9,9),cloakM);
+  msh(mosesLeftArm,CG(0.075,0.096,0.36,9),tunicM,0,-0.18,0);
+  mosesForeL=new THREE.Group();mosesForeL.position.set(0,-0.34,0);
+  const mfl=msh(mosesForeL,CG(0.052,0.045,0.32,9),mSkin,0,-0.12,0.07);mfl.rotation.x=-0.4;
+  msh(mosesForeL,SG(0.055,8,7),mSkin,0,-0.25,0.14);
+  mosesLeftArm.add(mosesForeL);mosesGroup.add(mosesLeftArm);
+  addContactShadow(mosesGroup,0.56,0.56,0.015);
+  mosesGroup.position.set(1.85,0.08,10.6);mosesGroup.rotation.y=Math.PI/2;scene.add(mosesGroup);
+
+  // === PHA-RA-Ô ===
+  pharaohGroup=new THREE.Group();
+  const rwMat=smat({map:royal.map,bumpMap:royal.bump,bumpScale:0.04,roughness:0.62});
+  const nmMat=smat({map:nemesTex,roughness:0.38,metalness:0.22,envMapIntensity:1.1});
+  const lapisM=smat({color:0x1e3a8a,roughness:0.34,metalness:0.28});
+  const turqM=smat({color:0x0d9488,roughness:0.32,metalness:0.22});
+
+  [-0.12,0.12].forEach(fx=>{
+    msh(pharaohGroup,BG(0.11,0.055,0.24),goldM,fx,0.028,0.04);
+    msh(pharaohGroup,CG(0.068,0.054,0.52,9),pSkin,fx,0.32,0,1);
+  });
+  msh(pharaohGroup,applyClothFolds(CG(0.24,0.32,0.58,20,4),0.014,12),rwMat,0,0.78,0,1);
+  msh(pharaohGroup,BG(0.22,0.62,0.06),goldM,0,0.75,0.27);
+  msh(pharaohGroup,BG(0.14,0.5,0.07),lapisM,0,0.74,0.275);
+  msh(pharaohGroup,BG(0.06,0.44,0.075),turqM,0,0.74,0.278);
+  const pb=msh(pharaohGroup,CG(0.258,0.258,0.1,14),goldM,0,1.07,0);pb.scale.set(1.08,1,0.85);
+  pharaohTorso=msh(pharaohGroup,CG(0.28,0.21,0.46,14),pSkin,0,1.32,0,1);
+  pharaohTorso.scale.set(1.18,1,0.78);
+  // Vòng cổ Usekh 3 tầng hoàng gia
+  const c1=msh(pharaohGroup,CG(0.17,0.35,0.2,16),goldM,0,1.46,0);c1.scale.set(1.16,1,0.86);
+  const c2=msh(pharaohGroup,new THREE.TorusGeometry(0.27,0.024,7,18),turqM,0,1.43,0);c2.rotation.x=Math.PI/2;c2.scale.set(1.16,0.86,1);
+  const c3=msh(pharaohGroup,new THREE.TorusGeometry(0.31,0.018,7,18),lapisM,0,1.39,0);c3.rotation.x=Math.PI/2;c3.scale.set(1.16,0.86,1);
+  msh(pharaohGroup,CG(0.082,0.098,0.16,9),pSkin,0,1.58,0);
+
+  pharaohHead=createDetailedHead(pSkin,true);pharaohHead.position.y=1.78;
+  const rb=msh(pharaohHead,CG(0.032,0.022,0.23,7),lapisM,0,-0.22,0.14);rb.rotation.x=-0.15;
+  const nt=msh(pharaohHead,SG(0.24,14,10,0,Math.PI*2,0,Math.PI*0.62),nmMat,0,0.05,-0.02);nt.scale.set(1.15,1.08,1.15);
+  [-0.22,0.22].forEach(nx=>{const lp=msh(pharaohHead,BG(0.14,0.44,0.12),nmMat,nx,-0.14,0.04);lp.rotation.z=nx>0?-0.18:0.18;});
+  const hb=msh(pharaohHead,new THREE.TorusGeometry(0.225,0.022,7,18),goldM,0,0.12,0);hb.rotation.x=Math.PI/2;
+  // Rắn thần Uraeus trên trán
+  const uc=new THREE.CatmullRomCurve3([new THREE.Vector3(0,0.12,0.225),new THREE.Vector3(0,0.22,0.245),new THREE.Vector3(0,0.27,0.27)]);
+  msh(pharaohHead,new THREE.TubeGeometry(uc,7,0.022,6,false),goldM);
+  pharaohGroup.add(pharaohHead);
+
+  pharaohBoilsGroup=new THREE.Group();
+  const boilM=smat({color:0xdc2626,emissive:0x991b1b,emissiveIntensity:0.65,roughness:0.4});
+  [[.12,1.32,.22],[-.14,1.24,.21],[.04,1.18,.23],[.35,1.26,.05],[-.35,1.22,.05],[.1,.4,.08]].forEach(([bx,by,bz])=>msh(pharaohBoilsGroup,SG(0.036,7,7),boilM,bx,by,bz));
+  pharaohBoilsGroup.visible=false;pharaohGroup.add(pharaohBoilsGroup);
+
+  function buildPArm(isR){
+    const arm=new THREE.Group();arm.position.set(isR?-0.35:0.35,1.44,0);
+    msh(arm,SG(0.086,9,8),pSkin);
+    msh(arm,CG(0.068,0.06,0.34,9),pSkin,0,-0.17,0);
+    const al=msh(arm,new THREE.TorusGeometry(0.066,0.015,6,12),goldM,0,-0.18,0);al.rotation.x=Math.PI/2;
+    const fg=new THREE.Group();fg.position.set(0,-0.34,0);
+    const fr=msh(fg,CG(0.055,0.046,0.3,9),pSkin,0,-0.1,0.07);fr.rotation.x=-0.45;
+    const br=msh(fg,CG(0.054,0.05,0.09,9),goldM,0,-0.16,0.11);br.rotation.x=-0.45;
+    msh(fg,SG(0.052,7,7),pSkin,0,-0.24,0.15);
+    if(isR){
+      const sp=msh(fg,CG(0.018,0.018,0.68,7),goldM,0,-0.2,0.32);sp.rotation.x=1.1;
+      const hook=msh(fg,new THREE.TorusGeometry(0.065,0.016,6,10,Math.PI),goldM,0,-0.02,0.62);hook.rotation.y=Math.PI/2;
+    }
+    arm.add(fg);return{arm,fg};
+  }
+  const rA=buildPArm(true),lA=buildPArm(false);
+  pharaohRightArm=rA.arm;pharaohForeR=rA.fg;
+  pharaohLeftArm=lA.arm;pharaohForeL=lA.fg;
+  pharaohGroup.add(pharaohRightArm);pharaohGroup.add(pharaohLeftArm);
+  addContactShadow(pharaohGroup,0.52,0.52,0.015);
+  pharaohGroup.position.set(4.55,0.08,10.6);pharaohGroup.rotation.y=-Math.PI/2;scene.add(pharaohGroup);
+}
+
+// === HỆ THỐNG HIỆU ỨNG 10 TAI HỌA ===
+function clearGroup(g){
+  while(g.children.length>0){
+    const c=g.children[0];
+    c.traverse(o=>{
+      if(o.geometry&&!o.isSprite&&!o.userData.shG)o.geometry.dispose();
+      if(o.material&&!o.userData.shM){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}
+    });
+    g.remove(c);
+  }
+}
+function clearPreviousPlagueEffects(){
+  activePlagueId=0;
+  [frogsGroup,insectsGroup,hailGroup,ashGroup,soulsGroup,riverEffectsGroup,stormCloudsGroup,lightningBoltsGroup,miasmaGroup,groundFiresGroup].forEach(clearGroup);
+  envState.riverColor.setHex(0x0c7ea8);
+  envState.sandColor.setHex(0xe8c488);
+  envState.skyColor.setHex(0x5fa8e8);
+  envState.fogColor.setHex(0xe6c38d);
+  envState.sunGlowColor.setHex(0xfff1c2);
+  envState.cloudColor.setHex(0xfff6e5);
+  envState.fogDensity=0.0075;
+  envState.sunIntensity=1.65;
+  envState.hemiIntensity=0.85;
+  envState.westPastureColor.setHex(0x5da030);
+  envState.grassColor.setHex(0x5aa62c);
+  envState.goshenLightIntensity=0.75;
+  envState.exposure=1.12;
+  sunDiscMesh.visible=true;moonMesh.visible=false;moonLight.intensity=0;
+  if(riverMat){riverMat.metalness=0.25;riverMat.roughness=0.14;riverMat.clearcoat=0.9;}
+  liveFish.forEach(f=>f.visible=true);
+  if(pharaohBoilsGroup)pharaohBoilsGroup.visible=false;
+  egyptLivestock.forEach(a=>{a.rotation.x=0;a.rotation.z=0;a.position.y=a.userData.baseY;a.userData.isDead=false;if(a.userData.neck)a.userData.neck.rotation.z=-0.25;});
+  palmTrees.forEach(t=>{if(t.userData.leaves){t.userData.leaves.visible=true;t.userData.leaves.scale.set(1,1,1);}});
+  if(westGrassInstanced){westGrassInstanced.visible=true;westGrassInstanced.scale.y=1;}
+  bloodDoorParts.forEach(p=>{p.material.color.setHex(0x78350f);p.material.emissive.setHex(0x000000);});
+}
+function triggerPlagueEffect(id){
+  clearPreviousPlagueEffects();
+  activePlagueId=id;isCasting=true;castAnimProgress=0;screenShake=0.42;
+  playPlagueSound(id);
+  const k=IS_MOB?0.62:1.0;
+  switch(id){
+    case 1:
+      envState.riverColor.setHex(0x7b0f0f);envState.skyColor.setHex(0x6e1f1d);envState.fogColor.setHex(0x8c2523);
+      envState.sunGlowColor.setHex(0xff7755);envState.cloudColor.setHex(0xa85555);envState.fogDensity=0.015;
+      if(riverMat){riverMat.metalness=0.1;riverMat.roughness=0.28;riverMat.clearcoat=0.6;}
+      liveFish.forEach(f=>f.visible=false);spawnBloodRiverEffects();break;
+    case 2:
+      envState.skyColor.setHex(0x55755c);envState.fogColor.setHex(0x7e9674);envState.cloudColor.setHex(0xbccbb5);
+      spawnRealisticFrogs(Math.round(90*k));break;
+    case 3:
+      envState.sandColor.setHex(0xa89272);envState.skyColor.setHex(0x9a8668);envState.fogColor.setHex(0xaa9476);
+      envState.cloudColor.setHex(0xbaa68c);envState.fogDensity=0.017;envState.sunIntensity=1.35;envState.hemiIntensity=0.8;
+      spawnSwarmInsects(Math.round(250*k),0x1c1917,0.075,false,'gnat');spawnDustPlumes(Math.round(34*k));break;
+    case 4:
+      envState.skyColor.setHex(0x52412c);envState.fogColor.setHex(0x6e4d26);envState.cloudColor.setHex(0x7a6248);
+      envState.fogDensity=0.018;envState.goshenLightIntensity=1.55;
+      spawnSwarmInsects(Math.round(230*k),0x0b0f17,0.13,true,'fly');break;
+    case 5:
+      envState.skyColor.setHex(0x57574c);envState.fogColor.setHex(0x6c6e58);envState.cloudColor.setHex(0x8a8c78);
+      envState.fogDensity=0.016;envState.sunIntensity=0.85;envState.goshenLightIntensity=1.4;
+      egyptLivestock.forEach((a,i)=>{a.userData.isDead=true;a.userData.fallDir=i%2===0?1:-1;a.userData.targetY=a.userData.baseY+(a.userData.animalType==='cow'?0.28:0.20);});
+      spawnPestilenceMiasma(Math.round(50*k));break;
+    case 6:
+      envState.skyColor.setHex(0x7c2d12);envState.fogColor.setHex(0x9a3412);envState.sunGlowColor.setHex(0xfb923c);
+      envState.cloudColor.setHex(0x7c3f2a);envState.fogDensity=0.019;
+      pharaohBoilsGroup.visible=true;spawnAshAndEmbers(Math.round(200*k));break;
+    case 7:
+      envState.skyColor.setHex(0x131d30);envState.fogColor.setHex(0x273549);envState.cloudColor.setHex(0x334155);
+      envState.fogDensity=0.016;envState.sunIntensity=0.35;envState.westPastureColor.setHex(0x6e6a3b);envState.grassColor.setHex(0x6b6335);
+      lightningLight.intensity=7;spawnStormClouds(IS_MOB?12:18);spawnHailAndFire(Math.round(150*k));spawnGroundFires(Math.round(16*k));spawnLightningBolt();
+      palmTrees.forEach(t=>{if(!t.userData.isGoshen)t.userData.leaves.scale.set(0.42,0.42,0.42);});
+      if(westGrassInstanced)westGrassInstanced.scale.y=0.45;break;
+    case 8:
+      envState.skyColor.setHex(0x452708);envState.fogColor.setHex(0x6b4111);envState.cloudColor.setHex(0x6d4a22);
+      envState.fogDensity=0.022;envState.sunIntensity=0.65;envState.westPastureColor.setHex(0xa88248);envState.grassColor.setHex(0x8c6832);
+      spawnSwarmInsects(Math.round(260*k),0x5c7c16,0.19,true,'locust');
+      palmTrees.forEach(t=>{if(!t.userData.isGoshen)t.userData.leaves.visible=false;});
+      if(westGrassInstanced)westGrassInstanced.visible=false;break;
+    case 9:
+      envState.skyColor.setHex(0x02040a);envState.fogColor.setHex(0x02040a);envState.cloudColor.setHex(0x090b10);
+      envState.fogDensity=0.036;envState.sunIntensity=0.02;envState.hemiIntensity=0.08;envState.goshenLightIntensity=3.4;
+      sunDiscMesh.visible=false;spawnDarknessClouds(IS_MOB?16:26);break;
+    case 10:
+      envState.skyColor.setHex(0x0a1228);envState.fogColor.setHex(0x161b38);envState.cloudColor.setHex(0x1e293b);
+      envState.fogDensity=0.013;envState.sunIntensity=0.08;envState.hemiIntensity=0.26;envState.goshenLightIntensity=2.8;
+      sunDiscMesh.visible=false;moonMesh.visible=true;moonLight.intensity=0.72;
+      bloodDoorParts.forEach(p=>{p.material.color.setHex(0xdc2626);p.material.emissive.setHex(0x991b1b);p.material.emissiveIntensity=0.88;});
+      spawnPassoverEffects();break;
+  }
+}
+
+function addShared(p,geo,mat,x=0,y=0,z=0){const o=msh(p,geo,mat,x,y,z);o.userData.shG=o.userData.shM=true;return o;}
+function spawnBloodRiverEffects(){
+  const fg=SG(0.18,7,6);fg.scale(1.9,0.55,0.75);
+  const tg=new THREE.ConeGeometry(0.1,0.22,4),fm=smat({color:0xe2e8f0,roughness:0.4}),tm=smat({color:0x94a3b8,roughness:0.6});
+  for(let i=0;i<(IS_MOB?26:40);i++){
+    const g=new THREE.Group();addShared(g,fg,fm);
+    const tl=addShared(g,tg,tm,-0.34,0,0);tl.rotation.z=Math.PI/2;
+    g.position.set(-5+(rnd()-.5)*6.4,0.12,(rnd()-.5)*56);
+    g.rotation.y=rnd()*Math.PI*2;g.rotation.x=Math.PI;
+    g.userData={phase:rnd()*Math.PI*2,speed:0.6+rnd()*0.8};riverEffectsGroup.add(g);
+  }
+}
+function spawnRealisticFrogs(n){
+  const bg=SG(0.19,8,7);bg.scale(1.15,0.72,1.3);
+  const lg=BG(0.08,0.08,0.24),eg=SG(0.045,6,5);
+  const fm=smat({color:0x3f6e18,roughness:0.35}),bm=smat({color:0x9db854,roughness:0.5}),em=bmat({color:0xfacc15});
+  for(let i=0;i<n;i++){
+    const f=new THREE.Group();addShared(f,bg,fm);addShared(f,lg,bm,-0.18,-0.04,-0.08);addShared(f,lg,bm,0.18,-0.04,-0.08);
+    addShared(f,eg,em,-0.08,0.11,0.14);addShared(f,eg,em,0.08,0.11,0.14);
+    f.position.set((rnd()-.5)*42,0.14,(rnd()-.5)*40);f.rotation.y=rnd()*Math.PI*2;
+    f.userData={baseY:0.14,phase:rnd()*Math.PI*2,speed:3.5+rnd()*4.5};frogsGroup.add(f);
+  }
+}
+function spawnSwarmInsects(n,col,sz,avoid,type){
+  const bg=BG(sz*.7,sz*.45,sz*1.9),wg=new THREE.PlaneGeometry(sz*2.2,sz*.75);
+  const bm=smat({color:col,roughness:0.4}),wm=bmat({color:type==='locust'?0xd9f99d:0xd4d4d8,transparent:true,opacity:0.55,side:THREE.DoubleSide});
+  for(let i=0;i<n;i++){
+    let x=(rnd()-.5)*48,z=(rnd()-.5)*46;
+    if(avoid&&x>5.5&&z<-4.5)x=-Math.abs(x)-2;
+    const bug=new THREE.Group();addShared(bug,bg,bm);
+    const w=addShared(bug,wg,wm,0,sz*0.3,0);w.rotation.x=Math.PI/2;
+    bug.position.set(x,0.8+rnd()*8.5,z);
+    bug.userData={originX:x,originY:bug.position.y,originZ:z,phase:rnd()*Math.PI*2,radius:0.9+rnd()*2.6,wings:w,isLocust:type==='locust'};
+    insectsGroup.add(bug);
+  }
+}
+function spawnDustPlumes(n){
+  const sm=new THREE.SpriteMaterial({map:getSoftPuffTex(),color:0xc9ae86,transparent:true,opacity:0.26,depthWrite:false});
+  for(let i=0;i<n;i++){
+    const sp=new THREE.Sprite(sm);sp.userData.shM=true;
+    const sc=2.2+rnd()*2.4;sp.scale.set(sc,sc*0.72,1);
+    sp.position.set((rnd()-.5)*42,0.8+rnd()*4.2,(rnd()-.5)*40);
+    sp.userData.speed=0.7+rnd()*1.2;ashGroup.add(sp);
+  }
+}
+function spawnPestilenceMiasma(n){
+  const sm=new THREE.SpriteMaterial({map:getSoftPuffTex(),color:0x7c8f38,transparent:true,opacity:0.28,depthWrite:false});
+  for(let i=0;i<n;i++){
+    const west=i<n*0.78,x=west?(-10-rnd()*11):(1.5+rnd()*7),z=west?((rnd()-.5)*28):(-9+rnd()*6);
+    const sp=new THREE.Sprite(sm);sp.userData.shM=true;
+    const sc=3.0+rnd()*2.2;sp.scale.set(sc,sc*0.55,1);
+    sp.position.set(x,0.7+rnd()*1.8,z);
+    sp.userData={baseY:sp.position.y,phase:rnd()*Math.PI*2};miasmaGroup.add(sp);
+  }
+}
+function spawnAshAndEmbers(n){
+  const g=new THREE.DodecahedronGeometry(0.11,0),am=bmat({color:0x57534e}),em=bmat({color:0xf97316});
+  for(let i=0;i<n;i++){const p=addShared(ashGroup,g,i%3===0?em:am,(rnd()-.5)*42,rnd()*14,(rnd()-.5)*42);p.userData.speed=1.4+rnd()*2.2;}
+}
+function spawnStormClouds(n){
+  const g=SG(3.5,8,7),m=smat({color:0x1e293b,roughness:0.95});
+  for(let i=0;i<n;i++){
+    let x=(rnd()-.5)*46,z=(rnd()-.5)*44;if(x>6&&z<-5)x=-Math.abs(x);
+    const c=addShared(stormCloudsGroup,g,m,x,18+rnd()*4,z);c.scale.set(1.4+rnd(),0.45,1.2+rnd()*0.8);
+  }
+}
+function spawnHailAndFire(n){
+  const g=new THREE.OctahedronGeometry(0.24,0),im=smat({color:0xe0f2fe,emissive:0x38bdf8,emissiveIntensity:0.45,roughness:0.2}),fm=bmat({color:0xfb923c});
+  for(let i=0;i<n;i++){
+    let x=(rnd()-.5)*46,z=(rnd()-.5)*44;if(x>6&&z<-5)x=-x;
+    const s=addShared(hailGroup,g,i%3===0?fm:im,x,3+rnd()*20,z);s.userData.speed=16+rnd()*12;
+  }
+}
+function spawnGroundFires(n){
+  const g=new THREE.ConeGeometry(0.32,0.95,6),m=bmat({color:0xf97316,transparent:true,opacity:0.86});
+  for(let i=0;i<n;i++){
+    let x=(rnd()-.5)*38,z=(rnd()-.5)*36;if(x>6&&z<-5)x=-Math.abs(x);if(Math.abs(x+5)<4.5)x-=6;
+    const f=addShared(groundFiresGroup,g,m,x,0.45,z);f.userData.phase=rnd()*Math.PI*2;
+  }
+}
+function spawnLightningBolt(){
+  clearGroup(lightningBoltsGroup);
+  let cx=(rnd()-.65)*28,cz=(rnd()-.5)*28,sx=cx,sz=cz,pts=[];
+  for(let y=21;y>=0;y-=2.6){pts.push(new THREE.Vector3(cx,y,cz));cx+=(rnd()-.5)*2.2;cz+=(rnd()-.5)*2.2;}
+  msh(lightningBoltsGroup,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),12,0.12,5,false),bmat({color:0xe0f2fe}));
+  lightningLight.position.set(sx,18,sz);lightningLight.intensity=9.5;lightningTimer=0.22;
+}
+function spawnDarknessClouds(n){
+  const sm=new THREE.SpriteMaterial({map:getSoftPuffTex(),color:0x040711,transparent:true,opacity:0.62,depthWrite:false});
+  for(let i=0;i<n;i++){
+    let x=(rnd()-.5)*44,z=(rnd()-.5)*44;if(x>5&&z<-4)x=-Math.abs(x);
+    const sp=new THREE.Sprite(sm);sp.userData.shM=true;
+    sp.scale.set(10+rnd()*4,5+rnd()*2,1);sp.position.set(x,2.5+rnd()*7,z);
+    sp.userData={baseY:sp.position.y,phase:rnd()*Math.PI*2};miasmaGroup.add(sp);
+  }
+}
+function spawnPassoverEffects(){
+  const og=SG(0.22,7,6),om=bmat({color:0xfef08a});
+  for(let i=0;i<(IS_MOB?22:36);i++){
+    const o=addShared(soulsGroup,og,om,9.5+rnd()*10.5,0.8+rnd()*5.2,-18.5+rnd()*10);
+    o.userData={baseY:o.position.y,phase:rnd()*Math.PI*2};
+  }
+  const sm=new THREE.SpriteMaterial({map:getSoftPuffTex(),color:0x4338ca,transparent:true,opacity:0.35,depthWrite:false});
+  for(let i=0;i<(IS_MOB?14:22);i++){
+    const sp=new THREE.Sprite(sm);sp.userData.shM=true;
+    sp.scale.set(4.5+rnd()*2,2.8+rnd(),1);sp.position.set(-16+rnd()*26,2.5+rnd()*4.5,-4+rnd()*20);
+    sp.userData={baseY:sp.position.y,phase:rnd()*Math.PI*2};miasmaGroup.add(sp);
+  }
+}
+
+// === VÒNG LẶP RENDER 60FPS TỐI ƯU ===
+function animate(){
+  requestAnimationFrame(animate);
+  if(isPageHidden)return;
+  frameCount++;
+  const delta=Math.min(clock.getDelta(),0.08),t=clock.getElapsedTime();
+
+  // Sông Nin chảy & gợn sóng mượt (tối ưu tần suất cập nhật trên mobile)
+  if(riverTexture){
+    const fl=delta*(activePlagueId===1?0.18:0.38);
+    riverTexture.offset.y-=fl;if(riverBumpTex)riverBumpTex.offset.y-=fl*1.28;
+  }
+  if(riverMesh&&riverBaseY&&(!IS_MOB||frameCount%2===0)){
+    const rp=riverMesh.geometry.attributes.position;
+    for(let i=0;i<rp.count;i++)rp.setY(i,riverBaseY[i]+Math.sin(t*2.1+rp.getZ(i)*0.42+rp.getX(i)*0.72)*0.028);
+    rp.needsUpdate=true;
+  }
+  if(feluccaGroup){
+    feluccaGroup.position.y=0.08+Math.sin(t*1.8)*0.04;
+    feluccaGroup.rotation.z=Math.sin(t*1.3)*0.035;
+    feluccaGroup.rotation.x=Math.cos(t*1.1)*0.025;
+  }
+
+  // Nhịp thở, đung đưa áo choàng & chớp mắt
+  if(mosesTorso)mosesTorso.scale.y=1+Math.sin(t*1.9)*0.018;
+  if(pharaohTorso)pharaohTorso.scale.y=1+Math.sin(t*2.1+1.0)*0.018;
+  if(mosesCloak)mosesCloak.rotation.z=Math.sin(t*1.6)*0.025;
+  for(let i=0;i<eyeBlinkers.length;i++){
+    const eb=eyeBlinkers[i];
+    if(eb.blinkProg<0){eb.nextBlink-=delta;if(eb.nextBlink<=0)eb.blinkProg=0;}
+    else{
+      eb.blinkProg+=delta*9.0;
+      if(eb.blinkProg>=1){eb.blinkProg=-1;eb.nextBlink=2.5+rnd()*2.5;eb.lid.rotation.x=-0.35;}
+      else eb.lid.rotation.x=-0.35+Math.sin(eb.blinkProg*Math.PI)*1.25;
+    }
+  }
+
+  // Hoạt ảnh giơ gậy / đối thoại / đứng tự nhiên
+  if(isCasting){
+    castAnimProgress+=delta*2.2;staffLight.intensity=3.0;
+    if(castAnimProgress<0.42){
+      const p=Math.sin((castAnimProgress/0.42)*(Math.PI/2));
+      mosesRightArm.rotation.x=-p*2.15;mosesLeftArm.rotation.x=-p*1.35;
+      mosesForeR.rotation.x=-p*0.25;
+    }else if(castAnimProgress<0.78){
+      const u=(castAnimProgress-0.42)/0.36;
+      mosesRightArm.rotation.x=-2.15*(1-u);mosesLeftArm.rotation.x=-1.35*(1-u);
+      mosesForeR.rotation.x=-0.25*(1-u);
+    }else{mosesRightArm.rotation.x=mosesLeftArm.rotation.x=mosesForeR.rotation.x=0;isCasting=false;}
+  }else if(isDialogueActive){
+    staffLight.intensity=lerp(staffLight.intensity,0.7,delta*4);
+    const mt=currentSpeaker==='moses'||currentSpeaker===null,pt=currentSpeaker==='pharaoh'||currentSpeaker===null;
+    mosesLeftArm.rotation.x=mt?(-0.92+Math.sin(t*5.4)*0.26):-0.3;
+    mosesForeL.rotation.x=mt?(-0.22+Math.cos(t*5.4)*0.12):0;
+    mosesRightArm.rotation.x=-0.22+Math.cos(t*3)*0.07;
+    mosesHead.rotation.x=mt?Math.sin(t*4.5)*0.1:Math.sin(t*1.2)*0.03;
+    pharaohRightArm.rotation.x=pt?(-0.85+Math.sin(t*5)*0.18):-0.75;
+    pharaohRightArm.rotation.z=-0.35;
+    pharaohLeftArm.rotation.x=-0.8;pharaohLeftArm.rotation.z=0.38;
+    pharaohHead.rotation.y=pt?Math.sin(t*4.8)*0.24:Math.sin(t*1.1)*0.04;
+  }else{
+    staffLight.intensity=lerp(staffLight.intensity,0.55,delta*4);
+    mosesLeftArm.rotation.x=lerp(mosesLeftArm.rotation.x,Math.sin(t*1.2)*0.04,delta*5);
+    mosesRightArm.rotation.x=lerp(mosesRightArm.rotation.x,Math.cos(t*1.0)*0.03,delta*5);
+    mosesForeL.rotation.x=lerp(mosesForeL.rotation.x,0,delta*5);
+    mosesHead.rotation.x=lerp(mosesHead.rotation.x,Math.sin(t*1.3)*0.035,delta*5);
+    pharaohRightArm.rotation.set(lerp(pharaohRightArm.rotation.x,0,delta*5),0,lerp(pharaohRightArm.rotation.z,0,delta*5));
+    pharaohLeftArm.rotation.set(lerp(pharaohLeftArm.rotation.x,0,delta*5),0,lerp(pharaohLeftArm.rotation.z,0,delta*5));
+    pharaohHead.rotation.y=lerp(pharaohHead.rotation.y,Math.sin(t*1.1)*0.045,delta*5);
+  }
+  staffOrb.rotation.y+=delta*2.1;
+  if(staffGlowSprite){const gs=0.82+Math.sin(t*4.2)*0.12+(isCasting?0.55:0);staffGlowSprite.scale.set(gs,gs,1);}
+
+  // Lò lửa cung điện & cờ hiệu
+  if(brazierLight)brazierLight.intensity=1.05+Math.sin(t*12.5)*0.22;
+  for(let i=0;i<brazierFlames.length;i++){const fl=brazierFlames[i];fl.scale.set(1,0.8+Math.sin(t*15+fl.userData.phase)*0.26,1);}
+  for(let i=0;i<banners.length;i++){const bn=banners[i];bn.rotation.y=Math.sin(t*2.4+bn.userData.phase)*0.09;}
+
+  // Đàn mây trôi trên trời
+  for(let i=0;i<skyClouds.length;i++){
+    const c=skyClouds[i];c.position.x+=delta*c.userData.speed;if(c.position.x>54)c.position.x=-54;
+    c.children[0].material.color.lerp(envState.cloudColor,delta*1.8);
+  }
+
+  // Gia súc, chim trời & cá
+  const animAnimal=a=>{
+    if(a.userData.isDead){
+      a.rotation.x=lerp(a.rotation.x,(a.userData.fallDir||1)*(Math.PI/2),delta*4.5);
+      if(a.userData.targetY!==undefined)a.position.y=lerp(a.position.y,a.userData.targetY,delta*4.5);
+      return;
+    }
+    if(a.userData.neck)a.userData.neck.rotation.z=-0.25-Math.max(0,Math.sin(t*1.4+a.userData.phase))*0.48;
+    if(a.userData.tail)a.userData.tail.rotation.x=Math.sin(t*4.5+a.userData.phase)*0.28;
+  };
+  egyptLivestock.forEach(animAnimal);goshenLivestock.forEach(animAnimal);
+  for(let i=0;i<birds.length;i++){
+    const b=birds[i],d=b.userData,a=t*d.speed+d.phase;
+    b.position.set(d.cx+Math.cos(a)*d.radius,d.height+Math.sin(t*2+d.phase)*0.4,d.cz+Math.sin(a)*d.radius);
+    b.rotation.y=-a+Math.PI/2;
+    const flap=Math.sin(t*11+d.phase)*0.55;d.wl.rotation.z=flap;d.wr.rotation.z=-flap;
+  }
+  for(let i=0;i<liveFish.length;i++){
+    const f=liveFish[i];if(!f.visible)continue;
+    f.position.z+=delta*f.userData.speed;f.position.y=0.01+Math.sin(t*3.5+f.userData.phase)*0.025;
+    if(f.position.z>28)f.position.z=-28;
+  }
+  for(let i=0;i<palmTrees.length;i++){
+    const lv=palmTrees[i].userData.leaves;
+    if(lv&&lv.visible){lv.rotation.z=Math.sin(t*1.4+i)*0.045;lv.rotation.x=Math.cos(t*1.1+i)*0.035;}
+  }
+
+  // Chuyển màu bầu trời, sương mù, ánh sáng mượt mà
+  const lr=delta*2.5;
+  scene.background.lerp(envState.skyColor,lr);
+  scene.fog.color.lerp(envState.fogColor,lr);
+  scene.fog.density=lerp(scene.fog.density,envState.fogDensity,lr);
+  if(skyDomeMat){
+    skyDomeMat.uniforms.uTopColor.value.copy(scene.background);
+    skyDomeMat.uniforms.uHorizonColor.value.copy(scene.fog.color);
+    skyDomeMat.uniforms.uSunColor.value.lerp(envState.sunGlowColor,lr);
+    skyDomeMat.uniforms.uSunStrength.value=lerp(skyDomeMat.uniforms.uSunStrength.value,sunDiscMesh.visible?1.0:0.0,lr);
+  }
+  if(rimLight)rimLight.intensity=lerp(rimLight.intensity,activePlagueId===9?0.05:(activePlagueId===10?0.38:0.58),lr);
+  sunLight.intensity=lerp(sunLight.intensity,envState.sunIntensity,lr);
+  hemiLight.intensity=lerp(hemiLight.intensity,envState.hemiIntensity,lr);
+  goshenLight.intensity=lerp(goshenLight.intensity,envState.goshenLightIntensity,lr);
+  riverMat.color.lerp(envState.riverColor,lr);
+  sandMesh.material.color.lerp(envState.sandColor,lr);
+  westPastureMesh.material.color.lerp(envState.westPastureColor,lr);
+  grassMatEgypt.color.lerp(envState.grassColor,lr);
+
+  if(lightningTimer>0){lightningTimer-=delta;if(lightningTimer<=0)clearGroup(lightningBoltsGroup);}
+  lightningLight.intensity=lightningLight.intensity>0.05?lightningLight.intensity*0.86:0;
+  screenShake=screenShake>0.005?screenShake*0.9:0;
+
+  // Cập nhật các hạt hiệu ứng tai họa
+  riverEffectsGroup.children.forEach(f=>{f.position.y=0.11+Math.sin(t*2.2+f.userData.phase)*0.035;f.position.z+=delta*f.userData.speed;if(f.position.z>28)f.position.z=-28;});
+  frogsGroup.children.forEach(f=>{f.position.y=f.userData.baseY+Math.abs(Math.sin(t*f.userData.speed+f.userData.phase))*0.9;});
+  insectsGroup.children.forEach(b=>{
+    const d=b.userData;
+    if(d.isLocust){b.position.x-=delta*6.5;b.position.y=d.originY+Math.sin(t*6+d.phase)*0.45;if(b.position.x<-25)b.position.x=24;}
+    else{b.position.x=d.originX+Math.cos(t*3.8+d.phase)*d.radius;b.position.z=d.originZ+Math.sin(t*3.8+d.phase)*d.radius;b.position.y=d.originY+Math.sin(t*5.5+d.phase)*0.4;}
+    if(d.wings)d.wings.scale.x=0.4+Math.abs(Math.sin(t*35+d.phase))*0.8;
+  });
+  ashGroup.children.forEach(a=>{a.position.y+=a.userData.speed*delta;a.rotation.x+=delta*2;if(a.position.y>15)a.position.y=0.25;});
+  hailGroup.children.forEach(s=>{
+    s.position.y-=s.userData.speed*delta;s.position.x-=delta*3.5;s.rotation.x+=delta*6;
+    if(s.position.y<0.1){s.position.y=20+rnd()*6;s.position.x=(rnd()-.5)*44;if(rnd()<0.025&&lightningTimer<=0)spawnLightningBolt();}
+  });
+  groundFiresGroup.children.forEach(f=>{f.scale.set(1,0.75+Math.sin(t*14+f.userData.phase)*0.3,1);});
+  miasmaGroup.children.forEach(c=>{c.position.y=c.userData.baseY+Math.sin(t*1.4+c.userData.phase)*0.35;c.rotation.y+=delta*0.15;});
+  soulsGroup.children.forEach(o=>{o.position.y=o.userData.baseY+Math.sin(t*2.5+o.userData.phase)*0.45;});
+
+  camAngle=lerp(camAngle,targetCamAngle,delta*4.6);
+  camElevation=lerp(camElevation,targetCamElevation,delta*4.6);
+  camDistance=lerp(camDistance,targetCamDistance,delta*4.6);
+  camLookAt.lerp(targetCamLookAt,delta*4.6);
+  updateCameraPosition();
+  renderer.render(scene,camera);
+}
+
+function updateCameraPosition(){
+  const sx=(rnd()-.5)*screenShake,sy=(rnd()-.5)*screenShake;
+  const x=camLookAt.x+Math.sin(camAngle)*Math.cos(camElevation)*camDistance;
+  const y=camLookAt.y+Math.sin(camElevation)*camDistance;
+  const z=camLookAt.z+Math.cos(camAngle)*Math.cos(camElevation)*camDistance;
+  camera.position.set(x+sx,Math.max(1.2,y+sy),z);
+  camera.lookAt(camLookAt);
+}
+
+// Hỗ trợ xoay chuột + cảm ứng 1 ngón + chụm 2 ngón phóng to trên điện thoại
+function setupCameraControls(){
+  const dom=renderer.domElement;
+  dom.addEventListener('mousedown',e=>{isDragging=true;prevMouse={x:e.clientX,y:e.clientY};});
+  window.addEventListener('mouseup',()=>{isDragging=false;});
+  window.addEventListener('mousemove',e=>{
+    if(!isDragging)return;
+    targetCamAngle-=(e.clientX-prevMouse.x)*0.007;
+    targetCamElevation=clamp(targetCamElevation+(e.clientY-prevMouse.y)*0.005,0.14,1.25);
+    prevMouse={x:e.clientX,y:e.clientY};
+  });
+  dom.addEventListener('touchstart',e=>{
+    if(e.touches.length===1){isDragging=true;pinchDist=0;prevMouse={x:e.touches[0].clientX,y:e.touches[0].clientY};}
+    else if(e.touches.length===2){isDragging=false;pinchDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);}
+  },{passive:true});
+  dom.addEventListener('touchend',()=>{isDragging=false;pinchDist=0;});
+  dom.addEventListener('touchmove',e=>{
+    if(isDragging&&e.touches.length===1){
+      targetCamAngle-=(e.touches[0].clientX-prevMouse.x)*0.008;
+      targetCamElevation=clamp(targetCamElevation+(e.touches[0].clientY-prevMouse.y)*0.006,0.14,1.25);
+      prevMouse={x:e.touches[0].clientX,y:e.touches[0].clientY};
+    }else if(e.touches.length===2&&pinchDist>0){
+      const nd=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+      targetCamDistance=clamp(targetCamDistance-(nd-pinchDist)*0.08,4.5,56);
+      pinchDist=nd;
+    }
+  },{passive:true});
+  dom.addEventListener('wheel',e=>{targetCamDistance=clamp(targetCamDistance+e.deltaY*0.022,4.5,56);},{passive:true});
+}
+function onWindowResize(){
+  if(!camera||!renderer)return;
+  const w=window.innerWidth||800,h=window.innerHeight||600;
+  camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);
+}
+
+// === GIAO DIỆN & LOGIC GAMEPLAY ===
+function renderStepper(){
+  const c=document.getElementById('plagues-stepper');c.innerHTML='';
+  PLAGUES.forEach((p,idx)=>{
+    const done=completedPlagues.has(p.id),cur=idx===currentPlagueIndex;
+    const b=document.createElement('button');
+    b.className=`shrink-0 px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-semibold flex items-center gap-1 transition cursor-pointer border ${cur?'bg-amber-500/30 border-amber-400 text-amber-200 active-plague-pill':done?'bg-emerald-950/60 border-emerald-500/40 text-emerald-300 hover:bg-emerald-900/60':'bg-stone-900/75 border-stone-700 text-stone-300 hover:text-white'}`;
+    b.innerHTML=`<span>${done?'✅':p.icon}</span><span>${p.id}. ${p.short}</span>`;
+    b.onclick=()=>selectPlague(idx,false,true);
+    c.appendChild(b);
+  });
+}
+function selectPlague(idx,showDlg=false,playNar=false){
+  currentPlagueIndex=idx;const p=PLAGUES[idx];
+  document.getElementById('plague-badge').textContent=`Tai Họa ${p.id} / 10`;
+  document.getElementById('plague-ref').textContent=p.ref;
+  document.getElementById('plague-title').textContent=p.title;
+  document.getElementById('plague-desc').textContent=p.desc;
+  document.getElementById('cast-icon').textContent=p.icon;
+  document.getElementById('cast-label').textContent=p.actionText;
+  const dp=document.getElementById('dialogue-panel'),ap=document.getElementById('action-panel');
+  if(showDlg){
+    document.getElementById('dlg-badge').textContent=`Đối Thoại Trước Tai Họa ${p.id} / 10`;
+    document.getElementById('dlg-ref').textContent=p.ref;
+    document.getElementById('moses-quote').textContent=`"${p.mosesSpeech}"`;
+    document.getElementById('pharaoh-quote').textContent=`"${p.pharaohSpeech}"`;
+    dp.classList.remove('hidden');ap.classList.add('hidden');ap.classList.remove('flex');
+    focusDialogueCamera(true);
+  }else{
+    dp.classList.add('hidden');ap.classList.remove('hidden');ap.classList.add('flex');
+    focusDialogueCamera(false);
+  }
+  renderStepper();
+  if(playNar)playVoice(`plague${p.id}`);
+}
+function handleCastPlague(){
+  const p=PLAGUES[currentPlagueIndex];
+  triggerPlagueEffect(p.id);
+  if(p.id===1)playVoice('plague1');
+  completedPlagues.add(p.id);
+  document.getElementById('progress-text').textContent=`${completedPlagues.size} / 10`;
+  renderStepper();
+  if(currentPlagueIndex<PLAGUES.length-1)document.getElementById('next-btn').classList.remove('hidden');
+  if(completedPlagues.size===10){
+    setTimeout(()=>{
+      const m=document.getElementById('victory-modal');
+      m.classList.remove('hidden');m.classList.add('flex');
+      playVictoryFanfare();playVoice('victory');
+    },2600);
+  }
+}
+function setupUIEvents(){
+  document.getElementById('toggle-voice-btn').addEventListener('click',()=>{
+    setVoiceEnabled(!voiceEnabled);
+    if(voiceEnabled){const p=PLAGUES[currentPlagueIndex];playVoice(currentPlagueIndex===0&&completedPlagues.size===0?'intro':`plague${p.id}`);}
+  });
+  document.getElementById('proceed-cast-btn').addEventListener('click',()=>{
+    initAudio();
+    document.getElementById('dialogue-panel').classList.add('hidden');
+    const ap=document.getElementById('action-panel');ap.classList.remove('hidden');ap.classList.add('flex');
+    focusDialogueCamera(false);
+  });
+  document.getElementById('cast-btn').addEventListener('click',handleCastPlague);
+  document.getElementById('next-btn').addEventListener('click',()=>{
+    initAudio();if(currentPlagueIndex<PLAGUES.length-1)selectPlague(currentPlagueIndex+1,false,true);
+  });
+  document.getElementById('reset-cam-btn').addEventListener('click',()=>focusDialogueCamera(false));
+  document.getElementById('close-modal-btn').addEventListener('click',()=>{
+    const m=document.getElementById('victory-modal');m.classList.add('hidden');m.classList.remove('flex');
+  });
+  document.getElementById('restart-game-btn').addEventListener('click',()=>{
+    completedPlagues.clear();document.getElementById('progress-text').textContent='0 / 10';
+    clearPreviousPlagueEffects();
+    const m=document.getElementById('victory-modal');m.classList.add('hidden');m.classList.remove('flex');
+    selectPlague(0,false,false);playVoice('intro');
+  });
+}
+window.onload=function(){
+  initThreeJS();setupUIEvents();selectPlague(0,false,false);animate();playVoice('intro',true);
+};
+</script>
+</body>
+</html>

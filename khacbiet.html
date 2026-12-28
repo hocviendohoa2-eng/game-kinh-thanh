@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="referrer" content="no-referrer">
+    <title>Tìm Điểm Khác Biệt - Tranh Kinh Thánh</title>
+    <script src="image-url-helper.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background: linear-gradient(135deg, #fefce8 0%, #fef3c7 50%, #fde68a 100%);
+            min-height: 100vh;
+            user-select: none;
+        }
+
+        /* Hiệu ứng vòng tròn đỏ khi tìm thấy điểm khác biệt */
+        @keyframes pulse-ring {
+            0% {
+                transform: translate(-50%, -50%) scale(0.5);
+                opacity: 0;
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.15);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .red-circle-marker {
+            position: absolute;
+            border: 4px solid #ef4444;
+            border-radius: 50%;
+            box-shadow: 0 0 12px rgba(239, 68, 68, 0.8), inset 0 0 8px rgba(239, 68, 68, 0.4);
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            animation: pulse-ring 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            z-index: 20;
+        }
+
+        /* Hiệu ứng rung nhẹ khi click sai */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        .shake-error {
+            animation: shake 0.35s ease-in-out;
+        }
+
+        /* Dấu X đỏ mờ khi click nhầm */
+        @keyframes fade-out-x {
+            0% { transform: translate(-50%, -50%) scale(0.8); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1.3); opacity: 0; }
+        }
+
+        .wrong-click-x {
+            position: absolute;
+            color: #dc2626;
+            font-weight: 800;
+            font-size: 28px;
+            text-shadow: 0 2px 4px rgba(255, 255, 255, 0.9);
+            pointer-events: none;
+            animation: fade-out-x 0.6s ease-out forwards;
+            z-index: 30;
+        }
+
+        .picture-frame {
+            position: relative;
+            overflow: hidden;
+            cursor: crosshair;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .picture-frame:hover {
+            box-shadow: 0 12px 28px -5px rgba(180, 83, 9, 0.25);
+        }
+
+        /* Custom scrollbar thanh chọn vòng */
+        .scrollbar-thin::-webkit-scrollbar {
+            height: 6px;
+        }
+        .scrollbar-thin::-webkit-scrollbar-track {
+            background: rgba(69, 26, 3, 0.3);
+            border-radius: 9999px;
+        }
+        .scrollbar-thin::-webkit-scrollbar-thumb {
+            background: rgba(245, 158, 11, 0.7);
+            border-radius: 9999px;
+        }
+    </style>
+  <style id="mobile-perf-patch">
+    html, body {
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, a, input, select, textarea, [role="button"] {
+      touch-action: manipulation;
+    }
+    canvas {
+      touch-action: none;
+    }
+    @media (max-width: 900px), (hover: none) and (pointer: coarse) {
+      * {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+    }
+    @media (max-width: 640px) {
+      .modal-card, .modal-content, .game-modal, [role="dialog"] {
+        max-width: calc(100vw - 16px) !important;
+        max-height: 90dvh !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
+  </style>
+  <script id="mobile-webgl-perf">
+    window.__IS_MOBILE_PERF__ = window.innerWidth <= 900 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  </script>
+</head>
+<body class="text-stone-800 flex flex-col justify-between">
+
+    <!-- Header & Bảng điều khiển -->
+    <header id="main-header" class="bg-amber-900 text-amber-50 shadow-lg border-b-4 border-amber-600 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <a href="ketnoi.html" class="flex items-center gap-3 hover:opacity-90 transition cursor-pointer" title="Quay về trang kết nối">
+                <div class="bg-amber-500 text-amber-950 p-2 rounded-xl font-extrabold text-xl shadow-inner">
+                    📖✨
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-amber-200">
+                        TÌM ĐIỂM KHÁC BIỆT KINH THÁNH
+                    </h1>
+                </div>
+            </a>
+
+            <!-- Chọn Vòng Chơi (Hiển thị tất cả các vòng) -->
+            <div class="flex flex-wrap items-center justify-center gap-1.5 bg-amber-950/60 p-1.5 rounded-xl border border-amber-700/50">
+                <div id="rounds-nav-container" class="flex flex-wrap items-center justify-center gap-1.5">
+                    <!-- Render động các nút Vòng 1, Vòng 2... -->
+                </div>
+                <button onclick="openSettingsModalForNewRound()" title="Thêm vòng chơi mới" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-amber-700/80 hover:bg-amber-600 text-amber-200 border border-amber-500/50 transition shrink-0 flex items-center gap-1">
+                    <span>➕</span>
+                </button>
+            </div>
+
+            <!-- Tiến độ & Nút hỗ trợ -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="bg-amber-800/80 px-3 sm:px-4 py-1.5 rounded-xl border border-amber-600 flex items-center gap-2">
+                    <span class="text-xs uppercase tracking-wider text-amber-300 font-semibold hidden sm:inline">Đã tìm:</span>
+                    <span id="found-counter" class="text-lg sm:text-xl font-extrabold text-emerald-300">0 / 5</span>
+                </div>
+                <button onclick="useHint()" id="hint-btn" title="Gợi ý 1 điểm" class="bg-sky-600 hover:bg-sky-500 active:scale-95 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-bold shadow transition flex items-center gap-1">
+                    💡 <span class="hidden md:inline">Gợi ý</span>
+                </button>
+                <button onclick="revealAll()" title="Hiện đáp án vòng này" class="bg-rose-700 hover:bg-rose-600 active:scale-95 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-bold shadow transition flex items-center gap-1">
+                    👁️ <span class="hidden md:inline">Đáp án</span>
+                </button>
+                <button onclick="openSettingsModal()" title="Cài đặt hình ảnh & điểm khác biệt" class="bg-stone-800 hover:bg-stone-700 active:scale-95 text-amber-200 border border-amber-500/50 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold shadow transition flex items-center gap-1">
+                    ⚙️ <span class="hidden sm:inline">Cài đặt</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Khu vực Chính: 2 Bức Tranh So Sánh -->
+    <main id="main-play-area" class="max-w-5xl w-full mx-auto px-4 py-3 flex-grow flex flex-col justify-center transition-all duration-200">
+        <div id="game-board" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 items-center">
+            
+            <!-- Bức tranh A -->
+            <div class="flex flex-col w-full">
+                <div class="flex justify-between items-center mb-1.5 px-1">
+                    <span class="bg-amber-800 text-amber-50 text-xs font-bold px-3 py-1 rounded-full shadow-sm" id="badge-picture-a">
+                        BỨC TRANH A (GỐC)
+                    </span>
+                    <span id="label-round-title-a" class="text-xs font-bold text-amber-900 hidden sm:inline">Vòng 1</span>
+                </div>
+                <div id="frame-left" class="picture-frame rounded-2xl border-4 border-amber-700 bg-white shadow-xl aspect-[3/4] w-full" onclick="handleCanvasClick(event, 'left')">
+                    <div id="svg-container-left" class="w-full h-full pointer-events-none flex items-center justify-center"></div>
+                    <div id="markers-left" class="absolute inset-0 pointer-events-none"></div>
+                </div>
+            </div>
+
+            <!-- Bức tranh B -->
+            <div class="flex flex-col w-full">
+                <div class="flex justify-between items-center mb-1.5 px-1">
+                    <span class="bg-rose-700 text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm" id="badge-picture-b">
+                        BỨC TRANH B (KHÁC BIỆT)
+                    </span>
+                    <button onclick="toggleZoomMode()" id="zoom-btn" title="Phóng to / Thu nhỏ toàn màn hình" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white w-8 h-8 rounded-full shadow-md transition flex items-center justify-center text-sm">
+                        🔍
+                    </button>
+                </div>
+                <div id="frame-right" class="picture-frame rounded-2xl border-4 border-rose-700 bg-white shadow-xl aspect-[3/4] w-full" onclick="handleCanvasClick(event, 'right')">
+                    <div id="svg-container-right" class="w-full h-full pointer-events-none flex items-center justify-center"></div>
+                    <div id="markers-right" class="absolute inset-0 pointer-events-none"></div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Modal Hoàn Thành Vòng Chơi -->
+    <div id="round-complete-modal" class="fixed inset-0 bg-stone-900/70 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl border-4 border-amber-400 transform transition-all scale-100">
+            <div class="text-5xl mb-3">🎉🏆🎉</div>
+            <h2 id="modal-title" class="text-2xl font-extrabold text-amber-900 mb-2">
+                XUẤT SẮC! HOÀN THÀNH VÒNG 1
+            </h2>
+            <p id="modal-desc" class="text-stone-600 text-sm sm:text-base mb-6">
+                Tất cả các điểm khác biệt trong bức tranh đã được tìm thấy!
+            </p>
+            <div class="flex justify-center gap-3">
+                <button onclick="closeModal()" class="px-5 py-2.5 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold text-sm transition">
+                    Xem lại tranh
+                </button>
+                <button id="modal-next-btn" onclick="nextRound()" class="px-6 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-sm shadow-lg transition">
+                    Qua Vòng Tiếp Theo ➔
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Cài Đặt Hình Ảnh & Quản Lý Vòng Chơi -->
+    <div id="settings-modal" class="fixed inset-0 bg-stone-900/75 backdrop-blur-sm hidden items-center justify-center z-50 p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-4xl w-full p-5 sm:p-7 shadow-2xl border-4 border-amber-600 my-auto max-h-[94vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-stone-200 pb-3 mb-4">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">⚙️</span>
+                    <h2 class="text-xl font-extrabold text-amber-950">CÀI ĐẶT CÁC VÒNG CHƠI & ĐIỂM KHÁC BIỆT</h2>
+                </div>
+                <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 font-bold flex items-center justify-center">✕</button>
+            </div>
+
+            <!-- Thanh quản lý các vòng chơi (Chọn vòng, Thêm vòng, Xóa vòng) -->
+            <div class="mb-4 bg-amber-50/80 p-3.5 rounded-2xl border border-amber-200 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                    <label class="block text-xs font-extrabold uppercase text-amber-900 tracking-wider">
+                        📑 Quản lý danh sách vòng chơi:
+                    </label>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="addNewRoundInSettings()" class="bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow transition flex items-center gap-1 active:scale-95">
+                            ➕ Thêm vòng mới
+                        </button>
+                        <button type="button" id="btn-delete-round" onclick="deleteCurrentRoundInSettings()" class="bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold px-3 py-1.5 rounded-xl border border-rose-300 transition flex items-center gap-1 active:scale-95">
+                            🗑️ Xóa vòng này
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <span class="block text-[11px] font-bold text-stone-600 mb-1">Chọn vòng cần chỉnh sửa:</span>
+                        <select id="setting-round-select" onchange="switchSettingRound(this.value)" class="w-full rounded-xl border-2 border-amber-300 bg-white px-3 py-2 font-bold text-amber-950 focus:outline-none focus:border-amber-600 text-sm shadow-inner">
+                        </select>
+                    </div>
+                    <div>
+                        <span class="block text-[11px] font-bold text-stone-600 mb-1">Tên hiển thị vòng này:</span>
+                        <input type="text" id="setting-round-title" oninput="onSettingTitleInput(this.value)" placeholder="Ví dụ: Vòng 1: Đa-vít & Gô-li-át" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm font-semibold text-stone-800 focus:outline-none focus:border-amber-500">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nhập Link Hình A và Hình B -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4 bg-stone-50 p-4 rounded-2xl border border-stone-200">
+                <div>
+                    <label class="block text-xs font-bold text-amber-900 mb-1">🖼️ Link Bức Tranh A (Bản gốc):</label>
+                    <input type="url" id="setting-img-a" oninput="onSettingImgChange()" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-amber-500 bg-white" placeholder="https://drive.google.com/file/d/... hoặc link ảnh">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-rose-800 mb-1">🖼️ Link Bức Tranh B (Tranh khác biệt):</label>
+                    <input type="url" id="setting-img-b" oninput="onSettingImgChange()" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-rose-500 bg-white" placeholder="https://drive.google.com/file/d/... hoặc link ảnh">
+                </div>
+            </div>
+
+            <!-- Khu vực chấm tọa độ điểm khác biệt trực quan -->
+            <div id="custom-points-editor" class="mb-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <span class="text-xs font-extrabold uppercase text-stone-700 tracking-wider">
+                        🎯 Đánh dấu tọa độ các điểm khác biệt:
+                    </span>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="addCenterPoint()" class="text-xs bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold px-2.5 py-1 rounded-lg border border-emerald-300 transition flex items-center gap-1 active:scale-95">
+                            ➕ Thêm điểm
+                        </button>
+                        <button type="button" onclick="clearSettingPoints()" class="text-xs bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold px-2.5 py-1 rounded-lg border border-rose-300 transition flex items-center gap-1 active:scale-95">
+                            🗑️ Xóa hết điểm
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tabs chọn xem Tranh B (chấm điểm) hoặc Tranh A (bản gốc) -->
+                <div class="flex items-center gap-1.5 mb-2">
+                    <button type="button" id="tab-preview-b" onclick="switchPreviewSide('b')" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-amber-500 text-amber-950 shadow transition">
+                        🖼️ Chấm trên Tranh B (Khác biệt)
+                    </button>
+                    <button type="button" id="tab-preview-a" onclick="switchPreviewSide('a')" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-stone-200 text-stone-700 hover:bg-stone-300 transition">
+                        🖼️ Xem Tranh A (Bản gốc)
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                    <!-- Khung ảnh thu nhỏ để người điều khiển click chấm điểm -->
+                    <div class="flex flex-col items-center">
+                        <div class="relative aspect-[3/4] w-full max-w-xs mx-auto rounded-xl border-2 border-dashed border-amber-500 bg-stone-100 overflow-hidden cursor-crosshair select-none shadow" id="setting-preview-box" onclick="addPointOnPreview(event)">
+                            <img id="setting-preview-img" src="" alt="Xem trước ảnh" class="w-full h-full object-fill hidden">
+                            <div id="setting-preview-placeholder" class="w-full h-full flex flex-col items-center justify-center text-center p-4 text-stone-400 text-xs">
+                                <span class="text-3xl mb-1">🖼️</span>
+                                <span>Dán link ảnh ở trên để xem trước và click lên ảnh để thêm điểm khác biệt</span>
+                            </div>
+                            <div id="setting-preview-markers" class="absolute inset-0"></div>
+                        </div>
+                        <p class="text-[11px] text-stone-500 mt-1.5 text-center italic">
+                            💡 Click trực tiếp lên ảnh để thêm điểm; click vào vòng tròn đỏ để xóa nhanh điểm đó.
+                        </p>
+                    </div>
+
+                    <!-- Danh sách tên mô tả các điểm -->
+                    <div class="bg-amber-50/70 rounded-xl p-3 border border-amber-200 max-h-72 overflow-y-auto w-full">
+                        <div class="flex items-center justify-between mb-2 pb-1 border-b border-amber-200/60">
+                            <p class="text-xs font-bold text-amber-900">
+                                Danh sách điểm khác biệt (<span id="setting-points-count" class="text-rose-600 font-extrabold">0</span> điểm):
+                            </p>
+                            <span class="text-[10px] text-stone-500">Tùy chỉnh thêm/bớt tùy ý</span>
+                        </div>
+                        <div id="setting-points-list" class="space-y-2 text-xs">
+                            <!-- Render danh sách điểm -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nút lưu & khôi phục mặc định -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-stone-200">
+                <button type="button" onclick="confirmResetToDefault()" class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs sm:text-sm border border-amber-300 transition flex items-center gap-1.5 shadow-sm active:scale-95" title="Khôi phục lại 3 vòng chơi hình ảnh mặc định có sẵn trong game">
+                    ↺ Khôi phục mặc định (các link có sẵn)
+                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-600 font-bold text-xs sm:text-sm transition">
+                        Hủy
+                    </button>
+                    <button type="button" onclick="saveAllSettings()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm shadow-lg transition flex items-center gap-1.5 active:scale-95">
+                        💾 Lưu & Áp Dụng
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast thông báo nhỏ góc màn hình -->
+    <div id="toast-msg" class="fixed bottom-5 right-5 z-50 bg-stone-900/90 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-2xl border border-amber-500/50 transition-all duration-300 opacity-0 pointer-events-none transform translate-y-3">
+    </div>
+
+    <script>
+        // ==========================================
+        // DỮ LIỆU CÁC VÒNG CHƠI MẶC ĐỊNH TRONG GAME
+        // ==========================================
+        const DEFAULT_ROUNDS = [
+            {
+                title: "Vòng 1",
+                imgA: "https://drive.google.com/file/d/1RRBM1MSoD3RJ5UxxkSxdXhvi7p0P12HQ/view?usp=drive_link",
+                imgB: "https://drive.google.com/file/d/1JRQzIlz4vRBfJuCEOoGDftpf7GGaYkW6/view?usp=drive_link",
+                differences: [
+                    { id: 1, x: 78.9, y: 21.1, r: 7.5, label: "Điểm khác biệt 1" },
+                    { id: 2, x: 19.8, y: 82.0, r: 7.5, label: "Điểm khác biệt 2" },
+                    { id: 3, x: 77.0, y: 97.5, r: 7.5, label: "Điểm khác biệt 3" },
+                    { id: 4, x: 86.4, y: 74.0, r: 7.5, label: "Điểm khác biệt 4" },
+                    { id: 5, x: 51.7, y: 10.3, r: 7.5, label: "Điểm khác biệt 5" }
+                ]
+            },
+            {
+                title: "Vòng 2",
+                imgA: "https://drive.google.com/file/d/1jB9jSqkE9gMCMxF9Mp29GskrJhxdnk6m/view?usp=drive_link",
+                imgB: "https://drive.google.com/file/d/184LY07jieiuRLnJIqKI_CsYH7PPwaumN/view?usp=drive_link",
+                differences: [
+                    { id: 1, x: 23.2, y: 55.0, r: 7.5, label: "Điểm khác biệt 1" },
+                    { id: 2, x: 32.3, y: 20.6, r: 7.5, label: "Điểm khác biệt 2" },
+                    { id: 3, x: 84.8, y: 89.5, r: 7.5, label: "Điểm khác biệt 3" },
+                    { id: 4, x: 21.1, y: 86.2, r: 7.5, label: "Điểm khác biệt 4" },
+                    { id: 5, x: 7.6, y: 54.6, r: 7.5, label: "Điểm khác biệt 5" }
+                ]
+            },
+            {
+                title: "Vòng 3",
+                imgA: "https://drive.google.com/file/d/1AZQLq4sONlc_CDG-AM5NizpJwltVaUHH/view?usp=drive_link",
+                imgB: "https://drive.google.com/file/d/1byd5CRdBJOoWEMY9EMHue_jPX5yXXkDB/view?usp=drive_link",
+                differences: [
+                    { id: 1, x: 38.2, y: 12.6, r: 7.5, label: "Mũ chiến binh Goliath" },
+                    { id: 2, x: 53.9, y: 42.1, r: 7.5, label: "Hình sư tử trên khiên" },
+                    { id: 3, x: 82.0, y: 43.1, r: 7.5, label: "Trạc ném đá của David" },
+                    { id: 4, x: 27.9, y: 92.8, r: 7.5, label: "Khóm hoa dưới chân" },
+                    { id: 5, x: 4.8, y: 42.1, r: 7.5, label: "Cờ hiệu phía sau" }
+                ]
+            },
+            { title: "Vòng 4", imgA: "", imgB: "", differences: [] },
+            { title: "Vòng 5", imgA: "", imgB: "", differences: [] },
+            { title: "Vòng 6", imgA: "", imgB: "", differences: [] },
+            { title: "Vòng 7", imgA: "", imgB: "", differences: [] },
+            { title: "Vòng 8", imgA: "", imgB: "", differences: [] }
+        ];
+
+        // ==========================================
+        // TRẠNG THÁI TRÒ CHƠI
+        // ==========================================
+        let gameRounds = [];
+        let currentRoundIndex = 0;
+        let foundIds = [];
+        let isZoomed = false;
+
+        // Trạng thái tạm thời khi mở modal Cài đặt
+        let editRounds = [];
+        let editRoundIndex = 0;
+        let previewSide = 'b'; // 'b' hoặc 'a'
+
+        // Khởi tạo game khi tải trang
+        window.onload = () => {
+            initGameRounds();
+            loadRound(0);
+        };
+
+        function initGameRounds() {
+            try {
+                // Thử đọc từ key v2 (dạng mảng các vòng chơi)
+                const savedV2 = localStorage.getItem('bible_spot_diff_rounds_v2');
+                if (savedV2) {
+                    const parsed = JSON.parse(savedV2);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        gameRounds = parsed;
+                        return;
+                    }
+                }
+
+                // Dự phòng: đọc từ key v1 (dạng dictionary { "0": {...}, "1": {...} })
+                const savedV1 = localStorage.getItem('bible_spot_diff_custom_v1');
+                if (savedV1) {
+                    const parsed = JSON.parse(savedV1);
+                    if (parsed && typeof parsed === 'object') {
+                        const keys = Object.keys(parsed).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+                        if (keys.length > 0) {
+                            gameRounds = keys.map((k, idx) => ({
+                                title: parsed[k].title || `Vòng ${idx + 1}`,
+                                imgA: parsed[k].imgA || '',
+                                imgB: parsed[k].imgB || '',
+                                differences: Array.isArray(parsed[k].differences) ? parsed[k].differences : []
+                            }));
+                            return;
+                        }
+                    }
+                }
+            } catch (e) {
+                console.warn('Lỗi khi đọc dữ liệu vòng chơi đã lưu:', e);
+            }
+
+            // Mặc định nạp 8 vòng chơi
+            gameRounds = JSON.parse(JSON.stringify(DEFAULT_ROUNDS));
+        }
+
+        function saveGameRoundsToStorage() {
+            try {
+                localStorage.setItem('bible_spot_diff_rounds_v2', JSON.stringify(gameRounds));
+                // Đồng bộ ngược v1 để tương thích
+                const v1Obj = {};
+                gameRounds.forEach((r, idx) => {
+                    v1Obj[idx] = r;
+                });
+                localStorage.setItem('bible_spot_diff_custom_v1', JSON.stringify(v1Obj));
+            } catch (e) {
+                console.warn('Không thể lưu vào localStorage (có thể dung lượng ảnh quá lớn):', e);
+            }
+        }
+
+        // ==========================================
+        // THANH ĐIỀU HƯỚNG VÒNG CHƠI (DYNAMIC HEADER)
+        // ==========================================
+        function renderRoundsNavigation() {
+            const container = document.getElementById('rounds-nav-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            gameRounds.forEach((round, idx) => {
+                const btn = document.createElement('button');
+                btn.id = `btn-round-${idx}`;
+                btn.onclick = () => loadRound(idx);
+                const isCurrent = idx === currentRoundIndex;
+                btn.className = isCurrent
+                    ? "round-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-amber-500 text-amber-950 shadow shrink-0"
+                    : "round-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-amber-200 hover:bg-amber-800 shrink-0";
+                btn.textContent = round.title || `Vòng ${idx + 1}`;
+                container.appendChild(btn);
+            });
+        }
+
+        // Tải dữ liệu vòng chơi hiện tại
+        function loadRound(index) {
+            if (index < 0 || index >= gameRounds.length) {
+                index = 0;
+            }
+            currentRoundIndex = index;
+            foundIds = [];
+
+            const round = gameRounds[index];
+            const diffs = round.differences || [];
+
+            // Cập nhật bộ đếm
+            document.getElementById('found-counter').textContent = `0 / ${diffs.length}`;
+
+            // Cập nhật tiêu đề hiển thị
+            const titleEl = document.getElementById('label-round-title-a');
+            if (titleEl) {
+                titleEl.textContent = round.title || `Vòng ${index + 1}`;
+            }
+
+            // Cập nhật thanh nút chọn vòng
+            renderRoundsNavigation();
+
+            // Hiển thị ảnh A và B
+            const leftContainer = document.getElementById('svg-container-left');
+            const rightContainer = document.getElementById('svg-container-right');
+
+            leftContainer.innerHTML = `<img id="custom-img-left" alt="Bức tranh A" class="w-full h-full object-fill select-none">`;
+            rightContainer.innerHTML = `<img id="custom-img-right" alt="Bức tranh B" class="w-full h-full object-fill select-none">`;
+
+            const imgLeft = document.getElementById('custom-img-left');
+            const imgRight = document.getElementById('custom-img-right');
+
+            if (round.imgA) {
+                if (window.ImageUrlHelper) {
+                    window.ImageUrlHelper.setImageWithUniversalFallback(imgLeft, round.imgA);
+                } else {
+                    imgLeft.src = round.imgA;
+                }
+            } else {
+                leftContainer.innerHTML = `<div class="p-4 text-center text-stone-400 text-xs">Chưa cài đặt ảnh A cho vòng này</div>`;
+            }
+
+            if (round.imgB) {
+                if (window.ImageUrlHelper) {
+                    window.ImageUrlHelper.setImageWithUniversalFallback(imgRight, round.imgB);
+                } else {
+                    imgRight.src = round.imgB;
+                }
+            } else {
+                rightContainer.innerHTML = `<div class="p-4 text-center text-stone-400 text-xs">Chưa cài đặt ảnh B cho vòng này</div>`;
+            }
+
+            // Xóa hết các điểm đánh dấu cũ
+            document.getElementById('markers-left').innerHTML = '';
+            document.getElementById('markers-right').innerHTML = '';
+
+            closeModal();
+        }
+
+        function getCurrentDifferences() {
+            if (!gameRounds[currentRoundIndex]) return [];
+            return gameRounds[currentRoundIndex].differences || [];
+        }
+
+        // ==========================================
+        // XỬ LÝ CLICK TÌM ĐIỂM TRONG GAME
+        // ==========================================
+        function handleCanvasClick(event, side) {
+            const frame = side === 'left' ? document.getElementById('frame-left') : document.getElementById('frame-right');
+            const rect = frame.getBoundingClientRect();
+
+            const clickXPercent = ((event.clientX - rect.left) / rect.width) * 100;
+            const clickYPercent = ((event.clientY - rect.top) / rect.height) * 100;
+
+            const diffs = getCurrentDifferences();
+            if (diffs.length === 0) return;
+
+            let matchedDiff = null;
+
+            for (const diff of diffs) {
+                const dx = clickXPercent - diff.x;
+                const dy = (clickYPercent - diff.y) * (4 / 3);
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                const radius = diff.r || 7.5;
+                if (distance <= radius + 2.5) {
+                    matchedDiff = diff;
+                    break;
+                }
+            }
+
+            if (matchedDiff) {
+                if (!foundIds.includes(matchedDiff.id)) {
+                    markDifferenceFound(matchedDiff);
+                }
+            } else {
+                playSound('wrong');
+                showWrongClickFeedback(frame, clickXPercent, clickYPercent);
+            }
+        }
+
+        function showWrongClickFeedback(frameElement, xPercent, yPercent) {
+            frameElement.classList.remove('shake-error');
+            void frameElement.offsetWidth;
+            frameElement.classList.add('shake-error');
+
+            const xMark = document.createElement('div');
+            xMark.className = 'wrong-click-x';
+            xMark.textContent = '✕';
+            xMark.style.left = `${xPercent}%`;
+            xMark.style.top = `${yPercent}%`;
+            frameElement.appendChild(xMark);
+
+            setTimeout(() => xMark.remove(), 600);
+        }
+
+        function markDifferenceFound(diff) {
+            if (foundIds.includes(diff.id)) return;
+            foundIds.push(diff.id);
+
+            playSound('correct');
+
+            ['markers-left', 'markers-right'].forEach(containerId => {
+                const container = document.getElementById(containerId);
+                const circle = document.createElement('div');
+                circle.className = 'red-circle-marker';
+                circle.style.left = `${diff.x}%`;
+                circle.style.top = `${diff.y}%`;
+                const radius = diff.r || 7.5;
+                const diameterPercent = radius * 2;
+                circle.style.width = `${diameterPercent}%`;
+                circle.style.height = `${diameterPercent * (3 / 4)}%`;
+                container.appendChild(circle);
+            });
+
+            const diffs = getCurrentDifferences();
+            document.getElementById('found-counter').textContent = `${foundIds.length} / ${diffs.length}`;
+
+            if (foundIds.length === diffs.length && diffs.length > 0) {
+                setTimeout(() => {
+                    playSound('win');
+                    showRoundCompleteModal();
+                }, 600);
+            }
+        }
+
+        function useHint() {
+            const diffs = getCurrentDifferences();
+            const remaining = diffs.filter(d => !foundIds.includes(d.id));
+            if (remaining.length === 0) return;
+
+            const target = remaining[0];
+            markDifferenceFound(target);
+        }
+
+        function revealAll() {
+            const diffs = getCurrentDifferences();
+            diffs.forEach(diff => {
+                if (!foundIds.includes(diff.id)) {
+                    markDifferenceFound(diff);
+                }
+            });
+        }
+
+        // ==========================================
+        // PHÓNG TO TOÀN MÀN HÌNH
+        // ==========================================
+        function toggleZoomMode() {
+            isZoomed = !isZoomed;
+            const header = document.getElementById('main-header');
+            const mainArea = document.getElementById('main-play-area');
+            const gameBoard = document.getElementById('game-board');
+            const frameLeft = document.getElementById('frame-left');
+            const frameRight = document.getElementById('frame-right');
+            const zoomBtn = document.getElementById('zoom-btn');
+
+            const zoomFrameClasses = ['h-[calc(46dvh-1.5rem)]', 'md:h-[calc(100dvh-4.5rem)]', 'w-auto', 'max-w-full', 'mx-auto'];
+            const zoomBtnActiveClasses = ['fixed', 'top-3', 'right-3', 'z-50', 'w-10', 'h-10', 'bg-rose-600', 'hover:bg-rose-500', 'text-base', 'shadow-xl'];
+            const zoomBtnIdleClasses = ['w-8', 'h-8', 'bg-indigo-600', 'hover:bg-indigo-500', 'text-sm'];
+
+            if (isZoomed) {
+                header.classList.add('hidden');
+                mainArea.classList.remove('max-w-5xl', 'px-4', 'py-3');
+                mainArea.classList.add('max-w-none', 'w-screen', 'h-screen', 'overflow-hidden', 'px-3', 'py-2');
+                if (gameBoard) gameBoard.classList.add('max-w-7xl', 'mx-auto', 'w-full');
+
+                [frameLeft, frameRight].forEach((frame) => {
+                    if (!frame) return;
+                    frame.classList.remove('w-full');
+                    frame.classList.add(...zoomFrameClasses);
+                });
+                if (zoomBtn) {
+                    zoomBtn.textContent = '✕';
+                    zoomBtn.title = 'Thoát phóng to (quay lại bình thường)';
+                    zoomBtn.classList.remove(...zoomBtnIdleClasses);
+                    zoomBtn.classList.add(...zoomBtnActiveClasses);
+                }
+
+                if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+                    document.documentElement.requestFullscreen().catch(() => {});
+                }
+            } else {
+                header.classList.remove('hidden');
+                mainArea.classList.add('max-w-5xl', 'px-4', 'py-3');
+                mainArea.classList.remove('max-w-none', 'w-screen', 'h-screen', 'overflow-hidden', 'px-3', 'py-2');
+                if (gameBoard) gameBoard.classList.remove('max-w-7xl', 'mx-auto', 'w-full');
+
+                [frameLeft, frameRight].forEach((frame) => {
+                    if (!frame) return;
+                    frame.classList.add('w-full');
+                    frame.classList.remove(...zoomFrameClasses);
+                });
+                if (zoomBtn) {
+                    zoomBtn.textContent = '🔍';
+                    zoomBtn.title = 'Phóng to / Thu nhỏ toàn màn hình';
+                    zoomBtn.classList.remove(...zoomBtnActiveClasses);
+                    zoomBtn.classList.add(...zoomBtnIdleClasses);
+                }
+
+                if (document.fullscreenElement && document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                }
+            }
+        }
+
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement && isZoomed) {
+                toggleZoomMode();
+            }
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && isZoomed) {
+                toggleZoomMode();
+            }
+        });
+
+        // ==========================================
+        // QUẢN LÝ MODAL CÀI ĐẶT & TÙY CHỈNH VÒNG CHƠI
+        // ==========================================
+        function openSettingsModal() {
+            editRounds = JSON.parse(JSON.stringify(gameRounds));
+            editRoundIndex = currentRoundIndex;
+            if (editRoundIndex >= editRounds.length) editRoundIndex = 0;
+            previewSide = 'b';
+
+            populateSettingRoundsSelect();
+            loadSettingsForActiveEditRound();
+
+            const modal = document.getElementById('settings-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function openSettingsModalForNewRound() {
+            openSettingsModal();
+            addNewRoundInSettings();
+        }
+
+        function closeSettingsModal() {
+            const modal = document.getElementById('settings-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function populateSettingRoundsSelect() {
+            const select = document.getElementById('setting-round-select');
+            select.innerHTML = '';
+            editRounds.forEach((r, idx) => {
+                const opt = document.createElement('option');
+                opt.value = idx.toString();
+                opt.textContent = `${idx + 1}. ${r.title || `Vòng ${idx + 1}`}`;
+                select.appendChild(opt);
+            });
+            select.value = editRoundIndex.toString();
+
+            // Cập nhật nút xóa vòng (nếu chỉ còn 1 vòng thì không cho xóa)
+            const deleteBtn = document.getElementById('btn-delete-round');
+            if (deleteBtn) {
+                deleteBtn.disabled = editRounds.length <= 1;
+                deleteBtn.style.opacity = editRounds.length <= 1 ? '0.5' : '1';
+                deleteBtn.style.cursor = editRounds.length <= 1 ? 'not-allowed' : 'pointer';
+            }
+        }
+
+        function switchSettingRound(newIdxStr) {
+            // Lưu dữ liệu form hiện tại vào editRounds trước khi đổi
+            syncCurrentFormToEditRound();
+
+            editRoundIndex = parseInt(newIdxStr, 10);
+            loadSettingsForActiveEditRound();
+        }
+
+        function syncCurrentFormToEditRound() {
+            if (!editRounds[editRoundIndex]) return;
+            const r = editRounds[editRoundIndex];
+            r.title = document.getElementById('setting-round-title').value.trim() || `Vòng ${editRoundIndex + 1}`;
+            r.imgA = document.getElementById('setting-img-a').value.trim();
+            r.imgB = document.getElementById('setting-img-b').value.trim();
+        }
+
+        function loadSettingsForActiveEditRound() {
+            const round = editRounds[editRoundIndex] || { title: `Vòng ${editRoundIndex + 1}`, imgA: '', imgB: '', differences: [] };
+            document.getElementById('setting-round-select').value = editRoundIndex.toString();
+            document.getElementById('setting-round-title').value = round.title || `Vòng ${editRoundIndex + 1}`;
+            document.getElementById('setting-img-a').value = round.imgA || '';
+            document.getElementById('setting-img-b').value = round.imgB || '';
+
+            switchPreviewSide(previewSide);
+            renderSettingPointsList();
+        }
+
+        function onSettingTitleInput(val) {
+            if (editRounds[editRoundIndex]) {
+                editRounds[editRoundIndex].title = val;
+                // Cập nhật text trong dropdown
+                const opt = document.querySelector(`#setting-round-select option[value="${editRoundIndex}"]`);
+                if (opt) {
+                    opt.textContent = `${editRoundIndex + 1}. ${val || `Vòng ${editRoundIndex + 1}`}`;
+                }
+            }
+        }
+
+        function onSettingImgChange() {
+            syncCurrentFormToEditRound();
+            updateSettingPreview();
+        }
+
+        function addNewRoundInSettings() {
+            syncCurrentFormToEditRound();
+
+            const newNum = editRounds.length + 1;
+            editRounds.push({
+                title: `Vòng ${newNum}`,
+                imgA: '',
+                imgB: '',
+                differences: []
+            });
+
+            editRoundIndex = editRounds.length - 1;
+            populateSettingRoundsSelect();
+            loadSettingsForActiveEditRound();
+            showToast(`Đã thêm Vòng ${newNum}! Hãy dán link ảnh và chấm điểm khác biệt.`);
+        }
+
+        function deleteCurrentRoundInSettings() {
+            if (editRounds.length <= 1) {
+                alert('Trò chơi cần có ít nhất 1 vòng chơi!');
+                return;
+            }
+
+            const currentTitle = editRounds[editRoundIndex].title || `Vòng ${editRoundIndex + 1}`;
+            if (!confirm(`Bạn có chắc chắn muốn xóa "${currentTitle}" không?`)) {
+                return;
+            }
+
+            editRounds.splice(editRoundIndex, 1);
+            if (editRoundIndex >= editRounds.length) {
+                editRoundIndex = editRounds.length - 1;
+            }
+
+            populateSettingRoundsSelect();
+            loadSettingsForActiveEditRound();
+            showToast('Đã xóa vòng chơi!');
+        }
+
+        function switchPreviewSide(side) {
+            previewSide = side;
+            const tabA = document.getElementById('tab-preview-a');
+            const tabB = document.getElementById('tab-preview-b');
+
+            if (side === 'a') {
+                tabA.className = "text-xs font-bold px-3 py-1.5 rounded-lg bg-amber-500 text-amber-950 shadow transition";
+                tabB.className = "text-xs font-bold px-3 py-1.5 rounded-lg bg-stone-200 text-stone-700 hover:bg-stone-300 transition";
+            } else {
+                tabB.className = "text-xs font-bold px-3 py-1.5 rounded-lg bg-amber-500 text-amber-950 shadow transition";
+                tabA.className = "text-xs font-bold px-3 py-1.5 rounded-lg bg-stone-200 text-stone-700 hover:bg-stone-300 transition";
+            }
+
+            updateSettingPreview();
+        }
+
+        function updateSettingPreview() {
+            const round = editRounds[editRoundIndex] || {};
+            const imgUrl = previewSide === 'a' ? (document.getElementById('setting-img-a').value.trim() || round.imgA)
+                                               : (document.getElementById('setting-img-b').value.trim() || round.imgB);
+
+            const previewImg = document.getElementById('setting-preview-img');
+            const placeholder = document.getElementById('setting-preview-placeholder');
+
+            if (imgUrl) {
+                if (window.ImageUrlHelper) {
+                    window.ImageUrlHelper.setImageWithUniversalFallback(previewImg, imgUrl);
+                } else {
+                    previewImg.src = imgUrl;
+                }
+                previewImg.classList.remove('hidden');
+                placeholder.classList.add('hidden');
+            } else {
+                previewImg.src = '';
+                previewImg.classList.add('hidden');
+                placeholder.classList.remove('hidden');
+            }
+
+            renderSettingPreviewMarkers();
+        }
+
+        // ==========================================
+        // QUẢN LÝ THÊM / BỚT CÁC ĐIỂM KHÁC BIỆT
+        // ==========================================
+        function addPointOnPreview(event) {
+            // Nếu click trúng marker cũ thì không thêm mới
+            if (event.target.closest('.setting-marker-item')) return;
+
+            const box = document.getElementById('setting-preview-box');
+            const rect = box.getBoundingClientRect();
+            const x = Math.round(((event.clientX - rect.left) / rect.width) * 1000) / 10;
+            const y = Math.round(((event.clientY - rect.top) / rect.height) * 1000) / 10;
+
+            const round = editRounds[editRoundIndex];
+            if (!round.differences) round.differences = [];
+
+            const nextId = round.differences.length > 0 ? Math.max(...round.differences.map(d => d.id || 0)) + 1 : 1;
+            round.differences.push({
+                id: nextId,
+                x: x,
+                y: y,
+                r: 7.5,
+                label: `Điểm khác biệt ${round.differences.length + 1}`
+            });
+
+            renderSettingPreviewMarkers();
+            renderSettingPointsList();
+            playSound('correct');
+        }
+
+        function addCenterPoint() {
+            const round = editRounds[editRoundIndex];
+            if (!round.differences) round.differences = [];
+
+            const nextId = round.differences.length > 0 ? Math.max(...round.differences.map(d => d.id || 0)) + 1 : 1;
+            round.differences.push({
+                id: nextId,
+                x: 50.0,
+                y: 50.0,
+                r: 7.5,
+                label: `Điểm khác biệt ${round.differences.length + 1}`
+            });
+
+            renderSettingPreviewMarkers();
+            renderSettingPointsList();
+        }
+
+        function renderSettingPreviewMarkers() {
+            const container = document.getElementById('setting-preview-markers');
+            container.innerHTML = '';
+
+            const round = editRounds[editRoundIndex];
+            const diffs = (round && round.differences) ? round.differences : [];
+
+            diffs.forEach((pt, idx) => {
+                const dot = document.createElement('div');
+                dot.className = 'setting-marker-item absolute border-2 border-red-500 bg-red-600/40 rounded-full flex items-center justify-center text-[10px] font-extrabold text-white shadow cursor-pointer hover:bg-rose-600/70 hover:scale-110 transition pointer-events-auto';
+                dot.style.left = `${pt.x}%`;
+                dot.style.top = `${pt.y}%`;
+                const radius = pt.r || 7.5;
+                dot.style.width = `${radius * 2}%`;
+                dot.style.height = `${radius * 2 * (3 / 4)}%`;
+                dot.style.transform = 'translate(-50%, -50%)';
+                dot.title = `Điểm ${idx + 1}: ${pt.label} (Click để xóa)`;
+                dot.textContent = idx + 1;
+
+                dot.onclick = (e) => {
+                    e.stopPropagation();
+                    removeSettingPoint(idx);
+                };
+
+                container.appendChild(dot);
+            });
+        }
+
+        function renderSettingPointsList() {
+            const list = document.getElementById('setting-points-list');
+            const round = editRounds[editRoundIndex];
+            const diffs = (round && round.differences) ? round.differences : [];
+
+            document.getElementById('setting-points-count').textContent = diffs.length;
+            list.innerHTML = '';
+
+            if (diffs.length === 0) {
+                list.innerHTML = `<div class="p-3 text-center text-stone-400 italic bg-white/70 rounded-lg border border-dashed border-amber-200">
+                    Chưa có điểm khác biệt nào cho vòng này.<br>Click trực tiếp lên khung ảnh bên trái hoặc bấm "➕ Thêm điểm" để bắt đầu!
+                </div>`;
+                return;
+            }
+
+            diffs.forEach((pt, idx) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center gap-2 bg-white p-1.5 rounded-lg border border-amber-200 shadow-sm';
+                row.innerHTML = `
+                    <span class="w-6 h-6 rounded-full bg-rose-600 text-white font-extrabold flex items-center justify-center shrink-0 text-xs shadow-sm">${idx + 1}</span>
+                    <input type="text" value="${escapeHtml(pt.label)}" onchange="updateSettingPointLabel(${idx}, this.value)" placeholder="Tên mô tả điểm ${idx + 1}" class="flex-grow border border-stone-200 rounded px-2 py-1 text-xs focus:outline-none focus:border-amber-500">
+                    <span class="text-[10px] text-stone-400 font-mono shrink-0">(${Math.round(pt.x)}%, ${Math.round(pt.y)}%)</span>
+                    <button type="button" onclick="removeSettingPoint(${idx})" class="w-6 h-6 rounded-md hover:bg-rose-100 text-rose-600 hover:text-rose-800 font-extrabold flex items-center justify-center transition shrink-0" title="Xóa điểm này">✕</button>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        function updateSettingPointLabel(index, newLabel) {
+            const round = editRounds[editRoundIndex];
+            if (round && round.differences && round.differences[index]) {
+                round.differences[index].label = newLabel.trim() || `Điểm khác biệt ${index + 1}`;
+            }
+        }
+
+        function removeSettingPoint(index) {
+            const round = editRounds[editRoundIndex];
+            if (round && round.differences) {
+                round.differences.splice(index, 1);
+                renderSettingPreviewMarkers();
+                renderSettingPointsList();
+            }
+        }
+
+        function clearSettingPoints() {
+            const round = editRounds[editRoundIndex];
+            if (round) {
+                round.differences = [];
+                renderSettingPreviewMarkers();
+                renderSettingPointsList();
+            }
+        }
+
+        // ==========================================
+        // LƯU CÀI ĐẶT & KHÔI PHỤC MẶC ĐỊNH
+        // ==========================================
+        function saveAllSettings() {
+            syncCurrentFormToEditRound();
+
+            // Gán dữ liệu sửa đổi vào gameRounds
+            gameRounds = JSON.parse(JSON.stringify(editRounds));
+            saveGameRoundsToStorage();
+
+            closeSettingsModal();
+
+            // Nếu vòng hiện tại vượt quá số vòng mới thì quay về vòng 0
+            if (currentRoundIndex >= gameRounds.length) {
+                currentRoundIndex = 0;
+            }
+
+            loadRound(currentRoundIndex);
+            showToast('💾 Đã lưu và áp dụng thành công tất cả các vòng chơi!');
+        }
+
+        function confirmResetToDefault() {
+            if (confirm("Khôi phục về 8 vòng chơi mặc định trong game? Các tùy chỉnh riêng của bạn sẽ được đặt lại.")) {
+                editRounds = JSON.parse(JSON.stringify(DEFAULT_ROUNDS));
+                editRoundIndex = 0;
+                gameRounds = JSON.parse(JSON.stringify(DEFAULT_ROUNDS));
+                saveGameRoundsToStorage();
+
+                populateSettingRoundsSelect();
+                loadSettingsForActiveEditRound();
+                loadRound(0);
+
+                showToast('↺ Đã khôi phục thành công các vòng chơi mặc định có sẵn!');
+            }
+        }
+
+        // ==========================================
+        // MODAL HOÀN THÀNH & CHUYỂN VÒNG
+        // ==========================================
+        function showRoundCompleteModal() {
+            const modal = document.getElementById('round-complete-modal');
+            const title = document.getElementById('modal-title');
+            const desc = document.getElementById('modal-desc');
+            const nextBtn = document.getElementById('modal-next-btn');
+
+            const round = gameRounds[currentRoundIndex];
+            const diffsCount = (round && round.differences) ? round.differences.length : 0;
+            const roundTitle = (round && round.title) ? round.title : `Vòng ${currentRoundIndex + 1}`;
+
+            if (currentRoundIndex < gameRounds.length - 1) {
+                title.textContent = `HOÀN THÀNH ${roundTitle.toUpperCase()}!`;
+                desc.textContent = `Tuyệt vời! Tất cả ${diffsCount} điểm khác biệt đã được tìm thấy.`;
+                const nextTitle = gameRounds[currentRoundIndex + 1].title || `Vòng ${currentRoundIndex + 2}`;
+                nextBtn.textContent = `Qua ${nextTitle} ➔`;
+                nextBtn.onclick = () => loadRound(currentRoundIndex + 1);
+            } else {
+                title.textContent = "🎉 CHÚC MỪNG CHIẾN THẮNG! 🎉";
+                desc.textContent = `Bạn thật xuất sắc khi tìm ra tất cả điểm khác biệt qua toàn bộ ${gameRounds.length} vòng chơi!`;
+                nextBtn.textContent = "Chơi lại từ Vòng 1 ↺";
+                nextBtn.onclick = () => loadRound(0);
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('round-complete-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function nextRound() {
+            const nextIdx = (currentRoundIndex + 1) % gameRounds.length;
+            loadRound(nextIdx);
+        }
+
+        // ==========================================
+        // TIỆN ÍCH THÔNG BÁO & ÂM THANH
+        // ==========================================
+        function showToast(msg) {
+            const toast = document.getElementById('toast-msg');
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
+            }, 3000);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // Hiệu ứng âm thanh bằng Web Audio API
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSound(type) {
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'correct') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.18);
+                    gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.25);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(160, audioCtx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(110, audioCtx.currentTime + 0.15);
+                    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.18);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.18);
+                } else if (type === 'win') {
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((freq, idx) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.type = 'sine';
+                        o.connect(g);
+                        g.connect(audioCtx.destination);
+                        o.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.1);
+                        g.gain.setValueAtTime(0.2, audioCtx.currentTime + idx * 0.1);
+                        g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + idx * 0.1 + 0.35);
+                        o.start(audioCtx.currentTime + idx * 0.1);
+                        o.stop(audioCtx.currentTime + idx * 0.1 + 0.35);
+                    });
+                }
+            } catch (e) {
+                // Bỏ qua nếu trình duyệt chặn tự động phát âm thanh
+            }
+        }
+    </script>
+</body>
+</html>

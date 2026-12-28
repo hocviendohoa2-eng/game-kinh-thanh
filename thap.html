@@ -1,0 +1,2031 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Xây Tháp Ba-bên - Trắc Nghiệm Kinh Thánh</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,500;0,600;0,700;0,800;0,900;1,600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-app: #090d16;
+      --gold-accent: #f59e0b;
+      --terracotta: #c2410c;
+    }
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-app);
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+    .projector-layout {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      min-height: 100vh;
+    }
+    @media (min-width: 900px) {
+      .projector-layout {
+        flex-direction: row;
+        height: 100vh;
+        overflow: hidden;
+      }
+      .stage-column {
+        width: 48%;
+        height: 100%;
+      }
+      .control-column {
+        width: 52%;
+        height: 100%;
+        overflow-y: auto;
+      }
+    }
+    @media (max-width: 899px) {
+      .stage-column {
+        width: 100%;
+        height: 46vh;
+        min-height: 320px;
+      }
+      .control-column {
+        width: 100%;
+        flex: 1;
+      }
+    }
+    .btn-3d-true {
+      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+      box-shadow: 0 5px 0 #065f46, 0 8px 16px rgba(5, 150, 105, 0.35);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+    }
+    .btn-3d-true:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 #065f46, 0 12px 20px rgba(5, 150, 105, 0.45);
+    }
+    .btn-3d-true:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #065f46, 0 3px 8px rgba(5, 150, 105, 0.25);
+    }
+    .btn-3d-false {
+      background: linear-gradient(180deg, #f97316 0%, #dc2626 100%);
+      box-shadow: 0 5px 0 #991b1b, 0 8px 16px rgba(220, 38, 38, 0.35);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+    }
+    .btn-3d-false:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 #991b1b, 0 12px 20px rgba(220, 38, 38, 0.45);
+    }
+    .btn-3d-false:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #991b1b, 0 3px 8px rgba(220, 38, 38, 0.25);
+    }
+    .group-tab-btn {
+      transition: all 0.2s ease;
+    }
+    .group-tab-btn.active {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #0f172a;
+      font-weight: 900;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4);
+    }
+    .group-tab-btn:not(.active) {
+      background: rgba(30, 41, 59, 0.7);
+      color: #94a3b8;
+    }
+    .group-tab-btn:not(.active):hover {
+      background: rgba(51, 65, 85, 0.9);
+      color: #f8fafc;
+    }
+    .vi-readable-question {
+      line-height: 1.62 !important;
+      letter-spacing: 0.012em;
+      word-spacing: 0.03em;
+    }
+    .vi-readable-text {
+      line-height: 1.6 !important;
+      letter-spacing: 0.01em;
+    }
+    @keyframes cardShake {
+      0%, 100% { transform: translateX(0); }
+      15% { transform: translateX(-10px) rotate(-0.5deg); }
+      30% { transform: translateX(10px) rotate(0.5deg); }
+      45% { transform: translateX(-8px) rotate(-0.3deg); }
+      60% { transform: translateX(8px) rotate(0.3deg); }
+      75% { transform: translateX(-4px); }
+      90% { transform: translateX(4px); }
+    }
+    .animate-card-shake {
+      animation: cardShake 0.52s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-slide-up {
+      animation: fadeSlideUp 0.28s ease-out forwards;
+    }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.7); }
+  </style>
+  <style id="mobile-perf-patch">
+    html, body {
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, a, input, select, textarea, [role="button"] {
+      touch-action: manipulation;
+    }
+    canvas {
+      touch-action: none;
+    }
+    @media (max-width: 900px), (hover: none) and (pointer: coarse) {
+      * {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+    }
+    @media (max-width: 640px) {
+      .modal-card, .modal-content, .game-modal, [role="dialog"] {
+        max-width: calc(100vw - 16px) !important;
+        max-height: 90dvh !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
+  </style>
+  <script id="mobile-webgl-perf">
+    window.__IS_MOBILE_PERF__ = window.innerWidth <= 900 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  </script>
+</head>
+<body>
+  <main class="projector-layout">
+    
+    <!-- CỘT TRÁI (48%): SÂN KHẤU CANVAS THÁP BA-BÊN ZIGGURAT SỐNG ĐỘNG -->
+    <section id="stage-container" class="stage-column relative bg-slate-950 overflow-hidden border-b-4 lg:border-b-0 lg:border-r-4 border-amber-500/40 shadow-2xl">
+      <canvas id="babel-canvas" class="block w-full h-full"></canvas>
+
+      <!-- HUD Trên: Huy hiệu tên trò chơi & Thanh Độ ổn định tháp -->
+      <div class="absolute top-3 left-3 right-3 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
+        <a href="ketnoi.html" title="Quay về trang kết nối" class="pointer-events-auto bg-slate-950/85 hover:bg-slate-900 backdrop-blur-md border border-amber-400/60 rounded-2xl px-3.5 py-2 shadow-xl transition cursor-pointer block">
+          <div class="flex items-center gap-2">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping"></span>
+            <h1 class="text-sm sm:text-base xl:text-lg font-black tracking-wide text-amber-300 uppercase">
+              XÂY THÁP BA-BÊN
+            </h1>
+          </div>
+          <p id="canvas-subtitle" class="text-[11px] sm:text-xs text-slate-300 font-medium">Đồng bằng Si-nê-a • Sáng Thế Ký 11</p>
+        </a>
+
+        <!-- Thanh Độ ổn định tháp -->
+        <div class="bg-slate-950/85 backdrop-blur-md border border-slate-700/90 rounded-2xl px-3.5 py-2 shadow-xl">
+          <div class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-300 mb-1 flex items-center justify-between gap-3">
+            <span>Độ ổn định</span>
+            <span id="stability-label" class="text-emerald-400 font-extrabold">Vững chắc</span>
+          </div>
+          <div id="stability-icons" class="flex items-center gap-1.5">
+            <!-- 3 biểu tượng trạng thái kết cấu -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Huy hiệu độ cao tầng tháp ở góc dưới bên trái -->
+      <div class="absolute bottom-3 left-3 pointer-events-none">
+        <div class="bg-slate-950/85 backdrop-blur-md border border-amber-500/50 rounded-xl px-3 py-1.5 flex items-center gap-2 shadow-lg">
+          <svg class="w-5 h-5 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+          </svg>
+          <span class="text-xs sm:text-sm font-bold text-slate-200">
+            Chiều cao: <strong id="canvas-floor-count" class="text-amber-300 text-base sm:text-lg">0 / 30</strong> tầng
+          </span>
+        </div>
+      </div>
+
+      <!-- Banner thông báo sụp đổ -->
+      <div id="collapse-banner" class="hidden absolute inset-x-4 bottom-16 flex justify-center">
+        <div class="bg-red-950/95 border-2 border-red-500 text-white px-5 py-3 rounded-2xl shadow-2xl text-center animate-bounce">
+          <p class="text-base sm:text-xl font-black text-red-300 uppercase tracking-wide">Tháp Ba-bên đã sụp đổ!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CỘT PHẢI (52%): BẢNG ĐIỀU KHIỂN & CÂU HỎI TRẮC NGHIỆM ĐÚNG/SAI -->
+    <section class="control-column bg-slate-900 flex flex-col justify-between p-3 sm:p-5 lg:p-6 gap-3 sm:gap-4">
+      
+      <!-- 1. HEADER: CÔNG CỤ & NÚT CHỌN NHÓM CÂU HỎI 1 & 2 -->
+      <header class="bg-slate-800/95 border border-slate-700/80 rounded-2xl p-2.5 sm:p-3 shadow-lg flex flex-col gap-2.5">
+        
+        <!-- Hàng 1: Nút chọn Nhóm 1 và Nhóm 2 nổi bật -->
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/60 pb-2">
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <span class="text-xs sm:text-sm font-bold text-slate-400">Chọn nhóm:</span>
+            <!-- Nút Nhóm 1 -->
+            <button id="btn-group-1" type="button" class="group-tab-btn active px-3 sm:px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 border border-amber-400/40 cursor-pointer">
+              <span>📜 Nhóm 1 (Cựu Ước • Thử thách)</span>
+              <span class="bg-black/20 text-[10px] px-1.5 py-0.5 rounded-full font-bold">30 câu</span>
+            </button>
+            <!-- Nút Nhóm 2 -->
+            <button id="btn-group-2" type="button" class="group-tab-btn px-3 sm:px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 border border-slate-600/40 cursor-pointer">
+              <span>✝️ Nhóm 2 (Tân Ước • Thử thách)</span>
+              <span class="bg-black/20 text-[10px] px-1.5 py-0.5 rounded-full font-bold">30 câu</span>
+            </button>
+          </div>
+
+          <!-- Các nút phụ trợ: Âm thanh, Xáo trộn, Cài đặt -->
+          <div class="flex items-center gap-1.5 ml-auto">
+            <button id="btn-sound" type="button" title="Bật / Tắt âm thanh" class="p-2 sm:px-2.5 sm:py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 active:scale-95 text-slate-100 text-xs font-bold flex items-center gap-1 cursor-pointer transition">
+              <span id="icon-sound-on">
+                <svg class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /></svg>
+              </span>
+              <span id="icon-sound-off" class="hidden">
+                <svg class="w-4 h-4 text-rose-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /><path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" /></svg>
+              </span>
+              <span id="label-sound" class="hidden sm:inline">Bật</span>
+            </button>
+            <button id="btn-shuffle" type="button" title="Xáo trộn câu hỏi" class="p-2 sm:px-2.5 sm:py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 active:scale-95 text-slate-100 text-xs font-bold flex items-center gap-1 cursor-pointer transition">
+              <svg class="w-4 h-4 text-amber-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+              <span id="label-shuffle" class="hidden sm:inline">Thứ tự</span>
+            </button>
+            <button id="btn-editor" type="button" title="Cài đặt danh sách câu hỏi" class="p-2 sm:px-2.5 sm:py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 text-xs font-extrabold flex items-center gap-1 cursor-pointer transition shadow">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+              <span class="hidden sm:inline">Sửa câu hỏi</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Hàng 2: Chỉ số tiến độ câu hỏi, số tầng đã xây, số lỗi -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl px-2.5 py-1 flex items-center gap-1.5">
+              <span class="text-xs text-slate-400 font-semibold">Câu:</span>
+              <span id="stat-progress" class="text-sm sm:text-base font-black text-sky-400">1 / 30</span>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl px-2.5 py-1 flex items-center gap-1.5">
+              <span class="text-xs text-slate-400 font-semibold">Đã xây:</span>
+              <span id="stat-floors" class="text-sm sm:text-base font-black text-amber-400">0 tầng</span>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl px-2.5 py-1 flex items-center gap-1.5">
+              <span class="text-xs text-slate-400 font-semibold">Lỗi rung:</span>
+              <span id="stat-mistakes" class="text-sm sm:text-base font-black text-rose-400">0 / 3</span>
+            </div>
+          </div>
+          <div class="text-xs text-amber-300/90 font-bold bg-amber-950/40 border border-amber-500/30 px-2.5 py-1 rounded-xl">
+            <span id="active-group-label">Đang làm: Nhóm 1</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Thanh tiến trình trực quan -->
+      <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden border border-slate-700/60">
+        <div id="progress-bar-fill" class="bg-gradient-to-r from-amber-500 via-yellow-400 to-emerald-400 h-full transition-all duration-300 rounded-full" style="width: 3.33%"></div>
+      </div>
+
+      <!-- 2. THẺ CÂU HỎI LỚN TƯƠNG PHẢN CAO -->
+      <div id="question-card" class="flex-1 bg-white text-slate-900 rounded-3xl p-5 sm:p-7 lg:p-8 shadow-2xl border-4 border-amber-400 flex flex-col justify-between gap-4 relative overflow-hidden">
+        <!-- Dải trang trí hoàng gia Babylon trên thẻ -->
+        <div class="absolute top-0 inset-x-0 h-2 bg-gradient-to-r from-amber-600 via-yellow-400 to-amber-600"></div>
+
+        <!-- Tiêu đề thẻ -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div class="flex items-center gap-2">
+            <span id="question-number-badge" class="inline-flex items-center gap-2 bg-amber-100 text-amber-950 border-2 border-amber-400 px-3.5 py-1 rounded-xl text-xs sm:text-sm lg:text-base font-black uppercase tracking-wide">
+              CÂU 1 / 30
+            </span>
+            <span id="question-group-badge" class="inline-flex items-center bg-sky-100 text-sky-900 border border-sky-300 px-2.5 py-1 rounded-xl text-xs font-bold">
+              Nhóm 1: Cựu Ước
+            </span>
+          </div>
+          <span class="text-xs font-bold text-amber-900 uppercase tracking-wider bg-amber-100 border border-amber-300 px-2.5 py-1 rounded-lg">
+            Độ khó: Thử thách Kinh Thánh
+          </span>
+        </div>
+
+        <!-- Nội dung câu hỏi giãn dòng thoáng rõ ràng -->
+        <div class="my-auto py-3">
+          <p id="question-text" class="vi-readable-question text-xl sm:text-2xl lg:text-[1.85rem] font-extrabold text-slate-900">
+            Theo Sáng Thế Ký 11, khi xây tháp Ba-bên, dân sự dùng gạch thay cho đá và chai (nhựa đường) thay cho hồ vữa.
+          </p>
+        </div>
+
+        <!-- Khung phản hồi kết quả Đúng / Sai & Nút chuyển câu -->
+        <div id="feedback-box" class="hidden rounded-2xl p-4 border-2 animate-fade-slide-up flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span id="feedback-icon" class="w-8 h-8 rounded-full flex items-center justify-center text-white font-black text-lg shrink-0">✓</span>
+            <h3 id="feedback-title" class="vi-readable-text text-sm sm:text-base lg:text-lg font-black uppercase">
+              CHÍNH XÁC! +1 TẦNG THÁP
+            </h3>
+          </div>
+          <button id="btn-next" type="button" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-black text-sm sm:text-base uppercase tracking-wide flex items-center gap-2 shadow-md cursor-pointer transition ml-auto">
+            <span id="btn-next-label">Câu tiếp theo</span>
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.8"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
+          </button>
+        </div>
+
+        <!-- 3. HAI NÚT BẤM ĐÚNG / SAI 3D GỌN GÀNG, ĐẸP MẮT -->
+        <div id="answer-buttons-group" class="flex flex-wrap items-center justify-center gap-3 sm:gap-5 pt-2">
+          <button id="btn-true" type="button" class="btn-3d-true flex-1 max-w-[220px] py-3 sm:py-3.5 px-5 rounded-2xl text-white font-black flex items-center justify-center gap-2.5 cursor-pointer">
+            <svg class="w-6 h-6 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+            <span class="text-lg sm:text-xl font-black tracking-wide">ĐÚNG</span>
+          </button>
+          <button id="btn-false" type="button" class="btn-3d-false flex-1 max-w-[220px] py-3 sm:py-3.5 px-5 rounded-2xl text-white font-black flex items-center justify-center gap-2.5 cursor-pointer">
+            <svg class="w-6 h-6 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+            <span class="text-lg sm:text-xl font-black tracking-wide">SAI</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Chú thích -->
+      <footer class="text-center text-xs text-slate-400 font-medium">
+        Chọn <strong class="text-emerald-400">ĐÚNG</strong> để xây thêm 1 tầng gạch • Chọn <strong class="text-rose-400">SAI</strong> tháp sẽ rung lắc (sai 3 lần tháp sụp đổ)
+      </footer>
+    </section>
+  </main>
+
+  <!-- MODAL TỔNG KẾT KẾT THÚC TRÒ CHƠI -->
+  <div id="summary-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white text-slate-900 w-full max-w-2xl rounded-3xl border-4 border-amber-400 shadow-2xl overflow-hidden animate-fade-slide-up my-auto">
+      <div id="summary-header" class="bg-gradient-to-r from-red-700 via-red-600 to-orange-600 text-white p-6 text-center relative">
+        <div id="summary-badge" class="inline-block bg-black/30 text-amber-200 text-xs font-black uppercase tracking-widest px-3 py-1 rounded-full mb-2">
+          Kết quả vòng chơi
+        </div>
+        <h2 id="summary-title" class="vi-readable-text text-2xl sm:text-3xl font-black uppercase tracking-tight">
+          THÁP BA-BÊN ĐÃ SỤP ĐỔ!
+        </h2>
+        <p id="summary-subtitle" class="vi-readable-text text-sm sm:text-base text-white/95 font-semibold mt-1">
+          Tòa tháp đã rung chuyển quá 3 lần và đổ sập xuống đồng bằng Si-nê-a.
+        </p>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3">
+            <div class="text-xs font-bold text-amber-800 uppercase">Chiều cao</div>
+            <div id="summary-floors" class="text-2xl sm:text-3xl font-black text-amber-600 mt-1">0 / 30</div>
+            <div class="text-[11px] font-semibold text-amber-700">tầng gạch</div>
+          </div>
+          <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-3">
+            <div class="text-xs font-bold text-emerald-800 uppercase">Trả lời đúng</div>
+            <div id="summary-correct" class="text-2xl sm:text-3xl font-black text-emerald-600 mt-1">0</div>
+            <div class="text-[11px] font-semibold text-emerald-700">câu hỏi</div>
+          </div>
+          <div class="bg-rose-50 border-2 border-rose-300 rounded-2xl p-3">
+            <div class="text-xs font-bold text-rose-800 uppercase">Trả lời sai</div>
+            <div id="summary-wrong" class="text-2xl sm:text-3xl font-black text-rose-600 mt-1">0</div>
+            <div class="text-[11px] font-semibold text-rose-700">lần rung lắc</div>
+          </div>
+        </div>
+
+        <div class="bg-slate-100 border-l-4 border-amber-500 rounded-2xl p-4">
+          <div class="flex items-center gap-2 text-amber-800 font-black text-sm uppercase mb-1">
+            <span>📖 Lời Chúa Ghi Nhớ — Sáng Thế Ký 11:8-9</span>
+          </div>
+          <p class="vi-readable-text text-xs sm:text-sm text-slate-700 italic font-semibold">
+            “Vậy, Đức Giê-hô-va từ đó làm cho loài người tản ra khắp trên mặt đất, và họ thôi không xây cất thành nữa. Bởi cớ đó, đặt tên thành là Ba-bên...”
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-2.5 pt-1">
+          <button id="btn-restart" type="button" class="btn-3d-true flex-1 py-3 px-5 rounded-2xl text-white font-black text-base uppercase tracking-wide flex items-center justify-center gap-2 cursor-pointer">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.8"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+            <span>Chơi Lại Nhóm Này</span>
+          </button>
+          <button id="btn-switch-group-modal" type="button" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 px-5 rounded-2xl text-base uppercase tracking-wide flex items-center justify-center gap-2 cursor-pointer shadow transition">
+            <span>Chuyển Nhóm Còn Lại</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CÀI ĐẶT CÂU HỎI -->
+  <div id="editor-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-slate-900 border-2 border-slate-700 text-slate-100 w-full max-w-4xl max-h-[92vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="p-4 bg-slate-800 border-b border-slate-700 flex flex-wrap items-center justify-between gap-2.5">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-base sm:text-xl font-black text-amber-300">Cài Đặt Bộ Câu Hỏi</h2>
+            <span id="editor-total-badge" class="bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-black px-2.5 py-0.5 rounded-full">
+              30 câu
+            </span>
+          </div>
+          <div class="flex items-center gap-2 mt-2">
+            <button id="editor-tab-1" type="button" class="group-tab-btn active px-3 py-1 rounded-lg text-xs font-black cursor-pointer">Nhóm 1 (Cựu Ước)</button>
+            <button id="editor-tab-2" type="button" class="group-tab-btn px-3 py-1 rounded-lg text-xs font-black cursor-pointer">Nhóm 2 (Tân Ước)</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-add-question" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center gap-1 cursor-pointer transition">
+            <span>+ Thêm câu</span>
+          </button>
+          <button id="btn-reset-questions" type="button" class="px-3 py-1.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 text-xs font-bold cursor-pointer transition">
+            Khôi phục mặc định
+          </button>
+          <button id="btn-close-editor" type="button" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black cursor-pointer transition shadow">
+            Đóng & Áp dụng
+          </button>
+        </div>
+      </div>
+
+      <div id="editor-list" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * DỮ LIỆU 2 NHÓM CÂU HỎI KINH THÁNH ĐÚNG / SAI (MỖI NHÓM CÓ 30 CÂU)
+     */
+    const GROUP_1_QUESTIONS = [
+      { id: 101, text: "Theo Sáng Thế Ký 11, khi xây tháp Ba-bên, dân sự dùng gạch thay cho đá và chai (nhựa đường) thay cho hồ vữa.", answer: true },
+      { id: 102, text: "Mê-thi-u-sê-la là người sống thọ nhất trong Kinh Thánh (969 tuổi) và qua đời đúng vào năm xảy ra trận Đại hồng thủy.", answer: true },
+      { id: 103, text: "Tàu Nô-ê sau trận đại hồng thủy đã đậu lại trên đỉnh núi Si-na-i trước khi nước hoàn toàn rút cạn.", answer: false },
+      { id: 104, text: "Người đầu tiên trong Kinh Thánh được chép là không trải qua sự chết mà được Đức Chúa Trời cất lên là Hê-nóc.", answer: true },
+      { id: 105, text: "Áp-ra-ham đã vâng lời Đức Chúa Trời dâng con trai một là Y-sác làm của lễ thiêu trên đỉnh núi Cạt-mên.", answer: false },
+      { id: 106, text: "Mên-chi-xê-đéc, vua thành Sa-lem và là thầy tế lễ của Đức Chúa Trời Chí Cao, đã đem bánh và rượu ra chúc phước cho Áp-ram.", answer: true },
+      { id: 107, text: "Người anh cả của Giô-sép là Ru-bên đã đề nghị bán Giô-sép cho đoàn lái buôn Ích-ma-ên để cứu mạng em.", answer: false },
+      { id: 108, text: "Cha vợ của Môi-se, quan thầy tế lễ xứ Ma-đi-an, được Kinh Thánh gọi bằng cả hai tên là Rê-u-ên và Giê-trô.", answer: true },
+      { id: 109, text: "Tai vạ thứ chín giáng xuống xứ Ê-díp-tô là tai vạ mưa đá và sấm sét dữ dội làm tan hoang toàn bộ mùa màng.", answer: false },
+      { id: 110, text: "Hòm Bảng Chứng (Hòm Giao Ước) của dân Y-sơ-ra-ên được đóng bằng gỗ keo và bọc vàng ròng cả trong lẫn ngoài.", answer: true },
+      { id: 111, text: "Trong 12 thám tử đi do thám Ca-na-an, chỉ có Giô-suê và Ca-lép đem tin tốt lành và khích lệ dân sự tiến lên.", answer: true },
+      { id: 112, text: "Tiên tri Ba-la-am vì hám lợi nên đã nghe lời vua Ba-lác chúc phước rủa sả dân Y-sơ-ra-ên cả 3 lần liên tiếp.", answer: false },
+      { id: 113, text: "Môi-se qua đời trên đỉnh núi Nê-bô ở tuổi 120, và phần mộ của ông được dân Y-sơ-ra-ên xây dựng nguy nga tại Mô-áp.", answer: false },
+      { id: 114, text: "Ra-háp, người nữ tại Giê-ri-cô giấu các thám tử, sau này trở thành tổ mẫu trong gia phả của Vua Đa-vít.", answer: true },
+      { id: 115, text: "Ghi-đê-ôn đã tuyển chọn đạo quân 300 người đánh tan quân Ma-đi-an dựa trên tiêu chuẩn những người quỳ gối cúi mình uống nước.", answer: false },
+      { id: 116, text: "Người nữ quan xét duy nhất được ghi chép trong sách Các Quan Xét lãnh đạo dân Y-sơ-ra-ên là Đê-bô-ra.", answer: true },
+      { id: 117, text: "Sam-sôn đã tiết lộ bí mật sức mạnh nơi mái tóc mình cho nàng Đa-li-la ngay trong lần nàng gạn hỏi đầu tiên.", answer: false },
+      { id: 118, text: "Tiên tri Sa-mu-ên đã vâng mạng Chúa xức dầu lập Đa-vít làm vị vua đầu tiên cai trị toàn cõi Y-sơ-ra-ên.", answer: false },
+      { id: 119, text: "Vua Sau-lơ đã qua đời vì bị Vua Đa-vít bắt sống và xử trảm sau trận huyết chiến tại núi Ghinh-bô-a.", answer: false },
+      { id: 120, text: "Vua Sa-lô-môn là con trai của Vua Đa-vít với bà Bát-sê-ba, người trước đó từng là vợ của dũng sĩ U-ri.", answer: true },
+      { id: 121, text: "Sau khi Vua Sa-lô-môn qua đời, vương quốc Y-sơ-ra-ên bị chia cắt thành hai miền dưới quyền cai trị của vua Giê-rô-bô-am.", answer: false },
+      { id: 122, text: "Trên đỉnh núi Cạt-mên, tiên tri Ê-li đã đơn độc đối đầu và đánh bại 450 tiên tri Ba-anh bằng phép lạ lửa từ trời thiêu của lễ.", answer: true },
+      { id: 123, text: "Tiên tri Ê-li-sê đã chữa lành bệnh phung cho tướng Na-a-man xứ Sy-ri bằng cách truyền cho ông tắm 7 lần dưới sông Giô-đanh.", answer: true },
+      { id: 124, text: "Lễ Phổ-rim hằng năm của người Do Thái được thiết lập để kỷ niệm chiến thắng vẻ vang của Vua Đa-vít trước người Phi-li-tin.", answer: false },
+      { id: 125, text: "Vua Nê-bu-cát-nết-xa từng bị mất trí và sống như loài thú ngoài đồng ăn cỏ suốt 7 năm vì lòng kiêu ngạo chống nghịch Chúa.", answer: true },
+      { id: 126, text: "Bốn sinh vật mầu nhiệm trong khải tượng tiên tri Ê-xê-chi-ên có 4 mặt lần lượt là: mặt người, mặt sư tử, mặt bò và mặt chim ưng.", answer: true },
+      { id: 127, text: "Vương quốc phía Bắc Y-sơ-ra-ên bị đế quốc Ba-by-lôn xâm lăng và hủy diệt trước khi vương quốc miền Nam Giu-đa sụp đổ.", answer: false },
+      { id: 128, text: "Tiên tri Giô-na ban đầu trốn lên tàu đi Ta-rê-sơ vì sợ hãi dân thành Ni-ni-ve sẽ bắt giam và xử tử ông.", answer: false },
+      { id: 129, text: "Trong cơn đại nạn cùng cực, người vợ của ông Gióp đã hết lòng an ủi và khích lệ ông hãy bền đỗ vững tin nơi Chúa.", answer: false },
+      { id: 130, text: "Trong Đền Thờ do Sa-lô-môn xây dựng, bức màn ngăn Nơi Thánh và Nơi Chí Thánh được dệt từ chỉ gai mịn màu tím, xanh biển và đỏ điều.", answer: true }
+    ];
+
+    const GROUP_2_QUESTIONS = [
+      { id: 201, text: "Theo gia phả trong Phúc Âm Ma-thi-ơ, có 4 người phụ nữ Cựu Ước được nhắc tên là Tha-ma, Ra-háp, Ru-tơ và vợ của U-ri.", answer: true },
+      { id: 202, text: "Các nhà thông thái phương Đông đã tìm đến thờ lạy Chúa Hài Đồng ngay tại máng cỏ trong chính đêm Ngài giáng sinh.", answer: false },
+      { id: 203, text: "Thiên sứ Gáp-ri-ên đã hiện ra báo tin cho thầy tế lễ Xa-cha-ri về sự ra đời của Giăng Báp-tít khi ông đang dâng hương trong Đền Thờ.", answer: true },
+      { id: 204, text: "Giăng Báp-tít bị tống giam vào ngục và xử trảm theo sắc lệnh của quan tổng đốc La Mã Bôn-xơ Phi-lát.", answer: false },
+      { id: 205, text: "Trong Bài Giảng Trên Núi, Chúa Giê-xu phán: 'Phước cho những kẻ có lòng khó khăn (nghèo khó tâm linh), vì nước thiên đàng thuộc về họ'.", answer: true },
+      { id: 206, text: "Người đàn bà mắc bệnh băng huyết suốt 12 năm được chữa lành ngay sau khi bà dâng hai đồng tiền xu nhỏ vào hòm tiền Đền Thờ.", answer: false },
+      { id: 207, text: "Khi Chúa Giê-xu biến hình sáng láng trên núi cao, hai nhân vật Cựu Ước hiện đến đàm đạo cùng Ngài là Áp-ra-ham và Đa-vít.", answer: false },
+      { id: 208, text: "Trong phép lạ Chúa hóa bánh cho 4.000 người ăn no nê, các môn đồ đã thu lại được đúng 12 giỏ đầy mảnh bánh vụn thừa.", answer: false },
+      { id: 209, text: "Sứ đồ Phi-e-rơ đã đi bộ trên mặt nước đến cùng Chúa Giê-xu nhưng bắt đầu chìm xuống biển khi thấy gió thổi mạnh và sờn lòng.", answer: true },
+      { id: 210, text: "Tại thành Ca-bê-na-um, người thầy đội La Mã đã cho dỡ mái nhà để thòng người đầy tớ của mình xuống trước mặt Chúa Giê-xu.", answer: false },
+      { id: 211, text: "Chúa Giê-xu đã trục xuất một đạo quỷ tên là 'Quân đoàn' khỏi người ở xứ Giê-ra-sê và cho chúng nhập vào bầy heo khoảng 2.000 con.", answer: true },
+      { id: 212, text: "Trong dụ ngôn Người gieo giống, loại hạt giống rơi nhằm bụi gai tượng trưng cho những kẻ bị bắt bớ vì cớ đạo nên liền vấp ngã.", answer: false },
+      { id: 213, text: "Người phụ nữ Sa-ma-ri bên bờ giếng Gia-cốp từng có 5 đời chồng, và người bà đang chung sống hiện tại không phải là chồng bà.", answer: true },
+      { id: 214, text: "La-xa-rơ, người được Chúa Giê-xu kêu sống lại từ cõi chết, cùng hai chị em Ma-thê và Ma-ri cư ngụ tại làng Bê-tha-ni.", answer: true },
+      { id: 215, text: "Người phụ nữ đã lấy dầu thơm cam tùng thật rất quý giá xức chân Chúa Giê-xu và lấy tóc mình lau là Ma-ri, em gái Ma-thê.", answer: true },
+      { id: 216, text: "Thầy tế lễ thượng phẩm chủ tọa phiên tòa tôn giáo kết án tử hình Chúa Giê-xu trước khi giải Ngài sang cho quan Phi-lát là An-ne.", answer: false },
+      { id: 217, text: "Quan tổng đốc Bôn-xơ Phi-lát đã lấy nước rửa tay trước đám đông để tuyên bố mình vô tội về huyết của Đấng Công Bình.", answer: true },
+      { id: 218, text: "Si-môn người Pha-ri-si là người đã bị lính La Mã cưỡng bách vác đỡ cây thập tự giá cho Chúa Giê-xu trên đường lên đồi Gô-gô-tha.", answer: false },
+      { id: 219, text: "Ngay khi Chúa Giê-xu trút hơi thở cuối cùng trên thập tự giá, bức màn trong Đền Thờ đã bị xé đôi từ dưới xé lên trên.", answer: false },
+      { id: 220, text: "Giô-sép người A-ri-ma-thê và Ni-cô-đem là hai thành viên Tòa Công Luận đã can đảm xin thi hài Chúa Giê-xu đem an táng trong mộ mới.", answer: true },
+      { id: 221, text: "Sau khi sống lại, Chúa Giê-xu đã đồng hành và giải nghĩa Kinh Thánh cho hai môn đồ buồn rầu trên đoạn đường đi về làng Em-ma-út.", answer: true },
+      { id: 222, text: "Sau ngày lễ Ngũ Tuần, bài giảng đầu tiên đầy ơn cảm hóa của sứ đồ Giăng đã khiến khoảng 3.000 người ăn năn chịu phép báp-tem.", answer: false },
+      { id: 223, text: "Hai vợ chồng A-na-nia và Sa-phi-ra ngã chết ngay trước mặt Phi-e-rơ vì tội đồng mưu giấu bớt giá bán ruộng và nói dối Đức Thánh Linh.", answer: true },
+      { id: 224, text: "Sứ đồ Giăng, môn đồ được Chúa yêu quý, là sứ đồ đầu tiên tử vì đạo trong số 12 môn đồ của Chúa Giê-xu.", answer: false },
+      { id: 225, text: "Quan tổng đốc Phê-lít đã quyết định phóng thích trả tự do cho Phao-lô ngay sau khi nghe ông làm chứng về sự sống lại tại Sê-xa-rê.", answer: false },
+      { id: 226, text: "Trên chiếc tàu buôn bị bão tố đánh dạt vào đảo Man-tơ, toàn bộ 276 sinh mạng trên tàu đều được Chúa gìn giữ sống sót bình an.", answer: true },
+      { id: 227, text: "Bức thư tín gửi cho Hội Thánh Rô-ma được sứ đồ Phao-lô chấp bút khi ông đang bị giam cầm trong ngục tù tăm tối tại thành La Mã.", answer: false },
+      { id: 228, text: "Chương 13 trong bức thư thứ nhất gửi tín hữu Cô-rinh-tô là bản thánh ca bất hủ ca ngợi sức mạnh của Đức Tin vĩ đại.", answer: false },
+      { id: 229, text: "Thư Hê-bơ-rơ khẳng định Chúa Giê-xu được lập làm Thầy Tế Lễ Thượng Phẩm đời đời theo dòng Mên-chi-xê-đéc chứ không theo dòng A-rôn.", answer: true },
+      { id: 230, text: "Trong sách Khải Huyền, Hội Thánh tại Lao-đi-xê bị Chúa quở trách gay gắt vì tình trạng thiêng liêng hâm hẩm, không nóng cũng không lạnh.", answer: true }
+    ];
+
+    /**
+     * ÂM THANH WEB AUDIO SYNTHESIZER
+     */
+    class SoundEngine {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+      initContext() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        } catch (e) {}
+      }
+      toggle() {
+        this.enabled = !this.enabled;
+        if (this.enabled) {
+          this.initContext();
+          this.playClick();
+        }
+        return this.enabled;
+      }
+      playClick() {
+        if (!this.enabled) return;
+        this.initContext();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(540, now);
+        osc.frequency.exponentialRampToValueAtTime(720, now + 0.05);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.06);
+      }
+      playBrickPlace(floorLevel) {
+        if (!this.enabled) return;
+        this.initContext();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const thudOsc = this.ctx.createOscillator();
+        const thudGain = this.ctx.createGain();
+        thudOsc.type = 'triangle';
+        thudOsc.frequency.setValueAtTime(170, now);
+        thudOsc.frequency.exponentialRampToValueAtTime(50, now + 0.16);
+        thudGain.gain.setValueAtTime(0.35, now);
+        thudGain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+        thudOsc.connect(thudGain);
+        thudGain.connect(this.ctx.destination);
+        thudOsc.start(now);
+        thudOsc.stop(now + 0.17);
+
+        const base = 440 * Math.pow(1.025, Math.min(floorLevel, 25));
+        [base, base * 1.25, base * 1.5].forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + 0.04 + idx * 0.055);
+          gain.gain.setValueAtTime(0.18, now + 0.04 + idx * 0.055);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32 + idx * 0.055);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + 0.04 + idx * 0.055);
+          osc.stop(now + 0.34 + idx * 0.055);
+        });
+      }
+      playTowerShake(count) {
+        if (!this.enabled) return;
+        this.initContext();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const dur = 0.45 + count * 0.12;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(110, now);
+        osc.frequency.linearRampToValueAtTime(40, now + dur);
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur);
+      }
+      playTowerCollapse() {
+        if (!this.enabled) return;
+        this.initContext();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const len = this.ctx.sampleRate * 1.7;
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.6));
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buf;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(360, now);
+        filter.frequency.exponentialRampToValueAtTime(60, now + 1.6);
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.5, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.65);
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(now);
+      }
+      playVictory() {
+        if (!this.enabled) return;
+        this.initContext();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now + i * 0.11);
+          gain.gain.setValueAtTime(0.22, now + i * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.5);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.11);
+          osc.stop(now + i * 0.11 + 0.52);
+        });
+      }
+    }
+
+    /**
+     * BỘ RENDER SÂN KHẤU CANVAS THÁP BA-BÊN ZIGGURAT CỰC KỲ CHI TIẾT & ĐẸP MẮT
+     */
+    class BabelTowerRenderer {
+      constructor(canvas) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+        this.width = 0;
+        this.height = 0;
+        this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        this.floors = [];
+        this.totalMaxFloors = 30;
+        this.mistakes = 0;
+
+        this.timeOfDay = 0.22;
+        this.dayCycleDuration = 90;
+
+        this.stars = Array.from({ length: 55 }, () => ({
+          x: Math.random(),
+          y: Math.random() * 0.65,
+          r: Math.random() * 1.5 + 0.5,
+          phase: Math.random() * Math.PI * 2
+        }));
+        this.shootingStar = { active: false, x: 0, y: 0, vx: 0, vy: 0, life: 0 };
+        this.shootingStarTimer = 6;
+
+        this.birds = [
+          { x: 0.1, y: 0.28, speed: 0.045 },
+          { x: 0.13, y: 0.29, speed: 0.045 },
+          { x: 0.08, y: 0.31, speed: 0.045 }
+        ];
+
+        this.clouds = [
+          { x: 0.1, y: 0.18, scale: 1.1, speed: 0.007 },
+          { x: 0.55, y: 0.12, scale: 1.35, speed: 0.005 },
+          { x: 0.82, y: 0.24, scale: 0.9, speed: 0.009 }
+        ];
+
+        this.groundWorkers = [
+          { xRatio: -0.42, dir: 1, speed: 0.1, phase: 0.1, role: 'carrier', tunic: '#fde68a', item: 'brick' },
+          { xRatio: -0.20, dir: -1, speed: 0.09, phase: 1.8, role: 'carrier', tunic: '#e2e8f0', item: 'mortar' },
+          { xRatio: 0.02, dir: 1, speed: 0.11, phase: 3.2, role: 'foreman', tunic: '#38bdf8', item: 'scroll' },
+          { xRatio: 0.26, dir: -1, speed: 0.08, phase: 4.4, role: 'carrier', tunic: '#fed7aa', item: 'brick' },
+          { xRatio: 0.44, dir: 1, speed: 0.12, phase: 5.1, role: 'carrier', tunic: '#cbd5e1', item: 'brick' }
+        ];
+
+        this.towerWorkers = [
+          { xOffsetRatio: -0.25, phase: 0.5, tunic: '#fef08a', tool: 'trowel' },
+          { xOffsetRatio: -0.04, phase: 2.2, tunic: '#7dd3fc', tool: 'plumb' },
+          { xOffsetRatio: 0.20, phase: 3.8, tunic: '#fecdd3', tool: 'brick' }
+        ];
+
+        this.speechBubble = { text: '🧱', active: false, timer: 2.5, x: 0, y: 0, opacity: 0 };
+        this.bubbleIcons = ['🧱', '🔨', '📐', '☀️', '💧', '🏆', '📜', '✨'];
+
+        this.palms = [
+          { xRatio: -0.52, scale: 0.85 },
+          { xRatio: 0.53, scale: 0.9 }
+        ];
+
+        this.cameraY = 0;
+        this.targetCameraY = 0;
+        this.shakeTime = 0;
+        this.shakeIntensity = 0;
+        this.isCollapsed = false;
+        this.craneAngle = 0;
+        this.particles = [];
+        this.shockwaves = [];
+
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+      }
+
+      lerpColor(c1, c2, t) {
+        const clamped = Math.max(0, Math.min(1, t));
+        const r = Math.round(c1[0] + (c2[0] - c1[0]) * clamped);
+        const g = Math.round(c1[1] + (c2[1] - c1[1]) * clamped);
+        const b = Math.round(c1[2] + (c2[2] - c1[2]) * clamped);
+        return `rgb(${r}, ${g}, ${b})`;
+      }
+
+      getSkyPalette() {
+        const t = this.timeOfDay;
+        const keyframes = [
+          { t: 0.00, top: [10, 15, 38], mid: [26, 32, 65], bot: [48, 42, 85], night: 1.0 },
+          { t: 0.15, top: [30, 41, 102], mid: [194, 65, 12], bot: [251, 191, 36], night: 0.35 },
+          { t: 0.30, top: [3, 105, 161], mid: [14, 165, 233], bot: [186, 230, 253], night: 0.0 },
+          { t: 0.52, top: [2, 132, 199], mid: [56, 189, 248], bot: [224, 242, 254], night: 0.0 },
+          { t: 0.68, top: [76, 29, 149], mid: [217, 70, 239], bot: [249, 115, 22], night: 0.28 },
+          { t: 0.82, top: [15, 23, 42], mid: [30, 27, 75], bot: [67, 56, 202], night: 0.92 },
+          { t: 1.00, top: [10, 15, 38], mid: [26, 32, 65], bot: [48, 42, 85], night: 1.0 }
+        ];
+        for (let i = 0; i < keyframes.length - 1; i++) {
+          const a = keyframes[i];
+          const b = keyframes[i + 1];
+          if (t >= a.t && t <= b.t) {
+            const localT = (t - a.t) / (b.t - a.t || 1);
+            return {
+              top: this.lerpColor(a.top, b.top, localT),
+              mid: this.lerpColor(a.mid, b.mid, localT),
+              bot: this.lerpColor(a.bot, b.bot, localT),
+              nightFactor: a.night + (b.night - a.night) * localT
+            };
+          }
+        }
+        return { top: 'rgb(2,132,199)', mid: 'rgb(56,189,248)', bot: 'rgb(224,242,254)', nightFactor: 0 };
+      }
+
+      resize() {
+        const rect = this.canvas.parentElement.getBoundingClientRect();
+        this.width = Math.max(rect.width, 280);
+        this.height = Math.max(rect.height, 280);
+        this.canvas.width = Math.floor(this.width * this.dpr);
+        this.canvas.height = Math.floor(this.height * this.dpr);
+        this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      }
+
+      reset(maxFloors = 30) {
+        this.totalMaxFloors = Math.max(1, maxFloors);
+        this.floors = [];
+        this.mistakes = 0;
+        this.cameraY = 0;
+        this.targetCameraY = 0;
+        this.shakeTime = 0;
+        this.shakeIntensity = 0;
+        this.isCollapsed = false;
+        this.particles = [];
+        this.shockwaves = [];
+      }
+
+      addFloor(floorIndex) {
+        const ratio = Math.min(floorIndex / Math.max(this.totalMaxFloors, 10), 1);
+        const widthFactor = 1 - ratio * 0.58;
+        this.floors.push({
+          index: floorIndex,
+          widthFactor,
+          dropOffset: -120,
+          velocityY: 0,
+          settled: false,
+          fallX: 0,
+          fallY: 0,
+          fallVx: (Math.random() - 0.5) * 280,
+          fallVy: -Math.random() * 150 - 40,
+          rotation: 0,
+          vRot: (Math.random() - 0.5) * 5.5
+        });
+
+        const groundY = this.height * 0.83;
+        const floorH = this.getFloorHeight();
+        const targetY = groundY - floorIndex * floorH;
+
+        this.shockwaves.push({
+          x: this.width * 0.5,
+          y: targetY + this.cameraY,
+          radius: 10,
+          maxRadius: Math.min(this.width * 0.4, 130),
+          alpha: 1,
+          color: '#fbbf24'
+        });
+
+        for (let i = 0; i < 20; i++) {
+          this.particles.push({
+            x: this.width * 0.5 + (Math.random() - 0.5) * 150 * widthFactor,
+            y: targetY + this.cameraY + Math.random() * 10,
+            vx: (Math.random() - 0.5) * 120,
+            vy: -Math.random() * 80 - 20,
+            size: Math.random() * 4.5 + 2,
+            life: 1,
+            decay: Math.random() * 1.3 + 0.8,
+            color: i % 2 === 0 ? '#fbbf24' : '#fed7aa',
+            isSparkle: i % 3 === 0
+          });
+        }
+
+        this.triggerBubble(this.bubbleIcons[Math.floor(Math.random() * this.bubbleIcons.length)]);
+      }
+
+      triggerBubble(text) {
+        this.speechBubble.text = text;
+        this.speechBubble.active = true;
+        this.speechBubble.opacity = 1;
+        this.speechBubble.timer = 2.2;
+      }
+
+      triggerShake(count) {
+        this.mistakes = count;
+        this.shakeTime = 0.65;
+        this.shakeIntensity = 7 + count * 5;
+        this.triggerBubble('⚠️');
+
+        const groundY = this.height * 0.83;
+        const floorH = this.getFloorHeight();
+        for (let i = 0; i < 25; i++) {
+          const randFloor = Math.floor(Math.random() * Math.max(1, this.floors.length));
+          this.particles.push({
+            x: this.width * 0.5 + (Math.random() - 0.5) * 160,
+            y: groundY - randFloor * floorH + this.cameraY,
+            vx: (Math.random() - 0.5) * 100,
+            vy: Math.random() * 90 + 20,
+            size: Math.random() * 4.5 + 2,
+            life: 1,
+            decay: 0.9,
+            color: '#b45309'
+          });
+        }
+      }
+
+      triggerCollapse() {
+        this.mistakes = 3;
+        this.isCollapsed = true;
+        this.shakeTime = 1.3;
+        this.shakeIntensity = 19;
+        this.targetCameraY = 0;
+        this.triggerBubble('💥');
+
+        const groundY = this.height * 0.83;
+        for (let i = 0; i < 80; i++) {
+          this.particles.push({
+            x: this.width * 0.5 + (Math.random() - 0.5) * 220,
+            y: groundY - Math.random() * 240,
+            vx: (Math.random() - 0.5) * 300,
+            vy: -Math.random() * 200 - 30,
+            size: Math.random() * 12 + 4,
+            life: 1.5,
+            decay: 0.55,
+            color: i % 3 === 0 ? '#78350f' : (i % 3 === 1 ? '#c2410c' : '#d6d3d1')
+          });
+        }
+      }
+
+      getFloorHeight() {
+        return Math.max(16, Math.min(22, (this.height * 0.56) / 14));
+      }
+
+      update(dt) {
+        this.timeOfDay = (this.timeOfDay + dt / this.dayCycleDuration) % 1;
+
+        this.clouds.forEach(c => {
+          c.x += c.speed * dt;
+          if (c.x > 1.25) c.x = -0.25;
+        });
+
+        this.birds.forEach(b => {
+          b.x += b.speed * dt;
+          if (b.x > 1.2) b.x = -0.15;
+        });
+
+        this.shootingStarTimer -= dt;
+        if (this.shootingStarTimer <= 0) {
+          this.shootingStarTimer = Math.random() * 9 + 6;
+          this.shootingStar = {
+            active: true,
+            x: Math.random() * 0.6 + 0.1,
+            y: Math.random() * 0.25 + 0.05,
+            vx: 0.55,
+            vy: 0.35,
+            life: 0.6
+          };
+        }
+        if (this.shootingStar.active) {
+          this.shootingStar.x += this.shootingStar.vx * dt;
+          this.shootingStar.y += this.shootingStar.vy * dt;
+          this.shootingStar.life -= dt;
+          if (this.shootingStar.life <= 0) this.shootingStar.active = false;
+        }
+
+        this.craneAngle += dt * 1.8;
+
+        this.groundWorkers.forEach(w => {
+          const mult = this.isCollapsed ? 2.5 : 1.0;
+          w.xRatio += w.dir * w.speed * mult * dt;
+          w.phase += dt * (this.isCollapsed ? 16 : 8.5);
+          if (w.xRatio > 0.54) { w.xRatio = 0.54; w.dir = -1; }
+          else if (w.xRatio < -0.54) { w.xRatio = -0.54; w.dir = 1; }
+        });
+
+        this.towerWorkers.forEach(tw => { tw.phase += dt * 6.5; });
+
+        if (this.speechBubble.active) {
+          this.speechBubble.timer -= dt;
+          if (this.speechBubble.timer <= 0) {
+            this.speechBubble.opacity -= dt * 2.5;
+            if (this.speechBubble.opacity <= 0) this.speechBubble.active = false;
+          }
+        }
+
+        const floorH = this.getFloorHeight();
+        const visibleH = this.height * 0.52;
+        const towerH = this.floors.length * floorH;
+        if (!this.isCollapsed && towerH > visibleH) {
+          this.targetCameraY = towerH - visibleH + 45;
+        } else if (!this.isCollapsed) {
+          this.targetCameraY = 0;
+        }
+        this.cameraY += (this.targetCameraY - this.cameraY) * Math.min(1, dt * 4.5);
+
+        if (this.shakeTime > 0) this.shakeTime = Math.max(0, this.shakeTime - dt);
+
+        this.floors.forEach(f => {
+          if (!this.isCollapsed) {
+            if (!f.settled) {
+              f.velocityY += 980 * dt;
+              f.dropOffset += f.velocityY * dt;
+              if (f.dropOffset >= 0) {
+                f.dropOffset = 0;
+                if (Math.abs(f.velocityY) > 120) {
+                  f.velocityY = -f.velocityY * 0.24;
+                } else {
+                  f.velocityY = 0;
+                  f.settled = true;
+                }
+              }
+            }
+          } else {
+            f.fallVy += 680 * dt;
+            f.fallX += f.fallVx * dt;
+            f.fallY += f.fallVy * dt;
+            f.rotation += f.vRot * dt;
+          }
+        });
+
+        for (let i = this.shockwaves.length - 1; i >= 0; i--) {
+          const sw = this.shockwaves[i];
+          sw.radius += 200 * dt;
+          sw.alpha -= 1.8 * dt;
+          if (sw.alpha <= 0) this.shockwaves.splice(i, 1);
+        }
+
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 120 * dt;
+          p.life -= p.decay * dt;
+          if (p.life <= 0) this.particles.splice(i, 1);
+        }
+      }
+
+      drawPalmTree(ctx, x, y, scale) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(-4, -20, -1, -38);
+        ctx.stroke();
+
+        ctx.fillStyle = '#15803d';
+        for (let i = 0; i < 5; i++) {
+          const angle = -Math.PI * 0.8 + (i * Math.PI * 0.4);
+          ctx.beginPath();
+          ctx.ellipse(-1 + Math.cos(angle) * 12, -38 + Math.sin(angle) * 7, 10, 4, angle, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      drawWorker(ctx, x, footY, dir, phase, tunicColor, role, hasBrick, isPanicking) {
+        ctx.save();
+        ctx.translate(x, footY);
+
+        const stride = Math.sin(phase) * 3.2;
+        const armSwing = isPanicking ? -Math.abs(Math.sin(phase)) * 7 - 6 : Math.cos(phase) * 2.8;
+
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.32)';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 6, 2.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-1.6, -6);
+        ctx.lineTo(-1.6 + stride, -0.5);
+        ctx.moveTo(1.6, -6);
+        ctx.lineTo(1.6 - stride, -0.5);
+        ctx.stroke();
+
+        ctx.fillStyle = tunicColor;
+        ctx.beginPath();
+        ctx.moveTo(-4.5, -15);
+        ctx.lineTo(4.5, -15);
+        ctx.lineTo(5.5, -6);
+        ctx.lineTo(-5.5, -6);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#7c2d12';
+        ctx.fillRect(-4.5, -9, 9.5, 2);
+
+        ctx.fillStyle = '#d97706';
+        ctx.beginPath();
+        ctx.arc(0, -18, 3.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.arc(0, -19.2, 3.4, Math.PI, 0);
+        ctx.fill();
+
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+
+        if (isPanicking) {
+          ctx.moveTo(-2, -14);
+          ctx.lineTo(-5, -24);
+          ctx.moveTo(2, -14);
+          ctx.lineTo(5, -24);
+          ctx.stroke();
+        } else if (hasBrick) {
+          ctx.moveTo(0, -14);
+          ctx.lineTo(dir * 5, -16.5);
+          ctx.stroke();
+          ctx.fillStyle = '#c2410c';
+          ctx.strokeStyle = '#fef3c7';
+          ctx.lineWidth = 0.8;
+          ctx.fillRect(dir * 3 - 4.5, -21, 9, 5);
+          ctx.strokeRect(dir * 3 - 4.5, -21, 9, 5);
+        } else if (role === 'foreman') {
+          ctx.moveTo(0, -14);
+          ctx.lineTo(dir * 6, -15);
+          ctx.stroke();
+          ctx.fillStyle = '#fef08a';
+          ctx.fillRect(dir * 5 - 1, -18, 3, 7);
+        } else {
+          ctx.moveTo(0, -14);
+          ctx.lineTo(dir * 4.5, -10 + armSwing);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      drawTorch(ctx, x, y, nightFactor) {
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x, y - 13);
+        ctx.stroke();
+
+        ctx.fillStyle = '#b45309';
+        ctx.beginPath();
+        ctx.moveTo(x - 5, y - 13);
+        ctx.lineTo(x + 5, y - 13);
+        ctx.lineTo(x + 3, y - 9);
+        ctx.lineTo(x - 3, y - 9);
+        ctx.closePath();
+        ctx.fill();
+
+        const flicker = Math.sin(this.craneAngle * 4 + x) * 1.5;
+        if (nightFactor > 0.2) {
+          const glowR = 20 * nightFactor + 6;
+          const glow = ctx.createRadialGradient(x, y - 16, 2, x, y - 16, glowR);
+          glow.addColorStop(0, `rgba(251, 191, 36, ${0.8 * nightFactor})`);
+          glow.addColorStop(1, 'rgba(251, 191, 36, 0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(x, y - 16, glowR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath();
+        ctx.arc(x, y - 15.5, 3.2 + flicker * 0.35, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.arc(x, y - 15.5, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      drawBanner(ctx, x, y, color, height = 18) {
+        const wave = Math.sin(this.craneAngle * 2.5 + x * 0.1) * 3;
+        ctx.strokeStyle = '#451a03';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x, y - height);
+        ctx.stroke();
+
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(x, y - height);
+        ctx.quadraticCurveTo(x + 8 + wave, y - height + 4, x + 14 + wave, y - height + 7);
+        ctx.lineTo(x, y - height + 12);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      draw() {
+        const ctx = this.ctx;
+        const w = this.width;
+        const h = this.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const palette = this.getSkyPalette();
+
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+        if (this.isCollapsed) {
+          skyGrad.addColorStop(0, '#110c1f');
+          skyGrad.addColorStop(0.5, '#7f1d1d');
+          skyGrad.addColorStop(1, '#ea580c');
+        } else {
+          skyGrad.addColorStop(0, palette.top);
+          skyGrad.addColorStop(0.55, palette.mid);
+          skyGrad.addColorStop(1, palette.bot);
+        }
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        if (palette.nightFactor > 0.15 && !this.isCollapsed) {
+          this.stars.forEach(s => {
+            const twinkle = 0.5 + 0.5 * Math.sin(this.craneAngle * 2 + s.phase);
+            ctx.fillStyle = `rgba(255, 255, 255, ${palette.nightFactor * twinkle * 0.95})`;
+            ctx.beginPath();
+            ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          if (this.shootingStar.active) {
+            const sx = this.shootingStar.x * w;
+            const sy = this.shootingStar.y * h;
+            const trail = ctx.createLinearGradient(sx, sy, sx - 45, sy - 28);
+            trail.addColorStop(0, 'rgba(255, 255, 255, 0.9)');
+            trail.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            ctx.strokeStyle = trail;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.lineTo(sx - 45, sy - 28);
+            ctx.stroke();
+          }
+
+          const moonAlpha = Math.min(1, (palette.nightFactor - 0.15) / 0.6);
+          const moonX = w * 0.8;
+          const moonY = h * 0.16 + this.cameraY * 0.08;
+          ctx.save();
+          ctx.globalAlpha = moonAlpha;
+          const moonGlow = ctx.createRadialGradient(moonX, moonY, 10, moonX, moonY, 40);
+          moonGlow.addColorStop(0, 'rgba(254, 240, 138, 0.35)');
+          moonGlow.addColorStop(1, 'rgba(254, 240, 138, 0)');
+          ctx.fillStyle = moonGlow;
+          ctx.beginPath();
+          ctx.arc(moonX, moonY, 40, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath();
+          ctx.arc(moonX, moonY, 17, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = palette.top;
+          ctx.beginPath();
+          ctx.arc(moonX + 6, moonY - 3, 15, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        const sunPhase = (this.timeOfDay - 0.1) / 0.58;
+        if (sunPhase >= 0 && sunPhase <= 1 && !this.isCollapsed) {
+          const sunX = w * (0.12 + sunPhase * 0.76);
+          const sunY = h * (0.38 - Math.sin(sunPhase * Math.PI) * 0.26) + this.cameraY * 0.1;
+          const sunGrad = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 80);
+          sunGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+          sunGrad.addColorStop(0.25, 'rgba(253, 224, 71, 0.55)');
+          sunGrad.addColorStop(1, 'rgba(253, 224, 71, 0)');
+          ctx.fillStyle = sunGrad;
+          ctx.beginPath();
+          ctx.arc(sunX, sunY, 80, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (!this.isCollapsed) {
+          ctx.strokeStyle = `rgba(15, 23, 42, ${0.45 * (1 - palette.nightFactor * 0.7)})`;
+          ctx.lineWidth = 1.4;
+          this.birds.forEach(b => {
+            const bx = b.x * w;
+            const by = b.y * h + this.cameraY * 0.15;
+            const flap = Math.sin(this.craneAngle * 4 + bx) * 2.5;
+            ctx.beginPath();
+            ctx.moveTo(bx - 4, by + flap);
+            ctx.lineTo(bx, by);
+            ctx.lineTo(bx + 4, by + flap);
+            ctx.stroke();
+          });
+        }
+
+        this.clouds.forEach(c => {
+          const cx = c.x * w;
+          const cy = c.y * h + this.cameraY * 0.2;
+          const alpha = 0.25 * (1 - palette.nightFactor * 0.6);
+          ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 22 * c.scale, 0, Math.PI * 2);
+          ctx.arc(cx + 18 * c.scale, cy - 6 * c.scale, 26 * c.scale, 0, Math.PI * 2);
+          ctx.arc(cx + 40 * c.scale, cy, 20 * c.scale, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        ctx.save();
+        if (this.shakeTime > 0) {
+          const mag = this.shakeIntensity * (this.shakeTime / 0.65);
+          ctx.translate((Math.random() - 0.5) * 2 * mag, (Math.random() - 0.5) * mag);
+        }
+
+        const groundY = h * 0.83 + this.cameraY;
+
+        ctx.fillStyle = '#78350f';
+        ctx.beginPath();
+        ctx.moveTo(0, groundY);
+        ctx.quadraticCurveTo(w * 0.28, groundY - 48, w * 0.58, groundY - 18);
+        ctx.quadraticCurveTo(w * 0.85, groundY - 56, w, groundY - 14);
+        ctx.lineTo(w, h + 100);
+        ctx.lineTo(0, h + 100);
+        ctx.closePath();
+        ctx.fill();
+
+        const groundGrad = ctx.createLinearGradient(0, groundY, 0, h + 100);
+        groundGrad.addColorStop(0, '#9a3412');
+        groundGrad.addColorStop(0.25, '#78350f');
+        groundGrad.addColorStop(1, '#451a03');
+        ctx.fillStyle = groundGrad;
+        ctx.fillRect(-30, groundY, w + 60, h + 120);
+
+        const centerX = w * 0.5;
+        const baseWidth = Math.min(w * 0.78, 330);
+        this.palms.forEach(p => {
+          this.drawPalmTree(ctx, centerX + p.xRatio * baseWidth * 1.25, groundY, p.scale);
+        });
+
+        ctx.fillStyle = '#44403c';
+        ctx.beginPath();
+        ctx.roundRect(centerX - baseWidth * 0.55, groundY - 8, baseWidth * 1.1, 14, 4);
+        ctx.fill();
+
+        ctx.fillStyle = '#292524';
+        ctx.beginPath();
+        ctx.roundRect(centerX - baseWidth * 0.51, groundY - 16, baseWidth * 1.02, 10, 3);
+        ctx.fill();
+
+        ctx.fillStyle = '#0284c7';
+        ctx.fillRect(centerX - baseWidth * 0.50, groundY - 15, baseWidth * 1.0, 2);
+        ctx.fillStyle = '#f59e0b';
+        ctx.fillRect(centerX - baseWidth * 0.50, groundY - 13, baseWidth * 1.0, 1.5);
+
+        ctx.fillStyle = '#78716c';
+        for (let s = 0; s < 3; s++) {
+          const sw = 45 - s * 8;
+          ctx.fillRect(centerX - sw / 2, groundY - 6 + s * 3, sw, 3);
+        }
+
+        const floorH = this.getFloorHeight();
+        const totalFloors = this.floors.length;
+
+        this.floors.forEach((f, idx) => {
+          const fw = baseWidth * f.widthFactor;
+          const fy = groundY - 16 - (idx + 1) * floorH + f.dropOffset;
+
+          ctx.save();
+          if (this.isCollapsed) {
+            ctx.translate(centerX + f.fallX, fy + floorH * 0.5 + f.fallY);
+            ctx.rotate(f.rotation);
+            ctx.translate(-centerX, -(fy + floorH * 0.5));
+          }
+
+          const brickGrad = ctx.createLinearGradient(centerX - fw / 2, fy, centerX + fw / 2, fy);
+          brickGrad.addColorStop(0, '#7c2d12');
+          brickGrad.addColorStop(0.18, '#c2410c');
+          brickGrad.addColorStop(0.55, '#ea580c');
+          brickGrad.addColorStop(0.85, '#d97706');
+          brickGrad.addColorStop(1, '#78350f');
+
+          ctx.fillStyle = brickGrad;
+          ctx.beginPath();
+          ctx.roundRect(centerX - fw / 2, fy, fw, floorH - 1, 3);
+          ctx.fill();
+
+          ctx.strokeStyle = '#fde68a';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(centerX - fw / 2 + 1, fy + 1);
+          ctx.lineTo(centerX + fw / 2 - 1, fy + 1);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#451a03';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(centerX - fw / 2 + 1, fy + floorH - 1.5);
+          ctx.lineTo(centerX + fw / 2 - 1, fy + floorH - 1.5);
+          ctx.stroke();
+
+          const battlementCount = Math.max(4, Math.floor(fw / 18));
+          const bW = fw / (battlementCount * 2);
+          ctx.fillStyle = '#9a3412';
+          for (let b = 0; b < battlementCount * 2; b += 2) {
+            ctx.fillRect(centerX - fw / 2 + b * bW, fy - 2.5, bW, 2.5);
+          }
+
+          const archCount = Math.max(2, Math.floor(fw / 38));
+          const archSpacing = fw / (archCount + 1);
+          for (let a = 1; a <= archCount; a++) {
+            const ax = centerX - fw / 2 + a * archSpacing;
+            const ay = fy + floorH * 0.32;
+            const archW = 3.5;
+            const archH = floorH * 0.58;
+
+            ctx.fillStyle = '#292524';
+            ctx.beginPath();
+            ctx.arc(ax, ay, archW, Math.PI, 0);
+            ctx.lineTo(ax + archW, ay + archH);
+            ctx.lineTo(ax - archW, ay + archH);
+            ctx.closePath();
+            ctx.fill();
+
+            if (palette.nightFactor > 0.35 && !this.isCollapsed) {
+              const glow = ctx.createRadialGradient(ax, ay + 2, 0.5, ax, ay + 2, 6);
+              glow.addColorStop(0, '#fef08a');
+              glow.addColorStop(0.5, 'rgba(245, 158, 11, 0.7)');
+              glow.addColorStop(1, 'rgba(245, 158, 11, 0)');
+              ctx.fillStyle = glow;
+              ctx.beginPath();
+              ctx.arc(ax, ay + 2, 6, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            ctx.strokeStyle = '#0284c7';
+            ctx.lineWidth = 0.8;
+            ctx.beginPath();
+            ctx.arc(ax, ay, archW + 0.6, Math.PI, 0);
+            ctx.stroke();
+          }
+
+          if (idx % 3 === 0) {
+            ctx.strokeStyle = '#fef08a';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(centerX - fw / 2 + 4, fy + floorH - 1);
+            ctx.lineTo(centerX - fw / 2 + 18, fy + 2);
+            ctx.stroke();
+          } else if (idx % 3 === 1) {
+            ctx.strokeStyle = '#fef08a';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(centerX + fw / 2 - 4, fy + floorH - 1);
+            ctx.lineTo(centerX + fw / 2 - 18, fy + 2);
+            ctx.stroke();
+          }
+
+          if (idx % 5 === 0 && !this.isCollapsed) {
+            this.drawBanner(ctx, centerX - fw / 2 + 3, fy, '#dc2626', 15);
+            this.drawBanner(ctx, centerX + fw / 2 - 3, fy, '#f59e0b', 15);
+          }
+
+          if (idx >= 3 && idx % 4 === 2 && !this.isCollapsed) {
+            const side = idx % 2 === 0 ? 1 : -1;
+            const wx = centerX + side * (fw / 2 - 12);
+            this.drawWorker(ctx, wx, fy, -side, this.craneAngle * 2 + idx, '#fed7aa', 'builder', false, false);
+          }
+
+          if (this.mistakes > 0 && idx % 2 === 0) {
+            ctx.strokeStyle = '#1c1917';
+            ctx.lineWidth = this.mistakes >= 2 ? 2.6 : 1.6;
+            ctx.beginPath();
+            ctx.moveTo(centerX - fw * 0.16, fy + 2);
+            ctx.lineTo(centerX - fw * 0.1, fy + floorH * 0.5);
+            ctx.lineTo(centerX - fw * 0.2, fy + floorH - 2);
+            if (this.mistakes >= 2) {
+              ctx.moveTo(centerX + fw * 0.22, fy + 2);
+              ctx.lineTo(centerX + fw * 0.14, fy + floorH * 0.55);
+              ctx.lineTo(centerX + fw * 0.26, fy + floorH - 2);
+            }
+            ctx.stroke();
+          }
+
+          ctx.restore();
+        });
+
+        if (!this.isCollapsed) {
+          const topY = groundY - 16 - totalFloors * floorH;
+          const topWidth = totalFloors > 0
+            ? baseWidth * this.floors[totalFloors - 1].widthFactor
+            : baseWidth * 0.95;
+
+          this.drawTorch(ctx, centerX - baseWidth * 0.56, groundY - 8, palette.nightFactor);
+          this.drawTorch(ctx, centerX + baseWidth * 0.56, groundY - 8, palette.nightFactor);
+
+          if (totalFloors >= 28) {
+            const shrineW = Math.max(30, topWidth * 0.8);
+            const shrineH = 26;
+            ctx.fillStyle = '#b45309';
+            ctx.fillRect(centerX - shrineW / 2, topY - shrineH, shrineW, shrineH);
+            ctx.fillStyle = '#fbbf24';
+            ctx.beginPath();
+            ctx.arc(centerX, topY - shrineH, shrineW / 2, Math.PI, 0);
+            ctx.fill();
+            this.drawTorch(ctx, centerX, topY - shrineH - shrineW / 2, palette.nightFactor);
+            this.drawBanner(ctx, centerX - shrineW / 2 + 2, topY, '#dc2626', 16);
+            this.drawBanner(ctx, centerX + shrineW / 2 - 2, topY, '#f59e0b', 16);
+          } else {
+            const craneBaseX = centerX + topWidth * 0.24;
+            const craneTopY = topY - 48;
+            const swingX = Math.sin(this.craneAngle) * 6;
+
+            ctx.strokeStyle = '#fef08a';
+            ctx.lineWidth = 3.6;
+            ctx.beginPath();
+            ctx.moveTo(craneBaseX - 6, topY);
+            ctx.lineTo(craneBaseX, craneTopY);
+            ctx.lineTo(craneBaseX + 6, topY);
+            ctx.stroke();
+
+            ctx.lineWidth = 3.2;
+            ctx.beginPath();
+            ctx.moveTo(craneBaseX, craneTopY);
+            ctx.lineTo(craneBaseX - 44, craneTopY - 12);
+            ctx.stroke();
+
+            ctx.fillStyle = '#78350f';
+            ctx.beginPath();
+            ctx.arc(craneBaseX - 44, craneTopY - 12, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(craneBaseX - 44, craneTopY - 12);
+            ctx.lineTo(craneBaseX - 44 + swingX, craneTopY + 16);
+            ctx.stroke();
+
+            ctx.fillStyle = '#ea580c';
+            ctx.strokeStyle = '#fef3c7';
+            ctx.lineWidth = 0.8;
+            ctx.fillRect(craneBaseX - 54 + swingX, craneTopY + 16, 20, 11);
+            ctx.strokeRect(craneBaseX - 54 + swingX, craneTopY + 16, 20, 11);
+
+            this.drawTorch(ctx, centerX - topWidth * 0.36, topY, palette.nightFactor);
+
+            const activeTop = totalFloors > 18 ? 2 : 3;
+            for (let i = 0; i < activeTop; i++) {
+              const tw = this.towerWorkers[i];
+              const wx = centerX + tw.xOffsetRatio * topWidth + Math.sin(tw.phase * 0.35) * 4;
+              const wDir = Math.cos(tw.phase * 0.35) >= 0 ? 1 : -1;
+              this.drawWorker(ctx, wx, topY, wDir, tw.phase, tw.tunic, 'builder', i === 0, false);
+            }
+          }
+        }
+
+        this.groundWorkers.forEach(worker => {
+          const wx = centerX + worker.xRatio * baseWidth * 1.15;
+          const hasBrick = !this.isCollapsed && worker.role === 'carrier' && worker.dir === 1;
+          this.drawWorker(ctx, wx, groundY - 2, worker.dir, worker.phase, worker.tunic, worker.role, hasBrick, this.isCollapsed);
+        });
+
+        if (this.speechBubble.active && !this.isCollapsed) {
+          const topY = groundY - 16 - totalFloors * floorH;
+          const bx = centerX;
+          const by = topY - 32;
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, Math.min(1, this.speechBubble.opacity));
+
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.roundRect(bx - 16, by - 14, 32, 24, 8);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(bx - 4, by + 10);
+          ctx.lineTo(bx, by + 16);
+          ctx.lineTo(bx + 4, by + 10);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+          ctx.fill();
+
+          ctx.font = '14px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(this.speechBubble.text, bx, by - 1);
+          ctx.restore();
+        }
+
+        this.shockwaves.forEach(sw => {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, sw.alpha);
+          ctx.strokeStyle = sw.color;
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        this.particles.forEach(p => {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          if (p.isSparkle) {
+            ctx.arc(p.x, p.y, p.size * 0.8, 0, Math.PI * 2);
+          } else {
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          }
+          ctx.fill();
+          ctx.restore();
+        });
+
+        ctx.restore();
+      }
+    }
+
+    /**
+     * BỘ QUẢN LÝ TRÒ CHƠI CHÍNH (ĐIỀU HÀNH 2 NHÓM CÂU HỎI & GIAO DIỆN)
+     */
+    class BabelQuizGame {
+      constructor() {
+        this.sound = new SoundEngine();
+        this.canvas = document.getElementById('babel-canvas');
+        this.renderer = new BabelTowerRenderer(this.canvas);
+
+        this.group1Questions = JSON.parse(JSON.stringify(GROUP_1_QUESTIONS));
+        this.group2Questions = JSON.parse(JSON.stringify(GROUP_2_QUESTIONS));
+        this.activeGroup = 1; // 1: Cựu Ước, 2: Tân Ước
+        this.activeQuestions = [];
+        this.isShuffled = false;
+
+        this.currentIndex = 0;
+        this.builtFloors = 0;
+        this.mistakes = 0;
+        this.maxMistakes = 3;
+        this.isAnswered = false;
+        this.isGameOver = false;
+
+        this.bindDOM();
+        this.bindEvents();
+        this.switchGroup(1);
+        this.startRenderLoop();
+      }
+
+      bindDOM() {
+        this.el = {
+          btnGroup1: document.getElementById('btn-group-1'),
+          btnGroup2: document.getElementById('btn-group-2'),
+          activeGroupLabel: document.getElementById('active-group-label'),
+          canvasSubtitle: document.getElementById('canvas-subtitle'),
+
+          statProgress: document.getElementById('stat-progress'),
+          statFloors: document.getElementById('stat-floors'),
+          statMistakes: document.getElementById('stat-mistakes'),
+          progressBarFill: document.getElementById('progress-bar-fill'),
+          canvasFloorCount: document.getElementById('canvas-floor-count'),
+          stabilityLabel: document.getElementById('stability-label'),
+          stabilityIcons: document.getElementById('stability-icons'),
+          collapseBanner: document.getElementById('collapse-banner'),
+
+          questionCard: document.getElementById('question-card'),
+          questionNumberBadge: document.getElementById('question-number-badge'),
+          questionGroupBadge: document.getElementById('question-group-badge'),
+          questionText: document.getElementById('question-text'),
+
+          feedbackBox: document.getElementById('feedback-box'),
+          feedbackIcon: document.getElementById('feedback-icon'),
+          feedbackTitle: document.getElementById('feedback-title'),
+          btnNext: document.getElementById('btn-next'),
+          btnNextLabel: document.getElementById('btn-next-label'),
+
+          answerButtonsGroup: document.getElementById('answer-buttons-group'),
+          btnTrue: document.getElementById('btn-true'),
+          btnFalse: document.getElementById('btn-false'),
+
+          btnSound: document.getElementById('btn-sound'),
+          iconSoundOn: document.getElementById('icon-sound-on'),
+          iconSoundOff: document.getElementById('icon-sound-off'),
+          labelSound: document.getElementById('label-sound'),
+
+          btnShuffle: document.getElementById('btn-shuffle'),
+          labelShuffle: document.getElementById('label-shuffle'),
+
+          btnEditor: document.getElementById('btn-editor'),
+          editorModal: document.getElementById('editor-modal'),
+          editorTab1: document.getElementById('editor-tab-1'),
+          editorTab2: document.getElementById('editor-tab-2'),
+          editorTotalBadge: document.getElementById('editor-total-badge'),
+          editorList: document.getElementById('editor-list'),
+          btnAddQuestion: document.getElementById('btn-add-question'),
+          btnCloseEditor: document.getElementById('btn-close-editor'),
+          btnResetQuestions: document.getElementById('btn-reset-questions'),
+
+          summaryModal: document.getElementById('summary-modal'),
+          summaryHeader: document.getElementById('summary-header'),
+          summaryBadge: document.getElementById('summary-badge'),
+          summaryTitle: document.getElementById('summary-title'),
+          summarySubtitle: document.getElementById('summary-subtitle'),
+          summaryFloors: document.getElementById('summary-floors'),
+          summaryCorrect: document.getElementById('summary-correct'),
+          summaryWrong: document.getElementById('summary-wrong'),
+          btnRestart: document.getElementById('btn-restart'),
+          btnSwitchGroupModal: document.getElementById('btn-switch-group-modal')
+        };
+      }
+
+      bindEvents() {
+        this.el.btnGroup1.addEventListener('click', () => {
+          if (this.activeGroup !== 1) {
+            this.sound.playClick();
+            this.switchGroup(1);
+          }
+        });
+        this.el.btnGroup2.addEventListener('click', () => {
+          if (this.activeGroup !== 2) {
+            this.sound.playClick();
+            this.switchGroup(2);
+          }
+        });
+
+        this.el.btnTrue.addEventListener('click', () => this.handleAnswer(true));
+        this.el.btnFalse.addEventListener('click', () => this.handleAnswer(false));
+
+        this.el.btnNext.addEventListener('click', () => {
+          this.sound.playClick();
+          this.nextStep();
+        });
+
+        this.el.btnSound.addEventListener('click', () => {
+          const isOn = this.sound.toggle();
+          this.el.iconSoundOn.classList.toggle('hidden', !isOn);
+          this.el.iconSoundOff.classList.toggle('hidden', isOn);
+          this.el.labelSound.textContent = isOn ? 'Bật' : 'Tắt';
+        });
+
+        this.el.btnShuffle.addEventListener('click', () => {
+          this.sound.playClick();
+          this.isShuffled = !this.isShuffled;
+          this.el.labelShuffle.textContent = this.isShuffled ? 'Xáo trộn' : 'Thứ tự';
+          this.startNewGame();
+        });
+
+        this.el.btnEditor.addEventListener('click', () => {
+          this.sound.playClick();
+          this.editorGroup = this.activeGroup;
+          this.updateEditorTabs();
+          this.renderEditorList();
+          this.el.editorModal.classList.remove('hidden');
+        });
+
+        this.el.editorTab1.addEventListener('click', () => {
+          this.sound.playClick();
+          this.editorGroup = 1;
+          this.updateEditorTabs();
+          this.renderEditorList();
+        });
+
+        this.el.editorTab2.addEventListener('click', () => {
+          this.sound.playClick();
+          this.editorGroup = 2;
+          this.updateEditorTabs();
+          this.renderEditorList();
+        });
+
+        this.el.btnAddQuestion.addEventListener('click', () => {
+          this.addNewQuestionInEditor();
+        });
+
+        this.el.btnResetQuestions.addEventListener('click', () => {
+          this.sound.playClick();
+          if (this.editorGroup === 1) {
+            this.group1Questions = JSON.parse(JSON.stringify(GROUP_1_QUESTIONS));
+          } else {
+            this.group2Questions = JSON.parse(JSON.stringify(GROUP_2_QUESTIONS));
+          }
+          this.renderEditorList();
+        });
+
+        this.el.btnCloseEditor.addEventListener('click', () => {
+          this.sound.playClick();
+          this.el.editorModal.classList.add('hidden');
+          this.startNewGame();
+        });
+
+        this.el.btnRestart.addEventListener('click', () => {
+          this.sound.playClick();
+          this.el.summaryModal.classList.add('hidden');
+          this.startNewGame();
+        });
+
+        this.el.btnSwitchGroupModal.addEventListener('click', () => {
+          this.sound.playClick();
+          this.el.summaryModal.classList.add('hidden');
+          this.switchGroup(this.activeGroup === 1 ? 2 : 1);
+        });
+      }
+
+      switchGroup(groupNumber) {
+        this.activeGroup = groupNumber;
+        const isG1 = groupNumber === 1;
+
+        this.el.btnGroup1.classList.toggle('active', isG1);
+        this.el.btnGroup1.classList.toggle('border-amber-400/40', isG1);
+        this.el.btnGroup1.classList.toggle('border-slate-600/40', !isG1);
+
+        this.el.btnGroup2.classList.toggle('active', !isG1);
+        this.el.btnGroup2.classList.toggle('border-amber-400/40', !isG1);
+        this.el.btnGroup2.classList.toggle('border-slate-600/40', isG1);
+
+        this.el.activeGroupLabel.textContent = isG1 ? 'Đang làm: Nhóm 1 (Cựu Ước)' : 'Đang làm: Nhóm 2 (Tân Ước)';
+        this.el.canvasSubtitle.textContent = isG1 ? 'Đồng bằng Si-nê-a • Nhóm 1 (Cựu Ước)' : 'Đồng bằng Si-nê-a • Nhóm 2 (Tân Ước)';
+        this.el.questionGroupBadge.textContent = isG1 ? 'Nhóm 1: Cựu Ước' : 'Nhóm 2: Tân Ước';
+
+        this.startNewGame();
+      }
+
+      startNewGame() {
+        const rawSource = this.activeGroup === 1 ? this.group1Questions : this.group2Questions;
+        const cloned = JSON.parse(JSON.stringify(rawSource));
+
+        if (this.isShuffled) {
+          for (let i = cloned.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [cloned[i], cloned[j]] = [cloned[j], cloned[i]];
+          }
+        }
+
+        this.activeQuestions = cloned;
+        this.currentIndex = 0;
+        this.builtFloors = 0;
+        this.mistakes = 0;
+        this.isAnswered = false;
+        this.isGameOver = false;
+
+        this.renderer.reset(this.activeQuestions.length);
+        this.el.collapseBanner.classList.add('hidden');
+        this.el.summaryModal.classList.add('hidden');
+
+        this.updateHUD();
+        this.renderCurrentQuestion();
+      }
+
+      updateHUD() {
+        const total = this.activeQuestions.length;
+        const displayIdx = Math.min(this.currentIndex + 1, total);
+
+        this.el.statProgress.textContent = `${displayIdx} / ${total}`;
+        this.el.statFloors.textContent = `${this.builtFloors} tầng`;
+        this.el.statMistakes.textContent = `${this.mistakes} / ${this.maxMistakes}`;
+        this.el.canvasFloorCount.textContent = `${this.builtFloors} / ${total}`;
+
+        const progressPct = ((this.currentIndex + (this.isAnswered ? 1 : 0)) / total) * 100;
+        this.el.progressBarFill.style.width = `${Math.min(100, Math.max(3, progressPct))}%`;
+
+        const remaining = Math.max(0, this.maxMistakes - this.mistakes);
+        let statusText = 'Vững chắc';
+        let statusColor = 'text-emerald-400';
+        if (this.mistakes === 1) {
+          statusText = 'Rạn nứt nhẹ';
+          statusColor = 'text-amber-300';
+        } else if (this.mistakes === 2) {
+          statusText = 'Nguy hiểm!';
+          statusColor = 'text-orange-400';
+        } else if (this.mistakes >= 3) {
+          statusText = 'Sụp đổ!';
+          statusColor = 'text-rose-400';
+        }
+        this.el.stabilityLabel.textContent = statusText;
+        this.el.stabilityLabel.className = `${statusColor} font-extrabold`;
+
+        let iconsHTML = '';
+        for (let i = 0; i < this.maxMistakes; i++) {
+          iconsHTML += (i < remaining)
+            ? `<span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs font-black">🛡️</span>`
+            : `<span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-rose-500/25 border border-rose-500 text-rose-400 text-xs font-black">💥</span>`;
+        }
+        this.el.stabilityIcons.innerHTML = iconsHTML;
+      }
+
+      renderCurrentQuestion() {
+        const total = this.activeQuestions.length;
+        const q = this.activeQuestions[this.currentIndex];
+        this.isAnswered = false;
+
+        this.el.questionNumberBadge.textContent = `CÂU ${this.currentIndex + 1} / ${total}`;
+        this.el.questionGroupBadge.textContent = this.activeGroup === 1 ? 'Nhóm 1: Cựu Ước' : 'Nhóm 2: Tân Ước';
+        this.el.questionText.textContent = q.text;
+
+        this.el.feedbackBox.classList.add('hidden');
+        this.el.answerButtonsGroup.classList.remove('hidden');
+        this.el.btnTrue.disabled = false;
+        this.el.btnFalse.disabled = false;
+      }
+
+      handleAnswer(userChoice) {
+        if (this.isAnswered || this.isGameOver) return;
+        this.isAnswered = true;
+        this.el.btnTrue.disabled = true;
+        this.el.btnFalse.disabled = true;
+        this.el.answerButtonsGroup.classList.add('hidden');
+
+        const q = this.activeQuestions[this.currentIndex];
+        const isCorrect = userChoice === q.answer;
+        const total = this.activeQuestions.length;
+
+        this.el.feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-500', 'bg-rose-50', 'border-rose-500');
+
+        if (isCorrect) {
+          this.builtFloors += 1;
+          this.sound.playBrickPlace(this.builtFloors);
+          this.renderer.addFloor(this.builtFloors);
+
+          this.el.feedbackBox.classList.add('bg-emerald-50', 'border-emerald-500');
+          this.el.feedbackIcon.className = 'w-8 h-8 rounded-full flex items-center justify-center bg-emerald-600 text-white font-black text-lg shrink-0';
+          this.el.feedbackIcon.textContent = '✓';
+          this.el.feedbackTitle.className = 'vi-readable-text text-sm sm:text-base lg:text-lg font-black uppercase text-emerald-800';
+          this.el.feedbackTitle.textContent = `CHÍNH XÁC! XÂY THÊM TẦNG ${this.builtFloors}`;
+        } else {
+          this.mistakes += 1;
+          this.el.questionCard.classList.remove('animate-card-shake');
+          void this.el.questionCard.offsetWidth;
+          this.el.questionCard.classList.add('animate-card-shake');
+
+          this.el.feedbackBox.classList.add('bg-rose-50', 'border-rose-500');
+          this.el.feedbackIcon.className = 'w-8 h-8 rounded-full flex items-center justify-center bg-rose-600 text-white font-black text-lg shrink-0';
+          this.el.feedbackIcon.textContent = '✕';
+          this.el.feedbackTitle.className = 'vi-readable-text text-sm sm:text-base lg:text-lg font-black uppercase text-rose-800';
+          this.el.feedbackTitle.textContent = `CHƯA CHÍNH XÁC! THÁP RUNG LẮC (${this.mistakes}/${this.maxMistakes})`;
+
+          if (this.mistakes >= this.maxMistakes) {
+            this.isGameOver = true;
+            this.sound.playTowerCollapse();
+            this.renderer.triggerCollapse();
+            this.el.collapseBanner.classList.remove('hidden');
+          } else {
+            this.sound.playTowerShake(this.mistakes);
+            this.renderer.triggerShake(this.mistakes);
+          }
+        }
+
+        this.updateHUD();
+
+        const isLast = this.currentIndex + 1 >= total;
+        const isCollapsed = this.mistakes >= this.maxMistakes;
+        this.el.btnNextLabel.textContent = (isCollapsed || isLast) ? 'Xem kết quả' : 'Câu tiếp theo';
+      }
+
+      nextStep() {
+        const total = this.activeQuestions.length;
+        if (this.mistakes >= this.maxMistakes) {
+          this.showSummary(false);
+          return;
+        }
+        if (this.currentIndex + 1 >= total) {
+          this.isGameOver = true;
+          this.sound.playVictory();
+          this.showSummary(true);
+          return;
+        }
+        this.currentIndex += 1;
+        this.updateHUD();
+        this.renderCurrentQuestion();
+      }
+
+      showSummary(isCompleted) {
+        const total = this.activeQuestions.length;
+        const gName = this.activeGroup === 1 ? 'Nhóm 1 (Cựu Ước)' : 'Nhóm 2 (Tân Ước)';
+        this.el.summaryFloors.textContent = `${this.builtFloors} / ${total}`;
+        this.el.summaryCorrect.textContent = `${this.builtFloors}`;
+        this.el.summaryWrong.textContent = `${this.mistakes}`;
+
+        if (isCompleted) {
+          this.el.summaryHeader.className = 'bg-gradient-to-r from-emerald-700 via-teal-600 to-amber-600 text-white p-6 text-center relative';
+          this.el.summaryBadge.textContent = 'Hoàn thành xuất sắc';
+          this.el.summaryTitle.textContent = `HOÀN THÀNH 30 CÂU ${gName.toUpperCase()}!`;
+          this.el.summarySubtitle.textContent = `Bạn đã xây dựng thành công tòa tháp cao ${this.builtFloors} tầng vững chãi trên đồng bằng Si-nê-a!`;
+        } else {
+          this.el.summaryHeader.className = 'bg-gradient-to-r from-red-700 via-red-600 to-orange-600 text-white p-6 text-center relative';
+          this.el.summaryBadge.textContent = 'Dừng lại sau 3 lần sai';
+          this.el.summaryTitle.textContent = 'THÁP BA-BÊN ĐÃ SỤP ĐỔ!';
+          this.el.summarySubtitle.textContent = `Tại vòng ${gName}, sau 3 lần trả lời sai, tòa tháp đã sụp đổ ở tầng thứ ${this.builtFloors}!`;
+        }
+
+        this.el.summaryModal.classList.remove('hidden');
+      }
+
+      updateEditorTabs() {
+        this.el.editorTab1.classList.toggle('active', this.editorGroup === 1);
+        this.el.editorTab2.classList.toggle('active', this.editorGroup === 2);
+      }
+
+      addNewQuestionInEditor() {
+        this.sound.playClick();
+        const targetList = this.editorGroup === 1 ? this.group1Questions : this.group2Questions;
+        targetList.push({
+          id: Date.now(),
+          text: "Nhập nội dung nhận định Kinh Thánh Đúng hoặc Sai tại đây...",
+          answer: true
+        });
+        this.renderEditorList();
+        setTimeout(() => {
+          this.el.editorList.scrollTop = this.el.editorList.scrollHeight;
+        }, 50);
+      }
+
+      deleteQuestionInEditor(idx) {
+        const targetList = this.editorGroup === 1 ? this.group1Questions : this.group2Questions;
+        if (targetList.length <= 1) return;
+        this.sound.playClick();
+        targetList.splice(idx, 1);
+        this.renderEditorList();
+      }
+
+      renderEditorList() {
+        const targetList = this.editorGroup === 1 ? this.group1Questions : this.group2Questions;
+        this.el.editorTotalBadge.textContent = `${targetList.length} câu`;
+        this.el.editorList.innerHTML = '';
+
+        targetList.forEach((q, idx) => {
+          const item = document.createElement('div');
+          item.className = 'bg-slate-800 border border-slate-700 rounded-2xl p-3.5 space-y-2';
+          const escaped = q.text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          item.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-black text-amber-400">Câu ${idx + 1}</span>
+              <div class="flex items-center gap-2">
+                <span class="text-xs text-slate-400 font-bold">Đáp án:</span>
+                <button type="button" data-idx="${idx}" data-val="true" class="edit-ans-btn px-2.5 py-0.5 rounded-lg text-xs font-black cursor-pointer transition ${q.answer ? 'bg-emerald-600 text-white' : 'bg-slate-700 text-slate-300'}">ĐÚNG</button>
+                <button type="button" data-idx="${idx}" data-val="false" class="edit-ans-btn px-2.5 py-0.5 rounded-lg text-xs font-black cursor-pointer transition ${!q.answer ? 'bg-rose-600 text-white' : 'bg-slate-700 text-slate-300'}">SAI</button>
+                <button type="button" data-idx="${idx}" class="delete-q-btn ml-1 px-2 py-0.5 rounded-lg bg-rose-500/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/40 text-xs font-bold cursor-pointer transition">Xóa</button>
+              </div>
+            </div>
+            <textarea rows="2" data-idx="${idx}" class="edit-input vi-readable-text w-full bg-slate-900 border border-slate-700 focus:border-amber-400 rounded-xl px-2.5 py-1.5 text-xs sm:text-sm text-white outline-none resize-y">${escaped}</textarea>
+          `;
+          this.el.editorList.appendChild(item);
+        });
+
+        this.el.editorList.querySelectorAll('.edit-input').forEach(input => {
+          input.addEventListener('input', (e) => {
+            const idx = Number(e.target.dataset.idx);
+            targetList[idx].text = e.target.value;
+          });
+        });
+
+        this.el.editorList.querySelectorAll('.edit-ans-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            const idx = Number(e.target.dataset.idx);
+            targetList[idx].answer = e.target.dataset.val === 'true';
+            this.sound.playClick();
+            this.renderEditorList();
+          });
+        });
+
+        this.el.editorList.querySelectorAll('.delete-q-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            const idx = Number(e.currentTarget.dataset.idx);
+            this.deleteQuestionInEditor(idx);
+          });
+        });
+      }
+
+      startRenderLoop() {
+        let lastTime = performance.now();
+        const loop = (now) => {
+          const dt = Math.min((now - lastTime) / 1000, 0.05);
+          lastTime = now;
+          this.renderer.update(dt);
+          this.renderer.draw();
+          requestAnimationFrame(loop);
+        };
+        requestAnimationFrame(loop);
+      }
+    }
+
+    window.onload = function () {
+      window.babelGame = new BabelQuizGame();
+    };
+  </script>
+</body>
+</html>

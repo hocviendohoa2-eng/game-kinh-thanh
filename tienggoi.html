@@ -1,0 +1,1516 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TIẾNG GỌI – Game Kinh Thánh</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800;900&display=swap&subset=vietnamese" rel="stylesheet">
+  <style>
+    :root {
+      font-family: 'Roboto', Arial, sans-serif !important;
+      color: #fffaf0;
+      background: #32091c;
+    }
+    * { box-sizing: border-box; }
+    html, body, body *:not(svg):not(path) {
+      font-family: 'Roboto', Arial, sans-serif !important;
+    }
+    button, input, textarea, select {
+      font-family: 'Roboto', Arial, sans-serif !important;
+      font-synthesis: weight;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 12% 14%, #bb4262 0, transparent 28%),
+                  radial-gradient(circle at 90% 65%, #4e2f99 0, transparent 34%),
+                  linear-gradient(135deg, #4b0d2b, #741b3c 45%, #330e34);
+      background-attachment: fixed;
+      overflow-x: hidden;
+    }
+    canvas#sky {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 1300px;
+      margin: auto;
+      padding: 18px 24px 30px;
+    }
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: #350d2cbf;
+      border: 2px solid #f7c96877;
+      border-radius: 18px;
+      padding: 11px 18px;
+      box-shadow: 0 6px 0 #21081b80;
+    }
+    .brand {
+      font-size: 16px;
+      letter-spacing: 1.2px;
+      color: #fff1ae;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      text-decoration: none;
+      font-weight: 900;
+      border-radius: 14px;
+      border: 2px solid #fff2ad;
+      background: linear-gradient(180deg, #ff8f92, #d74772);
+      box-shadow: 0 4px 0 #8d2850, 0 8px 16px #240b2980;
+      color: #fff;
+      padding: 11px 16px;
+      font-size: 13px;
+      transition: transform .15s, filter .15s, box-shadow .15s;
+    }
+    .back-btn:hover {
+      background: linear-gradient(180deg, #ffa4a6, #e6527f);
+      filter: brightness(1.08);
+      transform: translateY(-2px);
+    }
+    .back-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #8d2850;
+    }
+    .btn-settings {
+      background: linear-gradient(180deg, #f7d268, #d49528);
+      border: 2px solid #fff2ad;
+      color: #4a1c0d;
+      box-shadow: 0 4px 0 #946114, 0 8px 16px #240b2980;
+      font-weight: 900;
+      border-radius: 14px;
+      padding: 11px 16px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: transform .15s, filter .15s, box-shadow .15s;
+    }
+    .btn-settings:hover {
+      background: linear-gradient(180deg, #ffe082, #e6a735);
+      filter: brightness(1.08);
+      transform: translateY(-2px);
+    }
+    .btn-settings:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #946114;
+    }
+    .title {
+      text-align: center;
+      font-size: clamp(38px, 5.5vw, 76px);
+      font-weight: 900;
+      margin: 16px 0 18px;
+      letter-spacing: 1px;
+      line-height: 1.08;
+      color: #fff1a8;
+      text-shadow: 0 4px 0 #9d3c2a, 0 8px 0 #542035, 0 13px 25px #1e061c;
+      font-kerning: normal;
+    }
+    .layout {
+      display: flex;
+      justify-content: center;
+      margin-top: 10px;
+    }
+    main {
+      width: 100%;
+      max-width: 960px;
+    }
+    .stage {
+      position: relative;
+      min-height: 480px;
+      padding: 38px 28px 30px;
+      border: 4px solid #ffcf68;
+      border-radius: 30px;
+      background: radial-gradient(circle at 50% 22%, #ad4a75 0, #792753 40%, #42163d 100%);
+      box-shadow: 0 9px 0 #a25b24, 0 18px 0 #39122f, 0 25px 45px #17051b88;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      isolation: isolate;
+    }
+    .stage:after {
+      content: '✦  ✧  ★  ✧  ✦';
+      position: absolute;
+      top: 14px;
+      left: 20px;
+      color: #ffe58c;
+      font-size: 19px;
+      letter-spacing: 18px;
+      opacity: .8;
+      pointer-events: none;
+    }
+    .stage:before {
+      content: '';
+      position: absolute;
+      top: -260px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 480px;
+      height: 550px;
+      background: radial-gradient(ellipse, #ffd67a88, transparent 66%);
+      filter: blur(26px);
+      opacity: .6;
+      transition: opacity .5s;
+    }
+    .stage.reveal:before {
+      opacity: 1;
+    }
+    .chosen-badge {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: #ffe59e;
+      background: #431a45bf;
+      border: 1.5px solid #f7c46e88;
+      padding: 6px 18px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+    .chosen {
+      font-size: clamp(34px, 4.8vw, 68px);
+      font-weight: 900;
+      min-height: 100px;
+      color: #fff7c5;
+      text-shadow: 0 4px 0 #a74e4d, 0 0 28px #ffc87999;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-wrap: anywhere;
+      line-height: 1.25;
+      font-kerning: normal;
+      padding: 0 10px;
+    }
+    .chosen.anim {
+      animation: pop .6s ease-out;
+    }
+    @keyframes pop {
+      0% { transform: scale(.5); opacity: 0; }
+      70% { transform: scale(1.09); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .challenge {
+      background: #fff8e8;
+      color: #5d2041;
+      border: 3px solid #ffc964;
+      border-radius: 18px;
+      padding: 16px 22px;
+      font-size: clamp(17px, 2vw, 24px);
+      font-weight: 800;
+      box-shadow: 0 6px 0 #bb6e37;
+      text-align: center;
+      max-width: 840px;
+      width: 100%;
+      margin: 16px auto 0;
+      line-height: 1.4;
+      animation: pop .4s ease-out;
+    }
+    .answer-btn {
+      margin-top: 18px;
+      background: linear-gradient(180deg, #ffe47b, #ffab36);
+      border: 3px solid #fff1b4;
+      color: #632044;
+      box-shadow: 0 6px 0 #a85e1e, 0 10px 22px #250a2980;
+      border-radius: 999px;
+      padding: 13px 32px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .15s, filter .15s, box-shadow .15s;
+    }
+    .answer-btn:hover {
+      background: #ffefaa;
+      color: #632044;
+      transform: translateY(-2px);
+    }
+    .answer-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #a85e1e;
+    }
+    .answer-panel {
+      max-width: 840px;
+      width: 100%;
+      margin: 14px auto 0;
+      padding: 18px 24px;
+      background: #fff7e9;
+      color: #61182f;
+      border: 3px solid #ffcc5f;
+      border-radius: 19px;
+      box-shadow: 0 6px 0 #b87234, 0 12px 24px #1c092d55;
+      text-align: center;
+      font-size: clamp(17px, 2vw, 23px);
+      font-weight: 700;
+      line-height: 1.45;
+      animation: pop .4s ease-out;
+      overflow-wrap: anywhere;
+    }
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 26px;
+      width: 100%;
+    }
+    button {
+      font-weight: 900;
+      border-radius: 15px;
+      border: 2px solid #ffffff7d;
+      background: linear-gradient(180deg, #36b7d2, #1477b4);
+      box-shadow: 0 5px 0 #115078, 0 9px 16px #240b2980;
+      color: #fff;
+      padding: 13px 20px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform .15s, filter .15s, box-shadow .15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+    button:hover {
+      background: linear-gradient(180deg, #49d0e8, #198fce);
+      filter: brightness(1.08);
+      transform: translateY(-2px);
+    }
+    button:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #115078;
+    }
+    button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+    .primary {
+      background: linear-gradient(180deg, #ffef76, #ffae2e);
+      color: #5e2343;
+      border: 3px solid #fff2ad;
+      font-size: 21px;
+      padding: 16px 36px;
+      box-shadow: 0 7px 0 #b56a17, 0 12px 22px #240b2980;
+    }
+    .primary:hover {
+      background: linear-gradient(180deg, #fff7a2, #ffc248);
+      color: #5e2343;
+    }
+    .primary:active {
+      box-shadow: 0 2px 0 #b56a17;
+    }
+    #taskBtn {
+      background: linear-gradient(180deg, #45d6a1, #168e77);
+      box-shadow: 0 5px 0 #08604e, 0 9px 16px #240b2980;
+    }
+    #taskBtn:hover {
+      background: linear-gradient(180deg, #5fe4b3, #1ca78d);
+    }
+    #taskBtn:active {
+      box-shadow: 0 2px 0 #08604e;
+    }
+    #replayBtn {
+      background: linear-gradient(180deg, #ff8f92, #d74772);
+      box-shadow: 0 5px 0 #8d2850, 0 9px 16px #240b2980;
+    }
+    #replayBtn:hover {
+      background: linear-gradient(180deg, #ffa2a5, #e65681);
+    }
+    #replayBtn:active {
+      box-shadow: 0 2px 0 #8d2850;
+    }
+
+    /* =========================================================
+       MODAL DIALOG: CÀI ĐẶT TRÒ CHƠI (TO HƠN, FULL Ô CÀI ĐẶT)
+       ========================================================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(14, 3, 11, 0.85);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 12px;
+      animation: fadeIn .2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .modal-dialog {
+      background: linear-gradient(165deg, #781f3e 0%, #4e142a 50%, #2e0c1e 100%);
+      border: 3.5px solid #f7c46e;
+      border-radius: 24px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.9), 0 0 45px rgba(247, 196, 110, 0.35);
+      /* Chiếm rộng rãi gần như full màn hình */
+      width: min(1680px, 95vw);
+      height: 93vh;
+      max-height: 96vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: pop .25s ease-out;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 26px;
+      border-bottom: 2px solid #f7c46e55;
+      background: #390d2390;
+      flex-shrink: 0;
+    }
+    .modal-header h2 {
+      margin: 0;
+      font-size: 23px;
+      color: #fff3ae;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+    .modal-close-btn {
+      background: #8b2944;
+      border: 2px solid #e6ba7c;
+      color: #fff;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      font-weight: 900;
+      font-size: 19px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      transition: transform .15s, background .15s;
+    }
+    .modal-close-btn:hover {
+      background: #ad3356;
+      transform: scale(1.08);
+    }
+    .modal-body {
+      padding: 18px 24px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow-y: auto;
+    }
+    .modal-grid {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 20px;
+      flex: 1;
+      min-height: 0;
+    }
+    .settings-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-height: 0;
+    }
+    .settings-section {
+      background: #310b1eb3;
+      border: 1.5px solid #d4985255;
+      border-radius: 18px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+    }
+    .settings-col > .settings-section:first-child {
+      flex: 1;
+      min-height: 0;
+    }
+    .settings-col > .settings-section:last-child {
+      flex: 0 0 auto;
+      max-height: 220px;
+      min-height: 0;
+    }
+    .settings-section.full-height {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 580px;
+    }
+    .settings-label {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff2df;
+      display: block;
+      margin-bottom: 8px;
+    }
+    .section-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .format-hint {
+      font-size: 13.5px;
+      color: #ffd699;
+      font-weight: 700;
+    }
+    textarea {
+      width: 100%;
+      background: #fff9f2;
+      color: #4a2140;
+      border: 2px solid #f7c46e;
+      border-radius: 12px;
+      font-size: 15px;
+      line-height: 1.55;
+      padding: 12px;
+    }
+    textarea:focus {
+      outline: 3px solid #50d5ce;
+      outline-offset: 1px;
+    }
+    #nameList {
+      flex: 1 1 auto;
+      width: 100%;
+      min-height: 240px;
+      font-size: 16px;
+      line-height: 1.6;
+      box-sizing: border-box;
+      resize: vertical;
+    }
+    #questionsEditor {
+      flex: 1 1 auto;
+      width: 100%;
+      min-height: 540px;
+      font-family: 'Consolas', 'Courier New', monospace, 'Roboto', sans-serif !important;
+      font-size: 15.5px;
+      line-height: 1.65;
+      padding: 14px 16px;
+      box-sizing: border-box;
+      resize: vertical;
+    }
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 14px;
+      color: #fff2d0;
+      font-weight: 800;
+      background: #230816bf;
+      border: 1px solid #e9ad6955;
+      border-radius: 10px;
+      padding: 9px 14px;
+      flex-shrink: 0;
+    }
+    .editor-actions {
+      display: flex;
+      gap: 14px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    .btn-sub {
+      font-size: 15px;
+      font-weight: 800;
+      padding: 12px 20px;
+      border-radius: 12px;
+      flex: 1 1 calc(50% - 14px);
+    }
+    .btn-sub.danger {
+      background: linear-gradient(180deg, #ff8f92, #d74772);
+      box-shadow: 0 4px 0 #8d2850;
+    }
+    .history {
+      max-height: 140px;
+      overflow-y: auto;
+      font-size: 14px;
+      line-height: 1.8;
+      color: #fff1ca;
+      background: #230816bf;
+      border: 1.5px solid #d4985255;
+      border-radius: 12px;
+      padding: 8px 12px;
+      flex: 1;
+    }
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px dashed #ffffff25;
+      padding: 4px 0;
+    }
+    .history-item:last-child {
+      border-bottom: none;
+    }
+    .modal-footer {
+      padding: 14px 26px 16px;
+      border-top: 1px solid #f7c46e44;
+      background: #390d2390;
+      flex-shrink: 0;
+    }
+    .hidden {
+      display: none !important;
+    }
+    .full main {
+      max-width: 100%;
+    }
+    .full .stage {
+      min-height: 75vh;
+    }
+    .full .title {
+      margin-top: 8px;
+      margin-bottom: 12px;
+    }
+    @media(max-width: 960px) {
+      .modal-dialog { width: 96vw; height: 95vh; }
+      .modal-body { overflow-y: auto; }
+      .modal-grid { grid-template-columns: 1fr; height: auto; min-height: 0; }
+      .settings-col { height: auto; }
+      #nameList { min-height: 220px; }
+      #questionsEditor { min-height: 480px; }
+      .stage { min-height: 420px; padding: 30px 18px 24px; }
+      .app { padding: 12px; }
+      .title { font-size: clamp(32px, 8vw, 54px); }
+    }
+    @media(max-width: 500px) {
+      .top { justify-content: center; text-align: center; }
+      .stage { padding: 26px 14px 20px; border-radius: 22px; }
+      .stage:after { font-size: 12px; letter-spacing: 8px; }
+      .controls button { flex: 1 1 45%; }
+      .chosen { font-size: clamp(26px, 8vw, 40px); }
+      .top-actions { justify-content: center; width: 100%; }
+      .btn-sub { flex: 1 1 100%; }
+    }
+    @media(prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+  </style>
+  <style id="mobile-perf-patch">
+    html, body {
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, a, input, select, textarea, [role="button"] {
+      touch-action: manipulation;
+    }
+    canvas {
+      touch-action: none;
+    }
+    @media (max-width: 900px), (hover: none) and (pointer: coarse) {
+      * {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+    }
+    @media (max-width: 640px) {
+      .modal-card, .modal-content, .game-modal, [role="dialog"] {
+        max-width: calc(100vw - 16px) !important;
+        max-height: 90dvh !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
+  </style>
+  <script id="mobile-webgl-perf">
+    window.__IS_MOBILE_PERF__ = window.innerWidth <= 900 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  </script>
+</head>
+<body>
+  <canvas id="sky"></canvas>
+  <div class="app" id="app">
+    <!-- Top Utility Bar -->
+    <header class="top">
+      <div class="brand">
+        <span>📖</span> TIẾNG GỌI
+      </div>
+      <div class="top-actions">
+        <!-- Nút quay về trang ketnoi.html -->
+        <a href="ketnoi.html" class="back-btn" id="backToConnectBtn" title="Quay lại Thư mục Game Kết Nối">
+          ← Quay lại Game Kết Nối
+        </a>
+        <button id="settingsBtn" type="button" class="btn-settings" title="Cài đặt danh sách và câu hỏi (2/3 màn hình)">⚙️ Cài Đặt</button>
+        <button id="soundBtn" type="button" title="Bật/Tắt âm thanh">🔊 Âm thanh: Bật</button>
+        <button id="fullBtn" type="button" title="Chế độ trình chiếu toàn màn hình">⛶ Trình chiếu</button>
+      </div>
+    </header>
+
+    <h1 class="title">TIẾNG GỌI</h1>
+
+    <div class="layout">
+      <!-- Main Stage -->
+      <main>
+        <section class="stage" id="stage" aria-live="polite">
+          <div class="chosen-badge">🌟 NGƯỜI ĐƯỢC CHỌN 🌟</div>
+          <div class="chosen" id="chosen">SẴN SÀNG BẮT ĐẦU</div>
+
+          <div class="challenge hidden" id="challenge"></div>
+          <button class="answer-btn hidden" id="answerBtn" type="button">📖 Xem Đáp Án &amp; Lời Chúa</button>
+          <div class="answer-panel hidden" id="answerPanel"></div>
+
+          <div class="controls">
+            <button class="primary" id="pickBtn" type="button">🔔 LẮNG NGHE TIẾNG GỌI</button>
+            <button id="taskBtn" type="button">🎯 Đổi Câu Hỏi</button>
+            <button id="replayBtn" type="button">🔄 Chơi Lại</button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL DIALOG: CÀI ĐẶT TRÒ CHƠI (TỈ LỆ 2/3 MÀN HÌNH) -->
+  <div class="modal-overlay hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="modalTitle">⚙️ CÀI ĐẶT TRÒ CHƠI</h2>
+        <button class="modal-close-btn" id="closeSettingsBtn" type="button" aria-label="Đóng cài đặt">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-grid">
+          <!-- Cột Trái: Danh sách người chơi & Lịch sử -->
+          <div class="settings-col">
+            <div class="settings-section">
+              <label for="nameList" class="settings-label">
+                👥 Danh sách người chơi (mỗi dòng một tên):
+              </label>
+              <textarea id="nameList" rows="12" spellcheck="false" placeholder="Nhập tên người chơi, mỗi dòng một tên..."></textarea>
+
+              <div class="stats-row">
+                <span>Tổng số: <b id="totalCount">0</b></span>
+                <span>Đã gọi: <b id="calledCount">0</b></span>
+                <span>Còn lại: <b id="remainCount">0</b></span>
+              </div>
+            </div>
+
+            <div class="settings-section">
+              <label class="settings-label">📜 Lịch sử những người đã được gọi:</label>
+              <div class="history" id="historyList">
+                <div style="color: #ffd299; font-style: italic; text-align: center; padding: 10px 0;">Chưa có ai được gọi</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cột Phải: Bộ 50 Câu Hỏi & Đáp Án Kinh Thánh Tin Lành (Khó) -->
+          <div class="settings-col">
+            <div class="settings-section full-height">
+              <div class="section-title-row">
+                <label for="questionsEditor" class="settings-label" style="margin-bottom: 0;">
+                  📝 50 Câu Hỏi Khó &amp; Đáp Án (Kinh Thánh Tin Lành):
+                </label>
+                <span class="format-hint">Định dạng: <i>Câu hỏi | Đáp án</i></span>
+              </div>
+
+              <textarea id="questionsEditor" rows="22" spellcheck="false" placeholder="Câu hỏi 1 | Đáp án 1&#10;Câu hỏi 2 | Đáp án 2"></textarea>
+
+              <div class="editor-actions">
+                <button type="button" id="saveQuestionsBtn" class="btn-sub">💾 Lưu Danh Sách Câu Hỏi</button>
+                <button type="button" id="resetQuestionsBtn" class="btn-sub danger">🔄 Khôi Phục 50 Câu Mặc Định</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="applySettingsBtn" class="primary" style="width: 100%; font-size: 18px; padding: 12px 20px;">
+          ✓ Áp Dụng &amp; Đóng Cài Đặt
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================
+       1. KHO DỮ LIỆU: 50 CÂU HỎI KHÓ KINH THÁNH TIN LÀNH
+       (BẢN DỊCH TRUYỀN THỐNG 1925 / BẢN DỊCH MỚI)
+       ========================================================= */
+    const DEFAULT_QUESTIONS = [
+      {
+        q: "Người sống thọ nhất trong Kinh Thánh là ai và hưởng thọ bao nhiêu tuổi?",
+        a: "Mê-tu-sê-la, sống thọ 969 tuổi (Sáng Thế Ký 5:27)."
+      },
+      {
+        q: "Hai người duy nhất trong Cựu Ước được Đức Chúa Trời cất lên trời mà không hề nếm trải sự chết thể xác là ai?",
+        a: "Hê-nóc (Sáng Thế Ký 5:24) và Tiên tri Ê-li (2 Các Vua 2:11)."
+      },
+      {
+        q: "Người vợ của Môi-se tên là gì và là con gái của ai?",
+        a: "Sê-phô-ra, con gái của thầy tế lễ Giê-trô (Rê-u-ên) xứ Ma-đi-an (Xuất Ê-díp-tô Ký 2:21)."
+      },
+      {
+        q: "Trong trận chiến tại Ga-ba-ôn, Giô-suê đã cầu xin điều lạ lùng gì và Đức Chúa Trời đã nhậm lời thế nào?",
+        a: "Ông cầu xin mặt trời dừng lại tại Ga-ba-ôn và mặt trăng dừng tại trũng A-gia-lôn suốt gần trọn một ngày (Giô-suê 10:12-14)."
+      },
+      {
+        q: "Vị Quan xét nào đã dùng một chiếc đót bò giết chết 600 quân Phi-li-tin để giải cứu dân Y-sơ-ra-ên?",
+        a: "Sam-gát, con trai của A-nát (Các Quan Xét 3:31)."
+      },
+      {
+        q: "Trong số 12 thám tử được phái đi do thám xứ Ca-na-an, chỉ có hai người mang đức tin quả quyết chiếm xứ là ai?",
+        a: "Giô-suê (con của Nun) và Ca-lép (con của Giê-phu-nê) (Dân Số Ký 14:6-9)."
+      },
+      {
+        q: "Cha và mẹ của tiên tri Sa-mu-ên tên là gì?",
+        a: "Cha là Ếch-ca-na và mẹ là An-ne (1 Sa-mu-ên 1:1-2, 20)."
+      },
+      {
+        q: "Gã khổng lồ Gô-li-át thuộc dân tộc nào và quê hương ở thành nào?",
+        a: "Dân Phi-li-tin, xuất thân từ thành Gát (1 Sa-mu-ên 17:4)."
+      },
+      {
+        q: "Người con trai tàn tật cả hai chân của Giô-na-than được vua Đa-vít đón về cung đãi tiệc như con vua tên là gì?",
+        a: "Mê-phi-bô-sết (2 Sa-mu-ên 9:3-7)."
+      },
+      {
+        q: "Vị tiên tri nào đã truyền cho quan tổng binh Nê-ê-man xứ A-ram tắm 7 lần dưới sông Giô-đanh để được lành bệnh phung?",
+        a: "Tiên tri Ê-li-sê (2 Các Vua 5:10)."
+      },
+      {
+        q: "Vị vua nào của nước Giu-đa đã được Đức Chúa Trời gia thêm 15 năm tuổi thọ sau khi ông tha thiết khóc lóc cầu nguyện?",
+        a: "Vua Ê-xê-chia (2 Các Vua 20:5-6)."
+      },
+      {
+        q: "Ba người bạn của Đa-ni-ên bị ném vào lò lửa hực nhưng không hề bị cháy xém có tên Hê-bơ-rơ ban đầu là gì?",
+        a: "Ha-na-nia, Mi-sa-ên và A-xa-ria (tên Ba-by-lôn là Sa-đơ-rác, Mê-sác và A-bết-nê-gô) (Đa-ni-ên 1:6-7)."
+      },
+      {
+        q: "Vua Ban-xát-xa nước Ba-by-lôn đã run sợ khi nhìn thấy ngón tay viết 4 chữ gì lên vôi tường cung điện?",
+        a: "“MÊ-NÊ, MÊ-NÊ, TÊ-KHEU, U-PHÁC-SIN” (Đa-ni-ên 5:25)."
+      },
+      {
+        q: "Sách nào trong Kinh Thánh không có từ “Đức Chúa Trời” nhưng bàn tay tể trị của Ngài hiện rõ xuyên suốt?",
+        a: "Sách Ê-xơ-tê."
+      },
+      {
+        q: "Tên Hê-bơ-rơ ban đầu của Hoàng hậu Ê-xơ-tê là gì và người anh họ nuôi nấng bà tên là gì?",
+        a: "Tên bà là Ha-đa-sa, người anh họ nuôi bà là Mạc-đô-chê (Ê-xơ-tê 2:7)."
+      },
+      {
+        q: "Con thú nào trong Kinh Thánh Cựu Ước đã mở miệng nói tiếng người để quở trách sự điên dại của kẻ cưỡi nó?",
+        a: "Con lừa của tiên tri Ba-la-am (Dân Số Ký 22:28-30)."
+      },
+      {
+        q: "Núi nào là nơi tiên tri Ê-li đã thách thức và tiêu diệt 450 tiên tri Ba-anh qua ngọn lửa từ trời giáng xuống?",
+        a: "Núi Cạt-mên (1 Các Vua 18:19-38)."
+      },
+      {
+        q: "Sách nào ngắn nhất trong toàn bộ Kinh Thánh Cựu Ước và chỉ có duy nhất 1 chương (21 câu)?",
+        a: "Sách Áp-đia."
+      },
+      {
+        q: "Ông Gióp sống tại xứ nào và có bao nhiêu người con trước khi gặp thử thách lớn lao?",
+        a: "Xứ Út-xơ, ông có 7 người con trai và 3 người con gái (Gióp 1:1-2)."
+      },
+      {
+        q: "Đoạn Kinh Thánh nào được mệnh danh là “Bản Tuyên Ngôn Đức Tin” kể về các anh hùng đức tin trong Cựu Ước?",
+        a: "Hê-bơ-rơ đoạn 11."
+      },
+      {
+        q: "Cha và mẹ của Giăng Báp-tít tên là gì và họ thuộc dòng dõi nào?",
+        a: "Thầy tế lễ Xa-cha-ri và bà Ê-li-sa-bét, cả hai đều thuộc dòng dõi thầy tế lễ A-rôn (Lu-ca 1:5)."
+      },
+      {
+        q: "Chúa Giê-xu đã chịu ma quỷ cám dỗ trong đồng vắng bao nhiêu ngày đêm và Ngài đắc thắng bằng vũ khí gì?",
+        a: "40 ngày đêm; Ngài đắc thắng bằng Lời Đức Chúa Trời phán: “Có lời chép rằng...” (Ma-thi-ơ 4:1-11)."
+      },
+      {
+        q: "Người môn đồ đầu tiên dẫn dắt Si-môn Phi-e-rơ đến gặp Chúa Giê-xu là ai?",
+        a: "Anh-rê - anh em ruột của Si-môn Phi-e-rơ (Giăng 1:40-42)."
+      },
+      {
+        q: "Tên thật của môn đồ Ba-thê-lê-my được Chúa khen ngợi là “người Y-sơ-ra-ên thật, trong người không có điều dối trá” là gì?",
+        a: "Na-than-na-ên (Giăng 1:47-49)."
+      },
+      {
+        q: "Chúa Giê-xu đã gọi hai anh em Gia-cơ và Giăng bằng biệt danh gì có nghĩa là “Con trai của sấm sét”?",
+        a: "Bô-a-nẹt (Mác 3:17)."
+      },
+      {
+        q: "Tên vị môn đồ thay thế chỗ của Giu-đa Ích-ca-ri-ốt trong hàng 12 sứ đồ được chọn bằng cách bắt thăm là ai?",
+        a: "Ma-thia (Công Vụ 1:26)."
+      },
+      {
+        q: "Chúa Giê-xu đã kêu người chết sống lại sau khi đã chôn trong mộ suốt 4 ngày là ai và tại làng nào?",
+        a: "La-xa-rơ tại làng Bê-tha-ni (Giăng 11:1-44)."
+      },
+      {
+        q: "Người tù phạm khét tiếng nào đã được quan Phi-lát tha bổng thay vì Chúa Giê-xu theo yêu cầu của đám đông?",
+        a: "Ba-ra-ba (Ma-thi-ơ 27:16-21)."
+      },
+      {
+        q: "Người ngoại quốc nào đã bị ép vác cây thập tự giá theo sau Chúa Giê-xu trên đường lên đồi Gô-gô-tha?",
+        a: "Si-môn người thành Sy-ren (Ma-thi-ơ 27:32; Mác 15:21)."
+      },
+      {
+        q: "Ai là người giàu có thành A-ri-ma-thê đã can đảm xin thi hài Chúa Giê-xu và an táng Ngài trong mộ đá mới của mình?",
+        a: "Giô-sép người thành A-ri-ma-thê (Ma-thi-ơ 27:57-60)."
+      },
+      {
+        q: "Người đầu tiên được nhìn thấy Chúa Giê-xu sau khi Ngài sống lại vào sáng sớm ngày Chúa Nhật là ai?",
+        a: "Ma-ri Ma-đơ-lên (Mác 16:9; Giăng 20:14-16)."
+      },
+      {
+        q: "Hai môn đồ gặp Đấng Phục Sinh nhưng mắt bị che khuất đang trên đường đi từ Giê-ru-sa-lem đến làng nào?",
+        a: "Làng Em-ma-út, cách Giê-ru-sa-lem khoảng 11 km (Lu-ca 24:13)."
+      },
+      {
+        q: "Người đầu tiên tuận đạo vì danh Chúa Cứu Thế Giê-xu trong thời kỳ Hội Thánh ban đầu là ai?",
+        a: "Chấp sự Ê-tiên (Công Vụ 7:54-60)."
+      },
+      {
+        q: "Vị quan cai đội La Mã nào tại thành Sê-sa-rê là người ngoại bang đầu tiên cùng cả nhà tin Chúa và nhận Thánh Linh?",
+        a: "Cọt-nây (Công Vụ 10:1-48)."
+      },
+      {
+        q: "Danh xưng “Cơ Đốc nhân” (Người theo Đấng Christ) lần đầu tiên được gọi tại Hội Thánh thuộc thành phố nào?",
+        a: "Thành An-ti-ốt (Công Vụ 11:26)."
+      },
+      {
+        q: "Sứ đồ Phao-lô sinh trưởng tại thành phố nổi tiếng nào thuộc xứ Si-li-si?",
+        a: "Thành Tạt-sơ (Công Vụ 21:39; 22:3)."
+      },
+      {
+        q: "Ai là người thầy dạy luật pháp Do Thái lỗi lạc mà Phao-lô đã từng thọ giáo dưới chân khi còn trẻ?",
+        a: "Giáo sư Ga-ma-li-ên (Công Vụ 22:3)."
+      },
+      {
+        q: "Đôi vợ chồng làm nghề may trại nào đã đồng hành cùng Phao-lô và giảng giải đạo Đức Chúa Trời cho A-bô-lô?",
+        a: "A-qui-la và Bê-rê-sin (Công Vụ 18:2-3, 26)."
+      },
+      {
+        q: "Thư tín nào của Sứ đồ Phao-lô được viết riêng để xin một người chủ tha thứ và nhận lại người đầy tớ trốn chạy Ô-nê-sim?",
+        a: "Thư gởi Phi-lê-môn."
+      },
+      {
+        q: "Người chép sử Tân Ước nào vừa là tác giả sách Phúc Âm vừa là thầy thuốc yêu dấu được Phao-lô nhắc đến?",
+        a: "Bác sĩ Lu-ca (Cô-lô-se 4:14; tác giả sách Lu-ca và Công Vụ)."
+      },
+      {
+        q: "Sứ đồ Giăng đã nhận được khải tượng viết sách Khải Huyền khi đang bị lưu đày tại hòn đảo nào?",
+        a: "Đảo Bát-mô (Khải Huyền 1:9)."
+      },
+      {
+        q: "Trong sách Khải Huyền, Chúa Giê-xu đã gửi các bức thư quở trách và khích lệ cho bao nhiêu Hội Thánh tại cõi A-si?",
+        a: "Bảy Hội Thánh (Ê-phê-sô, Si-mơ-nơ, Bẹt-găm, Thi-a-ti-rơ, Sạt-đe, Phi-la-đen-phi, Lao-đi-xê) (Khải Huyền 2 – 3)."
+      },
+      {
+        q: "Người phụ nữ bán hàng sắc tía tại thành Phi-líp là người châu Âu đầu tiên mở lòng tin Chúa tên là gì?",
+        a: "Bà Ly-đi (Công Vụ 16:14-15)."
+      },
+      {
+        q: "Trong Cựu Ước, thầy tế lễ thượng phẩm đầu tiên của dân tộc Y-sơ-ra-ên là ai?",
+        a: "A-rôn - anh trai của Môi-se (Xuất Ê-díp-tô Ký 28:1)."
+      },
+      {
+        q: "Hòm Bảng Chứng (Hòm Giao Ước) nguyên thủy được làm bằng loại gỗ gì và bọc bằng gì?",
+        a: "Gỗ si-tim (gỗ keo) và bọc vàng ròng cả trong lẫn ngoài (Xuất Ê-díp-tô Ký 25:10-11)."
+      },
+      {
+        q: "Vị tiên tri nào đã nhìn thấy thung lũng xương khô sống lại thành một đạo quân cực lớn bởi quyền năng Thánh Linh?",
+        a: "Tiên tri Ê-xê-chi-ên (Ê-xê-chi-ên 37:1-14)."
+      },
+      {
+        q: "Người phụ nữ ngoại bang xứ Mô-áp nào đã trung tín đi theo mẹ chồng là Na-ô-mi và trở thành cụ bà của vua Đa-vít?",
+        a: "Ru-tơ (Sách Ru-tơ)."
+      },
+      {
+        q: "Vị tiên tri nào trong Cựu Ước đã viết lời tiên tri chi tiết nhất về sự chịu thương khó và hy sinh của Đấng Mê-si trong đoạn 53?",
+        a: "Tiên tri Ê-sai (Ê-sai 53)."
+      },
+      {
+        q: "Khi Chúa Giê-xu chịu chết trên thập tự giá, bức màn trong Đền Thờ đã bị xé ra làm đôi theo hướng nào và mang ý nghĩa gì?",
+        a: "Bị xé từ trên xuống dưới; mang ý nghĩa con đường trực tiếp vào Nơi Chí Thánh với Đức Chúa Trời đã được mở ra qua Ngài (Ma-thi-ơ 27:51; Hê-bơ-rơ 10:19-20)."
+      },
+      {
+        q: "Trong bức thư cuối cùng trước khi tuận đạo (2 Ti-mô-thê 4:7), Sứ đồ Phao-lô đã tuyên bố điều đắc thắng gì?",
+        a: "“Ta đã đánh trận tốt lành, đã xong sự chạy, đã giữ được đức tin” (2 Ti-mô-thê 4:7)."
+      }
+    ];
+
+    /* =========================================================
+       2. DANH SÁCH TÊN NGƯỜI VIỆT BÌNH THƯỜNG MẶC ĐỊNH
+       ========================================================= */
+    const DEFAULT_NAMES = [
+      "Minh Tuấn",
+      "Hải Đăng",
+      "Thanh Mai",
+      "Hoàng Nam",
+      "Ngọc Linh",
+      "Đức Huy",
+      "Phương Thảo",
+      "Quốc Bảo",
+      "Thùy Trang",
+      "Gia Huy",
+      "Bảo Ngọc",
+      "Thành Công",
+      "Khánh Linh",
+      "Trọng Phúc",
+      "Hữu Nghĩa",
+      "Minh Triết",
+      "Kim Ngân",
+      "Đình Trọng",
+      "Nhật Minh",
+      "Ánh Tuyết",
+      "Quang Vinh",
+      "Lan Anh",
+      "Anh Dũng",
+      "Hồng Hạnh"
+    ];
+
+    /* =========================================================
+       3. HỆ THỐNG ÂM THANH WEB AUDIO SYNTHESIZER
+       ========================================================= */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) this.ctx = new AudioContext();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+      playTick() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520 + Math.random() * 260, this.ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.05);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.05);
+      }
+      playChime() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+        notes.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + idx * 0.08);
+          gain.gain.setValueAtTime(0, this.ctx.currentTime);
+          gain.gain.setValueAtTime(0.12, this.ctx.currentTime + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + idx * 0.08 + 1.2);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(this.ctx.currentTime + idx * 0.08);
+          osc.stop(this.ctx.currentTime + idx * 0.08 + 1.3);
+        });
+      }
+      playSuccess() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const chord = [392.00, 523.25, 659.25, 783.99];
+        chord.forEach((freq) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          gain.gain.setValueAtTime(0.1, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + 0.8);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + 0.85);
+        });
+      }
+      playClick() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(440, this.ctx.currentTime);
+        gain.gain.setValueAtTime(0.05, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.04);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.04);
+      }
+    }
+    const audio = new SoundEngine();
+
+    /* =========================================================
+       4. BẦU TRỜ SAO CANVAS SKY
+       ========================================================= */
+    const canvas = document.getElementById('sky');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+    let width = 0, height = 0;
+
+    function resizeCanvas() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      stars = [];
+      const count = Math.floor((width * height) / 8500);
+      for (let i = 0; i < count; i++) {
+        stars.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          radius: Math.random() * 1.8 + 0.5,
+          alpha: Math.random() * 0.8 + 0.2,
+          speed: Math.random() * 0.02 + 0.005,
+          driftY: Math.random() * 0.2 + 0.05,
+          color: Math.random() > 0.4 ? '#fff1ae' : '#ffffff'
+        });
+      }
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function renderSky() {
+      ctx.clearRect(0, 0, width, height);
+      for (let i = 0; i < stars.length; i++) {
+        const s = stars[i];
+        s.alpha += s.speed;
+        if (s.alpha > 0.95 || s.alpha < 0.15) s.speed = -s.speed;
+        s.y -= s.driftY;
+        if (s.y < 0) s.y = height;
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, s.alpha));
+        ctx.fillStyle = s.color;
+        ctx.shadowBlur = s.radius * 4;
+        ctx.shadowColor = s.color;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      requestAnimationFrame(renderSky);
+    }
+    renderSky();
+
+    /* =========================================================
+       5. QUẢN LÝ DỮ LIỆU & CÀI ĐẶT
+       ========================================================= */
+    const chosenEl = document.getElementById('chosen');
+    const stageEl = document.getElementById('stage');
+    const challengeEl = document.getElementById('challenge');
+    const answerBtnEl = document.getElementById('answerBtn');
+    const answerPanelEl = document.getElementById('answerPanel');
+    const pickBtnEl = document.getElementById('pickBtn');
+    const taskBtnEl = document.getElementById('taskBtn');
+    const replayBtnEl = document.getElementById('replayBtn');
+    const soundBtnEl = document.getElementById('soundBtn');
+    const fullBtnEl = document.getElementById('fullBtn');
+    const appEl = document.getElementById('app');
+
+    // Modal elements
+    const settingsBtnEl = document.getElementById('settingsBtn');
+    const settingsModalEl = document.getElementById('settingsModal');
+    const closeSettingsBtnEl = document.getElementById('closeSettingsBtn');
+    const applySettingsBtnEl = document.getElementById('applySettingsBtn');
+    const nameListEl = document.getElementById('nameList');
+    const questionsEditorEl = document.getElementById('questionsEditor');
+    const saveQuestionsBtnEl = document.getElementById('saveQuestionsBtn');
+    const resetQuestionsBtnEl = document.getElementById('resetQuestionsBtn');
+    const totalCountEl = document.getElementById('totalCount');
+    const calledCountEl = document.getElementById('calledCount');
+    const remainCountEl = document.getElementById('remainCount');
+    const historyListEl = document.getElementById('historyList');
+
+    let calledNames = [];
+    let isRolling = false;
+    let currentCandidate = '';
+    let currentChallenge = null;
+    let activeQuestions = [];
+
+    // Tải danh sách tên
+    const savedNames = localStorage.getItem('tl_tienggoi_names');
+    if (savedNames && savedNames.trim().length > 0) {
+      nameListEl.value = savedNames;
+    } else {
+      nameListEl.value = DEFAULT_NAMES.join('\n');
+    }
+
+    // Tải lịch sử đã gọi
+    const savedCalled = localStorage.getItem('tl_tienggoi_called');
+    if (savedCalled) {
+      try {
+        calledNames = JSON.parse(savedCalled) || [];
+      } catch (e) {
+        calledNames = [];
+      }
+    }
+
+    // Tải 50 câu hỏi Kinh Thánh Tin Lành
+    function loadQuestions() {
+      const savedQ = localStorage.getItem('tl_tienggoi_questions_v2');
+      if (savedQ) {
+        try {
+          const parsed = JSON.parse(savedQ);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            activeQuestions = parsed;
+          } else {
+            activeQuestions = [...DEFAULT_QUESTIONS];
+          }
+        } catch (e) {
+          activeQuestions = [...DEFAULT_QUESTIONS];
+        }
+      } else {
+        activeQuestions = [...DEFAULT_QUESTIONS];
+      }
+      renderQuestionsToEditor();
+    }
+
+    function renderQuestionsToEditor() {
+      const lines = activeQuestions.map(item => `${item.q} | ${item.a}`);
+      questionsEditorEl.value = lines.join('\n');
+    }
+
+    function saveQuestionsFromEditor() {
+      const text = questionsEditorEl.value.trim();
+      if (!text) {
+        alert('Danh sách câu hỏi không được để trống!');
+        return;
+      }
+      const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+      const parsed = [];
+      for (const line of lines) {
+        const parts = line.split('|');
+        if (parts.length >= 2) {
+          parsed.push({
+            q: parts[0].trim(),
+            a: parts.slice(1).join('|').trim()
+          });
+        } else {
+          parsed.push({
+            q: line,
+            a: 'Lời Chúa đem lại sự sống và sự bình an.'
+          });
+        }
+      }
+      activeQuestions = parsed;
+      localStorage.setItem('tl_tienggoi_questions_v2', JSON.stringify(activeQuestions));
+      alert(`Đã lưu thành công ${activeQuestions.length} câu hỏi Kinh Thánh!`);
+    }
+
+    function resetQuestionsToDefault() {
+      if (confirm('Bạn có chắc muốn khôi phục toàn bộ 50 câu hỏi Kinh Thánh Tin Lành mặc định không?')) {
+        activeQuestions = [...DEFAULT_QUESTIONS];
+        localStorage.removeItem('tl_tienggoi_questions_v2');
+        renderQuestionsToEditor();
+        alert('Đã khôi phục 50 câu hỏi Kinh Thánh mặc định thành công!');
+      }
+    }
+
+    loadQuestions();
+
+    function getAllNames() {
+      return nameListEl.value
+        .split('\n')
+        .map(n => n.trim())
+        .filter(n => n.length > 0);
+    }
+
+    function getRemainingNames() {
+      const all = getAllNames();
+      const calledSet = new Set(calledNames);
+      return all.filter(n => !calledSet.has(n));
+    }
+
+    function updateStats() {
+      const all = getAllNames();
+      const remain = getRemainingNames();
+      totalCountEl.textContent = all.length;
+      calledCountEl.textContent = calledNames.length;
+      remainCountEl.textContent = remain.length;
+      localStorage.setItem('tl_tienggoi_names', nameListEl.value);
+      localStorage.setItem('tl_tienggoi_called', JSON.stringify(calledNames));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      if (calledNames.length === 0) {
+        historyListEl.innerHTML = '<div style="color: #ffd299; font-style: italic; text-align: center; padding: 10px 0;">Chưa có ai được gọi</div>';
+        return;
+      }
+      historyListEl.innerHTML = '';
+      for (let i = calledNames.length - 1; i >= 0; i--) {
+        const item = document.createElement('div');
+        item.className = 'history-item';
+        item.innerHTML = `<span><b>${calledNames.length - i}.</b> ${escapeHtml(calledNames[i])}</span><small style="opacity:0.8; color:#78e08f;">✓ Đã gọi</small>`;
+        historyListEl.appendChild(item);
+      }
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>'"]/g, 
+        tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+      );
+    }
+
+    function getRandomChallenge() {
+      if (activeQuestions.length === 0) {
+        return {
+          q: "Hãy chia sẻ một câu Kinh Thánh mà bạn yêu thích nhất!",
+          a: "“Lời Chúa là ngọn đèn cho chân tôi, ánh sáng cho đường lối tôi” (Thi Thiên 119:105)."
+        };
+      }
+      return activeQuestions[Math.floor(Math.random() * activeQuestions.length)];
+    }
+
+    /* =========================================================
+       6. HÀNH ĐỘNG GỌI TÊN & NÚT CHƠI LẠI
+       ========================================================= */
+    function pickNextName() {
+      if (isRolling) return;
+      audio.init();
+
+      const all = getAllNames();
+      if (all.length === 0) {
+        alert('Vui lòng mở "Cài Đặt" và nhập ít nhất một tên vào danh sách người chơi!');
+        openSettings();
+        return;
+      }
+
+      let remain = getRemainingNames();
+      if (remain.length === 0) {
+        if (confirm('Tất cả mọi người trong danh sách đều đã được gọi!\nBạn có muốn chơi lại từ đầu để bắt đầu vòng mới không?')) {
+          replayGame(true);
+          remain = getRemainingNames();
+        } else {
+          return;
+        }
+      }
+
+      isRolling = true;
+      pickBtnEl.disabled = true;
+      taskBtnEl.disabled = true;
+      replayBtnEl.disabled = true;
+      stageEl.classList.add('reveal');
+
+      challengeEl.classList.add('hidden');
+      answerBtnEl.classList.add('hidden');
+      answerPanelEl.classList.add('hidden');
+      chosenEl.classList.remove('anim');
+
+      const targetCandidate = remain[Math.floor(Math.random() * remain.length)];
+      const totalDuration = 2400; // 2.4s quay số
+      const startTime = performance.now();
+      let lastTick = 0;
+
+      function step(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / totalDuration);
+
+        const tickInterval = 60 + Math.pow(progress, 3) * 300;
+        if (now - lastTick > tickInterval) {
+          lastTick = now;
+          const randomDisplay = all[Math.floor(Math.random() * all.length)];
+          chosenEl.textContent = randomDisplay;
+          audio.playTick();
+        }
+
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else {
+          currentCandidate = targetCandidate;
+          chosenEl.textContent = currentCandidate;
+          chosenEl.classList.add('anim');
+          stageEl.classList.remove('reveal');
+          audio.playChime();
+
+          calledNames.push(currentCandidate);
+          updateStats();
+
+          assignChallenge();
+
+          isRolling = false;
+          pickBtnEl.disabled = false;
+          taskBtnEl.disabled = false;
+          replayBtnEl.disabled = false;
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    function assignChallenge() {
+      currentChallenge = getRandomChallenge();
+      if (!currentChallenge) return;
+
+      challengeEl.innerHTML = `<strong>🎯 Câu Hỏi &amp; Thử Thách:</strong><br>${escapeHtml(currentChallenge.q)}`;
+      challengeEl.classList.remove('hidden');
+
+      answerBtnEl.classList.remove('hidden');
+      answerBtnEl.textContent = '📖 Xem Đáp Án & Lời Chúa';
+      answerPanelEl.classList.add('hidden');
+      answerPanelEl.innerHTML = `<strong>💡 Đáp Án / Lời Chúa:</strong><br>${escapeHtml(currentChallenge.a)}`;
+    }
+
+    function toggleAnswer() {
+      audio.playClick();
+      if (answerPanelEl.classList.contains('hidden')) {
+        answerPanelEl.classList.remove('hidden');
+        answerBtnEl.textContent = '🙈 Thu gọn Đáp Án';
+        audio.playSuccess();
+      } else {
+        answerPanelEl.classList.add('hidden');
+        answerBtnEl.textContent = '📖 Xem Đáp Án & Lời Chúa';
+      }
+    }
+
+    // Nút "Chơi Lại"
+    function replayGame(forceFullReset = false) {
+      audio.playClick();
+      if (!forceFullReset && calledNames.length > 0) {
+        if (confirm('Bạn có muốn chơi lại vòng mới và đặt lại toàn bộ danh sách đã gọi không?')) {
+          calledNames = [];
+        }
+      } else if (forceFullReset) {
+        calledNames = [];
+      }
+
+      updateStats();
+      chosenEl.textContent = 'SẴN SÀNG BẮT ĐẦU';
+      chosenEl.classList.remove('anim');
+      stageEl.classList.remove('reveal');
+      challengeEl.classList.add('hidden');
+      answerBtnEl.classList.add('hidden');
+      answerPanelEl.classList.add('hidden');
+      currentCandidate = '';
+      currentChallenge = null;
+    }
+
+    /* =========================================================
+       7. ĐIỀU KHIỂN MODAL CÀI ĐẶT (TỈ LỆ 2/3 MÀN HÌNH)
+       ========================================================= */
+    function openSettings() {
+      audio.playClick();
+      updateStats();
+      renderQuestionsToEditor();
+      settingsModalEl.classList.remove('hidden');
+    }
+
+    function closeSettings() {
+      audio.playClick();
+      settingsModalEl.classList.add('hidden');
+    }
+
+    settingsBtnEl.addEventListener('click', openSettings);
+    closeSettingsBtnEl.addEventListener('click', closeSettings);
+    applySettingsBtnEl.addEventListener('click', () => {
+      saveQuestionsFromEditor();
+      updateStats();
+      closeSettings();
+    });
+
+    settingsModalEl.addEventListener('click', (e) => {
+      if (e.target === settingsModalEl) {
+        closeSettings();
+      }
+    });
+
+    saveQuestionsBtnEl.addEventListener('click', saveQuestionsFromEditor);
+    resetQuestionsBtnEl.addEventListener('click', resetQuestionsToDefault);
+
+    /* =========================================================
+       8. CÀI ĐẶT TOÀN MÀN HÌNH & ÂM THANH
+       ========================================================= */
+    soundBtnEl.addEventListener('click', () => {
+      audio.enabled = !audio.enabled;
+      soundBtnEl.textContent = audio.enabled ? '🔊 Âm thanh: Bật' : '🔇 Âm thanh: Tắt';
+      if (audio.enabled) audio.playClick();
+    });
+
+    fullBtnEl.addEventListener('click', () => {
+      audio.playClick();
+      if (!document.fullscreenElement) {
+        if (document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        }
+        appEl.classList.add('full');
+        fullBtnEl.textContent = '✕ Thoát chiếu';
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+        appEl.classList.remove('full');
+        fullBtnEl.textContent = '⛶ Trình chiếu';
+      }
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement) {
+        appEl.classList.remove('full');
+        fullBtnEl.textContent = '⛶ Trình chiếu';
+      } else {
+        appEl.classList.add('full');
+        fullBtnEl.textContent = '✕ Thoát chiếu';
+      }
+    });
+
+    // Phím tắt tiện lợi
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !settingsModalEl.classList.contains('hidden')) {
+        closeSettings();
+        return;
+      }
+      if (document.activeElement === nameListEl || document.activeElement === questionsEditorEl) return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        pickNextName();
+      } else if (e.code === 'KeyF') {
+        fullBtnEl.click();
+      } else if (e.code === 'KeyM') {
+        soundBtnEl.click();
+      }
+    });
+
+    // Gắn sự kiện các nút chính trên sân khấu
+    pickBtnEl.addEventListener('click', pickNextName);
+    answerBtnEl.addEventListener('click', toggleAnswer);
+    taskBtnEl.addEventListener('click', () => {
+      audio.playClick();
+      if (!currentCandidate) {
+        alert('Hãy bấm "LẮNG NGHE TIẾNG GỌI" để chọn một người trước khi đổi câu hỏi!');
+        return;
+      }
+      assignChallenge();
+    });
+    replayBtnEl.addEventListener('click', () => replayGame(false));
+    nameListEl.addEventListener('input', updateStats);
+
+    // Khởi tạo
+    updateStats();
+  </script>
+</body>
+</html>

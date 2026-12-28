@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Studio Tạo Dáng Người Que — Game Kết Nối</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #1e293b 100%);
+            color: #f8fafc;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* Hiệu ứng đèn flash khi chụp ảnh */
+        @keyframes cameraFlash {
+            0% { opacity: 0.95; }
+            100% { opacity: 0; }
+        }
+        .flash-effect {
+            animation: cameraFlash 0.5s ease-out forwards;
+        }
+
+        /* Hiệu ứng rung nhẹ cho nút bấm */
+        .btn-game {
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3);
+        }
+        .btn-game:active {
+            transform: translateY(4px);
+            box-shadow: 0 0px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        /* Khung ảnh Polaroid */
+        .polaroid {
+            background: #ffffff;
+            padding: 8px 8px 24px 8px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+            transition: transform 0.2s ease;
+        }
+        .polaroid:hover {
+            transform: scale(1.05) rotate(0deg) !important;
+            z-index: 10;
+        }
+
+        /* Custom scrollbar cho thư viện ảnh */
+        ::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.4);
+        }
+
+        canvas {
+            touch-action: none; /* Ngăn cuộn trang khi kéo khớp trên mobile */
+        }
+    </style>
+  <style id="mobile-perf-patch">
+    html, body {
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, a, input, select, textarea, [role="button"] {
+      touch-action: manipulation;
+    }
+    canvas {
+      touch-action: none;
+    }
+    @media (max-width: 900px), (hover: none) and (pointer: coarse) {
+      * {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+    }
+    @media (max-width: 640px) {
+      .modal-card, .modal-content, .game-modal, [role="dialog"] {
+        max-width: calc(100vw - 16px) !important;
+        max-height: 90dvh !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
+  </style>
+  <script id="mobile-webgl-perf">
+    window.__IS_MOBILE_PERF__ = window.innerWidth <= 900 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  </script>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between p-3 sm:p-6">
+
+    <!-- Màn hình hiệu ứng chớp đèn Flash -->
+    <div id="flashOverlay" class="fixed inset-0 bg-white pointer-events-none opacity-0 z-50"></div>
+
+    <!-- Header: Nút quay về, Tiêu đề & Điểm số -->
+    <header class="w-full max-w-5xl flex flex-wrap items-center justify-between gap-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-3 sm:px-6 shadow-xl">
+        <div class="flex items-center gap-2.5 sm:gap-3">
+            <!-- Nút quay về trang kết nối -->
+            <a href="ketnoi.html" class="px-3 py-2 sm:px-3.5 sm:py-2 rounded-xl bg-slate-900/80 hover:bg-amber-400 hover:text-slate-950 text-amber-300 border border-indigo-400/40 flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-bold shadow-md transition-all btn-game" title="Quay về Thư mục Game Kết Nối">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span class="inline">Về Kết Nối</span>
+            </a>
+
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-400 to-orange-500 flex items-center justify-center text-slate-900 text-xl shadow-lg shrink-0">
+                <i class="fa-solid fa-person-running"></i>
+            </div>
+            <div>
+                <h1 class="text-base sm:text-2xl font-black tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-amber-200 to-yellow-400">
+                    STUDIO TẠO DÁNG NGƯỜI QUE
+                </h1>
+                <p class="text-xs text-indigo-200 hidden sm:block">Tự do kéo các khớp để tạo dáng và chụp ảnh lưu sang bên trái!</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 sm:gap-4">
+            <div class="bg-slate-900/60 px-3 sm:px-4 py-1.5 rounded-xl border border-indigo-400/30 flex items-center gap-2">
+                <i class="fa-solid fa-camera-retro text-amber-400"></i>
+                <span class="text-xs sm:text-sm text-indigo-200">Đã chụp:</span>
+                <span id="photoCountBadge" class="font-bold text-base sm:text-lg text-white">0</span>
+            </div>
+            <button id="helpBtn" class="w-9 h-9 rounded-xl bg-indigo-600 hover:bg-indigo-500 flex items-center justify-center text-white btn-game" title="Hướng dẫn">
+                <i class="fa-solid fa-question"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Khu vực chơi chính -->
+    <main class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-4 my-4 flex-grow">
+        
+        <!-- Cột trái: Danh sách ảnh tư thế đã chụp & Nút phóng to -->
+        <div class="lg:col-span-5 flex flex-col">
+            <div class="bg-slate-900/70 backdrop-blur-md border-2 border-amber-400/50 rounded-3xl p-4 flex flex-col h-full shadow-2xl">
+                <div class="w-full flex items-center justify-between mb-3">
+                    <span class="bg-amber-400 text-slate-950 text-xs font-extrabold px-3 py-1 rounded-full uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-images"></i> Ảnh Đã Chụp (<span id="photoCount">0</span>)
+                    </span>
+                    <button id="clearGalleryBtn" class="text-xs text-rose-300 hover:text-rose-200 underline hidden">
+                        Xóa tất cả
+                    </button>
+                </div>
+
+                <!-- Khung chứa danh sách ảnh đã chụp -->
+                <div id="galleryContainer" class="flex-grow overflow-y-auto max-h-[380px] lg:max-h-[430px] pr-1 grid grid-cols-2 gap-3 content-start">
+                    <div id="emptyGalleryMsg" class="col-span-2 text-center py-12 px-4 text-indigo-200/60 text-sm flex flex-col items-center gap-3 border-2 border-dashed border-slate-700/80 rounded-2xl">
+                        <i class="fa-solid fa-camera text-3xl text-amber-400/60"></i>
+                        <span>Chưa có ảnh nào.<br>Hãy tạo dáng ở sân khấu bên phải và nhấn <strong class="text-emerald-400">Chụp Ảnh & Lưu</strong> để lưu vào đây!</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cột phải: Sân khấu chính điều khiển người que -->
+        <div class="lg:col-span-7 flex flex-col">
+            <div class="bg-slate-900/70 backdrop-blur-md border-2 border-indigo-400/40 rounded-3xl p-4 flex flex-col items-center justify-between flex-grow shadow-2xl relative">
+                
+                <!-- Thanh tiêu đề sân khấu -->
+                <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-2 px-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span class="text-sm font-bold text-indigo-100">Sân Khấu Tạo Dáng Tự Do</span>
+                    </div>
+                    
+                    <span class="text-xs text-slate-300 bg-slate-800/80 px-2.5 py-1 rounded-lg border border-slate-700">
+                        Kéo chấm đỏ chỉnh khớp • Chấm vàng di chuyển toàn thân
+                    </span>
+                </div>
+
+                <!-- Khu vực Canvas tương tác chính -->
+                <div class="relative w-full h-[300px] sm:h-[340px] bg-gradient-to-b from-slate-800 to-slate-900 rounded-2xl border border-slate-700/80 overflow-hidden shadow-inner" id="stageContainer">
+                    <canvas id="playerCanvas" class="w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+                    
+                    <!-- Thông báo nổi trên canvas -->
+                    <div id="toastMessage" class="absolute top-3 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-slate-950/90 border border-white/20 text-sm font-bold text-white shadow-xl opacity-0 transition-opacity duration-300 pointer-events-none whitespace-nowrap">
+                        Thông báo
+                    </div>
+                </div>
+
+                <!-- Thanh công cụ Xoay toàn thân nhân vật -->
+                <div class="w-full mt-3 bg-slate-800/80 border border-indigo-400/30 rounded-2xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 text-xs font-bold text-indigo-200">
+                        <i class="fa-solid fa-arrows-rotate text-amber-400"></i>
+                        <span>Xoay toàn thân:</span>
+                    </div>
+                    <div class="flex items-center gap-2 flex-grow sm:flex-grow-0 justify-end">
+                        <button id="rotateLeftBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-700 hover:bg-indigo-600 text-white text-xs font-bold flex items-center gap-1 btn-game" title="Xoay trái 15°">
+                            <i class="fa-solid fa-rotate-left"></i> -15°
+                        </button>
+                        <input id="rotateSlider" type="range" min="-180" max="180" value="0" class="w-24 sm:w-32 accent-amber-400 cursor-pointer">
+                        <span id="rotateAngleLabel" class="text-xs font-mono font-bold text-amber-300 w-10 text-center">0°</span>
+                        <button id="rotateRightBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-700 hover:bg-indigo-600 text-white text-xs font-bold flex items-center gap-1 btn-game" title="Xoay phải 15°">
+                            +15° <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Hàng nút điều khiển bên dưới sân khấu -->
+                <div class="w-full flex flex-wrap items-center justify-center gap-3 mt-3">
+                    <button id="resetPoseBtn" class="px-5 py-3 rounded-2xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-sm flex items-center gap-2 btn-game">
+                        <i class="fa-solid fa-rotate-left"></i> Đặt lại dáng
+                    </button>
+
+                    <!-- Nút Chụp Hình (Chính) -->
+                    <button id="captureBtn" class="px-7 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-base flex items-center gap-2.5 shadow-lg shadow-emerald-500/30 btn-game">
+                        <i class="fa-solid fa-camera text-lg"></i> CHỤP ẢNH & LƯU
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL HƯỚNG DẪN -->
+    <div id="helpModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border-2 border-indigo-400 rounded-3xl max-w-md w-full p-6 flex flex-col gap-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-xl font-bold text-indigo-300 flex items-center gap-2">
+                    <i class="fa-solid fa-gamepad"></i> Hướng Dẫn Tạo Dáng
+                </h3>
+                <button id="closeHelpBtn" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <ul class="space-y-3 text-sm text-slate-200">
+                <li class="flex items-start gap-2.5">
+                    <span class="bg-indigo-400 text-slate-950 font-bold w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-xs">1</span>
+                    <span>Tại <strong>Sân Khấu bên phải</strong>, chạm và kéo các chấm tròn màu đỏ để tự do tạo các tư thế tay, chân, đầu theo ý thích.</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                    <span class="bg-emerald-400 text-slate-950 font-bold w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-xs">2</span>
+                    <span>Nhấn nút <strong>CHỤP ẢNH & LƯU</strong> để lưu bức ảnh tư thế đó vào danh sách bên trái. Bạn có thể chụp bao nhiêu tư thế tùy thích!</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                    <span class="bg-amber-400 text-slate-950 font-bold w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-xs">3</span>
+                    <span>Nhấn nút <strong>Phóng to</strong> trên từng bức ảnh bên trái để xem rõ nét hoặc bấm phím mũi tên để chuyển ảnh xem toàn màn hình.</span>
+                </li>
+            </ul>
+            <button id="startPlayBtn" class="mt-2 w-full py-3 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-bold btn-game">
+                Bắt Đầu Tạo Dáng!
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL PHÓNG TO TOÀN MÀN HÌNH CHỈ HIỂN THỊ HÌNH TƯ THẾ & NÚT CHUYỂN TIẾP -->
+    <div id="photoViewModal" class="fixed inset-0 bg-slate-950 z-50 hidden items-center justify-center">
+        <!-- Ảnh tư thế tràn toàn màn hình -->
+        <img id="viewPhotoImg" src="" alt="Tư thế đã chụp" class="w-screen h-screen object-contain select-none">
+
+        <!-- Nút Đóng góc trên bên phải -->
+        <button id="closePhotoViewBtn" class="fixed top-4 right-4 w-12 h-12 rounded-full bg-slate-800/80 hover:bg-rose-500 border border-white/20 flex items-center justify-center text-white shadow-xl transition-colors z-10" title="Đóng toàn màn hình">
+            <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+
+        <!-- Nút Hình Trước (Trái) -->
+        <button id="prevPhotoBtn" class="fixed left-4 top-1/2 -translate-y-1/2 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-slate-800/80 hover:bg-amber-400 hover:text-slate-950 border border-white/20 flex items-center justify-center text-white shadow-xl transition-all z-10" title="Hình trước">
+            <i class="fa-solid fa-chevron-left text-xl"></i>
+        </button>
+
+        <!-- Nút Hình Tiếp Theo (Phải) -->
+        <button id="nextPhotoBtn" class="fixed right-4 top-1/2 -translate-y-1/2 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-slate-800/80 hover:bg-amber-400 hover:text-slate-950 border border-white/20 flex items-center justify-center text-white shadow-xl transition-all z-10" title="Hình tiếp theo">
+            <i class="fa-solid fa-chevron-right text-xl"></i>
+        </button>
+    </div>
+
+    <script>
+        /**
+         * HỆ THỐNG ÂM THANH TỔNG HỢP (Web Audio API)
+         */
+        const AudioSys = {
+            ctx: null,
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            },
+            playShutter() {
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(800, now);
+                osc.frequency.exponentialRampToValueAtTime(100, now + 0.08);
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.09);
+
+                setTimeout(() => {
+                    const osc2 = this.ctx.createOscillator();
+                    const gain2 = this.ctx.createGain();
+                    osc2.type = 'sine';
+                    osc2.frequency.setValueAtTime(523.25, this.ctx.currentTime);
+                    osc2.frequency.setValueAtTime(659.25, this.ctx.currentTime + 0.08);
+                    osc2.frequency.setValueAtTime(1046.50, this.ctx.currentTime + 0.16);
+                    gain2.gain.setValueAtTime(0.2, this.ctx.currentTime);
+                    gain2.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.4);
+                    osc2.connect(gain2);
+                    gain2.connect(this.ctx.destination);
+                    osc2.start();
+                    osc2.stop(this.ctx.currentTime + 0.4);
+                }, 100);
+            },
+            playPop() {
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(400, now);
+                osc.frequency.exponentialRampToValueAtTime(700, now + 0.05);
+                gain.gain.setValueAtTime(0.1, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.05);
+            }
+        };
+
+        /**
+         * CẤU TRÚC KHỚP NGƯỜI QUE MẶC ĐỊNH
+         */
+        const DEFAULT_POSE = {
+            hip:    { x: 0.50, y: 0.52 },
+            neck:   { x: 0.50, y: 0.34 },
+            head:   { x: 0.50, y: 0.21 },
+            lElbow: { x: 0.38, y: 0.42 },
+            lHand:  { x: 0.33, y: 0.54 },
+            rElbow: { x: 0.62, y: 0.42 },
+            rHand:  { x: 0.67, y: 0.54 },
+            lKnee:  { x: 0.43, y: 0.69 },
+            lFoot:  { x: 0.40, y: 0.86 },
+            rKnee:  { x: 0.57, y: 0.69 },
+            rFoot:  { x: 0.60, y: 0.86 }
+        };
+
+        const BONES = [
+            ['hip', 'neck'],
+            ['neck', 'lElbow'], ['lElbow', 'lHand'],
+            ['neck', 'rElbow'], ['rElbow', 'rHand'],
+            ['hip', 'lKnee'],   ['lKnee', 'lFoot'],
+            ['hip', 'rKnee'],   ['rKnee', 'rFoot']
+        ];
+
+        // Biến trạng thái
+        let playerJoints = JSON.parse(JSON.stringify(DEFAULT_POSE));
+        let draggingJoint = null;
+        let capturedPhotos = [];
+        let photoCounter = 0;
+        let currentModalIndex = 0;
+        let currentRotationDeg = 0;
+        let currentPoseLabel = '';
+
+        // Các phần tử DOM chính
+        const playerCanvas = document.getElementById('playerCanvas');
+        const galleryContainer = document.getElementById('galleryContainer');
+        const emptyGalleryMsg = document.getElementById('emptyGalleryMsg');
+        const photoCount = document.getElementById('photoCount');
+        const photoCountBadge = document.getElementById('photoCountBadge');
+        const clearGalleryBtn = document.getElementById('clearGalleryBtn');
+
+        /**
+         * Chuyển đổi tọa độ chuẩn hóa (0..1) sang tọa độ pixel trên canvas
+         */
+        function toCanvasCoords(normPt, canvas) {
+            const size = Math.min(canvas.width, canvas.height);
+            const offsetX = (canvas.width - size) / 2;
+            const offsetY = (canvas.height - size) / 2;
+            return {
+                x: offsetX + normPt.x * size,
+                y: offsetY + normPt.y * size
+            };
+        }
+
+        /**
+         * Chuyển đổi tọa độ pixel trên canvas sang tọa độ chuẩn hóa (0..1)
+         */
+        function toNormCoords(px, py, canvas) {
+            const size = Math.min(canvas.width, canvas.height);
+            const offsetX = (canvas.width - size) / 2;
+            const offsetY = (canvas.height - size) / 2;
+            return {
+                x: Math.max(0.05, Math.min(0.95, (px - offsetX) / size)),
+                y: Math.max(0.05, Math.min(0.95, (py - offsetY) / size))
+            };
+        }
+
+        /**
+         * Vẽ nhân vật người que lên Canvas
+         */
+        function drawStickman(ctx, canvas, joints, options = {}) {
+            const {
+                color = '#38bdf8',
+                lineWidth = 8,
+                headRadius = 22,
+                showControls = false,
+                activeJoint = null
+            } = options;
+
+            ctx.save();
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.strokeStyle = color;
+            ctx.lineWidth = lineWidth;
+
+            // Vẽ các đoạn xương
+            BONES.forEach(([startKey, endKey]) => {
+                const p1 = toCanvasCoords(joints[startKey], canvas);
+                const p2 = toCanvasCoords(joints[endKey], canvas);
+                ctx.beginPath();
+                ctx.moveTo(p1.x, p1.y);
+                ctx.lineTo(p2.x, p2.y);
+                ctx.stroke();
+            });
+
+            // Vẽ cổ nối lên đầu
+            const neckPt = toCanvasCoords(joints.neck, canvas);
+            const headPt = toCanvasCoords(joints.head, canvas);
+            ctx.beginPath();
+            ctx.moveTo(neckPt.x, neckPt.y);
+            ctx.lineTo(headPt.x, headPt.y);
+            ctx.stroke();
+
+            // Vẽ đầu
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(headPt.x, headPt.y, headRadius, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Vẽ các điểm khớp điều khiển nếu ở chế độ tương tác
+            if (showControls) {
+                Object.keys(joints).forEach(key => {
+                    const pt = toCanvasCoords(joints[key], canvas);
+                    const isHip = key === 'hip';
+                    const isActive = activeJoint === key;
+
+                    ctx.beginPath();
+                    ctx.arc(pt.x, pt.y, isActive ? 11 : (isHip ? 9 : 7), 0, Math.PI * 2);
+                    ctx.fillStyle = isHip ? '#facc15' : (isActive ? '#4ade80' : '#f43f5e');
+                    ctx.fill();
+                    ctx.lineWidth = 2;
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.stroke();
+                });
+            }
+
+            ctx.restore();
+        }
+
+        /**
+         * Vẽ lưới nền và mặt sàn cho sân khấu
+         */
+        function drawStudioGrid(ctx, canvas) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+            ctx.lineWidth = 1;
+            const step = 25;
+            for (let x = 0; x < canvas.width; x += step) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvas.height);
+                ctx.stroke();
+            }
+            for (let y = 0; y < canvas.height; y += step) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+
+            const size = Math.min(canvas.width, canvas.height);
+            const offsetY = (canvas.height - size) / 2;
+            const floorY = offsetY + size * 0.90;
+
+            ctx.strokeStyle = 'rgba(99, 102, 241, 0.4)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(20, floorY);
+            ctx.lineTo(canvas.width - 20, floorY);
+            ctx.stroke();
+        }
+
+        function renderStage() {
+            const scaleFactor = Math.min(playerCanvas.width, playerCanvas.height) / 340;
+            const pCtx = playerCanvas.getContext('2d');
+            drawStudioGrid(pCtx, playerCanvas);
+
+            drawStickman(pCtx, playerCanvas, playerJoints, {
+                color: '#38bdf8',
+                lineWidth: Math.max(6, 9 * scaleFactor),
+                headRadius: Math.max(16, 24 * scaleFactor),
+                showControls: true,
+                activeJoint: draggingJoint
+            });
+        }
+
+        function resizeCanvases() {
+            const parent = playerCanvas.parentElement;
+            if (parent && parent.clientWidth > 0) {
+                playerCanvas.width = parent.clientWidth;
+                playerCanvas.height = parent.clientHeight;
+            }
+            renderStage();
+        }
+
+        let toastTimeout;
+        function showToast(msg, type = 'info') {
+            const toast = document.getElementById('toastMessage');
+            toast.textContent = msg;
+            
+            toast.className = 'absolute top-3 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full text-xs sm:text-sm font-bold shadow-xl transition-opacity duration-300 pointer-events-none z-20 whitespace-nowrap ';
+            if (type === 'success') {
+                toast.className += 'bg-emerald-500 text-slate-950 border border-emerald-200';
+            } else {
+                toast.className += 'bg-slate-900/95 text-amber-300 border border-amber-400/50';
+            }
+
+            toast.style.opacity = '1';
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.style.opacity = '0';
+            }, 2200);
+        }
+
+        function getPointerPos(e, canvas) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function handlePointerDown(e) {
+            const pos = getPointerPos(e, playerCanvas);
+            let minDist = 28;
+            let foundJoint = null;
+
+            Object.keys(playerJoints).forEach(key => {
+                const jPos = toCanvasCoords(playerJoints[key], playerCanvas);
+                const dist = Math.hypot(pos.x - jPos.x, pos.y - jPos.y);
+                if (dist < minDist) {
+                    minDist = dist;
+                    foundJoint = key;
+                }
+            });
+
+            if (foundJoint) {
+                draggingJoint = foundJoint;
+                AudioSys.playPop();
+                renderStage();
+            }
+        }
+
+        function handlePointerMove(e) {
+            if (!draggingJoint) return;
+            e.preventDefault();
+            const pos = getPointerPos(e, playerCanvas);
+            const newNorm = toNormCoords(pos.x, pos.y, playerCanvas);
+
+            if (draggingJoint === 'hip') {
+                const dx = newNorm.x - playerJoints.hip.x;
+                const dy = newNorm.y - playerJoints.hip.y;
+
+                Object.keys(playerJoints).forEach(key => {
+                    playerJoints[key].x = Math.max(0.05, Math.min(0.95, playerJoints[key].x + dx));
+                    playerJoints[key].y = Math.max(0.05, Math.min(0.95, playerJoints[key].y + dy));
+                });
+            } else {
+                const parentMap = {
+                    neck: 'hip',
+                    head: 'neck',
+                    lElbow: 'neck',
+                    lHand: 'lElbow',
+                    rElbow: 'neck',
+                    rHand: 'rElbow',
+                    lKnee: 'hip',
+                    lFoot: 'lKnee',
+                    rKnee: 'hip',
+                    rFoot: 'rKnee'
+                };
+
+                const maxLengths = {
+                    neck: 0.20,
+                    head: 0.14,
+                    lElbow: 0.18,
+                    lHand: 0.18,
+                    rElbow: 0.18,
+                    rHand: 0.18,
+                    lKnee: 0.20,
+                    lFoot: 0.20,
+                    rKnee: 0.20,
+                    rFoot: 0.20
+                };
+
+                const parentKey = parentMap[draggingJoint];
+                if (parentKey) {
+                    const pPos = playerJoints[parentKey];
+                    const dx = newNorm.x - pPos.x;
+                    const dy = newNorm.y - pPos.y;
+                    const dist = Math.hypot(dx, dy);
+                    const maxLen = maxLengths[draggingJoint];
+
+                    if (dist > maxLen) {
+                        const angle = Math.atan2(dy, dx);
+                        newNorm.x = pPos.x + Math.cos(angle) * maxLen;
+                        newNorm.y = pPos.y + Math.sin(angle) * maxLen;
+                    }
+                }
+
+                const oldX = playerJoints[draggingJoint].x;
+                const oldY = playerJoints[draggingJoint].y;
+                const deltaX = newNorm.x - oldX;
+                const deltaY = newNorm.y - oldY;
+
+                playerJoints[draggingJoint] = newNorm;
+
+                const childMap = {
+                    neck: ['head', 'lElbow', 'lHand', 'rElbow', 'rHand'],
+                    lElbow: ['lHand'],
+                    rElbow: ['rHand'],
+                    lKnee: ['lFoot'],
+                    rKnee: ['rFoot']
+                };
+
+                if (childMap[draggingJoint]) {
+                    childMap[draggingJoint].forEach(childKey => {
+                        playerJoints[childKey].x = Math.max(0.05, Math.min(0.95, playerJoints[childKey].x + deltaX));
+                        playerJoints[childKey].y = Math.max(0.05, Math.min(0.95, playerJoints[childKey].y + deltaY));
+                    });
+                }
+            }
+
+            renderStage();
+        }
+
+        function handlePointerUp() {
+            if (draggingJoint) {
+                draggingJoint = null;
+                renderStage();
+            }
+        }
+
+        playerCanvas.addEventListener('mousedown', handlePointerDown);
+        window.addEventListener('mousemove', handlePointerMove);
+        window.addEventListener('mouseup', handlePointerUp);
+
+        playerCanvas.addEventListener('touchstart', handlePointerDown, { passive: false });
+        window.addEventListener('touchmove', handlePointerMove, { passive: false });
+        window.addEventListener('touchend', handlePointerUp);
+
+        /**
+         * Chức năng CHỤP ẢNH & LƯU VÀO CỘT BÊN TRÁI
+         */
+        document.getElementById('captureBtn').addEventListener('click', () => {
+            AudioSys.playShutter();
+            const flash = document.getElementById('flashOverlay');
+            flash.classList.remove('flash-effect');
+            void flash.offsetWidth;
+            flash.classList.add('flash-effect');
+
+            photoCounter++;
+            const poseTitle = currentPoseLabel ? `${currentPoseLabel} (#${photoCounter})` : `Tư thế #${photoCounter}`;
+
+            // Tạo ảnh chụp sạch từ sân khấu
+            const snapCanvas = document.createElement('canvas');
+            snapCanvas.width = 400;
+            snapCanvas.height = 400;
+            const sCtx = snapCanvas.getContext('2d');
+
+            const grad = sCtx.createLinearGradient(0, 0, 400, 400);
+            grad.addColorStop(0, '#0f172a');
+            grad.addColorStop(1, '#1e1b4b');
+            sCtx.fillStyle = grad;
+            sCtx.fillRect(0, 0, 400, 400);
+
+            // Vẽ sàn
+            sCtx.strokeStyle = 'rgba(99, 102, 241, 0.4)';
+            sCtx.lineWidth = 3;
+            sCtx.beginPath();
+            sCtx.moveTo(30, 360);
+            sCtx.lineTo(370, 360);
+            sCtx.stroke();
+
+            // Vẽ người que tư thế hiện tại
+            drawStickman(sCtx, snapCanvas, playerJoints, {
+                color: '#38bdf8',
+                lineWidth: 11,
+                headRadius: 28,
+                showControls: false
+            });
+
+            // Đóng dấu số thứ tự ảnh với font hỗ trợ 100% tiếng Việt
+            sCtx.fillStyle = '#fbbf24';
+            sCtx.font = 'bold 18px "Nunito", "Be Vietnam Pro", sans-serif';
+            sCtx.fillText(`★ ${poseTitle}`, 20, 34);
+
+            const dataUrl = snapCanvas.toDataURL('image/png');
+
+            const photoObj = {
+                id: Date.now(),
+                title: poseTitle,
+                imgUrl: dataUrl,
+                joints: JSON.parse(JSON.stringify(playerJoints))
+            };
+            capturedPhotos.unshift(photoObj);
+            updateGallery();
+
+            showToast(`Đã lưu "${poseTitle}" sang bên trái!`, 'success');
+        });
+
+        /**
+         * Cập nhật danh sách ảnh bên trái
+         */
+        function updateGallery() {
+            photoCount.textContent = capturedPhotos.length;
+            photoCountBadge.textContent = capturedPhotos.length;
+            
+            if (capturedPhotos.length === 0) {
+                emptyGalleryMsg.classList.remove('hidden');
+                clearGalleryBtn.classList.add('hidden');
+                const items = galleryContainer.querySelectorAll('.photo-card-item');
+                items.forEach(el => el.remove());
+                return;
+            }
+
+            emptyGalleryMsg.classList.add('hidden');
+            clearGalleryBtn.classList.remove('hidden');
+
+            const oldItems = galleryContainer.querySelectorAll('.photo-card-item');
+            oldItems.forEach(el => el.remove());
+
+            capturedPhotos.forEach((photo, index) => {
+                const card = document.createElement('div');
+                card.className = 'photo-card-item bg-slate-800/90 border border-slate-700 hover:border-amber-400 rounded-2xl p-2 flex flex-col gap-2 transition-all shadow-lg group relative';
+                card.innerHTML = `
+                    <div class="relative w-full aspect-square bg-slate-950 rounded-xl overflow-hidden cursor-pointer">
+                        <img src="${photo.imgUrl}" alt="${photo.title}" class="w-full h-full object-contain">
+                        <button class="zoom-item-btn absolute bottom-1.5 right-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-[11px] px-2 py-1 rounded-lg shadow flex items-center gap-1">
+                            <i class="fa-solid fa-magnifying-glass-plus"></i> Phóng to
+                        </button>
+                    </div>
+                    <div class="flex items-center justify-between px-1">
+                        <span class="text-xs font-bold text-amber-200 truncate">${photo.title}</span>
+                        <button class="delete-item-btn text-slate-400 hover:text-rose-400 text-xs p-1" title="Xóa ảnh này">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+
+                // Mở modal phóng to toàn màn hình khi bấm vào ảnh hoặc nút Phóng to
+                const openDetail = () => {
+                    openFullScreenViewer(index);
+                };
+
+                card.querySelector('img').addEventListener('click', openDetail);
+                card.querySelector('.zoom-item-btn').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    openDetail();
+                });
+
+                // Xóa từng ảnh
+                card.querySelector('.delete-item-btn').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    capturedPhotos = capturedPhotos.filter(p => p.id !== photo.id);
+                    updateGallery();
+                });
+
+                galleryContainer.appendChild(card);
+            });
+        }
+
+        /**
+         * Hiển thị ảnh phóng to toàn màn hình theo chỉ mục
+         */
+        function openFullScreenViewer(index) {
+            if (capturedPhotos.length === 0) return;
+            currentModalIndex = (index + capturedPhotos.length) % capturedPhotos.length;
+            const photo = capturedPhotos[currentModalIndex];
+            document.getElementById('viewPhotoImg').src = photo.imgUrl;
+
+            const showNav = capturedPhotos.length > 1;
+            document.getElementById('prevPhotoBtn').style.display = showNav ? 'flex' : 'none';
+            document.getElementById('nextPhotoBtn').style.display = showNav ? 'flex' : 'none';
+
+            const modal = document.getElementById('photoViewModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        // Nút Đặt lại dáng
+        document.getElementById('resetPoseBtn').addEventListener('click', () => {
+            AudioSys.playPop();
+            playerJoints = JSON.parse(JSON.stringify(DEFAULT_POSE));
+            currentRotationDeg = 0;
+            currentPoseLabel = '';
+            updateRotationUI();
+            renderStage();
+            showToast('Đã đặt lại tư thế đứng thẳng');
+        });
+
+        /**
+         * Hàm xoay toàn thân nhân vật quanh điểm hông (hip)
+         */
+        function rotateFullBody(deltaDeg) {
+            const rad = (deltaDeg * Math.PI) / 180;
+            const cos = Math.cos(rad);
+            const sin = Math.sin(rad);
+            const center = { x: playerJoints.hip.x, y: playerJoints.hip.y };
+
+            Object.keys(playerJoints).forEach(key => {
+                if (key === 'hip') return;
+                const dx = playerJoints[key].x - center.x;
+                const dy = playerJoints[key].y - center.y;
+                playerJoints[key].x = Math.max(0.04, Math.min(0.96, center.x + dx * cos - dy * sin));
+                playerJoints[key].y = Math.max(0.04, Math.min(0.96, center.y + dy * sin + dy * cos));
+            });
+
+            renderStage();
+        }
+
+        function setAbsoluteRotation(targetDeg) {
+            const clamped = Math.max(-180, Math.min(180, targetDeg));
+            const diff = clamped - currentRotationDeg;
+            if (diff !== 0) {
+                rotateFullBody(diff);
+                currentRotationDeg = clamped;
+                updateRotationUI();
+            }
+        }
+
+        function updateRotationUI() {
+            const slider = document.getElementById('rotateSlider');
+            const label = document.getElementById('rotateAngleLabel');
+            if (slider) slider.value = currentRotationDeg;
+            if (label) label.textContent = `${currentRotationDeg}°`;
+        }
+
+        document.getElementById('rotateLeftBtn').addEventListener('click', () => {
+            AudioSys.playPop();
+            let next = currentRotationDeg - 15;
+            if (next < -180) next += 360;
+            setAbsoluteRotation(next);
+        });
+
+        document.getElementById('rotateRightBtn').addEventListener('click', () => {
+            AudioSys.playPop();
+            let next = currentRotationDeg + 15;
+            if (next > 180) next -= 360;
+            setAbsoluteRotation(next);
+        });
+
+        document.getElementById('rotateSlider').addEventListener('input', (e) => {
+            setAbsoluteRotation(parseInt(e.target.value, 10));
+        });
+
+        // Nút Xóa tất cả ảnh
+        document.getElementById('clearGalleryBtn').addEventListener('click', () => {
+            capturedPhotos = [];
+            photoCounter = 0;
+            updateGallery();
+            showToast('Đã xóa toàn bộ ảnh đã chụp');
+        });
+
+        // Chuyển qua lại giữa các hình trong chế độ toàn màn hình
+        document.getElementById('prevPhotoBtn').addEventListener('click', () => {
+            AudioSys.playPop();
+            openFullScreenViewer(currentModalIndex - 1);
+        });
+
+        document.getElementById('nextPhotoBtn').addEventListener('click', () => {
+            AudioSys.playPop();
+            openFullScreenViewer(currentModalIndex + 1);
+        });
+
+        // Hỗ trợ phím mũi tên trái/phải và ESC khi xem toàn màn hình
+        window.addEventListener('keydown', (e) => {
+            const modal = document.getElementById('photoViewModal');
+            if (modal.classList.contains('hidden')) return;
+            if (e.key === 'ArrowLeft') {
+                AudioSys.playPop();
+                openFullScreenViewer(currentModalIndex - 1);
+            } else if (e.key === 'ArrowRight') {
+                AudioSys.playPop();
+                openFullScreenViewer(currentModalIndex + 1);
+            } else if (e.key === 'Escape') {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        });
+
+        // Xử lý Modal Hướng Dẫn & Xem Ảnh
+        document.getElementById('helpBtn').addEventListener('click', () => {
+            const modal = document.getElementById('helpModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        });
+        document.getElementById('closeHelpBtn').addEventListener('click', () => {
+            document.getElementById('helpModal').classList.add('hidden');
+            document.getElementById('helpModal').classList.remove('flex');
+        });
+        document.getElementById('startPlayBtn').addEventListener('click', () => {
+            document.getElementById('helpModal').classList.add('hidden');
+            document.getElementById('helpModal').classList.remove('flex');
+        });
+        document.getElementById('closePhotoViewBtn').addEventListener('click', () => {
+            document.getElementById('photoViewModal').classList.add('hidden');
+            document.getElementById('photoViewModal').classList.remove('flex');
+        });
+
+        // Khởi chạy game
+        window.addEventListener('resize', resizeCanvases);
+        window.onload = function () {
+            resizeCanvases();
+        };
+    </script>
+</body>
+</html>

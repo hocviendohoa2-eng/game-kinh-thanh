@@ -1,0 +1,1747 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Hành Trình Khiêm Nhường: Na-a-man Được Chữa Lành</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+<style>:root{--bg:#0d0906;--panel:rgba(20,14,10,.84);--panel-solid:rgba(20,14,10,.94);--line:rgba(232,186,108,.28);--gold:#d49230;--gold-d:#9a5a14;--gold-l:#f6d99a;--text:#f5ede0;--muted:#cbbca6;--font-ui:'Be Vietnam Pro','Noto Sans',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;--font-title:'Playfair Display','Noto Serif',Georgia,'Times New Roman',serif}*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;font-family:var(--font-ui);background:var(--bg);color:var(--text);overscroll-behavior:none;-webkit-font-smoothing:antialiased;line-height:1.45}.font-title{font-family:var(--font-title);letter-spacing:.01em;line-height:1.28}#canvas-container{position:fixed;inset:0;width:100%;height:100%;z-index:1;cursor:grab}#canvas-container:active{cursor:grabbing}canvas{display:block;width:100%;height:100%;touch-action:none}button,a{touch-action:manipulation;font-family:inherit;color:inherit;text-decoration:none}.hidden{display:none!important}.flex-center{display:flex;align-items:center;justify-content:center}.glass{background:var(--panel);border:1px solid var(--line);box-shadow:0 10px 28px rgba(0,0,0,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}@media(max-width:900px),(hover:none) and (pointer:coarse){.glass{background:var(--panel-solid);backdrop-filter:none;-webkit-backdrop-filter:none}}.btn-gold{background:linear-gradient(135deg,#cf8c2b 0%,#945414 100%);border:1px solid rgba(255,224,158,.5);color:#fff;font-weight:700;box-shadow:0 5px 16px rgba(148,84,20,.45),inset 0 1px 0 rgba(255,255,255,.28);cursor:pointer;transition:transform .14s,filter .14s}.btn-gold:hover{filter:brightness(1.08);transform:translateY(-1px)}.btn-gold:active{transform:translateY(1px) scale(.98)}.btn-choice{background:rgba(38,28,20,.9);border:1px solid rgba(232,186,108,.3);color:#f3e2bd;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}.btn-choice:hover{background:rgba(164,98,26,.36);border-color:rgba(246,217,154,.8);transform:translateX(3px)}.btn-water{background:linear-gradient(135deg,#247aa6 0%,#12496b 100%);border:1px solid rgba(154,222,250,.6);color:#fff;font-weight:700;box-shadow:0 6px 20px rgba(18,73,107,.5),inset 0 1px 0 rgba(255,255,255,.3);cursor:pointer;transition:transform .14s,filter .14s}.btn-water:hover:not(:disabled){filter:brightness(1.08);transform:scale(1.02)}.btn-water:disabled{opacity:.65;cursor:wait}.pulse-ring{animation:pulseGlow 2.2s infinite}@keyframes pulseGlow{0%,100%{box-shadow:0 0 0 0 rgba(232,186,108,.45)}50%{box-shadow:0 0 0 9px rgba(232,186,108,0)}}@keyframes pingDot{0%{transform:scale(1);opacity:.9}75%,100%{transform:scale(2.1);opacity:0}}.overlay{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(circle at 50% 35%,rgba(34,23,14,.74),rgba(8,6,4,.92))}.modal-card{width:100%;max-width:560px;max-height:90dvh;overflow-y:auto;border-radius:22px;padding:24px 26px;text-align:center}.modal-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:14px}.pill-link{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#e8dfd2;font-size:12px;font-weight:600;transition:background .15s}.pill-link:hover{background:rgba(255,255,255,.16)}.badge{display:inline-flex;align-items:center;padding:5px 12px;border-radius:999px;background:rgba(212,146,48,.18);border:1px solid rgba(232,186,108,.38);color:var(--gold-l);font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}.hero-title{font-size:clamp(26px,5vw,36px);font-weight:700;color:#fae7bf;margin:0 0 6px}.hero-sub{font-size:clamp(14px,2.8vw,17px);color:#e8c78a;font-weight:500;margin:0 0 12px}.hero-desc{font-size:13.5px;color:#d6c8b4;margin:0 0 18px}.guide-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:left;font-size:12px;color:#d4c6b2;margin-bottom:20px}.guide-item{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px}.guide-item strong{display:block;color:#f3cb7d;font-weight:600;margin-bottom:3px}.cta-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px}.cta-btn{padding:12px 22px;border-radius:14px;font-size:14px}#top-hud{position:fixed;top:0;left:0;right:0;z-index:20;padding:10px 12px;pointer-events:none}.hud-wrap{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px}.hud-group{display:flex;flex-wrap:wrap;align-items:center;gap:6px;pointer-events:auto}.hud-back{padding:9px 12px;border-radius:14px;font-size:12px;font-weight:600;color:#f3d293;display:inline-flex;align-items:center;gap:5px}.hud-status{padding:7px 12px;border-radius:14px;min-width:196px;max-width:290px;display:flex;flex-direction:column;gap:4px}.hud-status-row{display:flex;align-items:center;justify-content:space-between;gap:8px}#hud-scene-title{font-size:13.5px;font-weight:700;color:#f6d99a;white-space:nowrap}#hud-verse{font-size:10.5px;padding:2px 7px;border-radius:999px;background:rgba(212,146,48,.2);border:1px solid rgba(232,186,108,.3);color:#f3d293;white-space:nowrap}.bar-row{display:flex;align-items:center;gap:7px;font-size:11px;color:#d6c8b4}.bar-track{flex:1;height:7px;background:#261d15;border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,.1)}#humility-bar{height:100%;width:15%;background:linear-gradient(90deg,#c97f24,#f2c85b,#46c98e);transition:width .65s ease}#humility-text{font-weight:700;color:#f3cb7d;min-width:30px;text-align:right}.toolbar{padding:4px;border-radius:14px;display:flex;align-items:center;gap:3px;flex-wrap:wrap}.scene-tab,.tool-btn{border:1px solid transparent;background:transparent;color:#e5dac9;padding:6px 9px;border-radius:10px;font-size:11.5px;font-weight:600;cursor:pointer;transition:background .14s,border-color .14s}.scene-tab:hover,.tool-btn:hover{background:rgba(255,255,255,.1)}.scene-tab.active{background:linear-gradient(135deg,#cf8c2b,#8f5012);color:#fff;border-color:#f6d99a}.tool-btn{color:#f3d293}.obj-wrap{display:flex;justify-content:center;margin-top:6px}#objective-pill{pointer-events:auto;padding:5px 13px;border-radius:999px;font-size:12px;color:#fae7bf;display:flex;align-items:center;gap:8px;max-width:92vw;border-color:rgba(232,186,108,.4)}.obj-dot{position:relative;width:8px;height:8px;border-radius:50%;background:#f0b949;flex-shrink:0}.obj-dot::after{content:'';position:absolute;inset:0;border-radius:50%;background:#f0b949;animation:pingDot 1.6s infinite}#objective-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#dip-panel{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:30}.dip-card{padding:12px 16px;border-radius:18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;border-color:rgba(124,204,242,.42)}.dip-title{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#a9e2fc;font-weight:600}#dip-dots{display:flex;align-items:center;gap:6px}.dip-dot{width:25px;height:25px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#c7bab0;transition:all .28s}.dip-dot.done{background:#47bce8;color:#082230;border-color:#fff;transform:scale(1.1);box-shadow:0 0 12px rgba(71,188,232,.55)}#btn-dip-water{padding:10px 18px;border-radius:12px;font-size:13px;display:inline-flex;align-items:center;gap:8px}#dialogue-container{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:30;width:min(94%,540px)}.dlg-card{border-radius:18px;padding:12px 14px}.dlg-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.dlg-spk{display:flex;align-items:center;gap:8px}#dialogue-speaker-icon{width:26px;height:26px;border-radius:50%;background:rgba(212,146,48,.22);border:1px solid rgba(232,186,108,.42);display:flex;align-items:center;justify-content:center;font-size:13px}#dialogue-speaker{font-weight:700;color:#f3cb7d;font-size:13.5px}#btn-close-dialogue{background:transparent;border:none;color:#c2b4a0;font-size:11.5px;padding:4px 8px;border-radius:8px;cursor:pointer}#btn-close-dialogue:hover{color:#fff;background:rgba(255,255,255,.1)}#dialogue-text{margin:0 0 10px;font-size:13.5px;color:#f7f0e4;line-height:1.48}#dialogue-choices{display:flex;flex-direction:column;gap:6px}.choice-btn{width:100%;text-align:left;padding:9px 12px;border-radius:11px;font-size:12.5px;font-weight:500;line-height:1.38}#btn-reopen-dialogue{position:fixed;bottom:14px;right:14px;z-index:20;padding:9px 14px;border-radius:14px;font-size:12px;font-weight:600;color:#f3d293;cursor:pointer}#toast{position:fixed;top:92px;left:50%;transform:translateX(-50%);z-index:40;padding:8px 16px;border-radius:14px;font-size:12.5px;color:#f6d99a;border-color:rgba(232,186,108,.48);opacity:0;pointer-events:none;transition:opacity .28s;max-width:90vw;text-align:center}.lesson-box{text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px;font-size:13px;color:#e8dfd1;margin:0 0 18px}.lesson-box p{margin:0 0 8px}.lesson-box p:last-child{margin:0}.lesson-box strong{color:#f3cb7d}@media(max-width:640px){.modal-card{padding:18px 16px;border-radius:18px}.guide-grid{grid-template-columns:1fr}.hud-back-txt{display:none}.hud-status{min-width:168px}.scene-tab{padding:5px 7px;font-size:11px}.tool-btn{padding:5px 7px;font-size:11px}#top-hud{padding:8px}#hud-scene-title{font-size:12.5px}}::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-thumb{background:rgba(232,186,108,.35);border-radius:99px}</style>
+<script>
+window.__IS_MOBILE_PERF__ = window.innerWidth <= 900 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+</script>
+</head>
+<body>
+<div id="canvas-container"></div>
+<div id="start-overlay" class="overlay">
+<div class="glass modal-card">
+<div class="modal-top">
+<a href="giaoduc.html" class="pill-link">← Về trang Giáo Dục</a>
+<span class="badge">Kinh Thánh Tương Tác • II Các Vua 5</span>
+</div>
+<h1 class="font-title hero-title">Hành Trình Khiêm Nhường</h1>
+<p class="hero-sub">Na-a-man Được Chữa Lành Bệnh Phung</p>
+<p class="hero-desc">Nhập vai Tổng binh Na-a-man xứ Sy-ri qua 4 phân cảnh từ kiêu hãnh đến khiêm nhường vâng lời dưới sông Giô-đanh.</p>
+<div class="guide-grid">
+<div class="guide-item"><strong>🖱️ Click / Chạm đất</strong>Di chuyển Na-a-man hoặc chạm vòng sáng để tương tác.</div>
+<div class="guide-item"><strong>🎥 Camera 360°</strong>Kéo để xoay góc nhìn; cuộn hoặc chụm 2 ngón để thu phóng.</div>
+<div class="guide-item"><strong>⌨️ Phím WASD</strong>Di chuyển linh hoạt bằng phím mũi tên hoặc WASD.</div>
+</div>
+<div class="cta-row">
+<button id="btn-listen-intro" class="btn-choice cta-btn">🔊 Nghe giới thiệu</button>
+<button id="btn-start-game" class="btn-gold pulse-ring cta-btn">Bắt Đầu Hành Trình</button>
+</div>
+</div>
+</div>
+<header id="top-hud" class="hidden">
+<div class="hud-wrap">
+<div class="hud-group">
+<a href="giaoduc.html" class="glass hud-back" title="Quay về trang Giáo Dục"><span>←</span><span class="hud-back-txt">Giáo Dục</span></a>
+<div class="glass hud-status">
+<div class="hud-status-row">
+<span id="hud-scene-title" class="font-title">Cảnh 1: Dinh Thự Đa-mách</span>
+<span id="hud-verse">2 Vua 5:1–4</span>
+</div>
+<div class="bar-row">
+<span style="white-space:nowrap">Khiêm nhường</span>
+<div class="bar-track"><div id="humility-bar"></div></div>
+<span id="humility-text">15%</span>
+</div>
+</div>
+</div>
+<div class="hud-group">
+<div class="glass toolbar">
+<button data-scene="0" class="scene-tab active" title="Dinh thự Đa-mách">1. Đa-mách</button>
+<button data-scene="1" class="scene-tab" title="Nhà tiên tri Ê-li-sê">2. Sa-ma-ri</button>
+<button data-scene="2" class="scene-tab" title="Sông Giô-đanh">3. Giô-đanh</button>
+<button data-scene="3" class="scene-tab" title="Tạ ơn & Ghê-ha-xi">4. Tạ Ơn</button>
+</div>
+<div class="glass toolbar">
+<button id="btn-toggle-music" class="tool-btn" title="Bật/Tắt nhạc nền">🎵 Nhạc</button>
+<button id="btn-toggle-sfx" class="tool-btn" title="Bật/Tắt hiệu ứng âm thanh">🔊 SFX</button>
+<button id="btn-toggle-voice" class="tool-btn" title="Bật/Tắt giọng đọc">🗣️ Đọc</button>
+<button id="btn-reset-cam" class="tool-btn" title="Đặt lại camera">🎥</button>
+</div>
+</div>
+</div>
+<div class="obj-wrap">
+<div id="objective-pill" class="glass"><span class="obj-dot"></span><span id="objective-text">Chạm vòng sáng gần bé gái tù binh.</span></div>
+</div>
+</header>
+<div id="dip-panel" class="hidden">
+<div class="glass dip-card">
+<div class="dip-title">Sông Giô-đanh • 7 lần trầm mình</div>
+<div id="dip-dots"></div>
+<button id="btn-dip-water" class="btn-water"><span>💧</span><span id="btn-dip-label">Trầm mình xuống nước (0/7)</span></button>
+</div>
+</div>
+<div id="dialogue-container" class="hidden">
+<div class="glass dlg-card">
+<div class="dlg-head">
+<div class="dlg-spk">
+<span id="dialogue-speaker-icon">🛡️</span>
+<span id="dialogue-speaker">Na-a-man</span>
+</div>
+<button id="btn-close-dialogue">Thu gọn ✕</button>
+</div>
+<p id="dialogue-text"></p>
+<div id="dialogue-choices"></div>
+</div>
+</div>
+<button id="btn-reopen-dialogue" class="glass hidden">💬 Mở lời thoại</button>
+<div id="toast" class="glass"></div>
+<div id="ending-modal" class="overlay hidden">
+<div class="glass modal-card">
+<div style="font-size:34px;margin-bottom:6px">✨🕊️✨</div>
+<h2 class="font-title" style="font-size:26px;color:#f6d99a;margin:0 0 6px">Hoàn Thành Hành Trình</h2>
+<p style="font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:#6de0ad;font-weight:600;margin:0 0 14px">
+II Các Vua 5:1–27 • Thanh Khiêm Nhường: <span id="final-humility">100%</span>
+</p>
+<div class="lesson-box">
+<p><strong>1. Ân điển miễn phí:</strong> Sự chữa lành đến từ đức tin khiêm nhường, không thể mua bằng tiền.</p>
+<p><strong>2. Vâng lời trọn vẹn:</strong> Na-a-man chỉ sạch phung khi tắm đủ 7 lần dưới sông Giô-đanh.</p>
+<p><strong>3. Tránh xa lòng tham:</strong> Sự dối trá khiến Ghê-ha-xi phải gánh lấy căn bệnh phung.</p>
+</div>
+<div class="cta-row">
+<a href="giaoduc.html" class="btn-choice cta-btn">← Về trang Giáo Dục</a>
+<button id="btn-replay-game" class="btn-gold cta-btn">Chơi Lại Từ Đầu</button>
+<button id="btn-close-ending" class="btn-choice cta-btn">Tiếp Tục Tham Quan</button>
+</div>
+</div>
+</div>
+<script>
+'use strict';
+class SoundSystem {
+constructor() {
+this.ctx = null; this.initialized = false;
+this.sfxEnabled = true; this.musicEnabled = true; this.voiceEnabled = true;
+this.masterGain = null; this.musicGain = null; this.ambientGain = null;
+this.ambientFilter = null; this.padOsc1 = null; this.padOsc2 = null;
+this.musicTimer = null; this.mood = 'palace'; this.currentAudio = null;
+}
+init() {
+if (this.initialized) {
+if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+return;
+}
+try {
+const AC = window.AudioContext || window.webkitAudioContext;
+this.ctx = new AC();
+this.masterGain = this.ctx.createGain();
+this.masterGain.gain.value = 0.85;
+this.masterGain.connect(this.ctx.destination);
+const len = this.ctx.sampleRate * 2;
+const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+const d = buf.getChannelData(0);
+for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+const noise = this.ctx.createBufferSource();
+noise.buffer = buf; noise.loop = true;
+this.ambientFilter = this.ctx.createBiquadFilter();
+this.ambientFilter.type = 'lowpass'; this.ambientFilter.frequency.value = 260;
+this.ambientGain = this.ctx.createGain();
+this.ambientGain.gain.value = this.musicEnabled ? 0.045 : 0;
+noise.connect(this.ambientFilter);
+this.ambientFilter.connect(this.ambientGain);
+this.ambientGain.connect(this.masterGain);
+noise.start();
+this.musicGain = this.ctx.createGain();
+this.musicGain.gain.value = this.musicEnabled ? 0.14 : 0;
+this.musicGain.connect(this.masterGain);
+const padF = this.ctx.createBiquadFilter();
+padF.type = 'lowpass'; padF.frequency.value = 460;
+padF.connect(this.musicGain);
+this.padOsc1 = this.ctx.createOscillator();
+this.padOsc1.type = 'sine'; this.padOsc1.frequency.value = 146.83;
+this.padOsc2 = this.ctx.createOscillator();
+this.padOsc2.type = 'triangle'; this.padOsc2.frequency.value = 220;
+const o2g = this.ctx.createGain(); o2g.gain.value = 0.28;
+this.padOsc1.connect(padF); this.padOsc2.connect(o2g); o2g.connect(padF);
+this.padOsc1.start(); this.padOsc2.start();
+const scales = {
+palace: [293.66, 369.99, 440, 587.33, 440],
+desert: [293.66, 311.13, 392, 440, 523.25],
+river: [261.63, 329.63, 392, 440, 523.25],
+sunset: [246.94, 293.66, 369.99, 440, 587.33],
+miracle: [293.66, 369.99, 440, 587.33, 739.99]
+};
+let step = 0;
+this.musicTimer = setInterval(() => {
+if (!this.musicEnabled || !this.ctx || this.ctx.state !== 'running') return;
+const notes = scales[this.mood] || scales.palace;
+const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+o.type = 'triangle'; o.frequency.value = notes[step++ % notes.length];
+const t = this.ctx.currentTime;
+g.gain.setValueAtTime(0.001, t);
+g.gain.exponentialRampToValueAtTime(0.065, t + 0.14);
+g.gain.exponentialRampToValueAtTime(0.0008, t + 1.6);
+o.connect(g); g.connect(this.musicGain); o.start(t); o.stop(t + 1.65);
+}, 1550);
+this.initialized = true;
+this.setMood(this.mood);
+} catch (e) { console.warn('Web Audio unavailable:', e); }
+}
+setMood(mood) {
+this.mood = mood;
+if (!this.initialized || !this.ctx) return;
+const t = this.ctx.currentTime;
+const cfg = {
+river: ['bandpass', 620, 0.085, 130.81, 196],
+desert: ['lowpass', 320, 0.06, 146.83, 220],
+sunset: ['lowpass', 240, 0.04, 123.47, 185],
+palace: ['lowpass', 260, 0.04, 146.83, 220]
+}[mood] || ['lowpass', 260, 0.04, 146.83, 220];
+this.ambientFilter.type = cfg[0];
+this.ambientFilter.frequency.linearRampToValueAtTime(cfg[1], t + 0.8);
+this.ambientGain.gain.linearRampToValueAtTime(this.musicEnabled ? cfg[2] : 0, t + 0.8);
+this.padOsc1.frequency.linearRampToValueAtTime(cfg[3], t + 0.8);
+this.padOsc2.frequency.linearRampToValueAtTime(cfg[4], t + 0.8);
+}
+duckMusic(speaking) {
+if (!this.initialized || !this.ctx || !this.musicGain || !this.musicEnabled) return;
+this.musicGain.gain.setTargetAtTime(speaking ? 0.055 : 0.14, this.ctx.currentTime, 0.22);
+this.ambientGain.gain.setTargetAtTime(speaking ? 0.025 : (this.mood === 'river' ? 0.085 : 0.045), this.ctx.currentTime, 0.22);
+}
+toggleMusic() {
+this.musicEnabled = !this.musicEnabled;
+if (this.initialized && this.ctx) {
+this.musicGain.gain.setTargetAtTime(this.musicEnabled ? 0.14 : 0, this.ctx.currentTime, 0.12);
+this.ambientGain.gain.setTargetAtTime(this.musicEnabled ? (this.mood === 'river' ? 0.085 : 0.045) : 0, this.ctx.currentTime, 0.12);
+}
+return this.musicEnabled;
+}
+playTone(freq, dur = 0.45, type = 'triangle', vol = 0.13, delay = 0) {
+if (!this.sfxEnabled || !this.ctx) return;
+try {
+const t = this.ctx.currentTime + delay;
+const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+o.type = type; o.frequency.setValueAtTime(freq, t);
+g.gain.setValueAtTime(0.001, t);
+g.gain.exponentialRampToValueAtTime(vol, t + 0.03);
+g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+o.connect(g); g.connect(this.masterGain || this.ctx.destination);
+o.start(t); o.stop(t + dur + 0.05);
+} catch (e) {}
+}
+playClick() { this.playTone(540, 0.12, 'sine', 0.08); }
+playStep() { this.playTone(115 + Math.random() * 25, 0.07, 'triangle', 0.04); }
+playDoorKnock() {
+this.playTone(130, 0.1, 'square', 0.1, 0);
+this.playTone(120, 0.1, 'square', 0.1, 0.18);
+this.playTone(135, 0.1, 'square', 0.1, 0.36);
+}
+playAnger() {
+this.playTone(95, 0.55, 'sawtooth', 0.1, 0);
+this.playTone(82, 0.65, 'sawtooth', 0.08, 0.1);
+}
+playSplash(idx) {
+if (!this.sfxEnabled || !this.ctx) return;
+try {
+const n = Math.floor(this.ctx.sampleRate * 0.85);
+const b = this.ctx.createBuffer(1, n, this.ctx.sampleRate);
+const d = b.getChannelData(0);
+for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.28));
+const src = this.ctx.createBufferSource(); src.buffer = b;
+const f = this.ctx.createBiquadFilter(); f.type = 'bandpass';
+f.frequency.setValueAtTime(520 + idx * 85, this.ctx.currentTime); f.Q.value = 1.2;
+const g = this.ctx.createGain();
+g.gain.setValueAtTime(0.26, this.ctx.currentTime);
+g.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.78);
+src.connect(f); f.connect(g); g.connect(this.masterGain || this.ctx.destination); src.start();
+const s = [261.63, 293.66, 329.63, 392, 440, 523.25, 659.25];
+this.playTone(s[Math.min(idx - 1, 6)], 0.75, 'triangle', 0.14, 0.16);
+} catch (e) {}
+}
+playHealingMiracle() {
+[261.63, 329.63, 392, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.playTone(f, 1.8, 'triangle', 0.12, i * 0.09));
+}
+playVoice(file, fallback = '') {
+this.stopVoice();
+if (!this.voiceEnabled || !file) return;
+try {
+const a = new Audio(`Voise/naaman/${file}`);
+a.volume = 0.96; this.currentAudio = a; this.duckMusic(true);
+a.addEventListener('ended', () => { if (this.currentAudio === a) { this.currentAudio = null; this.duckMusic(false); } });
+a.addEventListener('error', () => {
+if (this.currentAudio === a) { this.currentAudio = null; this.duckMusic(false); if (fallback) this.speakFallback(fallback); }
+});
+a.play().catch(() => this.duckMusic(false));
+} catch (e) { this.duckMusic(false); if (fallback) this.speakFallback(fallback); }
+}
+speakFallback(text) {
+if (!this.voiceEnabled || !('speechSynthesis' in window) || !text) return;
+try {
+window.speechSynthesis.cancel();
+const u = new SpeechSynthesisUtterance(text.replace(/\b3D\b/gi, ''));
+u.lang = 'vi-VN'; u.rate = 1; u.pitch = 0.92;
+window.speechSynthesis.speak(u);
+} catch (e) {}
+}
+stopVoice() {
+if (this.currentAudio) { this.currentAudio.pause(); this.currentAudio.currentTime = 0; this.currentAudio = null; }
+if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+this.duckMusic(false);
+}
+}
+const IS_MOB = !!window.__IS_MOBILE_PERF__;
+const TEX_SZ = IS_MOB ? 256 : 512;
+const Tex = {
+cache: {},
+cv(w, h = w) {
+const c = document.createElement('canvas'); c.width = w; c.height = h;
+return [c, c.getContext('2d')];
+},
+wrap(c, rx = 1, ry = 1, srgb = true) {
+const t = new THREE.CanvasTexture(c);
+t.wrapS = t.wrapT = THREE.RepeatWrapping;
+t.repeat.set(rx, ry);
+if (srgb) t.encoding = THREE.sRGBEncoding;
+t.anisotropy = IS_MOB ? 2 : 4;
+return t;
+},
+seedRand(s) {
+let x = s >>> 0;
+return () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296);
+},
+envMap(renderer) {
+if (this.cache.env) return this.cache.env;
+const [c, g] = this.cv(256, 128);
+const sky = g.createLinearGradient(0, 0, 0, 128);
+sky.addColorStop(0.0, '#2c4c70');
+sky.addColorStop(0.36, '#7e9bb4');
+sky.addColorStop(0.50, '#d8b482');
+sky.addColorStop(0.55, '#6b533b');
+sky.addColorStop(1.0, '#2a2016');
+g.fillStyle = sky; g.fillRect(0, 0, 256, 128);
+const sun = g.createRadialGradient(185, 38, 2, 185, 38, 28);
+sun.addColorStop(0, 'rgba(255,244,210,1)');
+sun.addColorStop(0.3, 'rgba(255,204,132,0.55)');
+sun.addColorStop(1, 'rgba(255,180,100,0)');
+g.fillStyle = sun; g.fillRect(150, 8, 70, 62);
+const equirect = new THREE.CanvasTexture(c);
+equirect.mapping = THREE.EquirectangularReflectionMapping;
+equirect.encoding = THREE.sRGBEncoding;
+const pmrem = new THREE.PMREMGenerator(renderer);
+pmrem.compileEquirectangularShader();
+const rt = pmrem.fromEquirectangular(equirect);
+equirect.dispose(); pmrem.dispose();
+this.cache.env = rt.texture;
+return rt.texture;
+},
+sky(topHex, midHex, botHex, sunHex, sunX = 0.72, sunY = 0.34, clouds = true) {
+const key = `sky_${topHex}_${midHex}_${botHex}_${sunX}`;
+if (this.cache[key]) return this.cache[key];
+const [c, g] = this.cv(512, 256);
+const gr = g.createLinearGradient(0, 0, 0, 256);
+gr.addColorStop(0, topHex); gr.addColorStop(0.5, midHex); gr.addColorStop(0.82, botHex); gr.addColorStop(1, botHex);
+g.fillStyle = gr; g.fillRect(0, 0, 512, 256);
+const sx = sunX * 512, sy = sunY * 256;
+const sg = g.createRadialGradient(sx, sy, 4, sx, sy, 76);
+sg.addColorStop(0, sunHex); sg.addColorStop(0.16, 'rgba(255,226,170,.72)');
+sg.addColorStop(0.5, 'rgba(255,196,120,.22)'); sg.addColorStop(1, 'rgba(255,180,100,0)');
+g.fillStyle = sg; g.fillRect(sx - 80, sy - 80, 160, 160);
+if (clouds) {
+const r = this.seedRand(42);
+for (let i = 0; i < 20; i++) {
+const cx = r() * 512, cy = 34 + r() * 88, rx = 28 + r() * 58, ry = 5 + r() * 11;
+g.fillStyle = `rgba(255,244,225,${0.06 + r() * 0.08})`;
+g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); g.fill();
+}
+}
+const t = new THREE.CanvasTexture(c);
+t.encoding = THREE.sRGBEncoding;
+this.cache[key] = t;
+return t;
+},
+marble() {
+if (this.cache.marble) return this.cache.marble;
+const s = TEX_SZ, [c, g] = this.cv(s), [b, bg] = this.cv(s), r = this.seedRand(11);
+g.fillStyle = '#9c8669'; g.fillRect(0, 0, s, s);
+bg.fillStyle = '#606060'; bg.fillRect(0, 0, s, s);
+const n = 4, ts = s / n;
+const cols = ['#ccb796', '#b9a07d', '#c5ae8a', '#ae9572'];
+for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+const px = x * ts, py = y * ts, alt = (x + y) % 2;
+g.fillStyle = cols[alt * 2 + ((x * 3 + y) % 2)];
+g.fillRect(px + 2, py + 2, ts - 4, ts - 4);
+g.strokeStyle = alt ? 'rgba(130,96,52,.28)' : 'rgba(92,70,48,.22)';
+g.lineWidth = Math.max(1, s / 256);
+g.strokeRect(px + ts * 0.1, py + ts * 0.1, ts * 0.8, ts * 0.8);
+for (let v = 0; v < 3; v++) {
+g.strokeStyle = `rgba(98,78,56,${0.12 + r() * 0.14})`;
+g.lineWidth = 1 + r() * (s / 256);
+g.beginPath();
+g.moveTo(px + r() * ts * 0.3, py + r() * ts);
+g.bezierCurveTo(px + ts * 0.4, py + r() * ts, px + ts * 0.7, py + r() * ts, px + ts - 4, py + r() * ts);
+g.stroke();
+}
+bg.fillStyle = alt ? '#e0e0e0' : '#d2d2d2';
+bg.fillRect(px + 2, py + 2, ts - 4, ts - 4);
+}
+this.cache.marble = { map: this.wrap(c, 8, 8, true), bump: this.wrap(b, 8, 8, false) };
+return this.cache.marble;
+},
+dirt() {
+if (this.cache.dirt) return this.cache.dirt;
+const s = TEX_SZ, [c, g] = this.cv(s), [b, bg] = this.cv(s), r = this.seedRand(23);
+g.fillStyle = '#9f7c55'; g.fillRect(0, 0, s, s);
+bg.fillStyle = '#808080'; bg.fillRect(0, 0, s, s);
+const cnt = IS_MOB ? 1200 : 2800;
+for (let i = 0; i < cnt; i++) {
+const x = r() * s, y = r() * s, rad = (0.8 + r() * 3.8) * (s / 512);
+const dark = r() > 0.48;
+g.fillStyle = dark ? `rgba(96,68,40,${0.18 + r() * 0.24})` : `rgba(196,162,118,${0.16 + r() * 0.2})`;
+g.beginPath(); g.arc(x, y, rad, 0, 6.283); g.fill();
+bg.fillStyle = dark ? '#555' : '#bbb';
+bg.beginPath(); bg.arc(x, y, rad, 0, 6.283); bg.fill();
+}
+for (let i = 0; i < 65; i++) {
+const x = r() * s, y = r() * s, rad = (2 + r() * 4.5) * (s / 512);
+g.fillStyle = r() > 0.5 ? '#7c674f' : '#c0ab8e';
+g.beginPath(); g.ellipse(x, y, rad, rad * 0.72, r() * 3.14, 0, 6.283); g.fill();
+bg.fillStyle = '#eee';
+bg.beginPath(); bg.ellipse(x, y, rad, rad * 0.72, 0, 0, 6.283); bg.fill();
+}
+this.cache.dirt = { map: this.wrap(c, 10, 10, true), bump: this.wrap(b, 10, 10, false) };
+return this.cache.dirt;
+},
+mudBrick() {
+if (this.cache.mud) return this.cache.mud;
+const s = 256, [c, g] = this.cv(s), [b, bg] = this.cv(s), r = this.seedRand(37);
+g.fillStyle = '#8b6d4e'; g.fillRect(0, 0, s, s);
+bg.fillStyle = '#404040'; bg.fillRect(0, 0, s, s);
+for (let row = 0; row < 8; row++) {
+const y = row * 32, off = (row % 2) * 32;
+for (let col = -1; col < 5; col++) {
+const x = col * 64 + off;
+const sh = Math.floor((r() - 0.5) * 18);
+g.fillStyle = `rgb(${180 + sh},${148 + sh},${108 + sh})`;
+g.fillRect(x + 2, y + 2, 60, 28);
+bg.fillStyle = `rgb(${195 + sh},${195 + sh},${195 + sh})`;
+bg.fillRect(x + 2, y + 2, 60, 28);
+}
+}
+for (let i = 0; i < 650; i++) {
+const x = r() * s, y = r() * s;
+g.fillStyle = r() > 0.5 ? 'rgba(92,66,38,.18)' : 'rgba(218,192,148,.16)';
+g.fillRect(x, y, 2 + r() * 4, 2);
+bg.fillStyle = r() > 0.5 ? '#707070' : '#f0f0f0';
+bg.fillRect(x, y, 2, 2);
+}
+this.cache.mud = { map: this.wrap(c, 2, 2, true), bump: this.wrap(b, 2, 2, false) };
+return this.cache.mud;
+},
+stone() {
+if (this.cache.stone) return this.cache.stone;
+const s = 256, [c, g] = this.cv(s), [b, bg] = this.cv(s), r = this.seedRand(51);
+g.fillStyle = '#927f65'; g.fillRect(0, 0, s, s);
+bg.fillStyle = '#484848'; bg.fillRect(0, 0, s, s);
+for (let row = 0; row < 4; row++) {
+const y = row * 64, off = (row % 2) * 32;
+for (let col = -1; col < 5; col++) {
+const x = col * 64 + off, sh = Math.floor((r() - 0.5) * 18);
+g.fillStyle = `rgb(${198 + sh},${178 + sh},${146 + sh})`;
+g.fillRect(x + 2, y + 2, 60, 60);
+bg.fillStyle = '#d8d8d8'; bg.fillRect(x + 2, y + 2, 60, 60);
+}
+}
+for (let i = 0; i < 420; i++) {
+g.fillStyle = 'rgba(84,68,48,.12)';
+g.fillRect(r() * s, r() * s, 3, 3);
+}
+this.cache.stone = { map: this.wrap(c, 3, 1.5, true), bump: this.wrap(b, 3, 1.5, false) };
+return this.cache.stone;
+},
+riverBank() {
+if (this.cache.bank) return this.cache.bank;
+const s = TEX_SZ, [c, g] = this.cv(s), [b, bg] = this.cv(s), r = this.seedRand(63);
+const gr = g.createLinearGradient(0, 0, s, 0);
+gr.addColorStop(0.0, '#44632c'); gr.addColorStop(0.38, '#627c3d');
+gr.addColorStop(0.56, '#9c865b'); gr.addColorStop(0.72, '#7d6c4d');
+gr.addColorStop(1.0, '#4f4a3c');
+g.fillStyle = gr; g.fillRect(0, 0, s, s);
+bg.fillStyle = '#808080'; bg.fillRect(0, 0, s, s);
+const cnt = IS_MOB ? 900 : 2000;
+for (let i = 0; i < cnt; i++) {
+const x = r() * s, y = r() * s;
+if (x < s * 0.5) {
+g.fillStyle = r() > 0.4 ? 'rgba(54,84,30,.32)' : 'rgba(128,154,76,.28)';
+g.fillRect(x, y, 2, 5 + r() * 4);
+} else {
+const rad = 1.2 + r() * 3.8;
+g.fillStyle = r() > 0.5 ? 'rgba(72,62,48,.34)' : 'rgba(164,146,116,.28)';
+g.beginPath(); g.arc(x, y, rad, 0, 6.283); g.fill();
+bg.fillStyle = r() > 0.5 ? '#c8c8c8' : '#555';
+bg.beginPath(); bg.arc(x, y, rad, 0, 6.283); bg.fill();
+}
+}
+this.cache.bank = { map: this.wrap(c, 1, 5, true), bump: this.wrap(b, 1, 5, false) };
+return this.cache.bank;
+},
+water() {
+if (this.cache.water) return this.cache.water;
+const s = TEX_SZ, [c, g] = this.cv(s), [b, bg] = this.cv(s), r = this.seedRand(79);
+g.fillStyle = '#1f647a'; g.fillRect(0, 0, s, s);
+bg.fillStyle = '#787878'; bg.fillRect(0, 0, s, s);
+for (let i = 0; i < 160; i++) {
+const x = r() * s, y = r() * s, w = (22 + r() * 58) * (s / 512), h = (3 + r() * 5) * (s / 512);
+const hi = r() > 0.45;
+g.fillStyle = hi ? 'rgba(130,214,234,.22)' : 'rgba(12,50,68,.26)';
+g.beginPath(); g.ellipse(x, y, w, h, 0, 0, 6.283); g.fill();
+bg.fillStyle = hi ? '#e6e6e6' : '#323232';
+bg.beginPath(); bg.ellipse(x, y, w, h, 0, 0, 6.283); bg.fill();
+}
+this.cache.water = { map: this.wrap(c, 3, 6, true), bump: this.wrap(b, 3, 6, false) };
+return this.cache.water;
+},
+wood() {
+if (this.cache.wood) return this.cache.wood;
+const s = 256, [c, g] = this.cv(s), [b, bg] = this.cv(s), r = this.seedRand(91);
+g.fillStyle = '#5a381d'; g.fillRect(0, 0, s, s);
+bg.fillStyle = '#808080'; bg.fillRect(0, 0, s, s);
+for (let i = 0; i < 96; i++) {
+const y = i * (s / 96), sh = i % 2 === 0;
+g.fillStyle = sh ? 'rgba(34,18,8,.28)' : 'rgba(130,86,46,.22)';
+g.fillRect(0, y, s, 2.5);
+bg.fillStyle = sh ? '#555' : '#b8b8b8';
+bg.fillRect(0, y, s, 2);
+}
+for (let i = 0; i < 4; i++) {
+const y = (i + 1) * 64 - 1;
+g.fillStyle = 'rgba(20,10,4,.5)'; g.fillRect(0, y, s, 2);
+bg.fillStyle = '#181818'; bg.fillRect(0, y, s, 2);
+}
+this.cache.wood = { map: this.wrap(c, 1, 1, true), bump: this.wrap(b, 1, 1, false) };
+return this.cache.wood;
+},
+linen(hex = '#cbbca3') {
+const key = 'lin_' + hex;
+if (this.cache[key]) return this.cache[key];
+const s = 128, [c, g] = this.cv(s), [b, bg] = this.cv(s);
+g.fillStyle = hex; g.fillRect(0, 0, s, s);
+bg.fillStyle = '#808080'; bg.fillRect(0, 0, s, s);
+for (let i = 0; i < s; i += 4) {
+g.fillStyle = 'rgba(0,0,0,.075)'; g.fillRect(0, i, s, 1); g.fillRect(i, 0, 1, s);
+g.fillStyle = 'rgba(255,255,255,.045)'; g.fillRect(0, i + 2, s, 1);
+bg.fillStyle = '#b4b4b4'; bg.fillRect(0, i, s, 1);
+bg.fillStyle = '#5a5a5a'; bg.fillRect(i, 0, 1, s);
+}
+this.cache[key] = { map: this.wrap(c, 2, 2, true), bump: this.wrap(b, 2, 2, false) };
+return this.cache[key];
+},
+bronzeBump() {
+if (this.cache.brB) return this.cache.brB;
+const s = 128, [b, bg] = this.cv(s), r = this.seedRand(105);
+bg.fillStyle = '#808080'; bg.fillRect(0, 0, s, s);
+for (let i = 0; i < 180; i++) {
+bg.fillStyle = r() > 0.5 ? 'rgba(220,220,220,.25)' : 'rgba(60,60,60,.25)';
+bg.beginPath(); bg.arc(r() * s, r() * s, 2 + r() * 6, 0, 6.283); bg.fill();
+}
+this.cache.brB = this.wrap(b, 2, 2, false);
+return this.cache.brB;
+},
+face(skinHex, opts = {}) {
+const key = `f_${skinHex}_${opts.beard ? 1 : 0}_${opts.age || 0}_${opts.fem ? 1 : 0}_${opts.brow || '#221711'}_${opts.beardCol || '#241812'}`;
+if (this.cache[key]) return this.cache[key];
+const [c, g] = this.cv(256, 256);
+g.fillStyle = skinHex; g.fillRect(0, 0, 256, 256);
+const cheekCol = opts.fem ? 'rgba(202,94,86,0.28)' : 'rgba(182,92,70,0.20)';
+[98, 158].forEach(cx => {
+const ch = g.createRadialGradient(cx, 138, 2, cx, 138, 22);
+ch.addColorStop(0, cheekCol); ch.addColorStop(1, 'rgba(0,0,0,0)');
+g.fillStyle = ch; g.fillRect(cx - 24, 114, 48, 48);
+});
+[108, 148].forEach(ex => {
+const es = g.createRadialGradient(ex, 116, 2, ex, 116, 17);
+es.addColorStop(0, 'rgba(72,40,26,0.24)'); es.addColorStop(1, 'rgba(0,0,0,0)');
+g.fillStyle = es; g.fillRect(ex - 18, 98, 36, 36);
+});
+const fh = g.createRadialGradient(128, 86, 4, 128, 86, 34);
+fh.addColorStop(0, 'rgba(255,228,198,0.18)'); fh.addColorStop(1, 'rgba(0,0,0,0)');
+g.fillStyle = fh; g.fillRect(92, 52, 72, 68);
+if (opts.age) {
+g.strokeStyle = 'rgba(76,46,28,0.28)'; g.lineWidth = 1.6;
+[84, 92].forEach(y => { g.beginPath(); g.moveTo(108, y); g.quadraticCurveTo(128, y - 3, 148, y); g.stroke(); });
+g.beginPath(); g.moveTo(108, 138); g.quadraticCurveTo(102, 152, 106, 162); g.stroke();
+g.beginPath(); g.moveTo(148, 138); g.quadraticCurveTo(154, 152, 150, 162); g.stroke();
+}
+[108, 148].forEach(ex => {
+g.fillStyle = '#f2ede6';
+g.beginPath(); g.ellipse(ex, 118, 11.5, 6.2, 0, 0, 6.283); g.fill();
+g.strokeStyle = 'rgba(32,18,12,0.85)'; g.lineWidth = 2.1;
+g.beginPath(); g.moveTo(ex - 12, 118); g.quadraticCurveTo(ex, 109, ex + 12, 118); g.stroke();
+g.fillStyle = opts.eyeCol || '#2f2014';
+g.beginPath(); g.arc(ex, 118, 5.2, 0, 6.283); g.fill();
+g.fillStyle = '#0d0907';
+g.beginPath(); g.arc(ex, 118, 2.7, 0, 6.283); g.fill();
+g.fillStyle = 'rgba(255,255,255,0.9)';
+g.beginPath(); g.arc(ex + 1.8, 116.2, 1.4, 0, 6.283); g.fill();
+});
+g.strokeStyle = opts.brow || '#221711';
+g.lineWidth = opts.fem ? 3.2 : 4.4; g.lineCap = 'round';
+g.beginPath(); g.moveTo(95, 106); g.quadraticCurveTo(108, 100, 120, 106); g.stroke();
+g.beginPath(); g.moveTo(136, 106); g.quadraticCurveTo(148, 100, 161, 106); g.stroke();
+g.strokeStyle = 'rgba(84,48,30,0.28)'; g.lineWidth = 2.2;
+g.beginPath(); g.moveTo(124, 116); g.lineTo(122, 138); g.stroke();
+g.beginPath(); g.moveTo(132, 116); g.lineTo(134, 138); g.stroke();
+g.fillStyle = 'rgba(62,32,20,0.45)';
+g.beginPath(); g.ellipse(123, 141, 3, 2, 0, 0, 6.283); g.fill();
+g.beginPath(); g.ellipse(133, 141, 3, 2, 0, 0, 6.283); g.fill();
+if (opts.beard) {
+g.fillStyle = opts.beardCol || '#241812';
+g.globalAlpha = 0.78;
+g.beginPath(); g.ellipse(128, 178, 34, 34, 0, 0, 6.283); g.fill();
+g.globalAlpha = 0.92;
+g.beginPath(); g.moveTo(106, 154); g.quadraticCurveTo(128, 146, 150, 154);
+g.quadraticCurveTo(128, 161, 106, 154); g.fill();
+g.globalAlpha = 1;
+}
+g.fillStyle = opts.fem ? '#b85c54' : '#965143';
+g.beginPath(); g.moveTo(114, 158); g.quadraticCurveTo(128, 153, 142, 158);
+g.quadraticCurveTo(128, 166, 114, 158); g.fill();
+g.strokeStyle = 'rgba(64,28,22,0.55)'; g.lineWidth = 1.4;
+g.beginPath(); g.moveTo(114, 158); g.quadraticCurveTo(128, 159.5, 142, 158); g.stroke();
+const t = new THREE.CanvasTexture(c);
+t.encoding = THREE.sRGBEncoding;
+this.cache[key] = t;
+return t;
+}
+};
+class CharBuilder {
+static createHuman(o = {}) {
+const {
+scale = 1, skin = '#cc9268', robe = '#c7b59a', accent = 0x7c231b,
+isArmored = false, hasCape = false, hasBeard = false, beardColor = 0x261a13,
+hairColor = 0x241912, headwear = 'none', hasLeprosy = false, hasStaff = false,
+isFemale = false, isAged = false, name = 'Char'
+} = o;
+const root = new THREE.Group();
+root.name = name;
+const lin = Tex.linen(robe);
+const skinMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(skin), roughness: 0.62, metalness: 0.02 });
+const faceMat = new THREE.MeshStandardMaterial({
+map: Tex.face(skin, {
+beard: hasBeard, age: isAged, fem: isFemale,
+brow: '#' + beardColor.toString(16).padStart(6, '0'),
+beardCol: '#' + beardColor.toString(16).padStart(6, '0')
+}),
+roughness: 0.56, metalness: 0.03
+});
+const robeMat = new THREE.MeshStandardMaterial({ map: lin.map, bumpMap: lin.bump, bumpScale: 0.018, roughness: 0.88, side: THREE.DoubleSide });
+const accLin = Tex.linen('#' + accent.toString(16).padStart(6, '0'));
+const accMat = new THREE.MeshStandardMaterial({ map: accLin.map, bumpMap: accLin.bump, bumpScale: 0.016, roughness: 0.72, side: THREE.DoubleSide });
+const bronzeMat = new THREE.MeshStandardMaterial({ color: 0xb8863c, bumpMap: Tex.bronzeBump(), bumpScale: 0.012, roughness: 0.34, metalness: 0.78, envMapIntensity: 1.15 });
+const goldTrim = new THREE.MeshStandardMaterial({ color: 0xdba84a, roughness: 0.28, metalness: 0.84, envMapIntensity: 1.2 });
+const leatherMat = new THREE.MeshStandardMaterial({ color: 0x452a18, bumpMap: Tex.wood().bump, bumpScale: 0.01, roughness: 0.76 });
+const body = new THREE.Group();
+root.add(body);
+const makeLeg = (xo) => {
+const hip = new THREE.Group(); hip.position.set(xo, 0.84, 0);
+const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.088, 0.42, 12), isArmored ? leatherMat : skinMat);
+thigh.position.y = -0.21; thigh.castShadow = true; hip.add(thigh);
+const calf = new THREE.Mesh(new THREE.CylinderGeometry(0.084, 0.064, 0.38, 12), isArmored ? bronzeMat : skinMat);
+calf.position.y = -0.58; calf.castShadow = true; hip.add(calf);
+const foot = new THREE.Mesh(new THREE.BoxGeometry(0.135, 0.075, 0.25), leatherMat);
+foot.position.set(0, -0.79, 0.045); foot.castShadow = true; hip.add(foot);
+const strap = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.03, 0.07), leatherMat);
+strap.position.set(0, -0.74, 0.02); hip.add(strap);
+return hip;
+};
+const leftLeg = makeLeg(-0.14), rightLeg = makeLeg(0.14);
+body.add(leftLeg, rightLeg);
+const skirt = new THREE.Mesh(
+new THREE.CylinderGeometry(0.23, isArmored ? 0.31 : 0.37, isArmored ? 0.56 : 0.90, 18),
+robeMat
+);
+skirt.position.y = isArmored ? 0.74 : 0.58;
+skirt.castShadow = true; skirt.receiveShadow = true;
+body.add(skirt);
+const hem = new THREE.Mesh(
+new THREE.CylinderGeometry(isArmored ? 0.30 : 0.36, isArmored ? 0.32 : 0.38, 0.07, 18, 1, true),
+isArmored ? goldTrim : accMat
+);
+hem.position.y = isArmored ? 0.49 : 0.17;
+body.add(hem);
+const torso = new THREE.Group(); torso.position.y = 1.01; body.add(torso);
+const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.265, 0.22, 0.66, 18), robeMat);
+chest.position.y = 0.33; chest.scale.set(1.06, 1, 0.84); chest.castShadow = true; torso.add(chest);
+if (isArmored) {
+const cuirass = new THREE.Mesh(new THREE.CylinderGeometry(0.285, 0.238, 0.48, 18), bronzeMat);
+cuirass.position.y = 0.37; cuirass.scale.set(1.07, 1, 0.88); cuirass.castShadow = true; torso.add(cuirass);
+const band = new THREE.Mesh(new THREE.TorusGeometry(0.258, 0.018, 8, 22), goldTrim);
+band.rotation.x = Math.PI / 2; band.scale.set(1.06, 0.9, 1); band.position.y = 0.52; torso.add(band);
+[-0.31, 0.31].forEach(x => {
+const p = new THREE.Mesh(new THREE.SphereGeometry(0.135, 14, 10), bronzeMat);
+p.scale.set(1.12, 0.66, 1.08); p.position.set(x, 0.56, 0); p.castShadow = true; torso.add(p);
+const rim = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.014, 6, 16), goldTrim);
+rim.rotation.x = Math.PI / 2; rim.position.set(x, 0.53, 0); torso.add(rim);
+});
+} else {
+const sash = new THREE.Mesh(new THREE.TorusGeometry(0.255, 0.042, 8, 20), accMat);
+sash.position.set(0, 0.36, 0); sash.rotation.set(0.3, 0.2, 0.72); sash.scale.set(1.06, 1.15, 0.86); torso.add(sash);
+}
+const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.242, 0.248, 0.11, 18), isArmored ? leatherMat : accMat);
+belt.position.y = 0.08; belt.scale.set(1.05, 1, 0.88); torso.add(belt);
+if (isArmored) {
+const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.085, 0.04), goldTrim);
+buckle.position.set(0, 0.08, 0.22); torso.add(buckle);
+}
+let cape = null;
+if (hasCape) {
+const cg = new THREE.PlaneGeometry(0.68, 1.22, 6, 8);
+cape = new THREE.Mesh(cg, accMat);
+cape.position.set(0, 0.06, -0.23); cape.rotation.x = 0.12; cape.castShadow = true;
+torso.add(cape);
+}
+const headG = new THREE.Group(); headG.position.set(0, 0.72, 0); torso.add(headG);
+const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.098, 0.15, 12), skinMat);
+neck.position.y = 0.03; headG.add(neck);
+const head = new THREE.Mesh(new THREE.SphereGeometry(0.205, 22, 18), faceMat);
+head.position.y = 0.23; head.scale.set(0.95, 1.08, 0.96);
+head.rotation.y = -Math.PI / 2;
+head.castShadow = true; headG.add(head);
+const nose = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.092, 6), skinMat);
+nose.position.set(0, 0.215, 0.202); nose.rotation.x = Math.PI * 0.18; nose.scale.set(0.85, 1, 1.1);
+headG.add(nose);
+[-0.192, 0.192].forEach(ex => {
+const ear = new THREE.Mesh(new THREE.SphereGeometry(0.042, 8, 8), skinMat);
+ear.scale.set(0.45, 1.1, 0.72); ear.position.set(ex, 0.22, -0.01);
+headG.add(ear);
+});
+const glintMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.28 });
+[-0.068, 0.068].forEach(ex => {
+const glint = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), glintMat);
+glint.position.set(ex, 0.248, 0.178); headG.add(glint);
+});
+const hairMat = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.9 });
+const hair = new THREE.Mesh(new THREE.SphereGeometry(0.213, 18, 12, 0, 6.283, 0, Math.PI * 0.52), hairMat);
+hair.position.set(0, 0.255, -0.018); hair.rotation.x = -0.34;
+headG.add(hair);
+if (hasBeard) {
+const bMat = new THREE.MeshStandardMaterial({ color: beardColor, roughness: 0.92 });
+const jaw = new THREE.Mesh(new THREE.SphereGeometry(0.168, 14, 12, 0, 6.283, Math.PI * 0.42, Math.PI * 0.58), bMat);
+jaw.position.set(0, 0.145, 0.052); jaw.scale.set(0.95, 1.08, 0.88);
+headG.add(jaw);
+const tip = new THREE.Mesh(new THREE.ConeGeometry(0.115, 0.15, 12), bMat);
+tip.position.set(0, 0.045, 0.112); tip.rotation.x = Math.PI - 0.15;
+headG.add(tip);
+}
+if (headwear === 'helmet') {
+const helm = new THREE.Mesh(new THREE.SphereGeometry(0.222, 18, 12, 0, 6.283, 0, Math.PI * 0.46), bronzeMat);
+helm.position.set(0, 0.295, -0.015); helm.rotation.x = -0.18; helm.castShadow = true;
+headG.add(helm);
+const brow = new THREE.Mesh(new THREE.TorusGeometry(0.212, 0.018, 8, 22), goldTrim);
+brow.rotation.x = Math.PI / 2 - 0.18; brow.position.set(0, 0.305, -0.01);
+headG.add(brow);
+const crest = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.15, 0.33), accMat);
+crest.position.set(0, 0.47, -0.03); crest.castShadow = true;
+headG.add(crest);
+} else if (headwear === 'veil') {
+const veil = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.30, 0.48, 16, 1, true, Math.PI * 0.32, Math.PI * 1.36), accMat);
+veil.position.set(0, 0.14, -0.05); veil.rotation.y = Math.PI;
+headG.add(veil);
+const band = new THREE.Mesh(new THREE.TorusGeometry(0.206, 0.022, 8, 22), goldTrim);
+band.rotation.x = Math.PI / 2 - 0.22; band.position.set(0, 0.335, -0.005);
+headG.add(band);
+} else if (headwear === 'turban') {
+const t1 = new THREE.Mesh(new THREE.TorusGeometry(0.185, 0.072, 10, 22), accMat);
+t1.rotation.x = Math.PI / 2 - 0.18; t1.position.set(0, 0.37, -0.01);
+headG.add(t1);
+const t2 = new THREE.Mesh(new THREE.SphereGeometry(0.175, 14, 10), robeMat);
+t2.scale.set(1, 0.65, 1); t2.position.set(0, 0.39, -0.01);
+headG.add(t2);
+}
+const leprosySpots = [];
+const lepMat = new THREE.MeshStandardMaterial({ color: 0xe6e0d4, emissive: 0x3b352c, emissiveIntensity: 0.15, roughness: 0.92, transparent: true, opacity: 0.95 });
+const makeArm = (side) => {
+const sh = new THREE.Group(); sh.position.set(side * 0.33, 0.55, 0);
+const sl = new THREE.Mesh(new THREE.CylinderGeometry(0.092, 0.082, 0.28, 12), robeMat);
+sl.position.y = -0.14; sl.castShadow = true; sh.add(sl);
+const fa = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.056, 0.35, 12), skinMat);
+fa.position.y = -0.43; fa.castShadow = true; sh.add(fa);
+const ha = new THREE.Mesh(new THREE.SphereGeometry(0.064, 10, 10), skinMat);
+ha.position.y = -0.63; sh.add(ha);
+if (hasLeprosy) {
+[[side * 0.048, -0.34, 0.046], [side * 0.04, -0.48, 0.05], [0, -0.58, 0.054]].forEach(([sx, sy, sz]) => {
+const sp = new THREE.Mesh(new THREE.SphereGeometry(0.044, 8, 8), lepMat.clone());
+sp.scale.set(1.1, 1.3, 0.62); sp.position.set(sx, sy, sz);
+sh.add(sp); leprosySpots.push(sp);
+});
+}
+return sh;
+};
+const leftArm = makeArm(-1), rightArm = makeArm(1);
+torso.add(leftArm, rightArm);
+if (hasStaff) {
+const wd = Tex.wood();
+const staff = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.022, 2.0, 8), new THREE.MeshStandardMaterial({ map: wd.map, bumpMap: wd.bump, bumpScale: 0.01, roughness: 0.86 }));
+staff.position.set(0, -0.22, 0.1); staff.rotation.x = 0.1; staff.castShadow = true;
+rightArm.add(staff);
+}
+const sd = new THREE.Mesh(new THREE.CircleGeometry(0.46, 20), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.34, depthWrite: false }));
+sd.rotation.x = -Math.PI / 2; sd.position.y = 0.02; root.add(sd);
+root.scale.setScalar(scale);
+root.userData.rig = {
+body, torso, headG, leftLeg, rightLeg, leftArm, rightArm, cape, sd, leprosySpots,
+walkPhase: Math.random() * 6.283, isMoving: false, isKneeling: false, dipAmount: 0
+};
+return root;
+}
+static animate(ch, dt, el) {
+const r = ch.userData.rig;
+if (!r) return;
+if (r.isMoving) {
+r.walkPhase += dt * 9.2;
+const s = Math.sin(r.walkPhase);
+r.leftLeg.rotation.x = s * 0.54; r.rightLeg.rotation.x = -s * 0.54;
+r.leftArm.rotation.x = -s * 0.42; r.rightArm.rotation.x = s * 0.42;
+r.body.position.y = Math.abs(Math.cos(r.walkPhase)) * 0.052;
+if (r.cape) r.cape.rotation.x = 0.24 + Math.abs(s) * 0.16;
+} else {
+const br = Math.sin(el * 2.1 + r.walkPhase) * 0.015;
+const ty = r.isKneeling ? -0.45 : (r.dipAmount > 0.01 ? -r.dipAmount * 2.45 : br);
+r.body.position.y += (ty - r.body.position.y) * Math.min(1, dt * (r.dipAmount > 0.01 ? 6.5 : 8));
+const tr = r.isKneeling ? 0.34 : (r.dipAmount > 0.01 ? r.dipAmount * 0.22 : 0);
+r.torso.rotation.x += (tr - r.torso.rotation.x) * Math.min(1, dt * 8);
+if (r.dipAmount > 0.01) {
+r.leftLeg.rotation.x += (r.dipAmount * 0.34 - r.leftLeg.rotation.x) * Math.min(1, dt * 7);
+r.rightLeg.rotation.x += (-r.dipAmount * 0.24 - r.rightLeg.rotation.x) * Math.min(1, dt * 7);
+r.leftArm.rotation.x += (-r.dipAmount * 0.44 - r.leftArm.rotation.x) * Math.min(1, dt * 7);
+r.rightArm.rotation.x += (-r.dipAmount * 0.44 - r.rightArm.rotation.x) * Math.min(1, dt * 7);
+} else {
+r.leftLeg.rotation.x *= 0.85; r.rightLeg.rotation.x *= 0.85;
+r.leftArm.rotation.x *= 0.85; r.rightArm.rotation.x *= 0.85;
+}
+if (r.sd) r.sd.visible = r.dipAmount < 0.15;
+if (r.cape) r.cape.rotation.x = 0.12 + Math.sin(el * 1.7) * 0.04;
+}
+r.headG.rotation.y = Math.sin(el * 0.8 + r.walkPhase) * 0.055;
+}
+static chariot() {
+const g = new THREE.Group(), wd = Tex.wood();
+const woodMat = new THREE.MeshStandardMaterial({ map: wd.map, bumpMap: wd.bump, bumpScale: 0.016, roughness: 0.78 });
+const bronzeMat = new THREE.MeshStandardMaterial({ color: 0xb9853b, bumpMap: Tex.bronzeBump(), bumpScale: 0.012, roughness: 0.32, metalness: 0.78, envMapIntensity: 1.1 });
+const horseMat = new THREE.MeshStandardMaterial({ color: 0x54331e, roughness: 0.68 });
+const maneMat = new THREE.MeshStandardMaterial({ color: 0x1e130c, roughness: 0.92 });
+const hoofMat = new THREE.MeshStandardMaterial({ color: 0x241c15, roughness: 0.7 });
+const deck = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.14, 1.7), woodMat);
+deck.position.y = 0.84; deck.castShadow = true; g.add(deck);
+const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 1.05, 18, 1, true, -Math.PI / 2, Math.PI), bronzeMat);
+rail.position.set(0, 1.38, 0.35); rail.castShadow = true; g.add(rail);
+const railRim = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.045, 8, 18, Math.PI), bronzeMat);
+railRim.rotation.x = Math.PI / 2; railRim.position.set(0, 1.9, 0.35); g.add(railRim);
+[-0.86, 0.86].forEach(x => {
+const w = new THREE.Group(); w.position.set(x, 0.74, -0.1);
+const rim = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.068, 10, 22), bronzeMat);
+rim.rotation.y = Math.PI / 2; rim.castShadow = true; w.add(rim);
+const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.16, 10), bronzeMat);
+hub.rotation.z = Math.PI / 2; w.add(hub);
+for (let i = 0; i < 6; i++) {
+const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 1.38, 6), woodMat);
+sp.rotation.x = (i * Math.PI) / 6; w.add(sp);
+}
+g.add(w);
+});
+const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.058, 3.2, 8), woodMat);
+pole.rotation.x = Math.PI / 2; pole.position.set(0, 0.94, 2.2); g.add(pole);
+[-0.66, 0.66].forEach(hx => {
+const h = new THREE.Group(); h.position.set(hx, 0, 2.85);
+const body = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.31, 1.35, 12), horseMat);
+body.rotation.x = Math.PI / 2; body.position.y = 1.16; body.castShadow = true; h.add(body);
+const chest = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 10), horseMat);
+chest.position.set(0, 1.18, 0.62); h.add(chest);
+const rump = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 10), horseMat);
+rump.position.set(0, 1.16, -0.62); h.add(rump);
+const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.2, 0.78, 10), horseMat);
+neck.position.set(0, 1.62, 0.66); neck.rotation.x = 0.45; neck.castShadow = true; h.add(neck);
+const head = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.145, 0.56, 10), horseMat);
+head.position.set(0, 1.9, 0.98); head.rotation.x = 1.18; h.add(head);
+const mane = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.65, 0.15), maneMat);
+mane.position.set(0, 1.72, 0.5); mane.rotation.x = 0.45; h.add(mane);
+const tail = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.68, 8), maneMat);
+tail.position.set(0, 0.92, -0.98); tail.rotation.x = 0.25; h.add(tail);
+[[-0.17, 0.52], [0.17, 0.52], [-0.17, -0.52], [0.17, -0.52]].forEach(([lx, lz]) => {
+const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.048, 0.94, 8), horseMat);
+leg.position.set(lx, 0.48, lz); leg.castShadow = true; h.add(leg);
+const hoof = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.062, 0.09, 8), hoofMat);
+hoof.position.set(lx, 0.045, lz); h.add(hoof);
+});
+g.add(h);
+});
+return g;
+}
+static chest() {
+const g = new THREE.Group(), wd = Tex.wood();
+const wMat = new THREE.MeshStandardMaterial({ map: wd.map, bumpMap: wd.bump, bumpScale: 0.015, roughness: 0.72 });
+const gMat = new THREE.MeshStandardMaterial({ color: 0xe3b13d, roughness: 0.24, metalness: 0.88, envMapIntensity: 1.25 });
+const box = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.52, 0.6), wMat);
+box.position.y = 0.26; box.castShadow = true; g.add(box);
+const band = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.06, 0.62), gMat);
+band.position.y = 0.44; g.add(band);
+const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.92, 12, 1, false, 0, Math.PI), wMat);
+lid.rotation.z = Math.PI / 2; lid.position.set(0, 0.52, -0.26); lid.rotation.x = -0.68; g.add(lid);
+for (let i = 0; i < 6; i++) {
+const ingot = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.1, 0.12), gMat);
+ingot.position.set(-0.22 + (i % 3) * 0.22, 0.55 + Math.floor(i / 3) * 0.08, (i % 2) * 0.12 - 0.05);
+g.add(ingot);
+}
+return g;
+}
+static tree(type = 'olive') {
+const g = new THREE.Group(), wd = Tex.wood();
+const tMat = new THREE.MeshStandardMaterial({ map: wd.map, bumpMap: wd.bump, bumpScale: 0.025, roughness: 0.92 });
+const col = type === 'olive' ? 0x4c6838 : type === 'palm' ? 0x3f6b32 : 0x3f6330;
+const lMat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.85 });
+const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.29, 2.5, 9), tMat);
+trunk.position.y = 1.25; trunk.castShadow = true; g.add(trunk);
+const puffs = type === 'willow'
+? [[0, 2.9, 0, 1.45], [-0.85, 2.2, 0.4, 0.95], [0.85, 2.3, -0.35, 1.0], [0.15, 3.35, 0.45, 0.92]]
+: [[0, 2.85, 0, 1.32], [-0.82, 2.5, 0.42, 0.92], [0.84, 2.55, -0.3, 0.98], [0.14, 3.28, 0.5, 0.88]];
+puffs.forEach(([x, y, z, r]) => {
+const c = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 1), lMat);
+c.position.set(x, y, z); c.scale.y = 0.76; c.castShadow = true; g.add(c);
+});
+return g;
+}
+static amphora() {
+const pts = [new THREE.Vector2(0.08, 0), new THREE.Vector2(0.18, 0.14), new THREE.Vector2(0.24, 0.36), new THREE.Vector2(0.12, 0.6), new THREE.Vector2(0.14, 0.72)];
+const m = new THREE.Mesh(new THREE.LatheGeometry(pts, 12), new THREE.MeshStandardMaterial({ color: 0xa6643e, roughness: 0.84 }));
+m.castShadow = true; return m;
+}
+static rock(s = 0.6, col = 0x706658) {
+const m = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 1), new THREE.MeshStandardMaterial({ color: col, roughness: 0.92 }));
+m.scale.set(1.2, 0.62, 0.95); m.castShadow = true; m.receiveShadow = true; return m;
+}
+static hills(col = 0x8f7453, r = 34) {
+const g = new THREE.Group();
+const mat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.95 });
+for (let i = 0; i < 10; i++) {
+const a = (i / 10) * Math.PI * 2;
+const h = new THREE.Mesh(new THREE.ConeGeometry(8 + (i % 3) * 4, 5.5 + (i % 4) * 2.2, 7), mat);
+h.position.set(Math.cos(a) * r, 1.8, Math.sin(a) * r);
+h.scale.set(1.8, 0.65, 1.1);
+h.rotation.y = a;
+g.add(h);
+}
+return g;
+}
+}
+class FlexibleCamera {
+constructor(camera, dom) {
+this.camera = camera; this.dom = dom;
+this.target = new THREE.Vector3(0, 1.4, 0);
+this.desired = new THREE.Vector3(0, 1.4, 0);
+this.azimuth = 0.45; this.polar = 1.1; this.distance = 11.2;
+this.minDist = 3.8; this.maxDist = 20;
+this.isDragging = false; this.dragDistance = 0;
+this.prevX = 0; this.prevY = 0; this.shakeTime = 0;
+this.pinchDist = 0;
+this.bind();
+}
+bind() {
+this.dom.addEventListener('pointerdown', (e) => {
+this.isDragging = true; this.dragDistance = 0;
+this.prevX = e.clientX; this.prevY = e.clientY;
+});
+window.addEventListener('pointermove', (e) => {
+if (!this.isDragging || this.pinchDist > 0) return;
+const dx = e.clientX - this.prevX, dy = e.clientY - this.prevY;
+this.dragDistance += Math.hypot(dx, dy);
+this.prevX = e.clientX; this.prevY = e.clientY;
+this.azimuth -= dx * 0.0065;
+this.polar = Math.max(0.45, Math.min(1.44, this.polar - dy * 0.0055));
+});
+window.addEventListener('pointerup', () => { this.isDragging = false; });
+this.dom.addEventListener('wheel', (e) => {
+e.preventDefault();
+this.distance = Math.max(this.minDist, Math.min(this.maxDist, this.distance + e.deltaY * 0.009));
+}, { passive: false });
+this.dom.addEventListener('touchstart', (e) => {
+if (e.touches.length === 2) {
+this.pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+}
+}, { passive: true });
+this.dom.addEventListener('touchmove', (e) => {
+if (e.touches.length === 2 && this.pinchDist > 0) {
+const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+this.distance = Math.max(this.minDist, Math.min(this.maxDist, this.distance - (d - this.pinchDist) * 0.028));
+this.pinchDist = d;
+this.dragDistance = 20;
+}
+}, { passive: true });
+this.dom.addEventListener('touchend', () => { this.pinchDist = 0; }, { passive: true });
+}
+reset(a = 0.45, p = 1.1, d = 11.2) { this.azimuth = a; this.polar = p; this.distance = d; }
+triggerShake(dur = 0.5) { this.shakeTime = dur; }
+update(dt, follow) {
+if (follow) this.desired.set(follow.x, follow.y + 1.48, follow.z);
+this.target.lerp(this.desired, Math.min(1, dt * 6));
+const sp = Math.sin(this.polar);
+let cx = this.target.x + this.distance * sp * Math.sin(this.azimuth);
+let cy = this.target.y + this.distance * Math.cos(this.polar);
+let cz = this.target.z + this.distance * sp * Math.cos(this.azimuth);
+if (this.shakeTime > 0) {
+this.shakeTime -= dt;
+const m = this.shakeTime * 0.4;
+cx += (Math.random() - 0.5) * m; cy += (Math.random() - 0.5) * m;
+}
+this.camera.position.set(cx, Math.max(1.0, cy), cz);
+this.camera.lookAt(this.target);
+}
+}
+class NaamanGame {
+constructor() {
+this.sound = new SoundSystem();
+this.container = document.getElementById('canvas-container');
+this.renderer = new THREE.WebGLRenderer({ antialias: !IS_MOB, powerPreference: 'high-performance' });
+this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOB ? 1.4 : 2));
+this.renderer.setSize(window.innerWidth, window.innerHeight);
+this.renderer.outputEncoding = THREE.sRGBEncoding;
+this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+this.renderer.toneMappingExposure = 0.9; // Balanced, never overexposed so PBR textures pop!
+this.renderer.shadowMap.enabled = true;
+this.renderer.shadowMap.type = IS_MOB ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+this.container.appendChild(this.renderer.domElement);
+this.scene = new THREE.Scene();
+this.scene.environment = Tex.envMap(this.renderer);
+this.camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 180);
+this.camCtrl = new FlexibleCamera(this.camera, this.renderer.domElement);
+this.clock = new THREE.Clock();
+this.raycaster = new THREE.Raycaster();
+this.pointer = new THREE.Vector2();
+this.currentSceneIndex = 0; this.humility = 15; this.dipCount = 0; this.isDipping = false;
+this.keys = {}; this.walkTarget = null; this.pendingInteract = null; this.stepTimer = 0;
+this.worldGroup = new THREE.Group(); this.scene.add(this.worldGroup);
+this.interactables = []; this.npcs = []; this.waterMesh = null;
+this.ripples = []; this.particles = []; this.player = null; this.groundMesh = null;
+this.sceneBounds = 13; this.gehaziAnimState = null; this.gehaziNpc = null;
+this.frameCount = 0; this.fillLight = null; this.torchLight = null; this.fountainJet = null;
+this.destRing = new THREE.Mesh(
+new THREE.RingGeometry(0.28, 0.44, 28),
+new THREE.MeshBasicMaterial({ color: 0xf2c85b, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+);
+this.destRing.rotation.x = -Math.PI / 2; this.destRing.position.y = 0.05; this.destRing.visible = false;
+this.scene.add(this.destRing);
+this.bindControls(); this.bindUI();
+this.loadScene(0, false);
+}
+bindControls() {
+window.addEventListener('resize', () => {
+this.camera.aspect = window.innerWidth / window.innerHeight;
+this.camera.updateProjectionMatrix();
+this.renderer.setSize(window.innerWidth, window.innerHeight);
+});
+window.addEventListener('keydown', e => { this.keys[e.code] = true; });
+window.addEventListener('keyup', e => { this.keys[e.code] = false; });
+this.renderer.domElement.addEventListener('pointerup', (e) => {
+if (this.camCtrl.dragDistance > 8) return;
+if (document.getElementById('start-overlay').style.display !== 'none') return;
+const rect = this.renderer.domElement.getBoundingClientRect();
+this.pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+this.pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+this.raycaster.setFromCamera(this.pointer, this.camera);
+const hits = this.raycaster.intersectObjects(this.interactables, true);
+if (hits.length > 0) {
+let obj = hits[0].object;
+while (obj && !obj.userData.onInteract) obj = obj.parent;
+if (obj && obj.userData.onInteract) {
+this.sound.playClick();
+const tp = new THREE.Vector3(); obj.getWorldPosition(tp); tp.y = 0;
+this.walkTarget = tp; this.pendingInteract = obj.userData.onInteract;
+this.showDestRing(tp); return;
+}
+}
+if (this.groundMesh) {
+const hg = this.raycaster.intersectObject(this.groundMesh);
+if (hg.length > 0) {
+const p = hg[0].point.clone();
+p.x = Math.max(-this.sceneBounds, Math.min(this.sceneBounds, p.x));
+p.z = Math.max(-this.sceneBounds, Math.min(this.sceneBounds, p.z));
+p.y = 0;
+this.walkTarget = p; this.pendingInteract = null;
+this.showDestRing(p); this.sound.playClick();
+if (!document.getElementById('dialogue-container').classList.contains('hidden')) {
+document.getElementById('dialogue-container').classList.add('hidden');
+document.getElementById('btn-reopen-dialogue').classList.remove('hidden');
+}
+}
+}
+});
+}
+bindUI() {
+document.getElementById('btn-listen-intro').addEventListener('click', () => {
+this.sound.init(); this.sound.playVoice('intro.mp3');
+});
+document.getElementById('btn-start-game').addEventListener('click', () => {
+this.sound.init(); this.sound.playHealingMiracle();
+document.getElementById('start-overlay').style.display = 'none';
+document.getElementById('top-hud').classList.remove('hidden');
+this.showSceneIntroDialogue(0);
+});
+document.querySelectorAll('.scene-tab').forEach(btn => {
+btn.addEventListener('click', () => {
+this.sound.playClick(); this.loadScene(Number(btn.dataset.scene), true);
+});
+});
+document.getElementById('btn-toggle-music').addEventListener('click', e => {
+const on = this.sound.toggleMusic();
+e.currentTarget.textContent = on ? '🎵 Nhạc' : '🔇 Nhạc';
+this.showToast(on ? 'Đã bật nhạc nền' : 'Đã tắt nhạc nền');
+});
+document.getElementById('btn-toggle-sfx').addEventListener('click', e => {
+this.sound.sfxEnabled = !this.sound.sfxEnabled;
+e.currentTarget.textContent = this.sound.sfxEnabled ? '🔊 SFX' : '🔇 SFX';
+this.showToast(this.sound.sfxEnabled ? 'Đã bật hiệu ứng âm thanh' : 'Đã tắt hiệu ứng âm thanh');
+});
+document.getElementById('btn-toggle-voice').addEventListener('click', e => {
+this.sound.voiceEnabled = !this.sound.voiceEnabled;
+if (!this.sound.voiceEnabled) this.sound.stopVoice();
+e.currentTarget.textContent = this.sound.voiceEnabled ? '🗣️ Đọc' : '🔕 Đọc';
+this.showToast(this.sound.voiceEnabled ? 'Đã bật giọng đọc' : 'Đã tắt giọng đọc');
+});
+document.getElementById('btn-reset-cam').addEventListener('click', () => {
+this.camCtrl.reset(); this.showToast('Đã đặt lại góc nhìn camera');
+});
+document.getElementById('btn-close-dialogue').addEventListener('click', () => {
+document.getElementById('dialogue-container').classList.add('hidden');
+document.getElementById('btn-reopen-dialogue').classList.remove('hidden');
+});
+document.getElementById('btn-reopen-dialogue').addEventListener('click', () => {
+document.getElementById('dialogue-container').classList.remove('hidden');
+document.getElementById('btn-reopen-dialogue').classList.add('hidden');
+});
+document.getElementById('btn-dip-water').addEventListener('click', () => this.performJordanDip());
+document.getElementById('btn-replay-game').addEventListener('click', () => {
+const m = document.getElementById('ending-modal'); m.classList.add('hidden');
+this.humility = 15; this.updateHumility(0); this.loadScene(0, true);
+});
+document.getElementById('btn-close-ending').addEventListener('click', () => {
+document.getElementById('ending-modal').classList.add('hidden');
+});
+}
+showDestRing(p) { this.destRing.position.set(p.x, 0.06, p.z); this.destRing.visible = true; }
+showToast(msg) {
+const el = document.getElementById('toast'); el.textContent = msg; el.style.opacity = '1';
+clearTimeout(this._tt); this._tt = setTimeout(() => { el.style.opacity = '0'; }, 2400);
+}
+setObjective(t) { document.getElementById('objective-text').textContent = t; }
+updateHumility(d) {
+this.humility = Math.max(0, Math.min(100, this.humility + d));
+document.getElementById('humility-bar').style.width = this.humility + '%';
+document.getElementById('humility-text').textContent = this.humility + '%';
+}
+showDialogue({ speaker, icon = '🛡️', text, voiceFile = '', choices = [] }) {
+document.getElementById('dialogue-speaker').textContent = speaker;
+document.getElementById('dialogue-speaker-icon').textContent = icon;
+document.getElementById('dialogue-text').textContent = text;
+const el = document.getElementById('dialogue-choices'); el.innerHTML = '';
+choices.forEach(ch => {
+const b = document.createElement('button');
+b.className = (ch.primary ? 'btn-gold' : 'btn-choice') + ' choice-btn';
+b.textContent = ch.label;
+b.addEventListener('click', () => { this.sound.playClick(); ch.action(); });
+el.appendChild(b);
+});
+document.getElementById('dialogue-container').classList.remove('hidden');
+document.getElementById('btn-reopen-dialogue').classList.add('hidden');
+if (voiceFile) this.sound.playVoice(voiceFile, text);
+}
+hideDialogue() {
+document.getElementById('dialogue-container').classList.add('hidden');
+document.getElementById('btn-reopen-dialogue').classList.add('hidden');
+}
+createBeacon(x, z, color, action) {
+const g = new THREE.Group(); g.position.set(x, 0, z);
+const ring = new THREE.Mesh(
+new THREE.RingGeometry(0.62, 0.84, 30),
+new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+);
+ring.rotation.x = -Math.PI / 2; ring.position.y = 0.05; g.add(ring);
+const pil = new THREE.Mesh(
+new THREE.CylinderGeometry(0.52, 0.68, 2.0, 18, 1, true),
+new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, transparent: true, opacity: 0.14, depthWrite: false })
+);
+pil.position.y = 1.0; g.add(pil);
+g.userData.onInteract = action; g.userData.isBeacon = true;
+this.worldGroup.add(g); this.interactables.push(g);
+return g;
+}
+clearWorld() {
+this.sound.stopVoice();
+while (this.worldGroup.children.length > 0) this.worldGroup.remove(this.worldGroup.children[0]);
+this.interactables = []; this.npcs = []; this.waterMesh = null;
+this.ripples = []; this.particles = []; this.walkTarget = null;
+this.pendingInteract = null; this.destRing.visible = false;
+this.gehaziAnimState = null; this.gehaziNpc = null;
+this.fillLight = null; this.torchLight = null; this.fountainJet = null;
+document.getElementById('dip-panel').classList.add('hidden');
+}
+setupSkyAndLights(cfg) {
+const skyMat = new THREE.MeshBasicMaterial({
+map: Tex.sky(cfg.skyTop, cfg.skyMid, cfg.skyBot, cfg.sunHex, cfg.sunX, cfg.sunY, cfg.clouds !== false),
+side: THREE.BackSide, fog: false, depthWrite: false
+});
+const sky = new THREE.Mesh(new THREE.SphereGeometry(90, 20, 12), skyMat);
+this.worldGroup.add(sky);
+this.scene.fog = new THREE.FogExp2(cfg.fog, cfg.fogDens || 0.015);
+const hemi = new THREE.HemisphereLight(cfg.hemiSky, cfg.hemiGnd, cfg.hemiInt);
+this.worldGroup.add(hemi);
+const sun = new THREE.DirectionalLight(cfg.sunCol, cfg.sunInt);
+sun.position.set(...cfg.sunPos);
+sun.castShadow = true;
+sun.shadow.mapSize.set(IS_MOB ? 1024 : 2048, IS_MOB ? 1024 : 2048);
+sun.shadow.camera.near = 1; sun.shadow.camera.far = 60;
+const d = 20;
+sun.shadow.camera.left = -d; sun.shadow.camera.right = d;
+sun.shadow.camera.top = d; sun.shadow.camera.bottom = -d;
+sun.shadow.bias = -0.0005;
+this.worldGroup.add(sun);
+this.fillLight = new THREE.DirectionalLight(cfg.fillCol || 0xffe0bc, cfg.fillInt || 0.28);
+this.fillLight.position.set(0, 6, 12);
+this.worldGroup.add(this.fillLight);
+}
+loadScene(index, showIntro = true) {
+this.currentSceneIndex = index;
+this.clearWorld();
+document.querySelectorAll('.scene-tab').forEach(b => b.classList.toggle('active', Number(b.dataset.scene) === index));
+const meta = [
+{ title: 'Cảnh 1: Dinh Thự Đa-mách', verse: '2 Vua 5:1–4', mood: 'palace' },
+{ title: 'Cảnh 2: Nhà Tiên Tri Ê-li-sê', verse: '2 Vua 5:8–12', mood: 'desert' },
+{ title: 'Cảnh 3: Sông Giô-đanh', verse: '2 Vua 5:13–14', mood: 'river' },
+{ title: 'Cảnh 4: Tạ Ơn & Ghê-ha-xi', verse: '2 Vua 5:15–27', mood: 'sunset' }
+][index];
+document.getElementById('hud-scene-title').textContent = meta.title;
+document.getElementById('hud-verse').textContent = meta.verse;
+this.sound.setMood(meta.mood);
+if (index === 0) this.buildScene1();
+else if (index === 1) this.buildScene2();
+else if (index === 2) this.buildScene3();
+else this.buildScene4();
+if (showIntro) this.showSceneIntroDialogue(index);
+}
+buildScene1() {
+this.setupSkyAndLights({
+skyTop: '#2c5378', skyMid: '#7fa4b8', skyBot: '#d1a878', sunHex: '#fff0c4', sunX: 0.72, sunY: 0.36,
+fog: 0xb8966e, fogDens: 0.015, hemiSky: 0xd8e4f0, hemiGnd: 0x5c4630, hemiInt: 0.44,
+sunCol: 0xffe4b8, sunPos: [14, 18, 12], sunInt: 1.24, fillCol: 0xf7dfc2, fillInt: 0.3
+});
+this.sceneBounds = 12;
+const mTex = Tex.marble(), stTex = Tex.stone();
+const ground = new THREE.Mesh(
+new THREE.PlaneGeometry(36, 36),
+new THREE.MeshStandardMaterial({ map: mTex.map, bumpMap: mTex.bump, bumpScale: 0.02, roughness: 0.48, metalness: 0.06 })
+);
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
+this.worldGroup.add(ground); this.groundMesh = ground;
+const stoneMat = new THREE.MeshStandardMaterial({ map: stTex.map, bumpMap: stTex.bump, bumpScale: 0.028, roughness: 0.78 });
+const goldTrim = new THREE.MeshStandardMaterial({ color: 0xbd8938, roughness: 0.32, metalness: 0.78, envMapIntensity: 1.1 });
+const bannerMat = new THREE.MeshStandardMaterial({ color: 0x7e2018, roughness: 0.8, side: THREE.DoubleSide });
+const backWall = new THREE.Mesh(new THREE.BoxGeometry(24, 5.5, 0.9), stoneMat);
+backWall.position.set(0, 2.75, -10); backWall.receiveShadow = true; this.worldGroup.add(backWall);
+for (let x = -9; x <= 9; x += 4.5) {
+const col = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.46, 5.2, 16), stoneMat);
+col.position.set(x, 2.6, -7.8); col.castShadow = true; this.worldGroup.add(col);
+const base = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.32, 1.12), stoneMat);
+base.position.set(x, 0.16, -7.8); this.worldGroup.add(base);
+const cap = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.34, 1.18), goldTrim);
+cap.position.set(x, 5.25, -7.8); this.worldGroup.add(cap);
+if (Math.abs(x) === 4.5) {
+const b = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 2.5), bannerMat);
+b.position.set(x, 3.6, -7.3); this.worldGroup.add(b);
+}
+}
+const beam = new THREE.Mesh(new THREE.BoxGeometry(21, 0.65, 1.45), stoneMat);
+beam.position.set(0, 5.65, -7.8); beam.castShadow = true; this.worldGroup.add(beam);
+const fBase = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 2.25, 0.65, 24), stoneMat);
+fBase.position.set(0, 0.32, 0); fBase.castShadow = true; fBase.receiveShadow = true; this.worldGroup.add(fBase);
+const fRim = new THREE.Mesh(new THREE.TorusGeometry(1.92, 0.12, 8, 24), goldTrim);
+fRim.rotation.x = Math.PI / 2; fRim.position.set(0, 0.65, 0); this.worldGroup.add(fRim);
+const fWat = new THREE.Mesh(new THREE.CircleGeometry(1.78, 24), new THREE.MeshStandardMaterial({ color: 0x267f9c, roughness: 0.14, metalness: 0.28, envMapIntensity: 1.2 }));
+fWat.rotation.x = -Math.PI / 2; fWat.position.set(0, 0.64, 0); this.worldGroup.add(fWat);
+const fSpout = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.24, 1.15, 12), stoneMat);
+fSpout.position.set(0, 0.9, 0); this.worldGroup.add(fSpout);
+this.fountainJet = new THREE.Mesh(
+new THREE.CylinderGeometry(0.05, 0.28, 0.85, 10, 1, true),
+new THREE.MeshBasicMaterial({ color: 0xace8fa, transparent: true, opacity: 0.52, side: THREE.DoubleSide })
+);
+this.fountainJet.position.set(0, 1.2, 0); this.worldGroup.add(this.fountainJet);
+[[-8, 5], [8, 5], [-9.5, -3], [9.5, -3]].forEach(([tx, tz]) => {
+const t = CharBuilder.tree('olive'); t.position.set(tx, 0, tz); this.worldGroup.add(t);
+});
+[[-6.8, -6.5], [6.8, -6.5], [-2.5, -8.5], [2.5, -8.5]].forEach(([ax, az]) => {
+const a = CharBuilder.amphora(); a.position.set(ax, 0, az); this.worldGroup.add(a);
+});
+this.worldGroup.add(CharBuilder.hills(0x8e7251, 36));
+this.player = CharBuilder.createHuman({
+name: 'Naaman', isArmored: true, hasCape: true, hasBeard: true, headwear: 'helmet',
+robe: '#d6c8b0', accent: 0x8d2018, hasLeprosy: true
+});
+this.player.position.set(-3.8, 0, 3.6); this.player.rotation.y = 0.28;
+this.worldGroup.add(this.player);
+const wife = CharBuilder.createHuman({
+name: 'Wife', scale: 0.94, skin: '#d8a580', robe: '#c4b0c2', accent: 0x6b325c, headwear: 'veil', isFemale: true
+});
+wife.position.set(2.9, 0, -4.4); wife.rotation.y = -0.35;
+this.worldGroup.add(wife); this.npcs.push(wife);
+const maid = CharBuilder.createHuman({
+name: 'Maid', scale: 0.74, skin: '#dca985', robe: '#c9bfab', accent: 0x325d7a, headwear: 'veil', isFemale: true
+});
+maid.position.set(1.6, 0, -3.9); maid.rotation.y = 0.25;
+this.worldGroup.add(maid); this.npcs.push(maid);
+const trigger = () => this.showDialogue({
+speaker: 'Bé gái tù binh Y-sơ-ra-ên', icon: '👧', voiceFile: 'scene1_maid.mp3',
+text: '“Ước gì chúa tôi gặp đấng tiên tri tại Sa-ma-ri! Người sẽ chữa chúa tôi khỏi bệnh phung.”',
+choices: [
+{ label: 'A. “Đứa tù binh nhỏ bé thì biết gì!”', action: () => {
+this.updateHumility(-5); this.sound.playAnger(); this.sound.playVoice('scene1_pride.mp3');
+this.showToast('Kiêu ngạo không thể chữa bệnh. Hãy lắng nghe bằng lòng khiêm nhường.');
+}},
+{ label: 'B. “Ta sẽ xin phép vua sang Sa-ma-ri tìm tiên tri.”', primary: true, action: () => {
+this.updateHumility(15); this.sound.playHealingMiracle(); this.sound.playVoice('scene1_humble.mp3');
+this.showToast('Khiêm nhường tăng! Đang sang Sa-ma-ri...');
+setTimeout(() => this.loadScene(1, true), 4200);
+}}
+]
+});
+maid.userData.onInteract = trigger; wife.userData.onInteract = trigger;
+this.interactables.push(maid, wife);
+this.createBeacon(2.2, -3.4, 0xf2c85b, trigger);
+this.camCtrl.reset(0.32, 1.12, 10.6);
+this.setObjective('Chạm vòng sáng gần bé gái tù binh.');
+}
+buildScene2() {
+this.setupSkyAndLights({
+skyTop: '#335978', skyMid: '#98a6aa', skyBot: '#c9a172', sunHex: '#ffebbc', sunX: 0.68, sunY: 0.34,
+fog: 0xb08f64, fogDens: 0.015, hemiSky: 0xd0dce6, hemiGnd: 0x5c442d, hemiInt: 0.42,
+sunCol: 0xffe0ac, sunPos: [14, 17, 11], sunInt: 1.22, fillCol: 0xf7dbb8, fillInt: 0.3
+});
+this.sceneBounds = 13;
+const dTex = Tex.dirt(), mTex = Tex.mudBrick(), wTex = Tex.wood();
+const ground = new THREE.Mesh(
+new THREE.PlaneGeometry(48, 48),
+new THREE.MeshStandardMaterial({ map: dTex.map, bumpMap: dTex.bump, bumpScale: 0.04, roughness: 0.94 })
+);
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
+this.worldGroup.add(ground); this.groundMesh = ground;
+const house = new THREE.Group(); house.position.set(0, 0, -6.5);
+const wallMat = new THREE.MeshStandardMaterial({ map: mTex.map, bumpMap: mTex.bump, bumpScale: 0.035, roughness: 0.9 });
+const woodMat = new THREE.MeshStandardMaterial({ map: wTex.map, bumpMap: wTex.bump, bumpScale: 0.018, roughness: 0.85 });
+const main = new THREE.Mesh(new THREE.BoxGeometry(7.2, 4.2, 5.4), wallMat);
+main.position.y = 2.1; main.castShadow = true; main.receiveShadow = true; house.add(main);
+const roof = new THREE.Mesh(new THREE.BoxGeometry(7.55, 0.36, 5.75), wallMat);
+roof.position.y = 4.35; house.add(roof);
+const door = new THREE.Mesh(new THREE.BoxGeometry(1.38, 2.38, 0.22), woodMat);
+door.position.set(0, 1.19, 2.72); house.add(door);
+for (let bx = -2.8; bx <= 2.8; bx += 1.4) {
+const bm = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.55, 6), woodMat);
+bm.rotation.x = Math.PI / 2; bm.position.set(bx, 3.85, 2.85); house.add(bm);
+}
+const awning = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.08, 1.3), new THREE.MeshStandardMaterial({ color: 0x7c4a2e, roughness: 0.9 }));
+awning.position.set(0, 2.75, 3.25); awning.rotation.x = 0.25; awning.castShadow = true; house.add(awning);
+this.worldGroup.add(house);
+const ch = CharBuilder.chariot(); ch.position.set(-5.6, 0, 2.0); ch.rotation.y = 0.38; this.worldGroup.add(ch);
+const cs = CharBuilder.chest(); cs.position.set(-3.1, 0, 1.6); cs.rotation.y = 0.5; this.worldGroup.add(cs);
+[[-8.5, -5.5], [7.5, -4.5], [9, 4]].forEach(([tx, tz]) => {
+const t = CharBuilder.tree('olive'); t.position.set(tx, 0, tz); this.worldGroup.add(t);
+});
+[[-2.2, -3.5], [2.2, -3.5], [4.2, -1.8]].forEach(([ax, az]) => {
+const a = CharBuilder.amphora(); a.position.set(ax, 0, az); this.worldGroup.add(a);
+});
+[[-6.5, -2.5], [6.2, 2.2]].forEach(([rx, rz]) => {
+const rk = CharBuilder.rock(0.65, 0x806e56); rk.position.set(rx, 0.2, rz); this.worldGroup.add(rk);
+});
+this.worldGroup.add(CharBuilder.hills(0x8a6d4b, 35));
+this.player = CharBuilder.createHuman({
+name: 'Naaman', isArmored: true, hasCape: true, hasBeard: true, headwear: 'helmet',
+robe: '#d6c8b0', accent: 0x8d2018, hasLeprosy: true
+});
+this.player.position.set(-0.9, 0, 3.2); this.player.rotation.y = 0.52;
+this.worldGroup.add(this.player);
+const messenger = CharBuilder.createHuman({
+name: 'Messenger', scale: 0.94, robe: '#bfb098', accent: 0x5d4632, headwear: 'turban'
+});
+messenger.position.set(0, 0, -2.8); this.worldGroup.add(messenger); this.npcs.push(messenger);
+const servant = CharBuilder.createHuman({
+name: 'NaamanServant', scale: 0.94, robe: '#ae9f88', accent: 0x55271f, headwear: 'turban'
+});
+servant.position.set(1.9, 0, 2.4); servant.rotation.y = -0.65; this.worldGroup.add(servant); this.npcs.push(servant);
+const trigger = () => {
+this.sound.playDoorKnock(); this.camCtrl.triggerShake(0.45);
+this.showDialogue({
+speaker: 'Sứ giả của Ê-li-sê', icon: '📜', voiceFile: 'scene2_messenger.mp3',
+text: '“Hãy đi tắm bảy lần dưới sông Giô-đanh, thịt ngươi sẽ lành.” — Na-a-man nổi giận!',
+choices: [
+{ label: 'A. “Sỉ nhục! Sông Đa-mách đẹp hơn bội phần!”', action: () => {
+this.sound.playAnger(); this.camCtrl.triggerShake(0.55); this.updateHumility(-5);
+this.showDialogue({
+speaker: 'Tôi tớ của Na-a-man', icon: '🙏', voiceFile: 'scene2_anger.mp3',
+text: '“Cha ơi, việc khó cha còn làm, huống chi người chỉ bảo hãy tắm để được sạch!”',
+choices: [{ label: '“Ngươi nói phải. Ta sẽ đến sông Giô-đanh.”', primary: true, action: () => {
+this.updateHumility(25); this.sound.playHealingMiracle(); this.sound.playVoice('scene2_obey.mp3');
+this.showToast('Na-a-man vâng lời! Đang đến sông Giô-đanh...');
+setTimeout(() => this.loadScene(2, true), 4500);
+}}]
+});
+}},
+{ label: 'B. Hạ mình vâng lời đến sông Giô-đanh.', primary: true, action: () => {
+this.updateHumility(30); this.sound.playHealingMiracle(); this.sound.playVoice('scene2_obey.mp3');
+this.showToast('Đang tiến tới sông Giô-đanh...');
+setTimeout(() => this.loadScene(2, true), 4500);
+}}
+]
+});
+};
+messenger.userData.onInteract = trigger; door.userData.onInteract = trigger;
+this.interactables.push(messenger, door);
+this.createBeacon(0, -2.4, 0xf2c85b, trigger);
+this.camCtrl.reset(0.45, 1.1, 11.2);
+this.setObjective('Chạm vòng sáng trước cửa nhà Ê-li-sê.');
+}
+buildScene3() {
+this.setupSkyAndLights({
+skyTop: '#245880', skyMid: '#669eb8', skyBot: '#b6cbd0', sunHex: '#fff3cf', sunX: 0.25, sunY: 0.34,
+fog: 0x80a6b3, fogDens: 0.015, hemiSky: 0xc2ddec, hemiGnd: 0x4b5c38, hemiInt: 0.45,
+sunCol: 0xffebd0, sunPos: [-12, 16, 12], sunInt: 1.24, fillCol: 0xe6f2ff, fillInt: 0.28
+});
+this.sceneBounds = 13; this.dipCount = 0; this.isDipping = false;
+const bTex = Tex.riverBank(), wTex = Tex.water();
+const ground = new THREE.Mesh(
+new THREE.PlaneGeometry(52, 52),
+new THREE.MeshStandardMaterial({ map: bTex.map, bumpMap: bTex.bump, bumpScale: 0.035, roughness: 0.92 })
+);
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
+this.worldGroup.add(ground); this.groundMesh = ground;
+const wSegX = IS_MOB ? 18 : 28, wSegZ = IS_MOB ? 26 : 40;
+const wg = new THREE.PlaneGeometry(18, 48, wSegX, wSegZ); wg.rotateX(-Math.PI / 2);
+this.waterMesh = new THREE.Mesh(wg, new THREE.MeshStandardMaterial({
+map: wTex.map, bumpMap: wTex.bump, bumpScale: 0.03, color: 0x2c89a6,
+roughness: 0.14, metalness: 0.26, transparent: true, opacity: 0.72, depthWrite: false, envMapIntensity: 1.25
+}));
+this.waterMesh.position.set(10.2, 0.12, 0); this.waterMesh.receiveShadow = true;
+this.worldGroup.add(this.waterMesh);
+const foam = new THREE.Mesh(
+new THREE.PlaneGeometry(0.9, 46),
+new THREE.MeshBasicMaterial({ color: 0xdff6ff, transparent: true, opacity: 0.34, depthWrite: false })
+);
+foam.rotation.x = -Math.PI / 2; foam.position.set(1.45, 0.08, 0); this.worldGroup.add(foam);
+const reedMat = new THREE.MeshStandardMaterial({ color: 0x4b7030, roughness: 0.88 });
+const reedGeo = new THREE.CylinderGeometry(0.022, 0.038, 1.35, 5);
+for (let i = 0; i < (IS_MOB ? 26 : 38); i++) {
+const rz = -16 + (i * 0.85) + (Math.random() - 0.5) * 0.8;
+const rx = 0.45 + (Math.random() - 0.5) * 1.1;
+const rd = new THREE.Mesh(reedGeo, reedMat);
+const sc = 0.75 + Math.random() * 0.65;
+rd.scale.set(1, sc, 1); rd.position.set(rx, sc * 0.67, rz);
+rd.rotation.z = (Math.random() - 0.5) * 0.24; this.worldGroup.add(rd);
+}
+[[0.2, 3.8, 0.5], [0.8, -4.6, 0.45], [-1.2, -6.2, 0.55], [0.4, 7.2, 0.6]].forEach(([rx, rz, rs]) => {
+const rk = CharBuilder.rock(rs, 0x6b6a5e); rk.position.set(rx, rs * 0.28, rz); this.worldGroup.add(rk);
+});
+[[-7, -7], [-8, 5], [-5.5, 9.5], [-6.5, -11]].forEach(([tx, tz]) => {
+const t = CharBuilder.tree('willow'); t.position.set(tx, 0, tz); this.worldGroup.add(t);
+});
+this.worldGroup.add(CharBuilder.hills(0x63764c, 36));
+const armorPile = new THREE.Mesh(
+new THREE.CylinderGeometry(0.32, 0.36, 0.45, 14),
+new THREE.MeshStandardMaterial({ color: 0xb6853c, bumpMap: Tex.bronzeBump(), bumpScale: 0.015, roughness: 0.35, metalness: 0.76 })
+);
+armorPile.position.set(-2.8, 0.22, 1.9); armorPile.castShadow = true; this.worldGroup.add(armorPile);
+this.player = CharBuilder.createHuman({
+name: 'NaamanLinen', isArmored: false, hasCape: false, hasBeard: true, headwear: 'none',
+robe: '#dfd4c0', accent: 0x876f52, hasLeprosy: true
+});
+this.player.position.set(-2.1, 0, 0.5); this.player.rotation.y = 0.68;
+this.worldGroup.add(this.player);
+this.createBeacon(4.6, 0, 0x6fd0f7, () => { this.hideDialogue(); this.openDipPanel(); });
+this.renderDipDots();
+this.camCtrl.reset(0.28, 1.1, 11.4);
+this.setObjective('Chạm vòng sáng xanh dưới sông để tắm 7 lần.');
+}
+renderDipDots() {
+const c = document.getElementById('dip-dots'); c.innerHTML = '';
+for (let i = 1; i <= 7; i++) {
+const d = document.createElement('div');
+d.className = 'dip-dot' + (i <= this.dipCount ? ' done' : '');
+d.textContent = i; c.appendChild(d);
+}
+document.getElementById('btn-dip-label').textContent =
+this.dipCount < 7 ? `Trầm mình xuống nước (${this.dipCount}/7)` : 'Đã sạch phung! (7/7)';
+}
+openDipPanel() {
+if (this.player && this.player.position.x < 4.0) this.player.position.set(4.6, 0, 0);
+document.getElementById('dip-panel').classList.remove('hidden');
+this.setObjective('Nhấn “Trầm mình xuống nước” đủ 7 lần.');
+this.sound.playVoice('scene3_dip_prompt.mp3');
+}
+performJordanDip() {
+if (this.isDipping || this.dipCount >= 7) return;
+this.isDipping = true;
+const btn = document.getElementById('btn-dip-water'); btn.disabled = true;
+if (this.player.position.x < 3.6) this.player.position.set(4.6, 0, 0);
+this.dipCount++;
+this.sound.playSplash(this.dipCount); this.renderDipDots();
+if (this.dipCount < 7) this.sound.playVoice(`dip_${this.dipCount}.mp3`);
+this.spawnRipple(this.player.position.x, this.player.position.z);
+this.spawnBubbles(this.player.position);
+const rig = this.player.userData.rig; rig.dipAmount = 1.0;
+setTimeout(() => {
+this.spawnRipple(this.player.position.x, this.player.position.z);
+rig.dipAmount = 0;
+const rem = Math.max(0, 1 - this.dipCount / 7);
+rig.leprosySpots.forEach(s => {
+s.material.opacity = rem; s.scale.setScalar(Math.max(0.01, rem));
+if (this.dipCount >= 7) s.visible = false;
+});
+this.updateHumility(6);
+if (this.dipCount < 7) {
+this.showToast(`Lần ${this.dipCount}/7: Toàn thân trầm dưới sông, vết phung đang mờ dần...`);
+setTimeout(() => { this.isDipping = false; btn.disabled = false; }, 450);
+} else {
+this.sound.setMood('miracle'); this.sound.playHealingMiracle();
+this.spawnBurst(this.player.position); this.updateHumility(20);
+document.getElementById('dip-panel').classList.add('hidden');
+this.showDialogue({
+speaker: 'Phép Lạ Chữa Lành', icon: '✨', voiceFile: 'scene3_healed.mp3',
+text: 'Lần thứ 7, toàn bộ vết phung biến mất! Da thịt Na-a-man lành sạch như trẻ thơ.',
+choices: [{ label: 'Quay lại nhà Ê-li-sê để tạ ơn →', primary: true, action: () => this.loadScene(3, true) }]
+});
+}
+}, 1150);
+}
+spawnRipple(x, z) {
+for (let i = 0; i < 2; i++) {
+const r = new THREE.Mesh(
+new THREE.RingGeometry(0.4, 0.56, 28),
+new THREE.MeshBasicMaterial({ color: 0xc2f2ff, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+);
+r.rotation.x = -Math.PI / 2; r.position.set(x, 0.18, z); r.userData = { age: -i * 0.2 };
+this.worldGroup.add(r); this.ripples.push(r);
+}
+}
+spawnBubbles(pos) {
+const geo = new THREE.SphereGeometry(0.06, 6, 6);
+const mat = new THREE.MeshBasicMaterial({ color: 0xd9f7ff, transparent: true, opacity: 0.85 });
+for (let i = 0; i < (IS_MOB ? 12 : 18); i++) {
+const b = new THREE.Mesh(geo, mat.clone());
+const a = Math.random() * 6.283, r = 0.2 + Math.random() * 0.7;
+b.position.set(pos.x + Math.cos(a) * r, 0.15 + Math.random() * 0.4, pos.z + Math.sin(a) * r);
+b.userData = { vy: 0.9 + Math.random() * 1.4, life: 0.9 + Math.random() * 0.5 };
+this.worldGroup.add(b); this.particles.push(b);
+}
+}
+spawnBurst(pos) {
+const geo = new THREE.SphereGeometry(0.085, 7, 7);
+const mat = new THREE.MeshBasicMaterial({ color: 0xf5d46e, transparent: true, opacity: 0.95 });
+for (let i = 0; i < (IS_MOB ? 28 : 42); i++) {
+const p = new THREE.Mesh(geo, mat.clone());
+const a = Math.random() * 6.283, r = 0.3 + Math.random() * 1.1;
+p.position.set(pos.x + Math.cos(a) * r, 0.3 + Math.random() * 1.5, pos.z + Math.sin(a) * r);
+p.userData = { vy: 1.4 + Math.random() * 2.2, life: 2.2 + Math.random() * 1.0 };
+this.worldGroup.add(p); this.particles.push(p);
+}
+}
+buildScene4() {
+this.setupSkyAndLights({
+skyTop: '#262b4d', skyMid: '#8a4c3e', skyBot: '#c97e4a', sunHex: '#ffd18c', sunX: 0.22, sunY: 0.62,
+fog: 0x8f5d42, fogDens: 0.016, hemiSky: 0x9c7b88, hemiGnd: 0x452d1d, hemiInt: 0.42,
+sunCol: 0xffa863, sunPos: [-15, 9, -8], sunInt: 1.28, fillCol: 0xffcc99, fillInt: 0.34
+});
+this.sceneBounds = 13;
+const dTex = Tex.dirt(), mTex = Tex.mudBrick(), wTex = Tex.wood();
+const ground = new THREE.Mesh(
+new THREE.PlaneGeometry(48, 48),
+new THREE.MeshStandardMaterial({ map: dTex.map, bumpMap: dTex.bump, bumpScale: 0.04, roughness: 0.92 })
+);
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
+this.worldGroup.add(ground); this.groundMesh = ground;
+const wallMat = new THREE.MeshStandardMaterial({ map: mTex.map, bumpMap: mTex.bump, bumpScale: 0.035, roughness: 0.9 });
+const woodMat = new THREE.MeshStandardMaterial({ map: wTex.map, bumpMap: wTex.bump, bumpScale: 0.018, roughness: 0.85 });
+const house = new THREE.Mesh(new THREE.BoxGeometry(7.2, 4.2, 5.4), wallMat);
+house.position.set(0, 2.1, -6.5); house.castShadow = true; house.receiveShadow = true; this.worldGroup.add(house);
+const door = new THREE.Mesh(new THREE.BoxGeometry(1.38, 2.38, 0.22), woodMat);
+door.position.set(0, 1.19, -3.76); this.worldGroup.add(door);
+const brazier = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.16, 0.82, 10), new THREE.MeshStandardMaterial({ color: 0x3b2c20, roughness: 0.65, metalness: 0.5 }));
+brazier.position.set(-1.7, 0.41, -3.3); brazier.castShadow = true; this.worldGroup.add(brazier);
+const flame = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.38, 8), new THREE.MeshBasicMaterial({ color: 0xffa63d }));
+flame.position.set(-1.7, 0.96, -3.3); this.worldGroup.add(flame);
+this.torchLight = new THREE.PointLight(0xff9840, 1.35, 11);
+this.torchLight.position.set(-1.7, 1.35, -3.2); this.worldGroup.add(this.torchLight);
+const ch = CharBuilder.chariot(); ch.position.set(-6.4, 0, 2.4); ch.rotation.y = 0.42; this.worldGroup.add(ch);
+const cs = CharBuilder.chest(); cs.position.set(-2.6, 0, -1.3); this.worldGroup.add(cs);
+[[-8.5, -5.5], [7.8, -4.5]].forEach(([tx, tz]) => {
+const t = CharBuilder.tree('olive'); t.position.set(tx, 0, tz); this.worldGroup.add(t);
+});
+this.worldGroup.add(CharBuilder.hills(0x6b4b38, 36));
+this.player = CharBuilder.createHuman({
+name: 'NaamanHealed', isArmored: true, hasCape: true, hasBeard: true, headwear: 'none',
+robe: '#e5dac8', accent: 0x8d2018, hasLeprosy: false
+});
+this.player.position.set(-1.0, 0, 2.9); this.player.rotation.y = 0.55;
+this.worldGroup.add(this.player);
+const elisha = CharBuilder.createHuman({
+name: 'Elisha', scale: 1.02, robe: '#cbbeaa', accent: 0x564132,
+hasBeard: true, beardColor: 0xd6d0c6, hairColor: 0xc9c3b8, hasStaff: true, isAged: true
+});
+elisha.position.set(0, 0, -2.5); elisha.rotation.y = 0.08;
+this.worldGroup.add(elisha); this.npcs.push(elisha);
+const gehazi = CharBuilder.createHuman({
+name: 'Gehazi', scale: 0.94, robe: '#857360', accent: 0x3b3027, headwear: 'turban'
+});
+gehazi.position.set(2.9, 0, -2.9); gehazi.rotation.y = -0.62;
+this.worldGroup.add(gehazi); this.npcs.push(gehazi); this.gehaziNpc = gehazi;
+const trigger = () => {
+this.player.userData.rig.isKneeling = true; this.updateHumility(100);
+this.showDialogue({
+speaker: 'Na-a-man (tạ ơn)', icon: '🙏', voiceFile: 'scene4_thanks.mp3',
+text: '“Nay tôi biết khắp thế gian chỉ có một Đức Chúa Trời tại Y-sơ-ra-ên. Xin nhận lễ vật của tôi!”',
+choices: [{ label: 'Nghe lời Tiên tri Ê-li-sê →', primary: true, action: () => {
+this.showDialogue({
+speaker: 'Tiên tri Ê-li-sê', icon: '🕊️', voiceFile: 'scene4_elisha.mp3',
+text: '“Ta sẽ không nhận chi hết. Hãy đi bình an!” — Nhưng Ghê-ha-xi lại nổi lòng tham...',
+choices: [{ label: 'Xem kết cục của Ghê-ha-xi →', primary: true, action: () => this.playGehaziEpilogue() }]
+});
+}}]
+});
+};
+elisha.userData.onInteract = trigger; this.interactables.push(elisha);
+this.createBeacon(0, -2.1, 0xf2c85b, trigger);
+this.camCtrl.reset(0.42, 1.08, 10.9);
+this.setObjective('Chạm vòng sáng trước mặt Ê-li-sê để tạ ơn.');
+}
+playGehaziEpilogue() {
+this.hideDialogue();
+this.gehaziAnimState = { phase: 0, timer: 0 };
+this.showToast('Ghê-ha-xi lén chạy theo đoàn xe để lấy bạc...');
+setTimeout(() => {
+this.sound.playAnger();
+if (this.gehaziNpc) {
+this.gehaziNpc.traverse(c => {
+if (c.isMesh && c.material && c.material.color) c.material = new THREE.MeshStandardMaterial({ color: 0xe6e6e2, roughness: 0.92 });
+});
+}
+this.showDialogue({
+speaker: 'II Các Vua 5:27', icon: '⚖️', voiceFile: 'scene4_gehazi.mp3',
+text: 'Vì tham lam và dối trá, bệnh phung của Na-a-man đã dính vào Ghê-ha-xi, trắng xóa như tuyết.',
+choices: [{ label: 'Xem tổng kết bài học ✨', primary: true, action: () => {
+this.hideDialogue();
+document.getElementById('final-humility').textContent = this.humility + '%';
+document.getElementById('ending-modal').classList.remove('hidden');
+this.sound.playHealingMiracle(); this.sound.playVoice('ending.mp3');
+}}]
+});
+}, 2200);
+}
+showSceneIntroDialogue(idx) {
+const intros = [
+{ speaker: 'Cảnh 1 — Dinh Thự Đa-mách', icon: '🏛️', voiceFile: 'scene1_intro.mp3', text: 'Na-a-man mắc bệnh phung nan y. Hãy đến vòng sáng gần bé gái tù binh để lắng nghe.', choices: [{ label: 'Bắt đầu →', primary: true, action: () => this.hideDialogue() }] },
+{ speaker: 'Cảnh 2 — Sa-ma-ri', icon: '🐴', voiceFile: 'scene2_intro.mp3', text: 'Na-a-man dừng trước nhà tiên tri Ê-li-sê. Hãy chạm vòng sáng trước cửa.', choices: [{ label: 'Tiến tới cửa →', primary: true, action: () => this.hideDialogue() }] },
+{ speaker: 'Cảnh 3 — Sông Giô-đanh', icon: '🌊', voiceFile: 'scene3_intro.mp3', text: 'Na-a-man cởi giáp trên bờ. Hãy chạm vòng sáng xanh dưới sông để tắm 7 lần.', choices: [{ label: 'Xuống sông →', primary: true, action: () => this.hideDialogue() }] },
+{ speaker: 'Cảnh 4 — Hoàng Hôn Tạ Ơn', icon: '🌅', voiceFile: 'scene4_intro.mp3', text: 'Được chữa lành, Na-a-man quay lại nhà Ê-li-sê. Hãy tiến đến trước mặt tiên tri.', choices: [{ label: 'Tạ ơn →', primary: true, action: () => this.hideDialogue() }] }
+];
+this.showDialogue(intros[idx]);
+}
+updateMovement(dt) {
+if (!this.player) return;
+const speed = 5.4, rig = this.player.userData.rig;
+let moving = false, mx = 0, mz = 0;
+if (this.keys['KeyW'] || this.keys['ArrowUp']) mz -= 1;
+if (this.keys['KeyS'] || this.keys['ArrowDown']) mz += 1;
+if (this.keys['KeyA'] || this.keys['ArrowLeft']) mx -= 1;
+if (this.keys['KeyD'] || this.keys['ArrowRight']) mx += 1;
+if (mx !== 0 || mz !== 0) {
+this.walkTarget = null; this.pendingInteract = null; this.destRing.visible = false; rig.isKneeling = false;
+const a = Math.atan2(mx, mz) + this.camCtrl.azimuth;
+this.player.position.x += Math.sin(a) * speed * dt;
+this.player.position.z += Math.cos(a) * speed * dt;
+this.player.rotation.y = a; moving = true;
+} else if (this.walkTarget) {
+rig.isKneeling = false;
+const dx = this.walkTarget.x - this.player.position.x, dz = this.walkTarget.z - this.player.position.z;
+const dist = Math.hypot(dx, dz), stop = this.pendingInteract ? 1.45 : 0.22;
+if (dist > stop) {
+const st = Math.min(dist, speed * dt);
+this.player.position.x += (dx / dist) * st;
+this.player.position.z += (dz / dist) * st;
+let diff = Math.atan2(dx, dz) - this.player.rotation.y;
+while (diff > Math.PI) diff -= Math.PI * 2;
+while (diff < -Math.PI) diff += Math.PI * 2;
+this.player.rotation.y += diff * Math.min(1, dt * 10);
+moving = true;
+} else {
+this.walkTarget = null; this.destRing.visible = false;
+if (this.pendingInteract) { const fn = this.pendingInteract; this.pendingInteract = null; fn(); }
+}
+}
+this.player.position.x = Math.max(-this.sceneBounds, Math.min(this.sceneBounds, this.player.position.x));
+this.player.position.z = Math.max(-this.sceneBounds, Math.min(this.sceneBounds, this.player.position.z));
+rig.isMoving = moving;
+if (moving) {
+this.stepTimer += dt;
+if (this.stepTimer > 0.36) { this.stepTimer = 0; this.sound.playStep(); }
+}
+}
+animate() {
+requestAnimationFrame(() => this.animate());
+const dt = Math.min(this.clock.getDelta(), 0.05), el = this.clock.elapsedTime;
+this.frameCount++;
+this.updateMovement(dt);
+if (this.player) {
+CharBuilder.animate(this.player, dt, el);
+this.camCtrl.update(dt, this.player.position);
+if (this.fillLight) {
+this.fillLight.position.set(this.camera.position.x * 0.7, 5.5, this.camera.position.z * 0.7);
+}
+}
+for (let i = 0; i < this.npcs.length; i++) CharBuilder.animate(this.npcs[i], dt, el);
+for (let i = 0; i < this.interactables.length; i++) {
+const o = this.interactables[i];
+if (o.userData.isBeacon) { o.rotation.y += dt * 0.9; const s = 1 + Math.sin(el * 3.2) * 0.06; o.scale.set(s, 1, s); }
+}
+if (this.fountainJet) {
+this.fountainJet.scale.y = 0.92 + Math.sin(el * 7) * 0.1;
+this.fountainJet.rotation.y += dt * 2.2;
+}
+if (this.torchLight) {
+this.torchLight.intensity = 1.25 + Math.sin(el * 11) * 0.15 + Math.cos(el * 17) * 0.08;
+}
+if (this.waterMesh) {
+this.waterMesh.material.map.offset.y -= dt * 0.14;
+this.waterMesh.material.bumpMap.offset.y -= dt * 0.16;
+if (!IS_MOB || (this.frameCount & 1) === 0) {
+const pos = this.waterMesh.geometry.attributes.position;
+for (let i = 0; i < pos.count; i++) {
+pos.setY(i, Math.sin(pos.getX(i) * 0.6 + el * 2.1) * 0.045 + Math.cos(pos.getZ(i) * 0.45 + el * 1.7) * 0.045);
+}
+pos.needsUpdate = true;
+}
+}
+for (let i = this.ripples.length - 1; i >= 0; i--) {
+const r = this.ripples[i]; r.userData.age += dt;
+if (r.userData.age < 0) continue;
+const sc = 1 + r.userData.age * 3.4; r.scale.set(sc, sc, 1);
+r.material.opacity = Math.max(0, 0.85 - r.userData.age * 0.75);
+if (r.material.opacity <= 0.01) { this.worldGroup.remove(r); this.ripples.splice(i, 1); }
+}
+for (let i = this.particles.length - 1; i >= 0; i--) {
+const p = this.particles[i]; p.position.y += p.userData.vy * dt; p.userData.life -= dt;
+p.material.opacity = Math.max(0, p.userData.life / 2.2);
+if (p.userData.life <= 0) { this.worldGroup.remove(p); this.particles.splice(i, 1); }
+}
+if (this.gehaziAnimState && this.gehaziNpc) {
+this.gehaziAnimState.timer += dt;
+if (this.gehaziAnimState.timer < 1.8) {
+this.gehaziNpc.position.x -= dt * 2.8; this.gehaziNpc.position.z += dt * 1.2;
+this.gehaziNpc.userData.rig.isMoving = true;
+} else this.gehaziNpc.userData.rig.isMoving = false;
+}
+this.renderer.render(this.scene, this.camera);
+}
+}
+window.onload = function () {
+try { new NaamanGame().animate(); }
+catch (err) { console.error('Lỗi khởi tạo trò chơi:', err); }
+};
+</script>
+</body>
+</html>

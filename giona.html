@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Hành Trình Giô-na - Mini Game 3D Kinh Thánh</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap&subset=vietnamese" rel="stylesheet">
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body,html{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background-color:#040914;font-family:'Lexend','Segoe UI',Roboto,'Noto Sans',Arial,sans-serif;line-height:1.45;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none;touch-action:none}canvas{display:block;width:100%;height:100%;cursor:grab}canvas:active{cursor:grabbing}h1,h2,.font-heading{font-family:'Montserrat','Segoe UI',Roboto,Arial,sans-serif;line-height:1.3}.font-scripture{font-family:'Lexend','Segoe UI',Roboto,'Noto Sans',Arial,sans-serif;letter-spacing:0.01em;line-height:1.55}.panel-glass{background:rgba(8,17,32,0.90);border:1px solid rgba(234,179,8,0.35);box-shadow:0 8px 24px rgba(0,0,0,0.55),inset 0 0 14px rgba(234,179,8,0.06)}.title-gold{background:linear-gradient(180deg,#fef08a 0%,#f59e0b 55%,#b45309 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-shadow:0 4px 20px rgba(245,158,11,0.25)}.btn-gold{background:linear-gradient(135deg,#f59e0b 0%,#d97706 100%);color:#090d16;font-weight:700;border:1px solid #fde68a;box-shadow:0 4px 16px rgba(245,158,11,0.35);transition:all 0.2s ease}.btn-gold:hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 6px 22px rgba(245,158,11,0.5)}.btn-gold:active{transform:translateY(1px)}.btn-hud{background:rgba(15,28,48,0.90);border:1px solid rgba(234,179,8,0.45);color:#fef3c7;transition:all 0.2s ease}.btn-hud:hover{background:rgba(28,49,82,0.95);border-color:#fbbf24}.btn-hud-active{background:linear-gradient(135deg,#f59e0b 0%,#b45309 100%);color:#070d19;border-color:#fef08a;font-weight:700}#flash-overlay{pointer-events:none;transition:opacity 0.2s ease-out}.narration-gradient{background:linear-gradient(to top,rgba(3,8,18,0.96) 0%,rgba(7,17,34,0.88) 78%,rgba(7,17,34,0) 100%)}</style>
+  <style id="mobile-perf-patch">
+    html, body {
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, a, input, select, textarea, [role="button"] {
+      touch-action: manipulation;
+    }
+    canvas {
+      touch-action: none;
+    }
+    @media (max-width: 900px), (hover: none) and (pointer: coarse) {
+      * {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+    }
+    @media (max-width: 640px) {
+      .modal-card, .modal-content, .game-modal, [role="dialog"] {
+        max-width: calc(100vw - 16px) !important;
+        max-height: 90dvh !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
+  </style>
+  <script id="mobile-webgl-perf">
+    window.__IS_MOBILE_PERF__ = window.innerWidth <= 900 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  </script>
+</head>
+<body class="relative text-amber-50">
+<div id="canvas-container" class="fixed inset-0 z-[1]"></div>
+<div id="flash-overlay" class="fixed inset-0 z-10 bg-white opacity-0"></div>
+<header id="top-hud" class="fixed top-0 left-0 right-0 z-10 p-3 sm:p-4 flex flex-wrap justify-between items-start gap-2 pointer-events-none hidden">
+<div class="flex flex-wrap items-start gap-2 pointer-events-auto">
+<a href="giaoduc.html" class="btn-hud px-3 py-2.5 rounded-2xl flex items-center gap-1.5 text-xs sm:text-sm font-semibold" style="text-decoration:none;" title="Quay về Thư mục Game Giáo Dục"><span>⬅</span><span>Quay về</span></a>
+<div class="panel-glass px-3.5 py-2.5 rounded-2xl">
+<div class="flex flex-wrap items-center gap-2">
+<span id="stage-badge" class="text-xs font-bold uppercase tracking-wider text-amber-400">Vòng 1 / 3</span>
+<span class="text-slate-600">•</span>
+<div class="flex items-center gap-1">
+<button data-jump="1" class="quick-stage-btn px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-800/90 hover:bg-amber-500/30 text-amber-200 border border-slate-700 transition" title="Chuyển sang Vòng 1: Bão Biển">Vòng 1</button>
+<button data-jump="2" class="quick-stage-btn px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-800/90 hover:bg-cyan-500/30 text-cyan-200 border border-slate-700 transition" title="Chuyển sang Vòng 2: Đại Dương">Vòng 2</button>
+<button data-jump="3" class="quick-stage-btn px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-800/90 hover:bg-emerald-500/30 text-emerald-200 border border-slate-700 transition" title="Chuyển sang Vòng 3: Bụng Cá & Ni-ni-ve">Vòng 3</button>
+</div>
+</div>
+<h2 id="stage-title" class="text-sm sm:text-base font-bold text-amber-50 mt-1">Bão Tố Trên Biển Tar-si-sơ</h2>
+</div>
+</div>
+<div class="flex flex-wrap items-center justify-end gap-2 pointer-events-auto">
+<button id="btn-hud-swallow" class="btn-hud px-3 py-2 rounded-xl flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-cyan-200 border-cyan-500/50" title="Xem ngay hoạt cảnh 3D Cá Voi Mở Miệng Nuốt Giô-na"><span>🐋</span><span>Cảnh Cá Nuốt</span></button>
+<button id="btn-hud-camera" class="btn-hud px-3 py-2 rounded-xl flex items-center gap-1.5 text-xs sm:text-sm font-semibold" title="Chuyển đổi giữa góc quay Tự Động và Tự Do 360°"><span id="cam-mode-icon">🎥</span><span id="cam-mode-text">Cam: Tự Động</span></button>
+<button id="btn-hud-voice" class="btn-hud px-3 py-2 rounded-xl flex items-center gap-1.5 text-xs sm:text-sm font-semibold" title="Bật hoặc Tắt giọng đọc dẫn chuyện"><span id="voice-status-icon">🎙️</span><span class="hidden sm:inline">Giọng Đọc</span></button>
+<button id="btn-hud-audio" class="btn-hud px-3 py-2 rounded-xl flex items-center gap-1.5 text-xs sm:text-sm font-semibold" title="Bật hoặc Tắt âm thanh"><span id="audio-status-icon">🔊</span><span class="hidden sm:inline" id="audio-status-text">Âm Thanh</span></button>
+</div>
+</header>
+<div id="camera-hint-pill" class="fixed top-20 sm:top-20 right-3 sm:right-4 z-10 pointer-events-none hidden">
+<div class="bg-slate-950/85 px-3 py-1 rounded-full border border-amber-400/30 text-[11px] text-amber-200/95 flex items-center gap-1.5 shadow-md"><span>🔄</span><span>Kéo chuột hoặc vuốt màn hình xoay 360° • Cuộn hoặc chụm ngón để thu phóng</span></div>
+</div>
+<div id="stage2-hud" class="fixed top-28 sm:top-24 left-1/2 -translate-x-1/2 z-10 w-11/12 max-w-md hidden pointer-events-none">
+<div class="panel-glass p-3.5 rounded-2xl space-y-2">
+<div class="flex justify-between items-center text-xs sm:text-sm">
+<span class="text-cyan-300 font-semibold">⏳ Thời gian sinh tồn: <strong id="survive-timer" class="text-amber-300 text-base">25s</strong></span>
+<span class="text-amber-200 font-semibold">✨ Bình an: <strong id="peace-score" class="text-emerald-300">0</strong></span>
+</div>
+<div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700"><div id="survive-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 via-teal-400 to-amber-400 transition-all duration-150" style="width:100%;"></div></div>
+<p class="text-[11px] text-center text-slate-300">Dùng phím <span class="text-amber-300 font-bold">WASD / Mũi tên</span> (hoặc Joystick góc trái) né đá ngầm, sứa biển &amp; thu thập ánh sáng bình an</p>
+</div>
+</div>
+<div id="joystick-container" class="fixed bottom-6 left-6 z-20 w-28 h-28 rounded-full bg-slate-900/75 border-2 border-cyan-400/45 hidden flex items-center justify-center shadow-2xl">
+<div id="joystick-knob" class="w-11 h-11 rounded-full bg-gradient-to-br from-amber-300 to-amber-600 border border-white/70 shadow-lg pointer-events-none"></div>
+<span class="absolute -top-5 text-[10px] font-bold uppercase tracking-wider text-cyan-300 pointer-events-none">Điều Khiển Bơi</span>
+</div>
+<div id="narration-panel" class="fixed bottom-0 left-0 right-0 z-10 pt-10 pb-5 px-4 sm:px-8 narration-gradient hidden flex flex-col items-center pointer-events-none">
+<div class="max-w-3xl w-full text-center space-y-3 pointer-events-auto">
+<div class="flex flex-wrap items-center justify-center gap-2">
+<span id="narration-ref" class="text-xs sm:text-sm font-bold uppercase tracking-wider text-amber-400"></span>
+<span id="day-counter-badge" class="hidden px-3 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 border border-amber-400/50 text-amber-200"></span>
+</div>
+<p id="narration-body" class="font-scripture text-base sm:text-xl md:text-2xl leading-relaxed text-amber-50 drop-shadow min-h-[3.5rem]"></p>
+<div class="pt-1 flex flex-wrap justify-center items-center gap-2.5">
+<button id="btn-line-prev" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-amber-200 hover:bg-slate-800 border border-slate-700 bg-slate-900/80 transition">⬅ Đoạn Trước</button>
+<button id="btn-line-next" class="btn-gold px-5 py-2 rounded-xl text-xs sm:text-sm">Tiếp Theo ➔</button>
+<button id="btn-stage-skip" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-amber-200 border border-slate-700/80 bg-slate-900/70 transition">Chuyển Vòng Kế ⏭</button>
+</div>
+</div>
+</div>
+<div id="transition-overlay" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md hidden">
+<div class="max-w-lg w-full panel-glass p-6 sm:p-8 rounded-3xl text-center space-y-4">
+<div id="trans-subtitle" class="text-xs font-bold uppercase tracking-widest text-cyan-400">Chuyển Hồi</div>
+<h2 id="trans-heading" class="text-2xl sm:text-3xl font-extrabold title-gold"></h2>
+<p id="trans-message" class="text-sm sm:text-base text-slate-200 leading-relaxed"></p>
+<div class="pt-2"><button id="btn-trans-next" class="btn-gold w-full py-3.5 rounded-2xl text-base uppercase tracking-wide">Tiếp Tục Hành Trình</button></div>
+</div>
+</div>
+<div id="summary-overlay" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md hidden overflow-y-auto touch-pan-y">
+<div class="max-w-xl w-full panel-glass p-6 sm:p-9 rounded-3xl text-center space-y-5 my-auto">
+<div class="inline-block px-3.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-xs font-bold uppercase tracking-wider">Hoàn Thành Sứ Mạng</div>
+<h2 class="text-2xl sm:text-4xl font-extrabold title-gold">LÒNG ĂN NĂN &amp; SỰ VÂNG LỜI</h2>
+<blockquote class="font-scripture italic text-amber-100 text-sm sm:text-base border-l-4 border-amber-400 pl-4 text-left bg-slate-950/60 p-4 rounded-r-2xl">
+“Đức Giê-hô-va bèn phán với con cá, và nó mửa Giô-na ra trên đất khô... Giô-na bèn chỗi dậy, đi đến thành Ni-ni-ve theo lời phán của Đức Giê-hô-va.”
+<footer class="text-xs text-amber-400 mt-2 not-italic font-sans font-bold">— Sách Giô-na 2:10; 3:3</footer>
+</blockquote>
+<p class="text-xs sm:text-sm text-slate-300 leading-relaxed">Dù từng chạy trốn khỏi tiếng gọi của Thiên Chúa, Giô-na đã tìm thấy sự cứu rỗi khi biết hạ mình ăn năn và dâng lời cảm tạ từ nơi sâu thẳm nhất. Chúa luôn ban cơ hội thứ hai cho những tấm lòng biết quay trở lại.</p>
+<div class="flex flex-col sm:flex-row flex-wrap gap-3 pt-1">
+<button id="btn-play-again" class="btn-gold flex-1 py-3.5 rounded-2xl text-sm sm:text-base uppercase tracking-wide">↻ Chơi Lại Từ Đầu</button>
+<button id="btn-view-swallow-again" class="btn-hud px-5 py-3.5 rounded-2xl text-sm font-bold text-cyan-200 border-cyan-400/50">🐋 Xem Lại Cảnh Cá Nuốt</button>
+<a href="giaoduc.html" class="btn-hud px-5 py-3.5 rounded-2xl text-sm font-bold inline-flex items-center justify-center gap-1.5" style="text-decoration:none;">⬅ Quay về Game Giáo Dục</a>
+</div>
+</div>
+</div>
+<script>
+const PI=Math.PI,T3=THREE,MU=T3.MathUtils,$id=i=>document.getElementById(i),_M=(g,m)=>new T3.Mesh(g,m),MS=o=>new T3.MeshStandardMaterial(o),MB=o=>new T3.MeshBasicMaterial(o),SG=(r,w=14,h=12,ps=0,pl=PI*2,ts=0,tl=PI)=>new T3.SphereGeometry(r,w,h,ps,pl,ts,tl),CG=(rt,rb,h,s=12,hs=1,op=false,ts=0,tl=PI*2)=>new T3.CylinderGeometry(rt,rb,h,s,hs,op,ts,tl),BG=(x,y,z)=>new T3.BoxGeometry(x,y,z),V3=(x=0,y=0,z=0)=>new T3.Vector3(x,y,z);
+
+// === 5. CAMERA XOAY 360° & THU PHÓNG MƯỢT (KHÔNG GIẬT LẮC) ===
+class OrbitCameraController{
+  constructor(camera,domElement){
+    this.camera=camera;this.domElement=domElement;
+    this.target=V3();this.desiredTarget=V3();
+    this.radius=12;this.desiredRadius=12;this.theta=0.6;this.desiredTheta=0.6;this.phi=1.2;this.desiredPhi=1.2;
+    this.minRadius=3.0;this.maxRadius=38.0;this.minPhi=0.14;this.maxPhi=PI-0.12;
+    this.mode='auto';this.isDragging=false;this.manualCooldown=0;this.prevPointer={x:0,y:0};this.prevPinchDistance=0;
+    this.attachEvents();
+  }
+  setMode(mode){this.mode=mode;this.manualCooldown=mode==='free'?999999:0;}
+  setPreset(tv,r,th,ph,snap=false){
+    this.desiredTarget.copy(tv);this.desiredRadius=MU.clamp(r,this.minRadius,this.maxRadius);
+    this.desiredTheta=th;this.desiredPhi=MU.clamp(ph,this.minPhi,this.maxPhi);
+    if(snap){this.target.copy(this.desiredTarget);this.radius=this.desiredRadius;this.theta=this.desiredTheta;this.phi=this.desiredPhi;this.applyTransform(1);}
+  }
+  suggestView(tv,r,th,ph,dt){
+    this.desiredTarget.lerp(tv,1-Math.exp(-3.5*dt));
+    if(this.mode==='auto'&&!this.isDragging&&this.manualCooldown<=0){
+      const ra=1-Math.exp(-2.6*dt),aa=1-Math.exp(-2.2*dt);
+      this.desiredRadius=MU.lerp(this.desiredRadius,r,ra);
+      this.desiredTheta=MU.lerp(this.desiredTheta,th,aa);
+      this.desiredPhi=MU.lerp(this.desiredPhi,ph,ra);
+    }
+  }
+  attachEvents(){
+    this.domElement.addEventListener('mousedown',e=>{if(e.button!==0)return;this.isDragging=true;this.prevPointer={x:e.clientX,y:e.clientY};if(this.mode==='auto')this.manualCooldown=4.0;});
+    window.addEventListener('mousemove',e=>{if(!this.isDragging)return;const dx=e.clientX-this.prevPointer.x,dy=e.clientY-this.prevPointer.y;this.prevPointer={x:e.clientX,y:e.clientY};this.desiredTheta-=dx*0.0072;this.desiredPhi=MU.clamp(this.desiredPhi-dy*0.0072,this.minPhi,this.maxPhi);if(this.mode==='auto')this.manualCooldown=4.0;});
+    window.addEventListener('mouseup',()=>{this.isDragging=false;});
+    this.domElement.addEventListener('wheel',e=>{e.preventDefault();const dy=e.deltaMode===1?e.deltaY*18:e.deltaY;this.desiredRadius=MU.clamp(this.desiredRadius*(1+dy*0.0008),this.minRadius,this.maxRadius);if(this.mode==='auto')this.manualCooldown=4.0;},{passive:false});
+    this.domElement.addEventListener('touchstart',e=>{
+      if(e.touches.length===1){this.isDragging=true;this.prevPinchDistance=0;this.prevPointer={x:e.touches[0].clientX,y:e.touches[0].clientY};}
+      else if(e.touches.length===2){this.isDragging=false;this.prevPinchDistance=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);}
+      if(this.mode==='auto')this.manualCooldown=4.0;
+    },{passive:true});
+    this.domElement.addEventListener('touchmove',e=>{
+      if(e.touches.length===1&&this.isDragging){
+        if(e.cancelable)e.preventDefault();
+        const dx=e.touches[0].clientX-this.prevPointer.x,dy=e.touches[0].clientY-this.prevPointer.y;
+        this.prevPointer={x:e.touches[0].clientX,y:e.touches[0].clientY};
+        this.desiredTheta-=dx*0.008;this.desiredPhi=MU.clamp(this.desiredPhi-dy*0.008,this.minPhi,this.maxPhi);
+      }else if(e.touches.length===2){
+        if(e.cancelable)e.preventDefault();
+        const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+        if(this.prevPinchDistance>0)this.desiredRadius=MU.clamp(this.desiredRadius*(this.prevPinchDistance/Math.max(10,d)),this.minRadius,this.maxRadius);
+        this.prevPinchDistance=d;
+      }
+      if(this.mode==='auto')this.manualCooldown=4.0;
+    },{passive:false});
+    this.domElement.addEventListener('touchend',e=>{
+      if(e.touches.length===1){this.isDragging=true;this.prevPinchDistance=0;this.prevPointer={x:e.touches[0].clientX,y:e.touches[0].clientY};}
+      else{this.isDragging=false;this.prevPinchDistance=0;}
+    });
+  }
+  update(dt){
+    if(this.mode==='auto'&&!this.isDragging&&this.manualCooldown>0)this.manualCooldown-=dt;
+    this.applyTransform(1-Math.exp(-11*dt));
+  }
+  applyTransform(a){
+    this.target.lerp(this.desiredTarget,a);
+    this.radius=MU.lerp(this.radius,this.desiredRadius,a);
+    this.theta=MU.lerp(this.theta,this.desiredTheta,a);
+    this.phi=MU.lerp(this.phi,this.desiredPhi,a);
+    const sp=Math.sin(this.phi);
+    this.camera.position.set(this.target.x+this.radius*sp*Math.sin(this.theta),this.target.y+this.radius*Math.cos(this.phi),this.target.z+this.radius*sp*Math.cos(this.theta));
+    this.camera.lookAt(this.target);
+  }
+}
+
+// === HỆ THỐNG ÂM THANH WEBAUDIO (GIỮ NGUYÊN 100%) ===
+class WebAudioEngine{
+  constructor(){this.ctx=null;this.enabled=true;this.activeNodes=[];this.timers=[];this.currentAmbient=null;}
+  init(){if(!this.ctx){const AC=window.AudioContext||window.webkitAudioContext;this.ctx=new AC();}if(this.ctx.state==='suspended')this.ctx.resume();}
+  toggle(){this.enabled=!this.enabled;if(!this.enabled)this.stopAmbient();else if(this.currentAmbient)this.setAmbient(this.currentAmbient);return this.enabled;}
+  stopAmbient(){this.timers.forEach(id=>clearInterval(id));this.timers=[];this.activeNodes.forEach(n=>{try{if(n.stop)n.stop();if(n.disconnect)n.disconnect();}catch(e){}});this.activeNodes=[];}
+  createNoiseBuffer(type='brown'){
+    const len=this.ctx.sampleRate*3,buf=this.ctx.createBuffer(1,len,this.ctx.sampleRate),data=buf.getChannelData(0);let last=0;
+    for(let i=0;i<len;i++){const w=Math.random()*2-1;if(type==='brown'){data[i]=(last+0.02*w)/1.02;last=data[i];data[i]*=2.6;}else data[i]=w*0.45;}
+    return buf;
+  }
+  playHarpNote(freq){if(!this.enabled||!this.ctx)return;const now=this.ctx.currentTime,osc=this.ctx.createOscillator(),h=this.ctx.createOscillator(),g=this.ctx.createGain(),hg=this.ctx.createGain();osc.type='sine';osc.frequency.setValueAtTime(freq,now);h.type='triangle';h.frequency.setValueAtTime(freq*2,now);g.gain.setValueAtTime(0.001,now);g.gain.linearRampToValueAtTime(0.075,now+0.04);g.gain.exponentialRampToValueAtTime(0.0008,now+2.4);hg.gain.setValueAtTime(0.02,now);hg.gain.exponentialRampToValueAtTime(0.0005,now+1.2);osc.connect(g);h.connect(hg);g.connect(this.ctx.destination);hg.connect(this.ctx.destination);osc.start(now);h.start(now);osc.stop(now+2.5);h.stop(now+1.3);}
+  playBubblePop(){if(!this.enabled||!this.ctx)return;const now=this.ctx.currentTime,osc=this.ctx.createOscillator(),g=this.ctx.createGain(),sf=320+Math.random()*260;osc.type='sine';osc.frequency.setValueAtTime(sf,now);osc.frequency.exponentialRampToValueAtTime(sf*2.1,now+0.14);g.gain.setValueAtTime(0.06,now);g.gain.exponentialRampToValueAtTime(0.001,now+0.15);osc.connect(g);g.connect(this.ctx.destination);osc.start(now);osc.stop(now+0.16);}
+  setAmbient(mode){
+    this.currentAmbient=mode;if(!this.enabled)return;this.init();this.stopAmbient();
+    if(mode==='storm'){const s=this.ctx.createBufferSource();s.buffer=this.createNoiseBuffer('brown');s.loop=true;const f=this.ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=380;const g=this.ctx.createGain();g.gain.value=0.28;s.connect(f);f.connect(g);g.connect(this.ctx.destination);s.start();this.activeNodes.push(s,f,g);}
+    else if(mode==='underwater'){const s=this.ctx.createBufferSource();s.buffer=this.createNoiseBuffer('brown');s.loop=true;const f=this.ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=145;const g=this.ctx.createGain();g.gain.value=0.32;s.connect(f);f.connect(g);g.connect(this.ctx.destination);s.start();this.activeNodes.push(s,f,g);this.timers.push(setInterval(()=>{if(Math.random()<0.65)this.playBubblePop();},950));}
+    else if(mode==='prayer'){const sc=[261.63,293.66,329.63,392,440,523.25];let st=0;this.playHarpNote(sc[0]);this.timers.push(setInterval(()=>{this.playHarpNote(sc[st%sc.length]);st++;},1500));}
+    else if(mode==='sunrise'){const s=this.ctx.createBufferSource();s.buffer=this.createNoiseBuffer('brown');s.loop=true;const f=this.ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=250;const g=this.ctx.createGain();g.gain.value=0.14;s.connect(f);f.connect(g);g.connect(this.ctx.destination);s.start();this.activeNodes.push(s,f,g);const sc=[329.63,392,493.88,523.25,659.25];let i=0;this.playHarpNote(sc[0]);this.timers.push(setInterval(()=>{this.playHarpNote(sc[i%sc.length]);i++;},1800));}
+  }
+  playThunder(){if(!this.enabled||!this.ctx)return;const now=this.ctx.currentTime,s=this.ctx.createBufferSource();s.buffer=this.createNoiseBuffer('brown');const f=this.ctx.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(640,now);f.frequency.exponentialRampToValueAtTime(70,now+2);const g=this.ctx.createGain();g.gain.setValueAtTime(0.55,now);g.gain.exponentialRampToValueAtTime(0.01,now+2.1);s.connect(f);f.connect(g);g.connect(this.ctx.destination);s.start(now);s.stop(now+2.1);}
+  playSplash(){if(!this.enabled||!this.ctx)return;const now=this.ctx.currentTime,s=this.ctx.createBufferSource();s.buffer=this.createNoiseBuffer('white');const f=this.ctx.createBiquadFilter();f.type='bandpass';f.frequency.setValueAtTime(900,now);f.frequency.exponentialRampToValueAtTime(170,now+0.9);const g=this.ctx.createGain();g.gain.setValueAtTime(0.4,now);g.gain.exponentialRampToValueAtTime(0.01,now+0.9);s.connect(f);f.connect(g);g.connect(this.ctx.destination);s.start(now);s.stop(now+0.9);}
+  playCollectPeace(){if(!this.enabled||!this.ctx)return;this.playHarpNote(587.33);setTimeout(()=>this.playHarpNote(880),110);}
+  playHit(){if(!this.enabled||!this.ctx)return;const now=this.ctx.currentTime,o=this.ctx.createOscillator(),g=this.ctx.createGain();o.type='triangle';o.frequency.setValueAtTime(140,now);o.frequency.exponentialRampToValueAtTime(38,now+0.28);g.gain.setValueAtTime(0.32,now);g.gain.exponentialRampToValueAtTime(0.01,now+0.28);o.connect(g);g.connect(this.ctx.destination);o.start(now);o.stop(now+0.28);}
+  playWhaleRoar(){if(!this.enabled||!this.ctx)return;const now=this.ctx.currentTime,o1=this.ctx.createOscillator(),o2=this.ctx.createOscillator(),f=this.ctx.createBiquadFilter(),g=this.ctx.createGain();o1.type='sawtooth';o1.frequency.setValueAtTime(110,now);o1.frequency.linearRampToValueAtTime(42,now+2.4);o2.type='sine';o2.frequency.setValueAtTime(62,now);o2.frequency.linearRampToValueAtTime(28,now+2.4);f.type='lowpass';f.frequency.value=210;g.gain.setValueAtTime(0.01,now);g.gain.linearRampToValueAtTime(0.45,now+0.35);g.gain.exponentialRampToValueAtTime(0.01,now+2.5);o1.connect(f);o2.connect(f);f.connect(g);g.connect(this.ctx.destination);o1.start(now);o2.start(now);o1.stop(now+2.5);o2.stop(now+2.5);}
+  playJawClose(){if(!this.enabled||!this.ctx)return;const now=this.ctx.currentTime,o=this.ctx.createOscillator(),g=this.ctx.createGain();o.type='sine';o.frequency.setValueAtTime(92,now);o.frequency.exponentialRampToValueAtTime(22,now+0.45);g.gain.setValueAtTime(0.55,now);g.gain.exponentialRampToValueAtTime(0.001,now+0.45);o.connect(g);g.connect(this.ctx.destination);o.start(now);o.stop(now+0.45);}
+}
+
+// === 2. CHẤT LIỆU VẬT LÝ PBR & VÂN BỀ MẶT TỰ ĐỘNG (MAP + BUMP + ROUGHNESS) ===
+const MaterialLab=(()=>{
+  const cache={};
+  const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
+  const toTex=(c,rx=1,ry=1,isCol=true)=>{const t=new T3.CanvasTexture(c);t.wrapS=t.wrapT=T3.RepeatWrapping;t.repeat.set(rx,ry);if(isCol)t.encoding=T3.sRGBEncoding;t.anisotropy=window.__IS_MOBILE_PERF__?2:6;return t;};
+  const fillNoise=(ctx,w,h,n,a,b,sz=2)=>{for(let i=0;i<n;i++){const v=a+Math.floor(Math.random()*(b-a));ctx.fillStyle=`rgb(${v},${v},${v})`;ctx.fillRect(Math.random()*w,Math.random()*h,sz,sz);}};
+
+  function getLinenTextures(key,baseHex,accentHex,stripeColor=null){
+    const ck=`lin_${key}`;if(cache[ck])return cache[ck];
+    const w=128,h=128,colC=mk(w,h),col=colC.getContext('2d'),bmpC=mk(w,h),bmp=bmpC.getContext('2d'),rghC=mk(w,h),rgh=rghC.getContext('2d');
+    col.fillStyle=baseHex;col.fillRect(0,0,w,h);bmp.fillStyle='#808080';bmp.fillRect(0,0,w,h);rgh.fillStyle='#dcdcdc';rgh.fillRect(0,0,w,h);
+    for(let y=0;y<h;y+=2){col.fillStyle=accentHex;col.globalAlpha=y%4?0.03:0.08;col.fillRect(0,y,w,1);const v=y%4?112:152;bmp.fillStyle=`rgb(${v},${v},${v})`;bmp.fillRect(0,y,w,1);}
+    for(let x=0;x<w;x+=2){col.fillStyle=x%4?'#000':'#fff';col.globalAlpha=x%4?0.03:0.05;col.fillRect(x,0,1,h);const v=x%4?108:148;bmp.fillStyle=`rgb(${v},${v},${v})`;bmp.fillRect(x,0,1,h);}
+    col.globalAlpha=1;fillNoise(rgh,w,h,220,200,245,2);
+    if(stripeColor){col.fillStyle=stripeColor;col.globalAlpha=0.68;col.fillRect(0,h-19,w,5);col.fillRect(0,h-11,w,2);col.globalAlpha=1;}
+    return(cache[ck]={map:toTex(colC,2,2,true),bumpMap:toTex(bmpC,2,2,false),roughnessMap:toTex(rghC,2,2,false)});
+  }
+
+  function getSkinTextures(key='jonah',baseHex='#d89f78',warmHex='#c57c58'){
+    const ck=`sk_${key}`;if(cache[ck])return cache[ck];
+    const w=128,h=128,colC=mk(w,h),col=colC.getContext('2d'),bmpC=mk(w,h),bmp=bmpC.getContext('2d'),rghC=mk(w,h),rgh=rghC.getContext('2d');
+    const g=col.createLinearGradient(0,0,0,h);g.addColorStop(0,baseHex);g.addColorStop(0.55,baseHex);g.addColorStop(1,warmHex);
+    col.fillStyle=g;col.fillRect(0,0,w,h);bmp.fillStyle='#808080';bmp.fillRect(0,0,w,h);rgh.fillStyle='#949494';rgh.fillRect(0,0,w,h);
+    for(let i=0;i<28;i++){const rx=Math.random()*w,ry=Math.random()*h,r=5+Math.random()*12,rg=col.createRadialGradient(rx,ry,0,rx,ry,r);rg.addColorStop(0,i%2?'rgba(255,228,200,0.06)':'rgba(215,105,80,0.08)');rg.addColorStop(1,'rgba(0,0,0,0)');col.fillStyle=rg;col.beginPath();col.arc(rx,ry,r,0,PI*2);col.fill();}
+    fillNoise(bmp,w,h,340,118,138,1);fillNoise(rgh,w,h,220,122,172,2);
+    return(cache[ck]={map:toTex(colC,1,1,true),bumpMap:toTex(bmpC,2,2,false),roughnessMap:toTex(rghC,2,2,false)});
+  }
+
+  function getHairTextures(key='dark',baseHex='#2c1c13',hiHex='#4a3021'){
+    const ck=`hr_${key}`;if(cache[ck])return cache[ck];
+    const w=128,h=128,colC=mk(w,h),col=colC.getContext('2d'),bmpC=mk(w,h),bmp=bmpC.getContext('2d');
+    col.fillStyle=baseHex;col.fillRect(0,0,w,h);bmp.fillStyle='#707070';bmp.fillRect(0,0,w,h);
+    for(let x=0;x<w;x+=2){col.strokeStyle=x%4?'#190f0a':hiHex;col.lineWidth=1.2;col.globalAlpha=0.55;col.beginPath();col.moveTo(x,0);col.bezierCurveTo(x+2,h*0.35,x-2,h*0.7,x,h);col.stroke();const b=x%4?90:175;bmp.strokeStyle=`rgb(${b},${b},${b})`;bmp.lineWidth=1.3;bmp.beginPath();bmp.moveTo(x,0);bmp.bezierCurveTo(x+2,h*0.35,x-2,h*0.7,x,h);bmp.stroke();}
+    return(cache[ck]={map:toTex(colC,2,2,true),bumpMap:toTex(bmpC,2,2,false)});
+  }
+
+  function getWoodTextures(key='hull',baseHex='#4c2e19',darkHex='#2c170b'){
+    const ck=`wd_${key}`;if(cache[ck])return cache[ck];
+    const w=256,h=256,colC=mk(w,h),col=colC.getContext('2d'),bmpC=mk(w,h),bmp=bmpC.getContext('2d');
+    col.fillStyle=baseHex;col.fillRect(0,0,w,h);bmp.fillStyle='#808080';bmp.fillRect(0,0,w,h);
+    for(let y=0;y<h;y+=32){col.fillStyle=darkHex;col.fillRect(0,y,w,2);bmp.fillStyle='#303030';bmp.fillRect(0,y,w,3);}
+    for(let i=0;i<80;i++){const y=Math.random()*h;col.strokeStyle=i%2?'#6b4428':darkHex;col.globalAlpha=0.28;col.lineWidth=1+Math.random()*2;col.beginPath();col.moveTo(0,y);col.bezierCurveTo(w*0.33,y+(Math.random()-0.5)*8,w*0.66,y+(Math.random()-0.5)*8,w,y);col.stroke();bmp.strokeStyle=i%2?'#a8a8a8':'#5a5a5a';bmp.lineWidth=1.2;bmp.beginPath();bmp.moveTo(0,y);bmp.lineTo(w,y);bmp.stroke();}
+    return(cache[ck]={map:toTex(colC,2,2,true),bumpMap:toTex(bmpC,2,2,false)});
+  }
+
+  function getWhaleTextures(){
+    if(cache.whale)return cache.whale;
+    const w=256,h=256,colC=mk(w,h),col=colC.getContext('2d'),bmpC=mk(w,h),bmp=bmpC.getContext('2d');
+    col.fillStyle='#173452';col.fillRect(0,0,w,h);bmp.fillStyle='#808080';bmp.fillRect(0,0,w,h);
+    for(let i=0;i<120;i++){const x=Math.random()*w,y=Math.random()*h,r=6+Math.random()*24,g=col.createRadialGradient(x,y,1,x,y,r);g.addColorStop(0,Math.random()>0.4?'rgba(72,118,158,0.16)':'rgba(8,20,36,0.22)');g.addColorStop(1,'rgba(0,0,0,0)');col.fillStyle=g;col.beginPath();col.arc(x,y,r,0,PI*2);col.fill();const bg=bmp.createRadialGradient(x,y,1,x,y,r*0.7);bg.addColorStop(0,'rgba(175,175,175,0.2)');bg.addColorStop(1,'rgba(128,128,128,0)');bmp.fillStyle=bg;bmp.beginPath();bmp.arc(x,y,r*0.7,0,PI*2);bmp.fill();}
+    return(cache.whale={map:toTex(colC,2,2,true),bumpMap:toTex(bmpC,2,2,false)});
+  }
+
+  function getSandTextures(){
+    if(cache.sand)return cache.sand;
+    const w=256,h=256,colC=mk(w,h),col=colC.getContext('2d'),bmpC=mk(w,h),bmp=bmpC.getContext('2d'),rghC=mk(w,h),rgh=rghC.getContext('2d');
+    col.fillStyle='#dbb678';col.fillRect(0,0,w,h);bmp.fillStyle='#808080';bmp.fillRect(0,0,w,h);rgh.fillStyle='#eaeaea';rgh.fillRect(0,0,w,h);
+    for(let y=0;y<h;y+=14){col.strokeStyle='rgba(178,136,78,0.18)';col.lineWidth=4;col.beginPath();col.moveTo(0,y);col.bezierCurveTo(w*0.35,y+5,w*0.65,y-5,w,y);col.stroke();bmp.strokeStyle='rgba(165,165,165,0.35)';bmp.lineWidth=4;bmp.beginPath();bmp.moveTo(0,y);bmp.bezierCurveTo(w*0.35,y+5,w*0.65,y-5,w,y);bmp.stroke();}
+    for(let i=0;i<1600;i++){col.fillStyle=i%2?'rgba(135,96,48,0.16)':'rgba(255,245,220,0.16)';col.fillRect(Math.random()*w,Math.random()*h,2,2);}
+    fillNoise(rgh,w,h,260,225,250,2);
+    return(cache.sand={map:toTex(colC,10,10,true),bumpMap:toTex(bmpC,10,10,false),roughnessMap:toTex(rghC,10,10,false)});
+  }
+
+  function getStoneTextures(){
+    if(cache.stone)return cache.stone;
+    const w=128,h=128,colC=mk(w,h),col=colC.getContext('2d'),bmpC=mk(w,h),bmp=bmpC.getContext('2d'),rghC=mk(w,h),rgh=rghC.getContext('2d');
+    col.fillStyle='#b08550';col.fillRect(0,0,w,h);bmp.fillStyle='#808080';bmp.fillRect(0,0,w,h);rgh.fillStyle='#e5e5e5';rgh.fillRect(0,0,w,h);
+    for(let i=0;i<280;i++){const x=Math.random()*w,y=Math.random()*h,sz=2+(i%5);col.fillStyle=i%2?'rgba(255,240,210,0.14)':'rgba(60,38,16,0.18)';col.fillRect(x,y,sz,sz);}
+    fillNoise(bmp,w,h,280,85,175,3);fillNoise(rgh,w,h,200,218,248,2);
+    return(cache.stone={map:toTex(colC,3,3,true),bumpMap:toTex(bmpC,3,3,false),roughnessMap:toTex(rghC,3,3,false)});
+  }
+
+  function getWaterBump(){
+    if(cache.waterBump)return cache.waterBump;
+    const w=128,h=128,c=mk(w,h),ctx=c.getContext('2d');
+    ctx.fillStyle='#808080';ctx.fillRect(0,0,w,h);
+    for(let i=0;i<36;i++){ctx.strokeStyle=i%2?'#c8c8c8':'#4a4a4a';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(Math.random()*w,Math.random()*h,10+Math.random()*16,3,0,0,PI*2);ctx.stroke();}
+    return(cache.waterBump=toTex(c,8,8,false));
+  }
+
+  function getMetalMaps(){
+    if(cache.metal)return cache.metal;
+    const w=128,h=128,bmpC=mk(w,h),bmp=bmpC.getContext('2d'),rghC=mk(w,h),rgh=rghC.getContext('2d');
+    bmp.fillStyle='#808080';bmp.fillRect(0,0,w,h);rgh.fillStyle='#363636';rgh.fillRect(0,0,w,h);
+    fillNoise(bmp,w,h,240,88,168,2);fillNoise(rgh,w,h,200,34,78,2);
+    return(cache.metal={bumpMap:toTex(bmpC,2,2,false),roughnessMap:toTex(rghC,2,2,false)});
+  }
+
+  return{getLinenTextures,getSkinTextures,getHairTextures,getWoodTextures,getWhaleTextures,getSandTextures,getStoneTextures,getWaterBump,getMetalMaps};
+})();
+
+function enableShadows(root){root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});}
+
+// === 3. NHÂN VẬT 3D GIẢI PHẪU LIỀN KHỐI (48x40) & MẮT CHỚP ===
+let _sculptedHeadGeo=null,_jonahRobeGeo=null,_jonahMantleGeo=null;
+const eyeBlinkList=[];
+function getSculptedHeadGeo(){
+  if(_sculptedHeadGeo)return _sculptedHeadGeo;
+  const r=0.172,geo=SG(r,48,40),p=geo.attributes.position;
+  for(let i=0;i<p.count;i++){
+    let x=p.getX(i),y=p.getY(i),z=p.getZ(i),nx=x/r,ny=y/r,nz=z/r;
+    x*=0.91;y*=1.10;z*=0.97;
+    if(ny<-0.15){const jt=MU.clamp((-ny-0.15)/0.85,0,1);x*=1-jt*0.28;if(nz>0)z+=jt*r*0.09;}
+    if(nz>0.15){
+      const eL=Math.exp(-(((nx+0.34)**2)/0.045+((ny-0.1)**2)/0.032)),eR=Math.exp(-(((nx-0.34)**2)/0.045+((ny-0.1)**2)/0.032));
+      z-=(eL+eR)*r*0.10;
+      const bL=Math.exp(-(((nx+0.33)**2)/0.06+((ny-0.25)**2)/0.018)),bR=Math.exp(-(((nx-0.33)**2)/0.06+((ny-0.25)**2)/0.018));
+      z+=(bL+bR)*r*0.055;
+      const nr=Math.exp(-(nx*nx)/0.018)*Math.exp(-((ny+0.04)**2)/0.09),nt=Math.exp(-(nx*nx)/0.024)*Math.exp(-((ny+0.18)**2)/0.025);
+      z+=(nr*0.13+nt*0.15)*r;
+      const cL=Math.exp(-(((nx+0.44)**2)/0.07+((ny+0.14)**2)/0.045)),cR=Math.exp(-(((nx-0.44)**2)/0.07+((ny+0.14)**2)/0.045));
+      z+=(cL+cR)*r*0.07;
+      z+=Math.exp(-(nx*nx)/0.055)*Math.exp(-((ny+0.42)**2)/0.018)*r*0.055;
+    }
+    p.setXYZ(i,x,y,z);
+  }
+  geo.computeVertexNormals();return(_sculptedHeadGeo=geo);
+}
+
+function createSculptedEyeUnit(r,irisHex,lidMat){
+  const g=new T3.Group();
+  const sc=_M(SG(r,12,10),MS({color:0xf6f1ea,roughness:0.14}));sc.scale.set(1.15,0.88,0.75);
+  const ir=_M(SG(r*0.56,10,8),MS({color:irisHex,roughness:0.14,metalness:0.15}));ir.position.z=r*0.54;
+  const pu=_M(SG(r*0.30,8,6),MB({color:0x090706}));pu.position.z=r*0.86;
+  const gl=_M(SG(r*0.14,6,6),MB({color:0xffffff}));gl.position.set(r*0.16,r*0.16,r*1.04);
+  const lid=_M(SG(r*1.10,12,8,0,PI*2,0,PI*0.46),lidMat);lid.scale.set(1.18,0.88,0.84);lid.rotation.x=-0.35;
+  g.add(sc,ir,pu,gl,lid);
+  return{group:g,lid};
+}
+
+function createJonahModel(){
+  const group=new THREE.Group();
+  const skinTex=MaterialLab.getSkinTextures('jonah','#d9a17a','#be7d58');
+  const skinMat=new T3.MeshPhysicalMaterial({map:skinTex.map,bumpMap:skinTex.bumpMap,bumpScale:0.006,roughnessMap:skinTex.roughnessMap,roughness:0.54,metalness:0.02,clearcoat:0.13,clearcoatRoughness:0.55,sheen:new T3.Color(0xffbfa0)});
+  const robeTex=MaterialLab.getLinenTextures('jonah_robe','#833326','#5e1f16','#d8a656');
+  const robeMat=MS({map:robeTex.map,bumpMap:robeTex.bumpMap,bumpScale:0.024,roughnessMap:robeTex.roughnessMap,roughness:0.88,side:T3.DoubleSide});
+  const cloakTex=MaterialLab.getLinenTextures('jonah_cloak','#d8ae6c','#b38544','#6d4522');
+  const cloakMat=MS({map:cloakTex.map,bumpMap:cloakTex.bumpMap,bumpScale:0.028,roughnessMap:cloakTex.roughnessMap,roughness:0.86,side:T3.DoubleSide});
+  const sashTex=MaterialLab.getLinenTextures('jonah_sash','#3e271a','#24140b','#c79345');
+  const sashMat=MS({map:sashTex.map,bumpMap:sashTex.bumpMap,bumpScale:0.022,roughness:0.84,metalness:0.04});
+  const hairTex=MaterialLab.getHairTextures('jonah_hair','#2a1b12','#4c3222');
+  const hairMat=MS({map:hairTex.map,bumpMap:hairTex.bumpMap,bumpScale:0.03,roughness:0.72,metalness:0.06});
+  const leatherMat=MS({color:0x4b2e19,roughness:0.68,metalness:0.08});
+
+  const buildLeg=side=>{
+    const lp=new T3.Group();lp.position.set(side*0.11,0.76,0);
+    const th=_M(CG(0.072,0.056,0.38,12),skinMat);th.position.y=-0.19;
+    const cf=_M(CG(0.055,0.042,0.34,12),skinMat);cf.position.y=-0.52;
+    const ft=_M(BG(0.088,0.048,0.20),skinMat);ft.position.set(0,-0.71,0.045);
+    const sl=_M(BG(0.098,0.022,0.22),leatherMat);sl.position.set(0,-0.742,0.045);
+    const s1=_M(new T3.TorusGeometry(0.048,0.009,6,12),leatherMat);s1.rotation.x=PI/2;s1.position.set(0,-0.68,0.02);
+    const s2=_M(BG(0.092,0.014,0.032),leatherMat);s2.position.set(0,-0.695,0.085);
+    lp.add(th,cf,ft,sl,s1,s2);return lp;
+  };
+  const leftLeg=buildLeg(-1),rightLeg=buildLeg(1);group.add(leftLeg,rightLeg);
+
+  if(!_jonahRobeGeo){
+    const pts=[new T3.Vector2(0.36,0.14),new T3.Vector2(0.34,0.28),new T3.Vector2(0.29,0.52),new T3.Vector2(0.24,0.78),new T3.Vector2(0.195,0.96),new T3.Vector2(0.235,1.15),new T3.Vector2(0.255,1.30),new T3.Vector2(0.17,1.37),new T3.Vector2(0.10,1.39)];
+    _jonahRobeGeo=new T3.LatheGeometry(pts,28);
+    const rp=_jonahRobeGeo.attributes.position;
+    for(let i=0;i<rp.count;i++){const x=rp.getX(i),y=rp.getY(i),z=rp.getZ(i),a=Math.atan2(z,x),rad=Math.hypot(x,z),fw=Math.max(0,1-(y-0.14)/0.92),f=(Math.sin(a*7+y*1.4)*0.019+Math.cos(a*11-y*2.0)*0.01)*fw,nr=rad+f;rp.setX(i,Math.cos(a)*nr*1.04);rp.setZ(i,Math.sin(a)*nr*0.84);}
+    _jonahRobeGeo.computeVertexNormals();
+  }
+  const robe=_M(_jonahRobeGeo,robeMat);group.add(robe);
+  const collarTrim=_M(new T3.TorusGeometry(0.108,0.015,8,22),sashMat);collarTrim.rotation.x=PI/2+0.12;collarTrim.position.set(0,1.375,0.015);group.add(collarTrim);
+  const sashRing=_M(new T3.TorusGeometry(0.205,0.036,10,26),sashMat);sashRing.rotation.x=PI/2;sashRing.scale.set(1.06,0.88,1.25);sashRing.position.set(0,0.96,0);group.add(sashRing);
+  const sashKnot=_M(SG(0.048,10,8),sashMat);sashKnot.scale.set(0.9,1.15,0.85);sashKnot.position.set(0.17,0.95,0.13);group.add(sashKnot);
+  const sT1=_M(BG(0.055,0.36,0.022),sashMat);sT1.position.set(0.18,0.76,0.15);sT1.rotation.set(0.08,0.2,-0.09);group.add(sT1);
+  const sT2=_M(BG(0.048,0.28,0.02),sashMat);sT2.position.set(0.13,0.80,0.16);sT2.rotation.set(0.1,0.1,0.08);group.add(sT2);
+
+  const cloakGroup=new T3.Group();
+  if(!_jonahMantleGeo){
+    _jonahMantleGeo=CG(0.24,0.41,1.06,24,6,true,PI*0.45,PI*1.48);
+    const mp=_jonahMantleGeo.attributes.position;
+    for(let i=0;i<mp.count;i++){const x=mp.getX(i),y=mp.getY(i),z=mp.getZ(i),a=Math.atan2(z,x),rad=Math.hypot(x,z),wv=Math.sin(a*8+y*2.5)*0.024*(0.5-y);mp.setX(i,Math.cos(a)*(rad+wv)*1.07);mp.setZ(i,Math.sin(a)*(rad+wv)*0.90);}
+    _jonahMantleGeo.computeVertexNormals();
+  }
+  const mantle=_M(_jonahMantleGeo,cloakMat);mantle.position.set(0,0.82,-0.02);cloakGroup.add(mantle);
+  const shawlWrap=_M(new T3.TorusGeometry(0.265,0.052,10,24),cloakMat);shawlWrap.position.set(-0.01,1.15,0);shawlWrap.rotation.set(0.58,0.22,-0.62);shawlWrap.scale.set(1.06,1.12,0.82);cloakGroup.add(shawlWrap);
+  const shoulderDrape=_M(SG(0.16,14,10,0,PI*2,0,PI*0.62),cloakMat);shoulderDrape.scale.set(1.15,0.78,1.05);shoulderDrape.position.set(-0.19,1.29,-0.01);shoulderDrape.rotation.z=0.28;cloakGroup.add(shoulderDrape);
+  group.add(cloakGroup);
+
+  const buildArm=side=>{
+    const ap=new T3.Group();ap.position.set(side*0.285,1.30,0);
+    ap.add(_M(SG(0.088,12,10),robeMat));
+    const slv=_M(CG(0.078,0.092,0.25,12),robeMat);slv.position.set(side*0.03,-0.12,0);slv.rotation.z=side*0.12;ap.add(slv);
+    const ua=_M(CG(0.056,0.048,0.20,10),skinMat);ua.position.set(side*0.045,-0.25,0.01);ap.add(ua);
+    const el=_M(SG(0.048,10,8),skinMat);el.position.set(side*0.05,-0.35,0.015);ap.add(el);
+    const fa=_M(CG(0.046,0.034,0.23,10),skinMat);fa.position.set(side*0.045,-0.46,0.035);fa.rotation.x=-0.14;ap.add(fa);
+    const hg=new T3.Group();hg.position.set(side*0.042,-0.585,0.052);
+    hg.add(_M(BG(0.052,0.082,0.032),skinMat));
+    const fg=_M(CG(0.024,0.02,0.068,8),skinMat);fg.scale.set(1.05,1,0.58);fg.position.set(0,-0.058,0.008);fg.rotation.x=-0.25;hg.add(fg);
+    const th=_M(CG(0.012,0.01,0.048,6),skinMat);th.position.set(-side*0.03,-0.012,0.016);th.rotation.set(-0.35,0,side*0.45);hg.add(th);
+    ap.add(hg);return ap;
+  };
+  const leftArm=buildArm(-1);leftArm.rotation.z=-0.20;group.add(leftArm);
+  const rightArm=buildArm(1);rightArm.rotation.z=0.20;group.add(rightArm);
+
+  // Khuôn mặt điêu khắc liền khối 48x40 & mắt chớp
+  const headGroup=new T3.Group();headGroup.position.set(0,1.38,0.01);
+  const neck=_M(CG(0.068,0.078,0.14,12),skinMat);neck.position.set(0,0.05,-0.005);headGroup.add(neck);
+  const headMesh=_M(getSculptedHeadGeo(),skinMat);headMesh.position.set(0,0.205,0);headGroup.add(headMesh);
+  for(const side of[-1,1]){const ear=_M(SG(0.034,10,8),skinMat);ear.scale.set(0.45,1.15,0.78);ear.position.set(side*0.148,0.20,-0.012);ear.rotation.y=side*0.22;headGroup.add(ear);}
+  const eyelidMat=MS({color:0xc48763,roughness:0.62});
+  const jLids=[];
+  for(const side of[-1,1]){
+    const eye=createSculptedEyeUnit(0.023,0x4b2a14,eyelidMat);
+    eye.group.position.set(side*0.055,0.222,0.135);headGroup.add(eye.group);jLids.push(eye.lid);
+    const brow=_M(BG(0.052,0.013,0.018),hairMat);brow.position.set(side*0.056,0.252,0.145);brow.rotation.z=side*-0.09;headGroup.add(brow);
+  }
+  eyeBlinkList.push({lids:jLids,next:2.5+Math.random()*2.5,timer:0});
+
+  const beardMain=_M(new T3.ConeGeometry(0.118,0.175,14),hairMat);beardMain.rotation.x=PI;beardMain.scale.set(1.02,1,0.85);beardMain.position.set(0,0.048,0.082);headGroup.add(beardMain);
+  const chinBeard=_M(SG(0.088,12,10),hairMat);chinBeard.scale.set(1.12,0.92,0.95);chinBeard.position.set(0,0.095,0.098);headGroup.add(chinBeard);
+  for(const side of[-1,1]){
+    const cb=_M(SG(0.068,10,8),hairMat);cb.scale.set(0.68,1.25,1.12);cb.position.set(side*0.106,0.125,0.058);headGroup.add(cb);
+    const ms=_M(SG(0.032,8,6),hairMat);ms.scale.set(1.42,0.56,0.72);ms.position.set(side*0.032,0.139,0.148);ms.rotation.z=side*-0.24;headGroup.add(ms);
+  }
+  const hairCrown=_M(SG(0.178,18,14,0,PI*2,0,PI*0.62),hairMat);hairCrown.scale.set(0.98,1.04,1.05);hairCrown.position.set(0,0.228,-0.014);hairCrown.rotation.x=-0.18;headGroup.add(hairCrown);
+  for(const side of[-1,1]){
+    const bang=_M(SG(0.064,10,8),hairMat);bang.scale.set(1.18,0.56,0.82);bang.position.set(side*0.068,0.324,0.092);bang.rotation.set(0.22,side*0.25,side*-0.35);headGroup.add(bang);
+    const sl=_M(CG(0.044,0.036,0.25,8),hairMat);sl.scale.set(0.75,1,1.15);sl.position.set(side*0.145,0.175,-0.032);sl.rotation.z=side*0.12;headGroup.add(sl);
+  }
+  const backHair=_M(CG(0.145,0.168,0.25,14),hairMat);backHair.scale.set(0.95,1,0.65);backHair.position.set(0,0.155,-0.105);backHair.rotation.x=0.14;headGroup.add(backHair);
+  group.add(headGroup);
+  const footSh=_M(new T3.CircleGeometry(0.36,16),MB({color:0x0a0806,transparent:true,opacity:0.34,depthWrite:false}));footSh.rotation.x=-PI/2;footSh.position.y=0.02;group.add(footSh);
+  enableShadows(group);
+  group.userData={leftArm,rightArm,leftLeg,rightLeg,head:headGroup,robe,cloak:cloakGroup};
+  return group;
+}
+
+function createSailorModel(shirtColor=0x3b5978){
+  const group=new T3.Group();
+  const skinTex=MaterialLab.getSkinTextures('sailor','#cf9268','#b0714d');
+  const skinMat=new T3.MeshPhysicalMaterial({map:skinTex.map,bumpMap:skinTex.bumpMap,bumpScale:0.006,roughnessMap:skinTex.roughnessMap,roughness:0.58,clearcoat:0.12,sheen:new T3.Color(0xe8a888)});
+  const hexStr='#'+new T3.Color(shirtColor).getHexString();
+  const tunicTex=MaterialLab.getLinenTextures(`sailor_${hexStr}`,hexStr,'#1b2430');
+  const tunicMat=MS({map:tunicTex.map,bumpMap:tunicTex.bumpMap,bumpScale:0.022,roughnessMap:tunicTex.roughnessMap,roughness:0.88});
+  const pantsMat=MS({color:0x3b312a,roughness:0.9}),leatherMat=MS({color:0x3d2313,roughness:0.65}),bandanaMat=MS({color:0x9b3a2e,roughness:0.84});
+  const hairTex=MaterialLab.getHairTextures('sailor_hair','#23160f','#412b1d');
+  const hairMat=MS({map:hairTex.map,bumpMap:hairTex.bumpMap,bumpScale:0.025,roughness:0.78});
+  const mMaps=MaterialLab.getMetalMaps();
+
+  for(const side of[-1,1]){
+    const leg=new T3.Group();leg.position.set(side*0.105,0.74,0);
+    const tr=_M(CG(0.075,0.062,0.34,10),pantsMat);tr.position.y=-0.17;
+    const cf=_M(CG(0.052,0.042,0.36,10),skinMat);cf.position.y=-0.50;
+    const bt=_M(BG(0.095,0.075,0.21),leatherMat);bt.position.set(0,-0.70,0.035);
+    leg.add(tr,cf,bt);group.add(leg);
+  }
+  const torsoPts=[new T3.Vector2(0.24,0.56),new T3.Vector2(0.22,0.76),new T3.Vector2(0.195,0.94),new T3.Vector2(0.245,1.18),new T3.Vector2(0.255,1.29),new T3.Vector2(0.11,1.36)];
+  const torsoGeo=new T3.LatheGeometry(torsoPts,20);torsoGeo.scale(1.06,1,0.84);
+  group.add(_M(torsoGeo,tunicMat));
+  const belt=_M(new T3.TorusGeometry(0.205,0.03,8,20),leatherMat);belt.rotation.x=PI/2;belt.scale.set(1.06,0.88,1.15);belt.position.y=0.92;group.add(belt);
+  const buckle=_M(BG(0.065,0.065,0.035),MS({color:0xc59540,metalness:0.85,roughness:0.20,bumpMap:mMaps.bumpMap,roughnessMap:mMaps.roughnessMap}));
+  buckle.position.set(0,0.92,0.195);group.add(buckle);
+
+  const arms=[];
+  for(const side of[-1,1]){
+    const ap=new T3.Group();ap.position.set(side*0.275,1.27,0);
+    const sl=_M(CG(0.072,0.064,0.22,10),tunicMat);sl.position.y=-0.10;
+    const fa=_M(CG(0.052,0.038,0.36,10),skinMat);fa.position.set(side*0.025,-0.36,0.02);
+    const hd=_M(SG(0.042,8,8),skinMat);hd.position.set(side*0.03,-0.56,0.035);
+    ap.add(sl,fa,hd);ap.rotation.z=side*0.20;group.add(ap);arms.push(ap);
+  }
+  const headGroup=new T3.Group();headGroup.position.set(0,1.36,0.01);
+  const neck=_M(CG(0.064,0.072,0.12,10),skinMat);neck.position.y=0.04;headGroup.add(neck);
+  const headMesh=_M(getSculptedHeadGeo(),skinMat);headMesh.scale.setScalar(0.95);headMesh.position.y=0.20;headGroup.add(headMesh);
+  const sLidMat=MS({color:0xb87a56,roughness:0.6}),sLids=[];
+  for(const side of[-1,1]){
+    const eye=createSculptedEyeUnit(0.02,0x241710,sLidMat);eye.group.position.set(side*0.052,0.215,0.13);headGroup.add(eye.group);sLids.push(eye.lid);
+    const brow=_M(BG(0.044,0.012,0.016),hairMat);brow.position.set(side*0.054,0.242,0.14);headGroup.add(brow);
+  }
+  eyeBlinkList.push({lids:sLids,next:2.5+Math.random()*2.5,timer:0});
+  const beard=_M(SG(0.115,12,10),hairMat);beard.scale.set(1.05,0.72,0.92);beard.position.set(0,0.105,0.065);headGroup.add(beard);
+  const bandana=_M(SG(0.168,14,10,0,PI*2,0,PI*0.54),bandanaMat);bandana.position.set(0,0.225,-0.005);bandana.rotation.x=-0.15;headGroup.add(bandana);
+  const knot=_M(new T3.ConeGeometry(0.045,0.14,8),bandanaMat);knot.position.set(0,0.20,-0.175);knot.rotation.x=-1.25;headGroup.add(knot);
+  group.add(headGroup);enableShadows(group);
+  group.userData={leftArm:arms[0],rightArm:arms[1],head:headGroup};return group;
+}
+
+function createAncientShip(){
+  const ship=new T3.Group(),hullTex=MaterialLab.getWoodTextures('hull','#4a2b17','#29150a'),deckTex=MaterialLab.getWoodTextures('deck','#6e4527','#452814'),sailTex=MaterialLab.getLinenTextures('sail','#e5dac3','#c4b393','#a64d36'),mMaps=MaterialLab.getMetalMaps();
+  const hullGeo=BG(3.8,1.6,9.5),pos=hullGeo.attributes.position;
+  for(let i=0;i<pos.count;i++){const z=pos.getZ(i),y=pos.getY(i);if(Math.abs(z)>3.0)pos.setX(i,pos.getX(i)*0.45);if(y<0)pos.setX(i,pos.getX(i)*0.65);}
+  hullGeo.computeVertexNormals();
+  const woodMat=MS({map:hullTex.map,bumpMap:hullTex.bumpMap,bumpScale:0.04,roughness:0.82,metalness:0.04});
+  const hull=_M(hullGeo,woodMat);hull.position.y=0.6;ship.add(hull);
+  const deck=_M(BG(3.4,0.2,8.6),MS({map:deckTex.map,bumpMap:deckTex.bumpMap,bumpScale:0.03,roughness:0.78,metalness:0.05}));deck.position.y=1.45;ship.add(deck);
+  const railMat=MS({map:hullTex.map,bumpMap:hullTex.bumpMap,bumpScale:0.03,color:0x8a6a50,roughness:0.82});
+  const lR=_M(BG(0.18,0.45,8.2),railMat);lR.position.set(-1.65,1.75,0);const rR=_M(BG(0.18,0.45,8.2),railMat);rR.position.set(1.65,1.75,0);ship.add(lR,rR);
+  const mast=_M(CG(0.14,0.2,6.2,12),woodMat);mast.position.set(0,4.3,-0.5);ship.add(mast);
+  const yard=_M(CG(0.07,0.07,4.1,10),woodMat);yard.rotation.z=PI/2;yard.position.set(0,6.45,-0.35);ship.add(yard);
+  const sailGeo=new T3.PlaneGeometry(3.6,3.8,12,12),sp=sailGeo.attributes.position;
+  for(let i=0;i<sp.count;i++)sp.setZ(i,Math.cos(sp.getX(i)*0.8)*Math.cos(sp.getY(i)*0.6)*0.65);
+  sailGeo.computeVertexNormals();
+  const sail=_M(sailGeo,MS({map:sailTex.map,bumpMap:sailTex.bumpMap,bumpScale:0.025,roughnessMap:sailTex.roughnessMap,side:T3.DoubleSide,roughness:0.9}));sail.position.set(0,4.7,-0.35);ship.add(sail);
+  const brassCap=_M(CG(0.15,0.15,0.06,8),MS({color:0xd99b38,metalness:0.85,roughness:0.20,bumpMap:mMaps.bumpMap,roughnessMap:mMaps.roughnessMap}));brassCap.position.set(0,3.43,0.15);ship.add(brassCap);
+  const lanternCage=_M(CG(0.14,0.12,0.32,8),MS({color:0xffd27d,emissive:0xff9d2e,emissiveIntensity:1.4,roughness:0.3}));lanternCage.position.set(0,3.25,0.15);ship.add(lanternCage);
+  const lantern=new T3.PointLight(0xffaa3d,2.4,16,1.6);lantern.position.set(0,3.25,0.45);ship.add(lantern);
+  ship.userData={lantern};enableShadows(ship);return ship;
+}
+
+// === CON VẬT: CÁ VOI KHỔNG LỒ ===
+function createGiantWhale(){
+  const whale=new T3.Group(),wTex=MaterialLab.getWhaleTextures();
+  const skinMat=MS({map:wTex.map,bumpMap:wTex.bumpMap,bumpScale:0.04,color:0x20476d,roughness:0.28,metalness:0.16});
+  const bellyMat=MS({map:wTex.map,bumpMap:wTex.bumpMap,bumpScale:0.03,color:0x89aac9,roughness:0.48,metalness:0.05});
+  const deepBlackMat=MB({color:0x040508,side:T3.BackSide}),darkThroatMat=MS({color:0x040508,roughness:0.95,side:T3.DoubleSide});
+  const darkTongueMat=MS({color:0x261018,roughness:0.75}),baleenMat=MS({color:0xe8dec8,roughness:0.4});
+
+  const rearGeo=SG(2.38,24,18,0,PI*2,PI*0.28,PI*0.72);rearGeo.rotateX(PI/2);rearGeo.scale(1.04,0.94,2.55);
+  const rear=_M(rearGeo,skinMat);rear.position.set(0,0.05,-2.5);whale.add(rear);
+  const cavGeo=CG(1.88,0.85,4.6,20,1,true);cavGeo.rotateX(PI/2);
+  const cav=_M(cavGeo,darkThroatMat);cav.position.set(0,0.02,-0.35);whale.add(cav);
+  const cap=_M(new T3.CircleGeometry(0.95,18),darkThroatMat);cap.position.set(0,0.02,-2.65);whale.add(cap);
+
+  const upperJawGroup=new T3.Group();upperJawGroup.position.set(0,0.16,1.65);
+  const uOuterGeo=SG(2.08,22,16,0,PI*2,0,PI*0.5);uOuterGeo.scale(1,0.82,2.05);
+  const uOuter=_M(uOuterGeo,skinMat);uOuter.position.set(0,0,1.75);upperJawGroup.add(uOuter);
+  const uInnerGeo=SG(1.94,20,14,0,PI*2,0,PI*0.48);uInnerGeo.scale(0.96,0.72,1.96);
+  const uInner=_M(uInnerGeo,deepBlackMat);uInner.position.set(0,0.02,1.72);upperJawGroup.add(uInner);
+  const baleenGeo=BG(0.07,0.46,0.13);
+  for(const side of[-1,1])for(let b=0;b<10;b++){const pl=_M(baleenGeo,baleenMat),t=b/10;pl.position.set(side*(1.72-t*t*0.72),-0.18,0.25+b*0.36);pl.rotation.z=side*0.1;upperJawGroup.add(pl);}
+  const pupilMat=MS({color:0x04070c,roughness:0.1}),rimMat=MS({color:0x4b6e91,roughness:0.5});
+  for(const side of[-1,1]){const eg=new T3.Group(),rm=_M(SG(0.23,12,12),rimMat),pp=_M(SG(0.17,12,12),pupilMat);pp.position.x=side*0.08;eg.add(rm,pp);eg.position.set(side*1.96,0.36,1.2);upperJawGroup.add(eg);}
+  whale.add(upperJawGroup);
+
+  const lowerJawGroup=new T3.Group();lowerJawGroup.position.set(0,-0.1,1.65);
+  const lOuterGeo=SG(1.92,22,14,0,PI*2,PI*0.5,PI*0.5);lOuterGeo.scale(0.98,0.72,2.02);
+  const lOuter=_M(lOuterGeo,bellyMat);lOuter.position.set(0,0,1.75);lowerJawGroup.add(lOuter);
+  const lInnerGeo=SG(1.78,20,12,0,PI*2,PI*0.5,PI*0.5);lInnerGeo.scale(0.94,0.62,1.94);
+  const lInner=_M(lInnerGeo,deepBlackMat);lInner.position.set(0,-0.02,1.72);lowerJawGroup.add(lInner);
+  const tongueGeo=SG(1.05,14,10);tongueGeo.scale(0.82,0.28,1.48);
+  const tongue=_M(tongueGeo,darkTongueMat);tongue.position.set(0,-0.28,1.55);lowerJawGroup.add(tongue);
+  whale.add(lowerJawGroup);
+
+  const finGeo=BG(2.9,0.2,1.05),leftFin=_M(finGeo,skinMat),rightFin=_M(finGeo,skinMat);
+  leftFin.position.set(-2.55,-0.55,0.2);leftFin.rotation.set(0.1,0.35,-0.25);
+  rightFin.position.set(2.55,-0.55,0.2);rightFin.rotation.set(0.1,-0.35,0.25);
+  whale.add(leftFin,rightFin);
+
+  const tailGroup=new T3.Group();tailGroup.position.set(0,0.05,-7.8);
+  const tailStem=_M(new T3.ConeGeometry(1.35,3.6,14),skinMat);tailStem.rotation.x=-PI/2;tailStem.position.z=-1.2;tailGroup.add(tailStem);
+  const fluke=_M(BG(4.6,0.22,1.45),skinMat);fluke.position.z=-2.8;tailGroup.add(fluke);
+  whale.add(tailGroup);
+  whale.userData={upperJawGroup,lowerJawGroup,tailGroup,leftFin,rightFin};
+  return whale;
+}
+
+// === SKY DOME GRADIENT ĐỒNG BỘ FOGEXP2 ===
+function createSkyDome(topHex,midHex,bottomHex){
+  const mat=new T3.ShaderMaterial({
+    side:T3.BackSide,depthWrite:false,
+    uniforms:{topColor:{value:new T3.Color(topHex)},midColor:{value:new T3.Color(midHex)},bottomColor:{value:new T3.Color(bottomHex)}},
+    vertexShader:`varying vec3 vWP;void main(){vWP=(modelMatrix*vec4(position,1.0)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+    fragmentShader:`uniform vec3 topColor,midColor,bottomColor;varying vec3 vWP;void main(){float h=normalize(vWP).y;vec3 c=mix(bottomColor,midColor,smoothstep(-0.04,0.28,h));c=mix(c,topColor,smoothstep(0.28,0.85,h));gl_FragColor=vec4(c,1.0);}`
+  });
+  return _M(SG(160,24,18),mat);
+}
+
+class JonahMiniGame{
+  constructor(){
+    this.audio=new WebAudioEngine();this.container=$id('canvas-container');
+    this.scene=new T3.Scene();
+    this.camera=new T3.PerspectiveCamera(58,window.innerWidth/window.innerHeight,0.1,340);
+    this.renderer=new T3.WebGLRenderer({antialias:!window.__IS_MOBILE_PERF__,powerPreference:'high-performance'});
+    this.renderer.setSize(window.innerWidth,window.innerHeight);
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,window.__IS_MOBILE_PERF__?1.4:2));
+    this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=(window.__IS_MOBILE_PERF__?T3.PCFShadowMap:T3.PCFSoftShadowMap);
+    this.renderer.toneMapping=T3.ACESFilmicToneMapping;this.renderer.toneMappingExposure=0.84;
+    this.renderer.outputEncoding=T3.sRGBEncoding;
+    this.container.appendChild(this.renderer.domElement);
+
+    this._tmpVec1=V3();this._tmpVec2=V3();this._tmpVec3=V3();
+    this._calmBg=new T3.Color(0x225c91);this._calmFog=new T3.Color(0x6eaecf);this._calmSky=new T3.Color(0xf2d98a);
+    this.orbit=new OrbitCameraController(this.camera,this.renderer.domElement);
+    this.clock=new T3.Clock();this.currentStage=0;this.stageTime=0;
+    this.shoreCrowns=[];this.waterBump=MaterialLab.getWaterBump();
+    this.scripts={
+      stage1:[
+        {ref:"Giô-na 1:3-4 • Cơn Bão Dữ Dội",text:"Giô-na xuống tàu đi Tar-si-sơ để trốn tránh tiếng gọi của Chúa. Đức Giê-hô-va bèn làm nổi trận gió lớn trên biển, sóng dữ dội dâng cao khiến con tàu hầu vỡ tan.",action:"storm_sailing"},
+        {ref:"Giô-na 1:11-12 • Lời Thú Nhận Của Giô-na",text:"Biển càng lúc càng gầm thét dữ dội. Giô-na bảo các thủy thủ: “Hãy đem tôi quăng xuống biển, thì biển sẽ lặng cho các anh; vì tôi biết chính tại tôi mà trận bão lớn này xảy đến.”",action:"prepare_throw"},
+        {ref:"Giô-na 1:15 • Biển Cả Nguôi Lặng",text:"Các thủy thủ bèn bắt Giô-na quăng xuống biển; tức thì cơn giận dữ của biển cả liền nguôi lặng, mây đen tan biến và bầu trời trở nên quang đãng!",action:"throw_jonah"}
+      ],
+      stage3:[
+        {ref:"Giô-na 1:17 • Trong Bụng Cá Lớn",dayBadge:"Ngày 1 - Đêm 1",text:"Đức Giê-hô-va sắm sẵn một con cá lớn để nuốt Giô-na. Ông ở trong bụng cá ba ngày ba đêm, giữa chốn tối tăm sâu thẳm của lòng đại dương.",action:"belly_day1"},
+        {ref:"Giô-na 2:1-2, 7 • Lời Cầu Nguyện Ăn Năn",dayBadge:"Ngày 2 - Đêm 2",text:"Từ trong bụng cá, Giô-na ăn năn khẩn nguyện: “Trong cơn gian truân, tôi kêu cầu Đức Giê-hô-va, thì Ngài đã đáp lời tôi... Khi linh hồn tôi mòn mỏi, tôi nhớ đến Chúa!”",action:"belly_day2"},
+        {ref:"Giô-na 2:9-10 • Dâng Lời Cảm Tạ",dayBadge:"Ngày 3 - Đêm 3",text:"“Phần tôi, tôi sẽ dùng tiếng cảm tạ mà dâng tế lễ cho Ngài! Sự cứu rỗi đến từ Đức Giê-hô-va!” Chúa bèn phán với con cá, và nó bơi hướng về đất liền.",action:"belly_day3"},
+        {ref:"Giô-na 2:10; 3:3 • Lên Bờ & Đến Ni-ni-ve",dayBadge:"Bình Minh Trên Bờ Biển",text:"Dưới làn nước biển xanh ngọc, con cá mở miệng nhả Giô-na lên bãi cát khô ráo rồi lặn ra khơi. Giô-na đứng dậy, phủi áo và vững bước tiến về thành Ni-ni-ve theo lời Chúa phán.",action:"shore_nineveh"}
+      ]
+    };
+    this.lineIndex=0;this.lineTimer=0;
+    this.swimState={timeLeft:25,peaceScore:0,targetX:0,targetY:0,entities:[],spawnTimer:0,swallowPhase:false,swallowProgress:0,jawSoundPlayed:false};
+    this.keys={};this.joystick={active:false,x:0,y:0};
+    this.bindUIEvents();this.initIdleScene();this.animate();
+  }
+
+  bindUIEvents(){
+    window.addEventListener('resize',()=>{this.camera.aspect=window.innerWidth/window.innerHeight;this.camera.updateProjectionMatrix();this.renderer.setSize(window.innerWidth,window.innerHeight);this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,window.innerWidth<768?1.5:2));});
+    document.querySelectorAll('.direct-menu-btn').forEach(b=>b.addEventListener('click',()=>{this.audio.init();const m=b.getAttribute('data-direct');this.activateGameHUD();if(m==='1')this.startStage1();else if(m==='2')this.startStage2(false);else if(m==='swallow')this.startStage2(true);else if(m==='3')this.startStage3();}));
+    document.querySelectorAll('.quick-stage-btn').forEach(b=>b.addEventListener('click',()=>{this.audio.init();const st=parseInt(b.getAttribute('data-jump'),10);$id('transition-overlay').classList.add('hidden');$id('summary-overlay').classList.add('hidden');if(st===1)this.startStage1();else if(st===2)this.startStage2(false);else if(st===3)this.startStage3();}));
+    $id('btn-hud-swallow').addEventListener('click',()=>{this.audio.init();$id('transition-overlay').classList.add('hidden');$id('summary-overlay').classList.add('hidden');this.startStage2(true);});
+    $id('btn-hud-camera').addEventListener('click',()=>{const next=this.orbit.mode==='auto'?'free':'auto';this.orbit.setMode(next);const btn=$id('btn-hud-camera'),ic=$id('cam-mode-icon'),tx=$id('cam-mode-text');if(next==='free'){btn.classList.add('btn-hud-active');ic.textContent='🧭';tx.textContent='Cam: Tự Do 360°';}else{btn.classList.remove('btn-hud-active');ic.textContent='🎥';tx.textContent='Cam: Tự Động';}});
+    $id('btn-hud-audio').addEventListener('click',()=>{$id('audio-status-icon').textContent=this.audio.toggle()?'🔊':'🔇';});
+    $id('btn-line-prev').addEventListener('click',()=>{this.lineTimer=0;if(this.lineIndex>0){this.lineIndex--;this.renderNarration();}});
+    $id('btn-line-next').addEventListener('click',()=>this.nextNarration());
+    $id('btn-stage-skip').addEventListener('click',()=>{if(this.currentStage===1)this.showTransition("Vòng 2 • Lòng Đại Dương Sâu Thẳm","Vùng Vẫy Giữa Biển Khơi","Giô-na chìm xuống làn nước biển sâu. Hãy điều khiển Giô-na bơi lội né tránh đá ngầm, sứa biển phát sáng và thu thập ánh sáng bình an trong 25 giây!",()=>this.startStage2(false));else if(this.currentStage===3)this.showSummary();});
+    $id('btn-play-again').addEventListener('click',()=>{$id('summary-overlay').classList.add('hidden');this.startStage1();});
+    $id('btn-view-swallow-again').addEventListener('click',()=>{$id('summary-overlay').classList.add('hidden');this.startStage2(true);});
+    window.addEventListener('keydown',e=>{this.keys[e.code]=true;});window.addEventListener('keyup',e=>{this.keys[e.code]=false;});
+    this.setupJoystick();
+  }
+
+  activateGameHUD(){$id('top-hud').classList.remove('hidden');$id('camera-hint-pill').classList.remove('hidden');}
+
+  setupJoystick(){
+    const c=$id('joystick-container'),k=$id('joystick-knob'),mr=36;
+    const upd=(cx,cy)=>{const r=c.getBoundingClientRect();let dx=cx-(r.left+r.width/2),dy=cy-(r.top+r.height/2);const d=Math.hypot(dx,dy);if(d>mr){dx=(dx/d)*mr;dy=(dy/d)*mr;}k.style.transform=`translate(${dx}px,${dy}px)`;this.joystick.x=dx/mr;this.joystick.y=-dy/mr;};
+    const rst=()=>{this.joystick.active=false;this.joystick.x=0;this.joystick.y=0;k.style.transform='translate(0px,0px)';};
+    c.addEventListener('touchstart',e=>{e.stopPropagation();this.joystick.active=true;if(e.touches.length>0)upd(e.touches[0].clientX,e.touches[0].clientY);},{passive:true});
+    c.addEventListener('touchmove',e=>{e.stopPropagation();if(this.joystick.active&&e.touches.length>0)upd(e.touches[0].clientX,e.touches[0].clientY);},{passive:true});
+    c.addEventListener('touchend',e=>{e.stopPropagation();rst();});
+    c.addEventListener('mousedown',e=>{e.stopPropagation();this.joystick.active=true;upd(e.clientX,e.clientY);});
+    window.addEventListener('mousemove',e=>{if(this.joystick.active)upd(e.clientX,e.clientY);});
+    window.addEventListener('mouseup',()=>{if(this.joystick.active)rst();});
+  }
+
+  clearScene(){while(this.scene.children.length>0)this.scene.remove(this.scene.children[0]);this.shoreCrowns=[];}
+  flashScreen(col='#fff',ms=200){const el=$id('flash-overlay');el.style.backgroundColor=col;el.style.opacity='0.68';setTimeout(()=>{el.style.opacity='0';},ms);}
+  showTransition(sub,hd,msg,onCont){
+    this.currentStage=0;$id('narration-panel').classList.add('hidden');$id('stage2-hud').classList.add('hidden');$id('joystick-container').classList.add('hidden');
+    const ov=$id('transition-overlay');$id('trans-subtitle').textContent=sub;$id('trans-heading').textContent=hd;$id('trans-message').textContent=msg;ov.classList.remove('hidden');
+    playVoice(sub.indexOf('Vòng 2')>=0?'to_stage2':'to_stage3');
+    const btn=$id('btn-trans-next'),h=()=>{btn.removeEventListener('click',h);ov.classList.add('hidden');onCont();};btn.addEventListener('click',h);
+  }
+
+  initIdleScene(){
+    this.clearScene();this.scene.background=new T3.Color(0x051122);this.scene.fog=new T3.FogExp2(0x051122,0.02);
+    this.scene.add(createSkyDome(0x030916,0x061b33,0x051122));
+    this.renderer.toneMappingExposure=0.84;
+    const hemi=new T3.HemisphereLight(0x6db3de,0x07182d,0.54),dir=new T3.DirectionalLight(0xffcb78,1.18),rim=new T3.DirectionalLight(0x38bdf8,0.68);
+    dir.position.set(7,13,9);rim.position.set(-9,4,-10);this.scene.add(hemi,dir,rim);
+    this.idleWhale=createGiantWhale();this.idleWhale.position.set(0,-0.4,0);this.idleWhale.rotation.y=0.6;this.idleWhale.userData.lowerJawGroup.rotation.x=0.42;this.scene.add(this.idleWhale);
+    this.orbit.setPreset(V3(0,0,0),12.5,0.45,1.25,true);
+  }
+
+  // === VÒNG 1: BÃO TỐ TRÊN BIỂN TAR-SI-SƠ ===
+  startStage1(){
+    this.clearScene();this.currentStage=1;this.stageTime=0;this.lineIndex=0;this.lineTimer=0;this.jonahThrown=false;this.splashed=false;this.fallProgress=0;
+    $id('stage-badge').textContent="Vòng 1 / 3 • Kể Chuyện";$id('stage-title').textContent="Bão Tố Trên Biển Tar-si-sơ";
+    $id('narration-panel').classList.remove('hidden');$id('stage2-hud').classList.add('hidden');$id('joystick-container').classList.add('hidden');$id('day-counter-badge').classList.add('hidden');
+    this.audio.setAmbient('storm');this.audio.playThunder();this.flashScreen('#e0f2fe',160);
+    this.scene.background=new T3.Color(0x071222);this.scene.fog=new T3.FogExp2(0x0b182c,0.017);
+    this.skyDome=createSkyDome(0x030814,0x09162a,0x0b182c);this.scene.add(this.skyDome);
+    this.renderer.toneMappingExposure=0.84;
+
+    const hemi=new T3.HemisphereLight(0x5d84b2,0x121e2e,0.52);
+    this.skyLight=new T3.DirectionalLight(0xaad4ff,1.25);this.skyLight.position.set(-10,20,12);this.skyLight.castShadow=true;
+    const sm=window.__IS_MOBILE_PERF__?1024:2048;this.skyLight.shadow.mapSize.set(sm,sm);this.skyLight.shadow.bias=-0.0005;this.skyLight.shadow.normalBias=0.03;
+    this.skyLight.shadow.camera.near=2;this.skyLight.shadow.camera.far=48;const ds=12;this.skyLight.shadow.camera.left=-ds;this.skyLight.shadow.camera.right=ds;this.skyLight.shadow.camera.top=ds;this.skyLight.shadow.camera.bottom=-ds;
+    const rimLight=new T3.DirectionalLight(0x60a5fa,0.62);rimLight.position.set(12,8,-14);
+    this.lightningLight=new T3.PointLight(0xe0f2fe,0,120);this.lightningLight.position.set(0,24,-15);
+    this.scene.add(hemi,this.skyLight,rimLight,this.lightningLight);
+
+    const seaGeo=new T3.PlaneGeometry(130,130,28,28);seaGeo.rotateX(-PI/2);
+    this.seaMesh=_M(seaGeo,MS({color:0x082a45,bumpMap:this.waterBump,bumpScale:0.04,roughness:0.15,metalness:0.35}));
+    this.seaMesh.receiveShadow=true;this.scene.add(this.seaMesh);
+
+    this.ship=createAncientShip();this.scene.add(this.ship);
+    this.jonah=createJonahModel();this.jonah.position.set(0.6,1.5,1.2);this.ship.add(this.jonah);
+    this.sailors=[];
+    [[-0.8,1.5,0.6],[-0.5,1.5,2.0],[0.4,1.5,-1.5]].forEach((p,idx)=>{const s=createSailorModel(idx===0?0x2f4f4f:0x5c3a21);s.position.set(p[0],p[1],p[2]);this.ship.add(s);this.sailors.push(s);});
+
+    const rainCount=window.__IS_MOBILE_PERF__?280:520,rainGeo=new T3.BufferGeometry(),rainPos=new Float32Array(rainCount*3);
+    for(let i=0;i<rainCount*3;i+=3){rainPos[i]=(Math.random()-0.5)*52;rainPos[i+1]=Math.random()*25;rainPos[i+2]=(Math.random()-0.5)*52;}
+    rainGeo.setAttribute('position',new T3.BufferAttribute(rainPos,3));
+    this.rainSystem=new T3.Points(rainGeo,new T3.PointsMaterial({color:0xbae6fd,size:0.14,transparent:true,opacity:0.65}));
+    this.scene.add(this.rainSystem);
+    this.orbit.setPreset(V3(0,2.0,0),12.5,0.72,1.15,true);this.renderNarration();
+  }
+
+  updateStage1(dt){
+    this.stageTime+=dt;this.lineTimer+=dt;if(this.lineTimer>8.5&&!voiceBusy())this.nextNarration();
+    this.waterBump.offset.y-=dt*0.35;
+    const script=this.scripts.stage1[this.lineIndex],isCalm=(script&&script.action==='throw_jonah'&&this.fallProgress>0.75),sf=isCalm?0.12:1.0;
+    if(isCalm){
+      const ca=1-Math.exp(-1.5*dt);this.scene.background.lerp(this._calmBg,ca);this.scene.fog.color.lerp(this._calmFog,ca);
+      this.skyLight.color.lerp(this._calmSky,ca);this.skyLight.intensity=MU.lerp(this.skyLight.intensity,1.22,ca);
+      if(this.skyDome)this.skyDome.material.uniforms.bottomColor.value.lerp(this._calmFog,ca);
+    }
+    const pos=this.seaMesh.geometry.attributes.position;
+    for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i);pos.setY(i,Math.sin(x*0.25+this.stageTime*3.2)*0.85*sf+Math.cos(z*0.22+this.stageTime*2.6)*0.75*sf);}
+    pos.needsUpdate=true;
+    this.ship.position.y=Math.sin(this.stageTime*2.8)*0.55*sf;this.ship.rotation.z=Math.sin(this.stageTime*2.3)*0.22*sf;this.ship.rotation.x=Math.cos(this.stageTime*1.9)*0.12*sf;
+    if(this.ship.userData.lantern)this.ship.userData.lantern.intensity=2.2+Math.sin(this.stageTime*14)*0.3;
+    if(!this.jonahThrown&&this.jonah&&this.jonah.userData.leftArm){
+      const sw=Math.sin(this.stageTime*2.3)*0.12*sf;
+      this.jonah.userData.leftArm.rotation.z=-0.22+sw;this.jonah.userData.rightArm.rotation.z=0.22+sw;this.jonah.userData.head.rotation.y=Math.sin(this.stageTime*1.1)*0.18;
+    }
+    this.sailors.forEach((s,idx)=>{const ph=this.stageTime*2.5+idx*1.3;s.userData.leftArm.rotation.x=-0.35+Math.sin(ph)*0.22*sf;s.userData.rightArm.rotation.x=-0.35-Math.sin(ph)*0.22*sf;});
+    if(sf>0.5&&Math.random()<0.01){this.lightningLight.intensity=4.5;this.flashScreen('#e0f2fe',90);this.audio.playThunder();}else this.lightningLight.intensity*=0.85;
+    this.rainSystem.visible=!isCalm;const rp=this.rainSystem.geometry.attributes.position;
+    for(let i=0;i<rp.count;i++){let y=rp.getY(i)-24*dt*sf,x=rp.getX(i)-6*dt*sf;if(y<0){y=24;x=(Math.random()-0.5)*52;}rp.setY(i,y);rp.setX(i,x);}
+    rp.needsUpdate=true;
+    if(script){
+      if(script.action==='prepare_throw'){
+        this.jonah.position.x=MU.lerp(this.jonah.position.x,1.48,dt*2.2);
+        this.sailors[0].position.set(1.0,1.5,1.0);this.sailors[1].position.set(1.0,1.5,1.5);
+        this.orbit.suggestView(this._tmpVec1.set(0.8,2.0,0.8),10.5,1.15,1.12,dt);
+      }else if(script.action==='throw_jonah'){
+        if(!this.jonahThrown){this.jonah.getWorldPosition(this._tmpVec1);this.ship.remove(this.jonah);this.scene.add(this.jonah);this.jonah.position.copy(this._tmpVec1);this.jonahThrown=true;}
+        this.fallProgress=Math.min(1.5,this.fallProgress+dt*0.55);
+        if(this.fallProgress<1.0){
+          this.jonah.position.x+=2.6*dt;this.jonah.position.y+=(2.5-7.5*this.fallProgress)*dt;this.jonah.rotation.z-=3.5*dt;
+          this.orbit.suggestView(this.jonah.position,9.5,1.3,1.18,dt);
+        }else{
+          if(!this.splashed){this.splashed=true;this.audio.playSplash();this.flashScreen('#7dd3fc',150);}
+          this.jonah.position.y=-1.6;this.orbit.suggestView(this._tmpVec1.set(0,1.8,0),13.0,0.5+this.stageTime*0.08,1.1,dt);
+        }
+      }else this.orbit.suggestView(this._tmpVec1.set(0,2.0,0),12.5,0.72+Math.sin(this.stageTime*0.25)*0.45,1.15,dt);
+    }
+  }
+
+  // === VÒNG 2: LÒNG ĐẠI DƯƠNG & CÁ VOI ===
+  startStage2(directSwallow=false){
+    playVoice(directSwallow?'swallow':'stage2');this.clearScene();this.currentStage=2;this.stageTime=0;
+    $id('stage-badge').textContent=directSwallow?"Hoạt Cảnh 3D • Cá Voi Nuốt":"Vòng 2 / 3 • Tương Tác 3D";
+    $id('stage-title').textContent=directSwallow?"Cá Voi Mở Hàm Nuốt Giô-na":"Vùng Vẫy Giữa Lòng Đại Dương";
+    $id('narration-panel').classList.add('hidden');$id('day-counter-badge').classList.add('hidden');
+    if(directSwallow){$id('stage2-hud').classList.add('hidden');$id('joystick-container').classList.add('hidden');}
+    else{$id('stage2-hud').classList.remove('hidden');$id('joystick-container').classList.remove('hidden');}
+    this.audio.setAmbient('underwater');this.scene.background=new T3.Color(0x032038);this.scene.fog=new T3.FogExp2(0x032038,0.022);
+    this.scene.add(createSkyDome(0x0b4b75,0x052845,0x032038));this.renderer.toneMappingExposure=0.84;
+
+    const hemi=new T3.HemisphereLight(0x6ec9eb,0x051a2e,0.56),sunBeam=new T3.DirectionalLight(0xa0dff7,1.22),fillFront=new T3.DirectionalLight(0xf0cca2,0.34);
+    sunBeam.position.set(3,24,7);sunBeam.castShadow=true;const sm=window.__IS_MOBILE_PERF__?1024:2048;sunBeam.shadow.mapSize.set(sm,sm);sunBeam.shadow.bias=-0.0005;sunBeam.shadow.normalBias=0.03;
+    fillFront.position.set(-4,2,12);this.scene.add(hemi,sunBeam,fillFront);
+
+    const rayGeo=new T3.ConeGeometry(2.5,28,12,1,true),rayMat=MB({color:0x7dd3fc,transparent:true,opacity:0.06,side:T3.DoubleSide,depthWrite:false});
+    for(let i=0;i<6;i++){const ray=_M(rayGeo,rayMat);ray.position.set((i-2.5)*4.5,6,-12-i*3);ray.rotation.z=0.15;this.scene.add(ray);}
+
+    this.jonah=createJonahModel();this.jonah.rotation.x=PI/2.3;this.jonah.position.set(0,0,2.2);this.scene.add(this.jonah);
+    this.whale=createGiantWhale();this.whale.position.set(0,-0.5,directSwallow?-13:-26);this.scene.add(this.whale);
+
+    const bGeo=new T3.BufferGeometry(),bCount=window.__IS_MOBILE_PERF__?130:220,bPos=new Float32Array(bCount*3);
+    for(let i=0;i<bCount*3;i+=3){bPos[i]=(Math.random()-0.5)*24;bPos[i+1]=(Math.random()-0.5)*18;bPos[i+2]=(Math.random()-0.5)*45-10;}
+    bGeo.setAttribute('position',new T3.BufferAttribute(bPos,3));
+    this.bubblePoints=new T3.Points(bGeo,new T3.PointsMaterial({color:0xbae6fd,size:0.18,transparent:true,opacity:0.72}));this.scene.add(this.bubblePoints);
+
+    const vCount=160,vGeo=new T3.BufferGeometry(),vPos=new Float32Array(vCount*3);
+    this.vortexAngles=new Float32Array(vCount);this.vortexRadii=new Float32Array(vCount);this.vortexZ=new Float32Array(vCount);
+    for(let i=0;i<vCount;i++){this.vortexAngles[i]=Math.random()*PI*2;this.vortexRadii[i]=0.5+Math.random()*3.1;this.vortexZ[i]=Math.random()*7.2;vPos[i*3]=Math.cos(this.vortexAngles[i])*this.vortexRadii[i];vPos[i*3+1]=Math.sin(this.vortexAngles[i])*this.vortexRadii[i];vPos[i*3+2]=this.vortexZ[i];}
+    vGeo.setAttribute('position',new T3.BufferAttribute(vPos,3));
+    this.vortexSystem=new T3.Points(vGeo,new T3.PointsMaterial({color:0xe0f2fe,size:0.17,transparent:true,opacity:0.85}));this.vortexSystem.visible=false;this.scene.add(this.vortexSystem);
+
+    this.swimState={timeLeft:25,peaceScore:0,targetX:0,targetY:0,entities:[],spawnTimer:0,swallowPhase:directSwallow,swallowProgress:0,jawSoundPlayed:false};
+    this.updateStage2HUD();
+    if(directSwallow){this.audio.playWhaleRoar();this.orbit.setPreset(V3(0,-0.1,-3.2),11.2,1.12,1.42,true);}
+    else this.orbit.setPreset(V3(0,0.2,-2),10.5,0.0,1.32,true);
+  }
+
+  spawnOceanEntity(){
+    if(!this._oceanCache){
+      const stTex=MaterialLab.getStoneTextures();
+      this._oceanCache={
+        coreGeo:new T3.OctahedronGeometry(0.45,1),coreMat:MB({color:0xfef08a}),
+        haloGeo:SG(0.72,10,10),haloMat:MB({color:0xf59e0b,transparent:true,opacity:0.32}),
+        domeGeo:SG(0.65,14,10,0,PI*2,0,PI/2),domeMat:MS({color:0xf472b6,emissive:0x9d174d,transparent:true,opacity:0.86}),
+        tentGeo:CG(0.04,0.02,1.05,6),tentMat:MB({color:0xfbcfe8}),
+        rockGeo:new T3.DodecahedronGeometry(0.85,1),rockMat:MS({map:stTex.map,bumpMap:stTex.bumpMap,bumpScale:0.05,color:0x2b455c,roughness:0.92})
+      };
+    }
+    const C=this._oceanCache,roll=Math.random();let mesh;
+    if(roll<0.34){const g=new T3.Group();g.add(_M(C.coreGeo,C.coreMat),_M(C.haloGeo,C.haloMat));mesh=g;mesh.userData={kind:'peace',radius:0.8};}
+    else if(roll<0.68){const g=new T3.Group();g.add(_M(C.domeGeo,C.domeMat));for(let t=0;t<4;t++){const tn=_M(C.tentGeo,C.tentMat);tn.position.set((t-1.5)*0.22,-0.48,0);g.add(tn);}mesh=g;mesh.userData={kind:'hazard',radius:0.72};}
+    else{mesh=_M(C.rockGeo,C.rockMat);mesh.userData={kind:'hazard',radius:0.85};}
+    mesh.position.set((Math.random()-0.5)*11,(Math.random()-0.5)*7,-32);this.scene.add(mesh);this.swimState.entities.push(mesh);
+  }
+
+  updateStage2HUD(){const r=Math.max(0,this.swimState.timeLeft);$id('survive-timer').textContent=Math.ceil(r)+'s';$id('peace-score').textContent=this.swimState.peaceScore;$id('survive-progress-bar').style.width=((r/25)*100)+'%';}
+
+  updateStage2(dt){
+    this.stageTime+=dt;
+    const bp=this.bubblePoints.geometry.attributes.position;
+    for(let i=0;i<bp.count;i++){let y=bp.getY(i)+2.5*dt,z=bp.getZ(i)+6*dt;if(y>9)y=-9;if(z>10)z=-35;bp.setY(i,y);bp.setZ(i,z);}
+    bp.needsUpdate=true;
+    const{leftArm,rightArm,leftLeg,rightLeg}=this.jonah.userData;
+    leftArm.rotation.x=Math.sin(this.stageTime*7.5)*0.85;rightArm.rotation.x=-Math.sin(this.stageTime*7.5)*0.85;
+    if(leftLeg&&rightLeg){leftLeg.rotation.x=-Math.sin(this.stageTime*9)*0.48;rightLeg.rotation.x=Math.sin(this.stageTime*9)*0.48;}
+    this.whale.userData.tailGroup.rotation.y=Math.sin(this.stageTime*4.2)*0.35;
+
+    if(!this.swimState.swallowPhase){
+      this.swimState.timeLeft-=dt;const sp=8.0*dt;
+      if(this.keys['ArrowLeft']||this.keys['KeyA'])this.swimState.targetX-=sp;
+      if(this.keys['ArrowRight']||this.keys['KeyD'])this.swimState.targetX+=sp;
+      if(this.keys['ArrowUp']||this.keys['KeyW'])this.swimState.targetY+=sp;
+      if(this.keys['ArrowDown']||this.keys['KeyS'])this.swimState.targetY-=sp;
+      if(this.joystick.active){this.swimState.targetX+=this.joystick.x*sp*1.15;this.swimState.targetY+=this.joystick.y*sp*1.15;}
+      this.swimState.targetX=MU.clamp(this.swimState.targetX,-5.8,5.8);this.swimState.targetY=MU.clamp(this.swimState.targetY,-3.5,3.8);
+      this.jonah.position.x=MU.lerp(this.jonah.position.x,this.swimState.targetX,dt*8);this.jonah.position.y=MU.lerp(this.jonah.position.y,this.swimState.targetY,dt*8);
+      this.jonah.rotation.z=-(this.swimState.targetX-this.jonah.position.x)*0.45;
+      this.swimState.spawnTimer+=dt;if(this.swimState.spawnTimer>0.68){this.swimState.spawnTimer=0;this.spawnOceanEntity();}
+      for(let i=this.swimState.entities.length-1;i>=0;i--){
+        const ent=this.swimState.entities[i];ent.position.z+=14*dt;ent.rotation.y+=dt*1.4;
+        if(ent.position.distanceTo(this.jonah.position)<ent.userData.radius+0.55){
+          if(ent.userData.kind==='peace'){this.swimState.peaceScore+=10;this.audio.playCollectPeace();this.flashScreen('#fef08a',80);}
+          else{this.swimState.timeLeft=Math.max(0,this.swimState.timeLeft-2.0);this.audio.playHit();this.flashScreen('#f87171',110);}
+          this.scene.remove(ent);this.swimState.entities.splice(i,1);continue;
+        }
+        if(ent.position.z>12){this.scene.remove(ent);this.swimState.entities.splice(i,1);}
+      }
+      this.whale.position.set(Math.sin(this.stageTime*0.85)*5.2,Math.cos(this.stageTime*0.65)*2.1,-22+Math.sin(this.stageTime*0.5)*3.5);
+      this.whale.lookAt(this.jonah.position);this.whale.userData.lowerJawGroup.rotation.x=0.1+Math.abs(Math.sin(this.stageTime*1.4))*0.14;
+      this.orbit.suggestView(this._tmpVec1.set(this.jonah.position.x*0.4,this.jonah.position.y*0.4,-2),10.5,0.0,1.32,dt);
+      this.updateStage2HUD();
+      if(this.swimState.timeLeft<=0){
+        this.swimState.swallowPhase=true;playVoice('swallow');this.swimState.swallowProgress=0;this.audio.playWhaleRoar();
+        $id('stage2-hud').classList.add('hidden');$id('joystick-container').classList.add('hidden');
+        this.swimState.entities.forEach(e=>this.scene.remove(e));this.swimState.entities=[];
+        if(this.orbit.mode==='auto'&&!this.orbit.isDragging){this.orbit.desiredTheta=1.12;this.orbit.desiredPhi=1.42;this.orbit.desiredRadius=11.2;}
+      }
+    }else{
+      this.swimState.swallowProgress+=dt*0.27;const p=Math.min(1,this.swimState.swallowProgress);
+      this.vortexSystem.visible=true;this._tmpVec1.set(0,0,2.0);this.whale.localToWorld(this._tmpVec1);
+      this.vortexSystem.position.copy(this._tmpVec1);this.vortexSystem.lookAt(this.jonah.position);
+      const vp=this.vortexSystem.geometry.attributes.position;
+      for(let i=0;i<this.vortexAngles.length;i++){this.vortexAngles[i]+=dt*9.5;this.vortexZ[i]-=dt*7.8;if(this.vortexZ[i]<0)this.vortexZ[i]=6.8;const r=this.vortexRadii[i]*(this.vortexZ[i]/6.8);vp.setX(i,Math.cos(this.vortexAngles[i])*r);vp.setY(i,Math.sin(this.vortexAngles[i])*r);vp.setZ(i,this.vortexZ[i]);}
+      vp.needsUpdate=true;
+      if(p<0.74){
+        const or=Math.min(1,p/0.44);this.whale.userData.lowerJawGroup.rotation.x=MU.lerp(0.12,0.96,or);this.whale.userData.upperJawGroup.rotation.x=MU.lerp(0,-0.22,or);
+        this._tmpVec2.set(this.jonah.position.x,this.jonah.position.y-0.08,this.jonah.position.z-3.4);
+        this.whale.position.lerp(this._tmpVec2,dt*3.5);this.whale.lookAt(this.jonah.position);
+        if(p>0.24){const sk=(p-0.24)/0.50;this.jonah.position.z=MU.lerp(2.2,-1.35,sk);this.jonah.rotation.z+=7.5*dt;this.jonah.scale.setScalar(Math.max(0.42,1-sk*0.48));}
+        this.orbit.suggestView(this._tmpVec3.set(this.jonah.position.x,this.jonah.position.y,this.jonah.position.z-1.4),10.4,1.12+p*0.62,1.42,dt);
+      }else{
+        const cr=(p-0.74)/0.26;this.whale.userData.lowerJawGroup.rotation.x=MU.lerp(0.96,0.02,cr);this.whale.userData.upperJawGroup.rotation.x=MU.lerp(-0.22,0,cr);
+        this.jonah.visible=false;this.vortexSystem.visible=false;
+        if(!this.swimState.jawSoundPlayed){this.swimState.jawSoundPlayed=true;this.audio.playJawClose();this.flashScreen('#020408',260);}
+      }
+      if(p>=1)this.showTransition("Giô-na 1:17 • Trong Bụng Cá Lớn","Ba Ngày Ba Đêm Cầu Nguyện","Đức Giê-hô-va đã sắm sẵn một con cá lớn để cứu Giô-na khỏi chết đuối giữa lòng biển sâu. Từ trong bụng cá tối tăm, Giô-na bắt đầu ăn năn và kêu cầu Chúa...",()=>this.startStage3());
+    }
+  }
+
+  // === VÒNG 3: BỤNG CÁ & BỜ BIỂN NI-NI-VE ===
+  startStage3(){
+    this.clearScene();this.currentStage=3;this.stageTime=0;this.lineIndex=0;this.lineTimer=0;this.isShorePhase=false;
+    $id('stage-badge').textContent="Vòng 3 / 3 • Kể Chuyện";$id('stage-title').textContent="Trong Bụng Cá & Thành Ni-ni-ve";
+    $id('narration-panel').classList.remove('hidden');$id('stage2-hud').classList.add('hidden');$id('joystick-container').classList.add('hidden');
+    this.buildBellyEnvironment();this.renderNarration();
+  }
+
+  buildBellyEnvironment(){
+    this.clearScene();this.isShorePhase=false;this.audio.setAmbient('prayer');
+    this.scene.background=new T3.Color(0x14060a);this.scene.fog=new T3.FogExp2(0x14060a,0.042);
+    this.renderer.toneMappingExposure=0.84;
+    const hemi=new T3.HemisphereLight(0x7a2b3e,0x1a070d,0.52);
+    this.divineSpot=new T3.SpotLight(0xf7d472,1.1,28,PI/4,0.68,1.2);this.divineSpot.position.set(0.5,9.5,1.2);this.divineSpot.castShadow=true;
+    const sm=window.__IS_MOBILE_PERF__?1024:2048;this.divineSpot.shadow.mapSize.set(sm,sm);this.divineSpot.shadow.bias=-0.0005;
+    const faceBounce=new T3.PointLight(0xffc985,0.75,9);faceBounce.position.set(0.25,-0.22,2.1);
+    this.scene.add(hemi,this.divineSpot,faceBounce);
+
+    this.lightBeamMesh=_M(new T3.ConeGeometry(2.6,10.5,20,1,true),MB({color:0xfef08a,transparent:true,opacity:0.05,side:T3.DoubleSide,depthWrite:false}));
+    this.lightBeamMesh.position.set(0,3.2,0);this.scene.add(this.lightBeamMesh);
+    const bellyFloor=_M(new T3.CircleGeometry(6.5,24),MS({color:0x3b0f1b,roughness:0.38,metalness:0.14}));
+    bellyFloor.rotation.x=-PI/2;bellyFloor.position.set(0,-1.62,0);bellyFloor.receiveShadow=true;this.scene.add(bellyFloor);
+
+    this.ribsGroup=new T3.Group();const ribMat=MS({color:0x6b1c2d,roughness:0.44,metalness:0.12,side:T3.DoubleSide});
+    for(let i=-5;i<=5;i++){const tr=_M(new T3.TorusGeometry(4.8-Math.abs(i)*0.22,0.34,10,24),ribMat);tr.position.z=i*1.65;this.ribsGroup.add(tr);}
+    this.scene.add(this.ribsGroup);
+
+    const pGeo=new T3.BufferGeometry(),cnt=window.__IS_MOBILE_PERF__?70:120,pa=new Float32Array(cnt*3);
+    for(let i=0;i<cnt*3;i+=3){pa[i]=(Math.random()-0.5)*7;pa[i+1]=(Math.random()-0.5)*6;pa[i+2]=(Math.random()-0.5)*12;}
+    pGeo.setAttribute('position',new T3.BufferAttribute(pa,3));
+    this.prayerParticles=new T3.Points(pGeo,new T3.PointsMaterial({color:0xfef08a,size:0.14,transparent:true,opacity:0.75}));this.scene.add(this.prayerParticles);
+
+    this.jonah=createJonahModel();this.jonah.position.set(0,-1.6,0);this.jonah.scale.set(1,0.78,1);
+    this.jonah.userData.leftArm.rotation.set(-0.95,0,-0.22);this.jonah.userData.rightArm.rotation.set(-0.95,0,0.22);
+    this.scene.add(this.jonah);this.orbit.setPreset(V3(0,-0.7,0),6.8,0.35,1.38,true);
+  }
+
+  buildShoreAndNinevehEnvironment(){
+    this.clearScene();this.isShorePhase=true;this.shoreTimer=0;this.audio.setAmbient('sunrise');
+    this.flashScreen('#fef9c3',220);
+    const HORIZON=0xdcb26d;
+    this.scene.background=new T3.Color(HORIZON);this.scene.fog=new T3.FogExp2(HORIZON,0.011);
+    this.scene.add(createSkyDome(0x3a70a0,0x7eb2ce,HORIZON));
+    this.renderer.toneMappingExposure=0.80;
+
+    const hemi=new T3.HemisphereLight(0xf0d6a4,0x6e4a24,0.42);
+    const sunLight=new T3.DirectionalLight(0xffdca0,1.26);sunLight.position.set(20,17,-18);sunLight.castShadow=true;
+    const sm=window.__IS_MOBILE_PERF__?1024:2048;sunLight.shadow.mapSize.set(sm,sm);sunLight.shadow.bias=-0.0005;sunLight.shadow.normalBias=0.03;
+    sunLight.shadow.camera.near=2;sunLight.shadow.camera.far=90;const ds=28;sunLight.shadow.camera.left=-ds;sunLight.shadow.camera.right=ds;sunLight.shadow.camera.top=ds;sunLight.shadow.camera.bottom=-ds;
+    const oceanBounce=new T3.DirectionalLight(0x52b0de,0.32);oceanBounce.position.set(-18,6,10);
+    this.scene.add(hemi,sunLight,oceanBounce);
+
+    // Biển xanh phản chiếu & gợn sóng động
+    const oceanWater=_M(new T3.PlaneGeometry(110,120),MS({color:0x0c638c,bumpMap:this.waterBump,bumpScale:0.045,roughness:0.15,metalness:0.38,transparent:true,opacity:0.93}));
+    oceanWater.rotation.x=-PI/2;oceanWater.position.set(-58.5,0,0);oceanWater.receiveShadow=true;this.scene.add(oceanWater);
+    const foamStrip=_M(new T3.PlaneGeometry(0.9,120),MB({color:0xf0f9ff,transparent:true,opacity:0.75}));foamStrip.rotation.x=-PI/2;foamStrip.position.set(-3.5,0.02,0);this.scene.add(foamStrip);
+
+    // Bãi cát & đụn cát nhấp nhô tự nhiên
+    const sandTex=MaterialLab.getSandTextures();
+    const beachGeo=new T3.PlaneGeometry(110,120,36,36);beachGeo.rotateX(-PI/2);
+    const bp=beachGeo.attributes.position;
+    for(let i=0;i<bp.count;i++){
+      const wx=bp.getX(i)+51.5,wz=bp.getZ(i);
+      const flatMask=MU.smoothstep(Math.max(Math.abs(wx-6)-10,Math.abs(wz+12)-16,0),0,12);
+      bp.setY(i,Math.max(0,(Math.sin(wx*0.12)*Math.cos(wz*0.14)*1.3+Math.sin(wx*0.06+wz*0.08)*0.7)*flatMask));
+    }
+    beachGeo.computeVertexNormals();
+    const sandyBeach=_M(beachGeo,MS({color:0xc79a5b,map:sandTex.map,bumpMap:sandTex.bumpMap,bumpScale:0.075,roughnessMap:sandTex.roughnessMap,roughness:0.94}));
+    sandyBeach.position.set(51.5,0,0);sandyBeach.receiveShadow=true;this.scene.add(sandyBeach);
+
+    const pathMesh=_M(new T3.PlaneGeometry(3.2,46),MS({color:0xc29b61,roughness:0.94}));
+    pathMesh.rotation.x=-PI/2;pathMesh.rotation.z=-0.35;pathMesh.position.set(7.5,0.015,-18);pathMesh.receiveShadow=true;this.scene.add(pathMesh);
+
+    // Cây cọ/ô-liu ven đường đến Ni-ni-ve (CatmullRomCurve3 + TubeGeometry + tán lá đung đưa)
+    const barkTex=MaterialLab.getWoodTextures('bark','#6b4226','#3d2210');
+    const trunkCurve=new T3.CatmullRomCurve3([V3(0,0,0),V3(0.25,1.2,0.1),V3(0.55,2.4,-0.08),V3(0.7,3.4,0.05)]);
+    const tGeo=new T3.TubeGeometry(trunkCurve,12,0.18,8,false),tMat=MS({map:barkTex.map,bumpMap:barkTex.bumpMap,bumpScale:0.04,roughness:0.9});
+    const fGeo=new T3.DodecahedronGeometry(1.1,1),fMat=MS({color:0x4b7a38,roughness:0.84});
+    [[11.5,-6],[3.5,-16],[14.2,-24],[6.5,-28]].forEach(([tx,tz],idx)=>{
+      const tg=new T3.Group(),tr=_M(tGeo,tMat);tr.castShadow=true;tg.add(tr);
+      const cg=new T3.Group();cg.position.set(0.7,3.4,0.05);
+      for(let k=0;k<3;k++){const lf=_M(fGeo,fMat);lf.scale.set(1.2,0.45,0.9);lf.position.set(Math.cos(k*2.1)*0.6,k*0.15,Math.sin(k*2.1)*0.6);lf.castShadow=true;cg.add(lf);}
+      tg.add(cg);this.shoreCrowns.push({group:cg,phase:idx*1.5});tg.position.set(tx,0,tz);this.scene.add(tg);
+    });
+
+    // InstancedMesh cỏ ven đường & hoa dại
+    const dummy=new T3.Object3D();
+    const gBlade=new T3.ConeGeometry(0.08,0.45,4);gBlade.translate(0,0.22,0);
+    const gIM=new T3.InstancedMesh(gBlade,MS({color:0x5a853c,roughness:0.88}),70);
+    for(let i=0;i<70;i++){
+      const side=i%2?1:-1,t=Math.random();
+      dummy.position.set(1.5+t*14+side*(2.2+Math.random()*5),0,0-t*32);
+      dummy.rotation.set(0,Math.random()*PI,0);dummy.scale.setScalar(0.7+Math.random()*0.7);dummy.updateMatrix();gIM.setMatrixAt(i,dummy.matrix);
+    }
+    gIM.instanceMatrix.needsUpdate=true;this.scene.add(gIM);
+
+    const ninevehCity=new T3.Group();ninevehCity.position.set(16,0,-38);
+    const stTex=MaterialLab.getStoneTextures();
+    const stoneMat=MS({map:stTex.map,bumpMap:stTex.bumpMap,bumpScale:0.05,roughnessMap:stTex.roughnessMap,color:0xb88b54,roughness:0.88});
+    const mainWall=_M(BG(22,3.0,2.5),stoneMat);mainWall.position.y=1.5;ninevehCity.add(mainWall);
+    for(let t=-3;t<=3;t++){const tw=_M(BG(1.8,4.8+Math.abs(t%2)*1.6,1.8),stoneMat);tw.position.set(t*2.8,2.4,0);ninevehCity.add(tw);}
+    enableShadows(ninevehCity);this.scene.add(ninevehCity);
+
+    this.whale=createGiantWhale();this.whale.position.set(-18.5,-4.0,1.5);this.whale.rotation.y=PI/2;this.whale.userData.lowerJawGroup.rotation.x=0.05;this.scene.add(this.whale);
+    this.jonah=createJonahModel();this.jonah.position.set(-7.5,0.6,1.5);this.jonah.rotation.y=PI*0.88;this.jonah.visible=false;this.scene.add(this.jonah);
+    this.shoreSpitDone=false;
+    this.orbit.setPreset(V3(-10.5,0.6,1.5),15.5,0.85,1.22,true);
+  }
+
+  updateStage3(dt){
+    this.stageTime+=dt;this.lineTimer+=dt;if(this.lineTimer>8.5&&!voiceBusy())this.nextNarration();
+    const script=this.scripts.stage3[this.lineIndex];if(!script)return;
+    if(script.action!=='shore_nineveh'){
+      if(this.isShorePhase)this.buildBellyEnvironment();
+      const breath=1+Math.sin(this.stageTime*1.8)*0.045;this.ribsGroup.scale.set(breath,breath,1);
+      const pp=this.prayerParticles.geometry.attributes.position;
+      for(let i=0;i<pp.count;i++){let y=pp.getY(i)+0.55*dt;if(y>3.5)y=-2.5;pp.setY(i,y);}
+      pp.needsUpdate=true;
+      if(script.action==='belly_day1'){this.divineSpot.intensity=MU.lerp(this.divineSpot.intensity,0.8,dt*1.5);this.lightBeamMesh.material.opacity=MU.lerp(this.lightBeamMesh.material.opacity,0.04,dt*1.5);}
+      else if(script.action==='belly_day2'){this.divineSpot.intensity=MU.lerp(this.divineSpot.intensity,2.8,dt*1.5);this.lightBeamMesh.material.opacity=MU.lerp(this.lightBeamMesh.material.opacity,0.12,dt*1.5);this.jonah.userData.head.rotation.x=-0.25;}
+      else if(script.action==='belly_day3'){this.divineSpot.intensity=MU.lerp(this.divineSpot.intensity,5.2,dt*1.5);this.lightBeamMesh.material.opacity=MU.lerp(this.lightBeamMesh.material.opacity,0.22,dt*1.5);this.jonah.userData.leftArm.rotation.set(-2.2,0,-0.25);this.jonah.userData.rightArm.rotation.set(-2.2,0,0.25);}
+      this.orbit.suggestView(this._tmpVec1.set(0,-0.7,0),6.8,0.35+Math.sin(this.stageTime*0.3)*0.65,1.38,dt);
+    }else{
+      if(!this.isShorePhase)this.buildShoreAndNinevehEnvironment();
+      this.shoreTimer+=dt;this.waterBump.offset.y-=dt*0.22;
+      this.shoreCrowns.forEach(sc=>{sc.group.rotation.z=Math.sin(this.shoreTimer*1.3+sc.phase)*0.04;});
+      this.whale.userData.tailGroup.rotation.y=Math.sin(this.shoreTimer*3.5)*0.3;
+      const t=this.shoreTimer;
+      if(t<2.2){
+        // Pha 1: Camera hướng về phía biển, cá voi từ từ nổi lên mặt nước tiến vào gần bờ
+        const k=t/2.2,ease=1-Math.pow(1-k,2);
+        this.whale.position.x=MU.lerp(-18.5,-11.5,ease);
+        this.whale.position.y=MU.lerp(-4.0,-0.45,ease);
+        this.whale.userData.lowerJawGroup.rotation.x=MU.lerp(0.05,0.25,ease);
+        this.orbit.suggestView(this._tmpVec1.set(this.whale.position.x+2.5,0.6,1.5),15.0,0.88,1.22,dt);
+      }else if(t<4.2){
+        // Pha 2: Cá voi mở hàm rộng phun Giô-na bay lên bờ cát, camera bám theo Giô-na
+        const k=(t-2.2)/2.0;
+        const jawOpen=k<0.35?k/0.35:Math.max(0.05,1-(k-0.35)/0.65);
+        this.whale.userData.lowerJawGroup.rotation.x=MU.lerp(0.1,0.88,jawOpen);
+        this.whale.userData.upperJawGroup.rotation.x=MU.lerp(0,-0.22,jawOpen);
+        if(!this.shoreSpitDone&&k>0.12){this.shoreSpitDone=true;this.jonah.visible=true;this.audio.playSplash();this.flashScreen('#fef9c3',140);}
+        if(this.jonah.visible){
+          const sk=MU.clamp((k-0.12)/0.88,0,1);
+          this.jonah.position.x=MU.lerp(-7.5,-1.2,sk);
+          this.jonah.position.y=Math.sin(sk*PI)*3.2;
+          this.jonah.rotation.z=(1-sk)*PI*2;
+          this.orbit.suggestView(this._tmpVec1.set(this.jonah.position.x,Math.max(1.1,this.jonah.position.y+0.6),1.5),12.5,MU.lerp(0.88,0.25,sk),1.25,dt);
+        }
+      }else{
+        // Pha 3: Giô-na đứng dậy tiến về Ni-ni-ve, cá voi lặn ra khơi, camera bám theo Giô-na
+        const wt=t-4.2;
+        this.jonah.visible=true;this.jonah.rotation.z=0;
+        this.jonah.position.z-=1.25*dt;this.jonah.position.x+=0.48*dt;
+        this.jonah.position.y=Math.abs(Math.sin(wt*6.5))*0.06;
+        this.jonah.userData.leftArm.rotation.set(Math.sin(wt*6.5)*0.38,0,-0.20);
+        this.jonah.userData.rightArm.rotation.set(-Math.sin(wt*6.5)*0.38,0,0.20);
+        this.jonah.userData.leftLeg.rotation.x=-Math.sin(wt*6.5)*0.42;
+        this.jonah.userData.rightLeg.rotation.x=Math.sin(wt*6.5)*0.42;
+        this.whale.userData.lowerJawGroup.rotation.x=MU.lerp(this.whale.userData.lowerJawGroup.rotation.x,0.02,dt*3);
+        this.whale.userData.upperJawGroup.rotation.x=MU.lerp(this.whale.userData.upperJawGroup.rotation.x,0,dt*3);
+        if(wt>0.8){this.whale.rotation.y=MU.lerp(this.whale.rotation.y,-PI/2,dt*1.6);this.whale.position.x-=2.2*dt;this.whale.position.y=Math.max(-3.0,this.whale.position.y-0.3*dt);}
+        this.orbit.suggestView(this._tmpVec1.set(this.jonah.position.x,1.2,this.jonah.position.z-1.5),11.5,MU.lerp(0.25,-0.25,Math.min(1,wt/3.5)),1.26,dt);
+      }
+    }
+  }
+
+  renderNarration(){
+    const list=this.currentStage===1?this.scripts.stage1:this.scripts.stage3,item=list[this.lineIndex];if(!item)return;
+    playVoice((this.currentStage===1?'s1_':'s3_')+(this.lineIndex+1));
+    $id('narration-ref').textContent=item.ref;$id('narration-body').textContent=item.text;
+    const badge=$id('day-counter-badge');
+    if(item.dayBadge){badge.textContent=item.dayBadge;badge.classList.remove('hidden');}else badge.classList.add('hidden');
+  }
+
+  nextNarration(){
+    this.lineTimer=0;const list=this.currentStage===1?this.scripts.stage1:this.scripts.stage3;
+    if(this.lineIndex<list.length-1){this.lineIndex++;this.renderNarration();}
+    else if(this.currentStage===1)this.showTransition("Vòng 2 • Lòng Đại Dương Sâu Thẳm","Vùng Vẫy Giữa Biển Khơi","Giô-na chìm xuống làn nước biển sâu. Hãy điều khiển Giô-na bơi lội né tránh đá ngầm, sứa biển phát sáng và thu thập ánh sáng bình an trong 25 giây!",()=>this.startStage2(false));
+    else if(this.currentStage===3)this.showSummary();
+  }
+
+  showSummary(){this.currentStage=0;$id('narration-panel').classList.add('hidden');$id('stage2-hud').classList.add('hidden');$id('joystick-container').classList.add('hidden');$id('summary-overlay').classList.remove('hidden');playVoice('victory');}
+
+  animate(){
+    requestAnimationFrame(()=>this.animate());
+    if(document.hidden){this.clock.getDelta();return;}
+    const dt=Math.min(this.clock.getDelta(),0.05);
+    // Chớp mắt ngẫu nhiên 2.5 - 5s cho toàn bộ nhân vật
+    const ba=1-Math.exp(-26*dt);
+    for(let i=0;i<eyeBlinkList.length;i++){
+      const b=eyeBlinkList[i];b.next-=dt;if(b.next<=0){b.timer=0.14;b.next=2.5+Math.random()*2.5;}
+      const tr=b.timer>0?(b.timer-=dt,0.42):-0.35;
+      b.lids[0].rotation.x=MU.lerp(b.lids[0].rotation.x,tr,ba);b.lids[1].rotation.x=MU.lerp(b.lids[1].rotation.x,tr,ba);
+    }
+    if(this.currentStage===0&&this.idleWhale){
+      const t=this.clock.getElapsedTime();
+      this.idleWhale.position.y=Math.sin(t*1.2)*0.35-0.4;this.idleWhale.userData.tailGroup.rotation.y=Math.sin(t*2.5)*0.28;this.idleWhale.userData.lowerJawGroup.rotation.x=0.32+Math.sin(t*1.4)*0.16;
+    }else if(this.currentStage===1)this.updateStage1(dt);
+    else if(this.currentStage===2)this.updateStage2(dt);
+    else if(this.currentStage===3)this.updateStage3(dt);
+    this.orbit.update(dt);this.renderer.render(this.scene,this.camera);
+  }
+}
+
+// === GIỌNG ĐỌC DẪN CHUYỆN ===
+let voiceEnabled=true,voiceAudio=null,voiceToken=0,voiceBusyUntil=0,pendingVoice=null,lastVoiceTrack='intro';
+function stopVoice(){voiceToken++;if(voiceAudio){try{voiceAudio.pause();voiceAudio.src='';}catch(e){}voiceAudio=null;}}
+function playVoice(track,onEnd){
+  lastVoiceTrack=track;if(!voiceEnabled){voiceBusyUntil=0;if(onEnd)onEnd();return;}
+  stopVoice();pendingVoice=null;const tk=voiceToken,a=new Audio('Voise/giona/'+track+'.mp3');voiceAudio=a;voiceBusyUntil=Infinity;
+  const done=()=>{if(tk!==voiceToken)return;voiceAudio=null;voiceBusyUntil=performance.now()+1200;if(onEnd)onEnd();};
+  a.onended=done;a.onerror=done;a.play().catch(()=>{if(tk===voiceToken){voiceAudio=null;pendingVoice={track,onEnd};}});
+}
+function voiceBusy(){return performance.now()<voiceBusyUntil;}
+['pointerdown','keydown','touchstart'].forEach(ev=>window.addEventListener(ev,()=>{if(window.jonahApp)window.jonahApp.audio.init();if(pendingVoice){const p=pendingVoice;pendingVoice=null;playVoice(p.track,p.onEnd);}},{capture:true}));
+window.onload=function(){
+  window.jonahApp=new JonahMiniGame();const app=window.jonahApp;
+  $id('btn-hud-voice').addEventListener('click',()=>{voiceEnabled=!voiceEnabled;$id('voice-status-icon').textContent=voiceEnabled?'🎙️':'🔇';if(voiceEnabled)playVoice(lastVoiceTrack);else{stopVoice();pendingVoice=null;voiceBusyUntil=0;}});
+  app.activateGameHUD();app.startStage1();playVoice('intro',()=>{if(app.currentStage===1&&app.lineIndex===0)playVoice('s1_1');});
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Tàu Nô-ê 3D — Hành Trình Đức Tin (Sáng Thế Ký 6–9)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@0,600;0,700;1,500&display=swap&subset=vietnamese" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{font-family:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;margin:0;padding:0;overflow:hidden;background:#172130;user-select:none;overscroll-behavior:none}
+.font-scripture{font-family:'Lora',Georgia,'Times New Roman',serif}
+#canvas-container{position:fixed;inset:0;width:100vw;height:100vh;z-index:1}
+canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}
+button,a,input,select,textarea,[role="button"]{touch-action:manipulation}
+.glass-panel{background:rgba(250,247,240,.93);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.7);box-shadow:0 10px 28px -5px rgba(15,23,42,.28)}
+.glass-dark{background:rgba(15,23,42,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.15);box-shadow:0 12px 32px rgba(0,0,0,.45)}
+@keyframes pulseGlow{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(217,119,6,.55)}50%{transform:scale(1.03);box-shadow:0 0 0 9px rgba(217,119,6,0)}}
+.btn-pulse{animation:pulseGlow 2.2s infinite}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:rgba(0,0,0,.05);border-radius:10px}
+::-webkit-scrollbar-thumb{background:rgba(180,83,9,.55);border-radius:10px}
+@media(max-width:900px),(hover:none)and(pointer:coarse){*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+@media(max-width:640px){.modal-card,[role="dialog"]{max-width:calc(100vw - 16px)!important;max-height:90dvh!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}}
+</style>
+<script>window.__IS_MOBILE_PERF__=window.innerWidth<=900||(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches);</script>
+</head>
+<body class="text-slate-800">
+<div id="canvas-container"></div>
+<div id="floating-labels" class="fixed inset-0 pointer-events-none z-10 overflow-hidden"></div>
+<!-- Intro Overlay -->
+<div id="intro-screen" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-gradient-to-b from-sky-950/75 via-amber-950/65 to-slate-950/85 backdrop-blur-sm transition-opacity duration-500">
+<div class="glass-panel modal-card max-w-xl w-full rounded-3xl p-6 sm:p-8 text-center relative overflow-hidden">
+<div class="flex items-center justify-between mb-4">
+<a href="giaoduc.html" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition shadow-sm no-underline"><i class="fa-solid fa-arrow-left text-amber-600"></i><span>Về Game Giáo Dục</span></a>
+<div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-100 text-amber-800 text-xs sm:text-sm font-bold"><i class="fa-solid fa-book-bible text-amber-600"></i><span>Sáng Thế Ký 6 – 9</span></div>
+</div>
+<h1 class="font-scripture text-2xl sm:text-4xl font-bold text-slate-900 mb-3">Con Tàu Nô-ê &amp; <span class="text-amber-700">Giao Ước Cầu Vồng</span></h1>
+<p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-6">Khám phá hành trình đức tin, sự vâng phục của Nô-ê và lời hứa thành tín của Đức Chúa Trời qua thế giới 3D tương tác 5 chương sống động.</p>
+<div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-7 text-left">
+<div class="bg-amber-50/90 border border-amber-200/80 rounded-2xl p-2.5"><div class="w-6 h-6 rounded-lg bg-amber-600 text-white flex items-center justify-center text-xs font-bold mb-1">1</div><p class="font-bold text-[11px] text-slate-800">Đóng Tàu Gỗ Bách</p><p class="text-[10px] text-slate-500 mt-0.5">STK 6</p></div>
+<div class="bg-emerald-50/90 border border-emerald-200/80 rounded-2xl p-2.5"><div class="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs font-bold mb-1">2</div><p class="font-bold text-[11px] text-slate-800">Muông Thú Từng Đôi</p><p class="text-[10px] text-slate-500 mt-0.5">STK 7:1-9</p></div>
+<div class="bg-sky-50/90 border border-sky-200/80 rounded-2xl p-2.5"><div class="w-6 h-6 rounded-lg bg-sky-600 text-white flex items-center justify-center text-xs font-bold mb-1">3</div><p class="font-bold text-[11px] text-slate-800">40 Ngày Hồng Thủy</p><p class="text-[10px] text-slate-500 mt-0.5">STK 7:11-24</p></div>
+<div class="bg-teal-50/90 border border-teal-200/80 rounded-2xl p-2.5"><div class="w-6 h-6 rounded-lg bg-teal-600 text-white flex items-center justify-center text-xs font-bold mb-1">4</div><p class="font-bold text-[11px] text-slate-800">Thả Chim Bồ Câu</p><p class="text-[10px] text-slate-500 mt-0.5">STK 8:6-12</p></div>
+<div class="bg-violet-50/90 border border-violet-200/80 rounded-2xl p-2.5 col-span-2 sm:col-span-1"><div class="w-6 h-6 rounded-lg bg-violet-600 text-white flex items-center justify-center text-xs font-bold mb-1">5</div><p class="font-bold text-[11px] text-slate-800">A-ra-rát &amp; Cầu Vồng</p><p class="text-[10px] text-slate-500 mt-0.5">STK 8–9</p></div>
+</div>
+<button onclick="startGame()" class="btn-pulse w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-600 to-orange-700 hover:from-amber-700 hover:to-orange-800 text-white font-bold text-base sm:text-lg shadow-lg transition flex items-center justify-center gap-3 mx-auto cursor-pointer"><i class="fa-solid fa-play"></i><span>Bắt Đầu Hành Trình 3D</span></button>
+<p class="text-xs text-slate-500 mt-4"><i class="fa-solid fa-hand-pointer mr-1"></i>Chạm/kéo để xoay góc nhìn • Chạm vào vật thể 3D hoặc nút hướng dẫn</p>
+</div>
+</div>
+<!-- Top HUD -->
+<header id="top-hud" class="fixed top-0 left-0 right-0 z-20 p-3 sm:p-4 pointer-events-none hidden">
+<div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+<div class="flex items-center gap-2 pointer-events-auto">
+<a href="giaoduc.html" class="glass-panel hover:bg-white rounded-2xl px-3 py-2 text-slate-700 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition cursor-pointer shadow-sm no-underline"><i class="fa-solid fa-arrow-left text-amber-600"></i><span class="hidden sm:inline">Về Thư Mục</span></a>
+<div class="glass-panel rounded-2xl px-2 py-1.5 flex items-center gap-1 overflow-x-auto max-w-full">
+<button onclick="jumpToChapter(1)" id="step-btn-1" class="chapter-pill flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold transition bg-amber-600 text-white cursor-pointer"><span>1</span><span class="hidden md:inline">Đóng Tàu</span></button>
+<i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
+<button onclick="jumpToChapter(2)" id="step-btn-2" class="chapter-pill flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-500 cursor-pointer"><span>2</span><span class="hidden md:inline">Muông Thú</span></button>
+<i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
+<button onclick="jumpToChapter(3)" id="step-btn-3" class="chapter-pill flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-500 cursor-pointer"><span>3</span><span class="hidden md:inline">Hồng Thủy</span></button>
+<i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
+<button onclick="jumpToChapter(4)" id="step-btn-4" class="chapter-pill flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-500 cursor-pointer"><span>4</span><span class="hidden md:inline">Bồ Câu</span></button>
+<i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
+<button onclick="jumpToChapter(5)" id="step-btn-5" class="chapter-pill flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-500 cursor-pointer"><span>5</span><span class="hidden md:inline">Cầu Vồng</span></button>
+</div>
+</div>
+<div class="flex items-center gap-1.5 sm:gap-2 pointer-events-auto ml-auto">
+<div class="glass-panel rounded-2xl px-3 py-2 flex items-center gap-1.5"><i class="fa-solid fa-star text-amber-600"></i><span id="faith-score" class="font-extrabold text-sm text-slate-800">0</span><span class="text-xs text-slate-500 hidden sm:inline">điểm</span></div>
+<button onclick="focusNoahFace()" class="glass-panel hover:bg-amber-50 rounded-2xl px-2.5 py-2 text-amber-800 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer" title="Xem gần khuôn mặt ông Nô-ê"><span>👤</span><span class="hidden md:inline">Gần Mặt</span></button>
+<button onclick="resetCameraView()" class="glass-panel hover:bg-white rounded-2xl p-2.5 text-slate-700 transition cursor-pointer" title="Đặt lại góc nhìn 3D"><i class="fa-solid fa-video"></i></button>
+<button onclick="toggleBibleModal(true)" class="glass-panel hover:bg-amber-50 rounded-2xl px-3 py-2 text-amber-800 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition cursor-pointer"><i class="fa-solid fa-book-bible text-amber-600"></i><span class="hidden sm:inline">Sổ Tay</span></button>
+<button id="voice-toggle-btn" onclick="toggleVoice()" class="glass-panel hover:bg-white rounded-2xl p-2.5 text-slate-700 transition cursor-pointer" title="Bật/Tắt giọng đọc"><span id="voice-icon">🎙️</span></button>
+<button id="audio-toggle-btn" onclick="toggleAudio()" class="glass-panel hover:bg-white rounded-2xl p-2.5 text-slate-700 transition cursor-pointer" title="Bật/Tắt âm thanh"><i id="audio-icon" class="fa-solid fa-volume-high text-emerald-600"></i></button>
+</div>
+</div>
+</header>
+<!-- Toast -->
+<div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-30 pointer-events-none transition-all duration-300 opacity-0 -translate-y-3">
+<div id="toast-content" class="glass-dark text-white px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold flex items-center gap-2.5 shadow-xl"><i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400"></i><span id="toast-text">Thông báo</span></div>
+</div>
+<!-- Story Panel (compact bottom bar — never blocks the main 3D scene) -->
+<aside id="story-panel" class="fixed bottom-2 left-2 right-2 sm:left-1/2 sm:-translate-x-1/2 sm:right-auto sm:w-[min(560px,calc(100vw-24px))] z-20 hidden transition-all duration-300">
+<div class="glass-panel rounded-2xl px-3.5 py-2.5 border border-white/75" style="background:rgba(250,247,240,.82)">
+<div class="flex items-center justify-between gap-2">
+<div class="min-w-0 flex items-center gap-2 flex-wrap">
+<span id="chapter-badge" class="inline-block px-2 py-0.5 rounded-md bg-amber-100/90 text-amber-800 text-[10px] font-bold uppercase tracking-wide shrink-0">Chương 1 • STK 6</span>
+<h2 id="chapter-title" class="font-scripture text-xs sm:text-sm font-bold text-slate-900 truncate">Lời Kêu Gọi &amp; Đóng Tàu Gỗ Bách</h2>
+</div>
+<button onclick="togglePanelMinimize()" id="minimize-btn" class="px-2 h-7 rounded-lg bg-slate-200/80 hover:bg-slate-300/80 text-slate-700 text-[11px] font-bold flex items-center gap-1 shrink-0 cursor-pointer" title="Mở rộng / Thu gọn tóm tắt"><span id="minimize-label" class="hidden sm:inline">Chi tiết</span><i id="minimize-icon" class="fa-solid fa-chevron-up text-[10px]"></i></button>
+</div>
+<div id="chapter-actions" class="mt-2"></div>
+<div id="panel-body" class="hidden space-y-2 mt-2 pt-2 border-t border-slate-300/50">
+<p id="chapter-desc" class="text-[11px] sm:text-xs text-slate-700 leading-relaxed">Đức Chúa Trời truyền cho Nô-ê đóng chiếc tàu lớn bằng gỗ bách và trét chai trong ngoài.</p>
+<div class="bg-amber-50/85 border-l-4 border-amber-600 rounded-r-lg px-2.5 py-1.5">
+<p id="chapter-verse" class="font-scripture italic text-[11px] text-slate-700 leading-relaxed">“Nô-ê làm theo mọi điều Đức Chúa Trời đã phán dặn mình.” (Sáng Thế Ký 6:22)</p>
+</div>
+</div>
+</div>
+</aside>
+<!-- Quiz Modal -->
+<div id="quiz-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+<div class="glass-panel modal-card max-w-md w-full rounded-3xl p-6">
+<div class="flex items-center gap-2.5 text-amber-700 font-bold text-xs uppercase tracking-wider mb-2"><i class="fa-solid fa-lightbulb text-base"></i><span id="quiz-tag">Câu Hỏi Kinh Thánh</span></div>
+<h3 id="quiz-question" class="text-base sm:text-lg font-extrabold text-slate-900 mb-4 leading-snug">Nội dung câu hỏi?</h3>
+<div id="quiz-options" class="space-y-2.5 mb-4"></div>
+<div id="quiz-feedback" class="hidden rounded-2xl p-3 text-xs sm:text-sm font-medium mb-4"></div>
+<div class="flex justify-end"><button id="quiz-next-btn" onclick="closeQuizAndProceed()" class="hidden px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm transition cursor-pointer">Tiếp Tục <i class="fa-solid fa-arrow-right ml-1"></i></button></div>
+</div>
+</div>
+<!-- Bible Modal -->
+<div id="bible-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/65 backdrop-blur-sm">
+<div class="glass-panel modal-card max-w-2xl w-full max-h-[85vh] rounded-3xl flex flex-col overflow-hidden">
+<div class="p-5 border-b border-slate-200/80 flex items-center justify-between bg-amber-50/75">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-2xl bg-amber-600 text-white flex items-center justify-center text-lg"><i class="fa-solid fa-book-bible"></i></div>
+<div><h3 class="font-scripture font-bold text-slate-900 text-base sm:text-lg">Sổ Tay Kinh Thánh • Sáng Thế Ký 6–9</h3><p class="text-xs text-slate-500">Bản Truyền Thống Tin Lành (Tóm lược)</p></div>
+</div>
+<button onclick="toggleBibleModal(false)" class="w-9 h-9 rounded-xl bg-white hover:bg-slate-100 text-slate-600 flex items-center justify-center cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+</div>
+<div class="p-5 overflow-y-auto space-y-4 text-sm leading-relaxed">
+<div class="p-4 rounded-2xl bg-white border border-amber-200/70"><h4 class="font-bold text-amber-800 mb-1">1. Sự Đóng Tàu &amp; Vâng Lời (STK 6:14-22)</h4><p class="font-scripture italic text-slate-700 mb-2">“Ngươi hãy đóng một chiếc tàu bằng gỗ bách, đóng có từng phòng, và trét chai trong ngoài... Nô-ê làm theo mọi điều Đức Chúa Trời đã phán dặn mình.”</p><p class="text-xs text-slate-500"><strong>Bài học:</strong> Đức tin thật thể hiện qua sự vâng phục trọn vẹn.</p></div>
+<div class="p-4 rounded-2xl bg-white border border-emerald-200/70"><h4 class="font-bold text-emerald-800 mb-1">2. Các Loài Vật Vào Tàu (STK 7:2-9)</h4><p class="font-scripture italic text-slate-700 mb-2">“Trong các loài vật thanh sạch, đem theo mỗi loài bảy cặp, đực và cái; loài không thanh sạch, mỗi loài một cặp... đều từng đôi một vào tàu.”</p><p class="text-xs text-slate-500"><strong>Bài học:</strong> Đức Chúa Trời bảo tồn sự sống và chuẩn bị sẵn sinh tế tạ ơn.</p></div>
+<div class="p-4 rounded-2xl bg-white border border-sky-200/70"><h4 class="font-bold text-sky-800 mb-1">3. Cơn Đại Hồng Thủy 40 Ngày Đêm (STK 7:11-24)</h4><p class="font-scripture italic text-slate-700 mb-2">“Mưa trên mặt đất bốn mươi ngày và bốn mươi đêm... Tàu nổi trên mặt nước... Chỉ 8 người trong gia đình Nô-ê và các loài trong tàu được còn lại.”</p><p class="text-xs text-slate-500"><strong>Bài học:</strong> Con tàu là hình bóng về sự cứu rỗi dành cho kẻ tin cậy Ngài.</p></div>
+<div class="p-4 rounded-2xl bg-white border border-violet-200/70"><h4 class="font-bold text-violet-800 mb-1">4. Chim Bồ Câu &amp; Giao Ước Cầu Vồng (STK 8–9)</h4><p class="font-scripture italic text-slate-700 mb-2">“Chim bồ câu bay về lúc chiều tối, trong mỏ ngậm một lá ô-liu tươi... Tàu đậu trên núi A-ra-rát... Ta đặt mống của Ta trên mây làm dấu giao ước.”</p><p class="text-xs text-slate-500"><strong>Bài học:</strong> Cầu vồng nhắc nhở sự thành tín và tình yêu đời đời của Chúa.</p></div>
+</div>
+</div>
+</div>
+<!-- Summary Modal -->
+<div id="summary-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm">
+<div class="glass-panel modal-card max-w-lg w-full rounded-3xl p-6 sm:p-8 text-center">
+<div class="w-16 h-16 rounded-full bg-gradient-to-tr from-amber-500 to-orange-600 text-white flex items-center justify-center text-3xl mx-auto mb-4 shadow-lg"><i class="fa-solid fa-dove"></i></div>
+<span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-2">Hoàn Thành Hành Trình Đức Tin!</span>
+<h2 class="font-scripture text-2xl sm:text-3xl font-bold text-slate-900 mb-3">Giao Ước Cầu Vồng Của Chúa</h2>
+<div class="bg-gradient-to-r from-amber-50 via-orange-50 to-sky-50 border border-amber-200 rounded-2xl p-4 mb-5">
+<p class="text-[11px] font-bold uppercase tracking-wider text-amber-700 mb-1">Câu Kinh Thánh Ghi Nhớ • Sáng Thế Ký 9:13</p>
+<p class="font-scripture italic text-base sm:text-lg text-slate-800 font-semibold leading-relaxed">“Ta đặt mống của Ta trên mây, dùng làm dấu chỉ sự giao ước giữa Ta với đất.”</p>
+</div>
+<div class="flex items-center justify-center gap-6 mb-6">
+<div><div id="final-score" class="text-3xl font-extrabold text-amber-600">150</div><div class="text-xs text-slate-500 font-medium">Điểm Đức Tin</div></div>
+<div class="h-10 w-px bg-slate-200"></div>
+<div><div class="text-3xl font-extrabold text-emerald-600">5 / 5</div><div class="text-xs text-slate-500 font-medium">Chương Kinh Thánh</div></div>
+</div>
+<div class="flex flex-col sm:flex-row gap-3 justify-center">
+<a href="giaoduc.html" class="flex-1 px-5 py-3.5 rounded-2xl bg-slate-700 hover:bg-slate-800 text-white font-bold text-sm shadow transition flex items-center justify-center gap-2 no-underline"><i class="fa-solid fa-arrow-left"></i><span>Về Game Giáo Dục</span></a>
+<button onclick="enterFreeExplore()" class="flex-1 px-5 py-3.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow transition flex items-center justify-center gap-2 cursor-pointer"><i class="fa-solid fa-compass"></i><span>Khám Phá Tự Do 3D</span></button>
+<button onclick="restartGame()" class="flex-1 px-5 py-3.5 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm shadow transition flex items-center justify-center gap-2 cursor-pointer"><i class="fa-solid fa-rotate-right"></i><span>Chơi Lại Từ Đầu</span></button>
+</div>
+</div>
+</div>
+<!-- Free Explore Banner -->
+<div id="free-explore-banner" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 hidden">
+<div class="glass-panel rounded-full px-5 py-2.5 flex items-center gap-3 shadow-xl">
+<span class="text-xs sm:text-sm font-bold text-slate-800"><i class="fa-solid fa-eye text-sky-600 mr-1.5"></i>Chế Độ Khám Phá Tự Do 3D</span>
+<button onclick="restartGame()" class="px-3.5 py-1.5 rounded-full bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition cursor-pointer">Chơi Lại</button>
+<a href="giaoduc.html" class="px-3.5 py-1.5 rounded-full bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold transition no-underline"><i class="fa-solid fa-arrow-left mr-1"></i>Về Thư Mục</a>
+</div>
+</div>
+<script>
+class SoundManager{
+constructor(){this.ctx=null;this.enabled=true;this.rainNode=null}
+init(){
+if(!this.ctx)this.ctx=new(window.AudioContext||window.webkitAudioContext)();
+if(this.ctx.state==='suspended')this.ctx.resume().catch(()=>{});
+}
+toggle(){this.enabled=!this.enabled;if(!this.enabled)this.stopRain();else if(gameState.chapter===3)this.startRain();return this.enabled}
+tone(f,type='sine',dur=.2,gv=.2,off=0,sw=null){
+if(!this.enabled)return;this.init();
+const now=this.ctx.currentTime+off,osc=this.ctx.createOscillator(),g=this.ctx.createGain();
+osc.type=type;osc.frequency.setValueAtTime(f,now);if(sw)osc.frequency.exponentialRampToValueAtTime(sw,now+dur);
+g.gain.setValueAtTime(gv,now);g.gain.exponentialRampToValueAtTime(.001,now+dur);
+osc.connect(g);g.connect(this.ctx.destination);osc.start(now);osc.stop(now+dur+.02);
+}
+playWoodKnock(){this.tone(160,'triangle',.14,.35,0,55)}
+playSuccessChime(m=1){[523.25,659.25,783.99].forEach((f,i)=>this.tone(f*m,'sine',.35,.18,i*.08))}
+playErrorTone(){this.tone(220,'sawtooth',.25,.14,0,160)}
+playVictoryFanfare(){[523.25,659.25,783.99,1046.5,783.99,1046.5].forEach((f,i)=>this.tone(f,'triangle',.45,.22,[0,.14,.28,.42,.62,.78][i]))}
+playBirdChirp(){[0,.18].forEach((o,i)=>this.tone(1400+i*250,'sine',.16,.13,o,2100+i*200))}
+playThunder(){this.tone(85,'sawtooth',.9,.2,0,32)}
+startRain(){
+if(!this.enabled||this.rainNode)return;this.init();
+const buf=this.ctx.createBuffer(1,2*this.ctx.sampleRate,this.ctx.sampleRate),out=buf.getChannelData(0);
+let b0=0,b1=0,b2=0;
+for(let i=0;i<out.length;i++){const w=Math.random()*2-1;b0=.99765*b0+w*.099;b1=.963*b1+w*.296;b2=.57*b2+w*1.052;out[i]=(b0+b1+b2+w*.18)*.04}
+const src=this.ctx.createBufferSource();src.buffer=buf;src.loop=true;
+const flt=this.ctx.createBiquadFilter();flt.type='lowpass';flt.frequency.value=650;
+src.connect(flt);flt.connect(this.ctx.destination);src.start(0);this.rainNode=src;
+}
+stopRain(){if(this.rainNode){try{this.rainNode.stop()}catch(e){}this.rainNode.disconnect();this.rainNode=null}}
+}
+const sound=new SoundManager();
+const gameState={
+started:false,chapter:1,score:0,isMinimized:true,freeExplore:false,
+ch1Materials:{gopherWood:false,hammerNails:false,pitchTar:false},
+ch2SelectedAnimal:null,ch2PairedSpecies:[],ch2QuizDone:false,
+noahBoarding:false,noahBoardProgress:0,noahInsideArk:false,
+ch3Tasks:{feedAnimals:false,checkWindow:false,steadyHelm:false},ch3QuizIndex:0,
+ch4RavenSent:false,ch4Dove1Sent:false,ch4Dove1Returned:false,ch4Dove2Sent:false,ch4OliveReturned:false,ch4QuizDone:false,
+ch5AltarBuilt:false,ch5RainbowShown:false
+};
+const QUIZ_DATA={
+ch2:{tag:'Câu Hỏi Chương 2 • Sáng Thế Ký 7:2-3',question:'Theo Sáng Thế Ký 7:2, Chúa truyền Nô-ê đem vào tàu bao nhiêu cặp với các loài THANH SẠCH?',options:[{text:'Mỗi loài 1 cặp (đực và cái)',correct:false},{text:'Mỗi loài 7 cặp (đực và cái)',correct:true},{text:'Mỗi loài 2 cặp',correct:false}],explanation:'Chính xác! Sáng Thế Ký 7:2 chép: Trong các loài vật thanh sạch, ngươi hãy đem theo mình mỗi loài bảy cặp, đực và cái.'},
+ch3_1:{tag:'Câu Hỏi Chương 3 (1/2) • Sáng Thế Ký 7:12',question:'Cơn mưa Đại Hồng Thủy đã trút xuống mặt đất liên tục trong bao nhiêu ngày và đêm?',options:[{text:'7 ngày và 7 đêm',correct:false},{text:'40 ngày và 40 đêm',correct:true},{text:'100 ngày và 100 đêm',correct:false}],explanation:'Đúng rồi! Mưa trên mặt đất bốn mươi ngày và bốn mươi đêm (Sáng Thế Ký 7:12).'},
+ch3_2:{tag:'Câu Hỏi Chương 3 (2/2) • Sáng Thế Ký 7:13 & 1 Phi-e-rơ 3:20',question:'Có tổng cộng bao nhiêu người trong gia đình ông Nô-ê được cứu an toàn ở trong tàu?',options:[{text:'8 người (Nô-ê, vợ ông, 3 con trai và 3 dâu)',correct:true},{text:'4 người (Nô-ê và 3 con trai)',correct:false},{text:'12 người',correct:false}],explanation:'Tuyệt vời! Có 8 người được cứu qua nước: Nô-ê, vợ người, ba con trai (Sem, Cham, Gia-phết) và ba con dâu.'},
+ch4:{tag:'Câu Hỏi Chương 4 • Sáng Thế Ký 8:11',question:'Lần thứ hai thả chim bồ câu, chim đã bay về tàu với vật gì trong mỏ?',options:[{text:'Một cành hoa huệ trắng',correct:false},{text:'Một lá ô-liu tươi',correct:true},{text:'Một hạt lúa mì vàng',correct:false}],explanation:'Hoàn toàn chính xác! Chim ngậm một lá ô-liu tươi trong mỏ báo hiệu nước đã cạn bớt (Sáng Thế Ký 8:11).'},
+ch5:{tag:'Câu Hỏi Chương 5 • Sáng Thế Ký 8:4 & 9:13',question:'Tàu Nô-ê đã đậu lại trên đỉnh ngọn núi nào, và dấu chỉ giao ước Chúa đặt trên mây là gì?',options:[{text:'Núi Si-na-i và ngôi sao sáng',correct:false},{text:'Núi A-ra-rát và mống (cầu vồng)',correct:true},{text:'Núi Ô-li-ve và đám mây trắng',correct:false}],explanation:'Chính xác! Con tàu đậu trên núi A-ra-rát và Chúa đặt mống cầu vồng trên mây làm dấu giao ước đời đời.'}
+};
+const IS_MOB=!!window.__IS_MOBILE_PERF__,TEX_SZ=IS_MOB?128:256,texCache={};
+const _hex=h=>'#'+h.toString(16).padStart(6,'0');
+function _rng(seed){let s=seed>>>0;return()=>(s=(s*1664525+1013904223)>>>0)/4294967296}
+function getTex(k,fn){if(!texCache[k])texCache[k]=fn();return texCache[k]}
+function mkTex(size,draw,isCol=true){
+const c=document.createElement('canvas');c.width=c.height=size;draw(c.getContext('2d'),size);
+const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;
+t.minFilter=THREE.LinearMipmapLinearFilter;t.anisotropy=IS_MOB?2:4;
+if(isCol)t.encoding=THREE.sRGBEncoding;return t;
+}
+function getWoodTex(baseHex=0x824722,planks=6){
+return getTex(`wood_${baseHex}_${planks}`,()=>{
+const map=mkTex(TEX_SZ,(ctx,s)=>{
+const r=_rng(baseHex+13),ph=s/planks;
+ctx.fillStyle=_hex(baseHex);ctx.fillRect(0,0,s,s);
+for(let p=0;p<planks;p++){
+const y0=p*ph,shade=(r()-.5)*22;
+ctx.fillStyle=`rgba(${shade>0?255:0},${shade>0?235:0},${shade>0?200:0},${Math.abs(shade)/255})`;
+ctx.fillRect(0,y0,s,ph);
+for(let i=0;i<10;i++){
+const gy=y0+r()*ph;
+ctx.strokeStyle=r()>.5?'rgba(20,8,2,0.22)':'rgba(255,215,165,0.12)';
+ctx.lineWidth=1+r()*1.4;
+ctx.beginPath();ctx.moveTo(0,gy);ctx.bezierCurveTo(s*.33,gy+2,s*.66,gy-2,s,gy);ctx.stroke();
+}
+ctx.fillStyle='rgba(15,6,2,0.52)';ctx.fillRect(0,y0,s,2);
+if(planks>=4){
+const jx=((p*37)%s);
+ctx.fillStyle='rgba(25,18,14,0.45)';
+ctx.fillRect(jx,y0+4,3,3);ctx.fillRect(jx,y0+ph-7,3,3);
+}
+}
+},true);
+const bump=mkTex(TEX_SZ,(ctx,s)=>{
+const ph=s/planks;ctx.fillStyle='#a8a8a8';ctx.fillRect(0,0,s,s);
+for(let p=0;p<planks;p++){ctx.fillStyle='#2a2a2a';ctx.fillRect(0,p*ph,s,3)}
+},false);
+return {map,bump};
+});
+}
+function getGrassTex(baseHex=0x4d7d3d){
+return getTex(`grass_${baseHex}`,()=>{
+const map=mkTex(TEX_SZ,(ctx,s)=>{
+const r=_rng(baseHex+29);
+ctx.fillStyle=_hex(baseHex);ctx.fillRect(0,0,s,s);
+for(let i=0;i<45;i++){
+ctx.fillStyle=r()>.5?'rgba(115,160,65,0.18)':'rgba(40,60,25,0.2)';
+ctx.beginPath();ctx.arc(r()*s,r()*s,8+r()*20,0,Math.PI*2);ctx.fill();
+}
+for(let i=0;i<s*7;i++){
+const x=r()*s,y=r()*s;
+ctx.fillStyle=r()>.5?'rgba(130,175,70,0.28)':'rgba(35,55,22,0.25)';
+ctx.fillRect(x,y,1.5,3+r()*3);
+}
+},true);
+map.repeat.set(14,14);return {map,bump:map};
+});
+}
+function getRockTex(baseHex=0x63676e){
+return getTex(`rock_${baseHex}`,()=>{
+const map=mkTex(TEX_SZ,(ctx,s)=>{
+const r=_rng(baseHex+7);ctx.fillStyle=_hex(baseHex);ctx.fillRect(0,0,s,s);
+for(let y=0;y<s;y+=Math.max(4,s/20)){
+ctx.fillStyle=r()>.5?'rgba(235,235,240,0.11)':'rgba(15,15,20,0.22)';
+ctx.fillRect(0,y,s,4+r()*(s/16));
+}
+for(let i=0;i<s*4;i++){
+ctx.fillStyle=r()>.5?'rgba(255,255,255,0.08)':'rgba(0,0,0,0.16)';
+ctx.fillRect(r()*s,r()*s,2+r()*3,2);
+}
+},true);
+return {map,bump:map};
+});
+}
+function getFabricTex(baseHex,stripeHex){
+return getTex(`fab_${baseHex}_${stripeHex}`,()=>mkTex(64,(ctx,s)=>{
+ctx.fillStyle=_hex(baseHex);ctx.fillRect(0,0,s,s);
+for(let i=0;i<s;i+=2){
+ctx.fillStyle=i%4===0?'rgba(255,255,255,0.07)':'rgba(0,0,0,0.09)';
+ctx.fillRect(0,i,s,1);ctx.fillRect(i,0,1,s);
+}
+ctx.fillStyle=_hex(stripeHex);ctx.globalAlpha=0.62;
+for(let y=8;y<s;y+=16)ctx.fillRect(0,y,s,3);
+ctx.globalAlpha=1;
+},true));
+}
+function getGiraffeTex(){
+return getTex('giraffe_coat',()=>mkTex(64,(ctx,s)=>{
+const r=_rng(707);ctx.fillStyle='#d4a644';ctx.fillRect(0,0,s,s);
+for(let i=0;i<22;i++){
+ctx.fillStyle='#78431c';
+ctx.beginPath();ctx.ellipse(r()*s,r()*s,4+r()*5,3+r()*4,r()*3,0,Math.PI*2);ctx.fill();
+}
+},true));
+}
+function getWaterTex(){
+return getTex('ocean_rip',()=>{
+const t=mkTex(128,(ctx,s)=>{
+ctx.fillStyle='#808080';ctx.fillRect(0,0,s,s);
+for(let y=0;y<s;y+=8){
+ctx.strokeStyle=y%16?'#b8b8b8':'#555555';ctx.lineWidth=3;
+ctx.beginPath();ctx.moveTo(0,y);ctx.bezierCurveTo(s*.33,y+4,s*.66,y-4,s,y);ctx.stroke();
+}
+},false);
+t.repeat.set(16,16);return t;
+});
+}
+function getSkyTex(storm=false){
+return getTex(storm?'sky_storm':'sky_sunny',()=>{
+const c=document.createElement('canvas');c.width=64;c.height=128;const ctx=c.getContext('2d');
+const g=ctx.createLinearGradient(0,0,0,128);
+if(storm){
+g.addColorStop(0,'#172030');g.addColorStop(.5,'#2e3c50');g.addColorStop(.8,'#47566a');g.addColorStop(1,'#273244');
+}else{
+g.addColorStop(0,'#3b6d9e');g.addColorStop(.45,'#72a4c7');g.addColorStop(.72,'#d9c5a3');g.addColorStop(1,'#b5986d');
+}
+ctx.fillStyle=g;ctx.fillRect(0,0,64,128);
+const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t;
+});
+}
+function getNoahFaceTex(){
+return getTex('noah_face',()=>{
+const c=document.createElement('canvas');c.width=256;c.height=128;const ctx=c.getContext('2d');
+ctx.fillStyle='#d8a77e';ctx.fillRect(0,0,256,128);
+const g=ctx.createRadialGradient(128,58,8,128,64,72);
+g.addColorStop(0,'rgba(255,232,205,0.22)');g.addColorStop(.65,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(70,38,18,0.28)');
+ctx.fillStyle=g;ctx.fillRect(0,0,256,128);
+[[102,68],[154,68]].forEach(([x,y])=>{
+const cg=ctx.createRadialGradient(x,y,2,x,y,14);
+cg.addColorStop(0,'rgba(190,95,75,0.22)');cg.addColorStop(1,'rgba(0,0,0,0)');
+ctx.fillStyle=cg;ctx.beginPath();ctx.arc(x,y,14,0,Math.PI*2);ctx.fill();
+});
+const fg=ctx.createLinearGradient(0,22,0,46);
+fg.addColorStop(0,'rgba(40,22,10,0.38)');fg.addColorStop(1,'rgba(0,0,0,0)');
+ctx.fillStyle=fg;ctx.fillRect(72,22,112,24);
+ctx.strokeStyle='#d6dce5';ctx.lineCap='round';ctx.lineWidth=4.2;
+ctx.beginPath();ctx.moveTo(98,48);ctx.quadraticCurveTo(110,43,121,48);ctx.stroke();
+ctx.beginPath();ctx.moveTo(158,48);ctx.quadraticCurveTo(146,43,135,48);ctx.stroke();
+[111,145].forEach(ex=>{
+const ey=58;
+ctx.fillStyle='#f5efe6';ctx.beginPath();ctx.ellipse(ex,ey,8.5,5.2,0,0,Math.PI*2);ctx.fill();
+ctx.strokeStyle='#3a2417';ctx.lineWidth=1.5;ctx.stroke();
+ctx.fillStyle='#4a301e';ctx.beginPath();ctx.arc(ex,ey,4.1,0,Math.PI*2);ctx.fill();
+ctx.fillStyle='#0f0905';ctx.beginPath();ctx.arc(ex,ey,2,0,Math.PI*2);ctx.fill();
+ctx.fillStyle='#fffaf0';ctx.beginPath();ctx.arc(ex-1.6,ey-1.6,1.3,0,Math.PI*2);ctx.fill();
+ctx.strokeStyle='#2d1c12';ctx.lineWidth=2;
+ctx.beginPath();ctx.moveTo(ex-9,ey-1);ctx.quadraticCurveTo(ex,ey-6.2,ex+9,ey-1);ctx.stroke();
+});
+ctx.strokeStyle='rgba(100,56,30,0.45)';ctx.lineWidth=2.2;
+ctx.beginPath();ctx.moveTo(128,55);ctx.lineTo(126,71);ctx.lineTo(128,74);ctx.stroke();
+ctx.fillStyle='rgba(95,48,26,0.35)';
+ctx.beginPath();ctx.arc(124,74,2.1,0,Math.PI*2);ctx.arc(132,74,2.1,0,Math.PI*2);ctx.fill();
+ctx.fillStyle='#dce2ea';
+ctx.beginPath();ctx.moveTo(95,70);ctx.quadraticCurveTo(98,116,128,122);ctx.quadraticCurveTo(158,116,161,70);
+ctx.quadraticCurveTo(148,88,128,90);ctx.quadraticCurveTo(108,88,95,70);ctx.fill();
+ctx.fillStyle='#eef2f7';
+ctx.beginPath();ctx.moveTo(106,82);ctx.quadraticCurveTo(128,73,150,82);ctx.quadraticCurveTo(128,85,106,82);ctx.fill();
+ctx.strokeStyle='#9b5b49';ctx.lineWidth=2.4;
+ctx.beginPath();ctx.moveTo(118,86);ctx.quadraticCurveTo(128,92,138,86);ctx.stroke();
+const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=IS_MOB?2:4;return t;
+});
+}
+let activeQuizCallback=null;
+let scene,camera,renderer,controls,raycaster,mouse,clock=new THREE.Clock();
+let arkGroup,arkKeelGroup,arkHullMesh,arkDeck3RoofMesh,arkPitchCoatMesh,arkWindowMesh,arkSideDoorMesh,arkRampMesh,arkLanternLight;
+let noahMesh,noahCabinMesh,terrainGroup,forestGroup,araratMountainGroup,oliveIslandGroup,stoneAltarGroup,altarFireMesh,altarLight;
+let oceanMesh,oceanGeo,initialOceanY=[];
+let rainSystem,rainGeo,rainbowGroup,sunLight,rimLight,hemiLight,skyDome;
+let interactiveProps=[],materialPropsMap={},animalEntities=[];
+let ravenMesh,doveMesh,oliveBranchMesh;
+let birdFlightState={ravenActive:false,ravenTime:0,doveMode:'idle',doveTime:0,doveHasOlive:false};
+let targetCamPos=new THREE.Vector3(18,10,22),targetLookAt=new THREE.Vector3(0,2.4,0),isAutoCameraTransition=false;
+const matStd=(col,opt={})=>new THREE.MeshStandardMaterial({color:col,...opt});
+const meshBox=(w,h,d,col,opt={})=>{
+const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof col==='number'?matStd(col,opt):col);
+m.castShadow=opt.cast!==false;if(opt.recv)m.receiveShadow=true;return m;
+};
+const meshCyl=(rt,rb,h,s,col,opt={})=>{
+const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,s),typeof col==='number'?matStd(col,opt):col);
+m.castShadow=opt.cast!==false;if(opt.recv)m.receiveShadow=true;return m;
+};
+const meshCone=(r,h,s,col,opt={})=>{
+const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,s),typeof col==='number'?matStd(col,opt):col);
+m.castShadow=opt.cast!==false;if(opt.recv)m.receiveShadow=true;return m;
+};
+function initThreeScene(){
+const container=document.getElementById('canvas-container');
+scene=new THREE.Scene();
+scene.background=new THREE.Color(0x7ca2c0);
+scene.fog=new THREE.FogExp2(0x9fb8c9,0.0068);
+camera=new THREE.PerspectiveCamera(45,window.innerWidth/window.innerHeight,0.1,500);
+camera.position.copy(targetCamPos);
+renderer=new THREE.WebGLRenderer({antialias:!IS_MOB,powerPreference:'high-performance'});
+renderer.setSize(window.innerWidth,window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOB?1.4:1.75));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=IS_MOB?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=0.88;
+container.appendChild(renderer.domElement);
+try{
+const pmrem=new THREE.PMREMGenerator(renderer);
+const eScene=new THREE.Scene();
+const eDome=new THREE.Mesh(new THREE.SphereGeometry(10,12,8),new THREE.MeshBasicMaterial({map:getSkyTex(false),side:THREE.BackSide}));
+eScene.add(eDome);
+scene.environment=pmrem.fromScene(eScene,0.05).texture;
+pmrem.dispose();eDome.geometry.dispose();eDome.material.dispose();
+}catch(e){}
+hemiLight=new THREE.HemisphereLight(0xdce8f2,0x49613a,0.58);
+scene.add(hemiLight);
+sunLight=new THREE.DirectionalLight(0xffebd0,1.18);
+sunLight.position.set(28,38,24);
+sunLight.castShadow=true;
+const sSz=IS_MOB?512:1024;
+sunLight.shadow.mapSize.set(sSz,sSz);
+sunLight.shadow.bias=-0.0005;sunLight.shadow.normalBias=0.03;
+const d=36;sunLight.shadow.camera.left=-d;sunLight.shadow.camera.right=d;sunLight.shadow.camera.top=d;sunLight.shadow.camera.bottom=-d;
+scene.add(sunLight);
+rimLight=new THREE.DirectionalLight(0x88b0dc,0.3);
+rimLight.position.set(-26,18,-22);
+scene.add(rimLight);
+skyDome=new THREE.Mesh(new THREE.SphereGeometry(160,20,12),new THREE.MeshBasicMaterial({map:getSkyTex(false),side:THREE.BackSide,fog:false,depthWrite:false}));
+scene.add(skyDome);
+controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.dampingFactor=0.06;
+controls.maxPolarAngle=Math.PI/2-0.03;controls.minDistance=4.5;controls.maxDistance=65;
+controls.target.copy(targetLookAt);
+controls.addEventListener('start',()=>{isAutoCameraTransition=false});
+raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();
+buildEnvironment();
+buildNoahArk();
+buildChapter1Materials();
+buildChapter2Animals();
+buildOceanAndRain();
+buildBirdsAndRainbow();
+window.addEventListener('resize',onWindowResize);
+renderer.domElement.addEventListener('pointerdown',onPointerDown);
+renderer.domElement.addEventListener('pointerup',onPointerUp);
+renderer.domElement.addEventListener('pointermove',onPointerMove);
+buildMoveMarker();
+}
+let moveMarkerMesh=null,noahTarget=null,arkTarget=null,_downXY={x:0,y:0};
+const _moveGroundPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+function buildMoveMarker(){
+moveMarkerMesh=new THREE.Mesh(
+new THREE.RingGeometry(0.45,0.72,24),
+new THREE.MeshBasicMaterial({color:0xfbbf24,side:THREE.DoubleSide,transparent:true,opacity:0.88,depthWrite:false})
+);
+moveMarkerMesh.rotation.x=-Math.PI/2;moveMarkerMesh.visible=false;scene.add(moveMarkerMesh);
+}
+function buildEnvironment(){
+terrainGroup=new THREE.Group();scene.add(terrainGroup);
+const gTex=getGrassTex(0x4d7d3d);
+const ground=meshCyl(85,95,6,32,new THREE.MeshStandardMaterial({map:gTex.map,bumpMap:gTex.bump,bumpScale:0.14,roughness:0.95}),{recv:true,cast:false});
+ground.position.y=-3;terrainGroup.add(ground);
+const hillMat=new THREE.MeshStandardMaterial({map:getGrassTex(0x3f6b32).map,roughness:0.94,flatShading:true});
+[{x:-36,z:-30,r:16,h:13},{x:38,z:-28,r:18,h:15},{x:-40,z:24,r:14,h:10},{x:40,z:24,r:15,h:11}].forEach(h=>{
+const hill=new THREE.Mesh(new THREE.DodecahedronGeometry(h.r,1),hillMat);
+hill.scale.set(1.15,h.h/h.r*0.75,1);hill.position.set(h.x,h.h*0.22,h.z);hill.receiveShadow=true;terrainGroup.add(hill);
+});
+const rTex=getRockTex(0x63676e),rMat=new THREE.MeshStandardMaterial({map:rTex.map,bumpMap:rTex.bump,bumpScale:0.18,roughness:0.92,flatShading:true});
+const wMat=new THREE.MeshStandardMaterial({map:getWoodTex(0x5a3a22,3).map,roughness:0.9});
+oliveIslandGroup=new THREE.Group();
+const islet=meshCyl(2.7,3.9,2.2,9,rMat,{recv:true});islet.position.y=1.1;oliveIslandGroup.add(islet);
+const cap=meshCyl(2.6,2.8,0.35,9,new THREE.MeshStandardMaterial({map:gTex.map,roughness:0.94}));cap.position.y=2.25;oliveIslandGroup.add(cap);
+const oTrunk=meshCyl(0.22,0.35,2.1,7,wMat);oTrunk.position.y=3.2;oliveIslandGroup.add(oTrunk);
+const oLeafMat=matStd(0x466b28,{roughness:0.9,flatShading:true});
+[[0,4.6,0,1.35],[0.65,4.35,0.4,0.85],[-0.55,4.4,-0.3,0.9]].forEach(([ox,oy,oz,r])=>{
+const c=new THREE.Mesh(new THREE.DodecahedronGeometry(r,1),oLeafMat);c.position.set(ox,oy,oz);c.scale.set(1.1,0.78,1);c.castShadow=true;oliveIslandGroup.add(c);
+});
+oliveIslandGroup.position.set(16.5,0,8.5);oliveIslandGroup.visible=false;scene.add(oliveIslandGroup);
+araratMountainGroup=new THREE.Group();
+const bMount=meshCyl(16,28,7.5,14,rMat,{recv:true});bMount.position.y=3.75;araratMountainGroup.add(bMount);
+const sPlat=meshCyl(12.5,16,4.5,14,new THREE.MeshStandardMaterial({map:getGrassTex(0x507342).map,roughness:0.92}),{recv:true});sPlat.position.y=9.75;araratMountainGroup.add(sPlat);
+const tPeak=meshCone(9.5,15,10,rMat);tPeak.position.set(-14,7.5,-9);araratMountainGroup.add(tPeak);
+const sCap=meshCone(3.9,5.4,10,0xdbe3ed,{roughness:0.7});sCap.position.set(-14,12.7,-9);araratMountainGroup.add(sCap);
+const pineMat=matStd(0x285c34,{roughness:0.9,flatShading:true});
+[[-9,12,4],[10,12,3],[-11,12,-4],[11,12,-3],[-14,7.5,8],[15,7.5,7],[0,12,9.5]].forEach(([mx,my,mz])=>{
+const tg=new THREE.Group(),tr=meshCyl(0.22,0.32,1.4,6,wMat);tr.position.y=0.7;tg.add(tr);
+const cr=meshCone(1.3,2.5,7,pineMat);cr.position.y=2.25;tg.add(cr);
+tg.position.set(mx,my,mz);araratMountainGroup.add(tg);
+});
+stoneAltarGroup=new THREE.Group();
+const aBase=meshBox(2.3,0.9,1.7,rMat,{recv:true});aBase.position.y=0.45;
+const aTop=meshBox(2.6,0.28,2.0,rMat,{recv:true});aTop.position.y=1.0;
+altarFireMesh=new THREE.Mesh(new THREE.ConeGeometry(0.45,1.0,7),new THREE.MeshBasicMaterial({color:0xf97316}));
+altarFireMesh.position.y=1.58;
+altarLight=new THREE.PointLight(0xff922b,1.8,14,1.6);altarLight.position.set(0,1.8,0);
+stoneAltarGroup.add(aBase,aTop,altarFireMesh,altarLight);
+stoneAltarGroup.position.set(6.5,12.0,6.2);stoneAltarGroup.visible=false;araratMountainGroup.add(stoneAltarGroup);
+araratMountainGroup.position.set(0,0,-2);araratMountainGroup.visible=false;scene.add(araratMountainGroup);
+forestGroup=new THREE.Group();terrainGroup.add(forestGroup);
+const fCols=[0x2e6b36,0x3a7a3e,0x4c7c32];
+[[-20,-12],[-24,4],[-17,16],[21,-14],[25,2],[20,17],[-28,-18],[28,-18],[-12,-23],[14,-23],[-26,14],[26,14]].forEach(([tx,tz],i)=>{
+const tr=new THREE.Group(),sc=0.88+(i%3)*0.22;
+const trunk=meshCyl(0.32,0.52,2.6,7,wMat);trunk.position.y=1.3;tr.add(trunk);
+const lm=matStd(fCols[i%3],{roughness:0.9,flatShading:true});
+const c1=meshCone(2.05,3.4,7,lm);c1.position.y=3.5;tr.add(c1);
+const c2=meshCone(1.45,2.6,7,lm);c2.position.y=5.1;tr.add(c2);
+tr.position.set(tx,0,tz);tr.scale.setScalar(sc);forestGroup.add(tr);
+});
+noahMesh=createNoahCharacter();
+noahMesh.position.set(5.2,0,7.2);noahMesh.rotation.y=0.35;scene.add(noahMesh);
+}
+function buildNoahHead(scale=1){
+const grp=new THREE.Group();
+const skinMat=matStd(0xd8a77e,{roughness:0.64});
+const wrapMat=new THREE.MeshStandardMaterial({map:getFabricTex(0xe6dcc5,0xb8762d),roughness:0.86});
+const bandMat=matStd(0x3a2618,{roughness:0.9});
+const beardMat=matStd(0xdce2ea,{roughness:0.92});
+const head=new THREE.Mesh(new THREE.SphereGeometry(0.34,20,18),new THREE.MeshStandardMaterial({map:getNoahFaceTex(),roughness:0.62}));
+head.scale.set(0.95,1.06,0.98);
+head.rotation.y=-Math.PI/2;head.castShadow=true;grp.add(head);
+const nose=meshCone(0.05,0.13,6,skinMat);nose.position.set(0,-0.01,0.33);nose.rotation.x=Math.PI*0.42;grp.add(nose);
+[-0.31,0.31].forEach(ex=>{
+const ear=new THREE.Mesh(new THREE.SphereGeometry(0.055,8,6),skinMat);
+ear.scale.set(0.55,1.15,0.75);ear.position.set(ex,0.01,-0.01);grp.add(ear);
+});
+const beard=meshCone(0.24,0.44,8,beardMat);beard.position.set(0,-0.36,0.18);beard.rotation.x=Math.PI-0.25;grp.add(beard);
+const wrap=new THREE.Mesh(new THREE.SphereGeometry(0.365,16,10,0,Math.PI*2,0,Math.PI*0.46),wrapMat);
+wrap.position.set(0,0.11,-0.02);wrap.rotation.x=-0.14;
+const agal=new THREE.Mesh(new THREE.TorusGeometry(0.32,0.052,8,18),bandMat);
+agal.rotation.x=Math.PI/2-0.14;agal.position.set(0,0.22,-0.02);
+const tail=meshBox(0.46,0.5,0.1,wrapMat);tail.position.set(0,-0.06,-0.29);tail.rotation.x=0.2;
+grp.add(wrap,agal,tail);
+grp.scale.setScalar(scale);return grp;
+}
+function createNoahCharacter(){
+const g=new THREE.Group();
+const robeMat=new THREE.MeshStandardMaterial({map:getFabricTex(0x6e4323,0xb57b3c),roughness:0.86});
+const cloakMat=new THREE.MeshStandardMaterial({map:getFabricTex(0x3a4d63,0x6a7d94),roughness:0.84});
+const sashMat=new THREE.MeshStandardMaterial({map:getFabricTex(0xb86d19,0xf0c15a),roughness:0.82});
+const skinMat=matStd(0xd8a77e,{roughness:0.64});
+const woodMat=new THREE.MeshStandardMaterial({map:getWoodTex(0x52341c,2).map,roughness:0.88});
+const robe=meshCyl(0.36,0.56,1.65,14,robeMat);robe.position.y=0.92;g.add(robe);
+const mantle=new THREE.Mesh(new THREE.CylinderGeometry(0.41,0.6,1.08,14,1,true,-0.5,Math.PI*1.45),cloakMat);
+mantle.position.y=1.18;mantle.castShadow=true;g.add(mantle);
+const sash=meshCyl(0.42,0.44,0.18,14,sashMat);sash.position.y=1.08;g.add(sash);
+const shoulders=new THREE.Mesh(new THREE.SphereGeometry(0.42,12,10),cloakMat);
+shoulders.scale.set(1.12,0.5,0.85);shoulders.position.y=1.68;g.add(shoulders);
+const neck=meshCyl(0.12,0.14,0.22,10,skinMat);neck.position.y=1.82;g.add(neck);
+const lArm=meshCyl(0.095,0.08,0.68,8,robeMat);lArm.position.set(-0.48,1.35,0.08);lArm.rotation.set(-0.2,0,-0.2);g.add(lArm);
+const lHand=new THREE.Mesh(new THREE.SphereGeometry(0.08,8,8),skinMat);lHand.position.set(-0.56,1.05,0.16);g.add(lHand);
+const rArm=meshCyl(0.095,0.08,0.68,8,cloakMat);rArm.position.set(0.48,1.36,0.12);rArm.rotation.set(-0.35,0,0.2);g.add(rArm);
+const rHand=new THREE.Mesh(new THREE.SphereGeometry(0.08,8,8),skinMat);rHand.position.set(0.58,1.12,0.26);g.add(rHand);
+const staff=meshCyl(0.048,0.04,2.55,8,woodMat);staff.position.set(0.6,1.25,0.24);g.add(staff);
+const headGrp=buildNoahHead(1);headGrp.position.y=2.16;g.add(headGrp);
+return g;
+}
+function createHullPlanShape(lH,wH){
+const s=new THREE.Shape(),b=lH*.62;
+s.moveTo(-lH,0);s.quadraticCurveTo(-b*1.15,wH,-b,wH);s.lineTo(b,wH);s.quadraticCurveTo(b*1.15,wH,lH,0);
+s.quadraticCurveTo(b*1.15,-wH,b,-wH);s.lineTo(-b,-wH);s.quadraticCurveTo(-b*1.15,-wH,-lH,0);return s;
+}
+function extrudeHull(l,w,d,bev=false){
+const g=new THREE.ExtrudeGeometry(createHullPlanShape(l,w),bev?{depth:d,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.08,bevelThickness:.08}:{depth:d,bevelEnabled:false});
+g.rotateX(Math.PI/2);return g;
+}
+function buildNoahArk(){
+arkGroup=new THREE.Group();arkGroup.position.set(0,0,-2);scene.add(arkGroup);
+const hL=10.5,hW=1.95;
+const kTex=getWoodTex(0x5a3b29,4),hTex=getWoodTex(0x824621,6),uTex=getWoodTex(0x9a5926,5);
+const kMat=new THREE.MeshStandardMaterial({map:kTex.map,bumpMap:kTex.bump,bumpScale:0.12,roughness:0.86});
+const hWood=new THREE.MeshStandardMaterial({map:hTex.map,bumpMap:hTex.bump,bumpScale:0.16,roughness:0.82});
+const tWood=new THREE.MeshStandardMaterial({map:kTex.map,color:0x4a2f22,roughness:0.85});
+const uWood=new THREE.MeshStandardMaterial({map:uTex.map,bumpMap:uTex.bump,bumpScale:0.12,roughness:0.78});
+const rWood=new THREE.MeshStandardMaterial({map:kTex.map,color:0x5e341b,roughness:0.84});
+arkKeelGroup=new THREE.Group();
+const kBeam=meshBox(hL*2.02,0.32,0.38,kMat);kBeam.position.y=0.16;arkKeelGroup.add(kBeam);
+for(let x=-8.4;x<=8.4;x+=1.4){
+const taper=Math.max(0.32,1-Math.pow(Math.abs(x)/hL,2.4)),w=hW*taper;
+const cb=meshBox(0.18,0.2,w*2,kMat);cb.position.set(x,0.22,0);arkKeelGroup.add(cb);
+[-1,1].forEach(sd=>{const rib=meshBox(0.18,2.25,0.18,kMat);rib.position.set(x,1.25,sd*(w*.94));rib.rotation.x=-sd*0.12;arkKeelGroup.add(rib)});
+}
+arkGroup.add(arkKeelGroup);
+arkHullMesh=new THREE.Group();
+const d1=new THREE.Mesh(extrudeHull(hL,hW,1.15,true),hWood);d1.position.y=1.28;d1.castShadow=d1.receiveShadow=true;
+const b1=new THREE.Mesh(extrudeHull(hL+.12,hW+.08,0.16),tWood);b1.position.y=1.42;
+const d2=new THREE.Mesh(extrudeHull(hL+.25,hW+.12,1.1,true),hWood);d2.position.y=2.52;d2.castShadow=d2.receiveShadow=true;
+arkHullMesh.add(d1,b1,d2);
+[-1,1].forEach(dir=>{const prow=meshBox(0.45,2.9,0.32,tWood);prow.position.set(dir*(hL+.15),1.55,0);prow.rotation.z=-dir*.22;arkHullMesh.add(prow)});
+arkSideDoorMesh=meshBox(1.9,1.55,0.18,kMat);arkSideDoorMesh.position.set(0,1.35,hW+.16);arkHullMesh.add(arkSideDoorMesh);
+arkHullMesh.visible=false;arkGroup.add(arkHullMesh);
+arkDeck3RoofMesh=new THREE.Group();
+const d3=new THREE.Mesh(extrudeHull(hL+.32,hW+.18,0.18),tWood);d3.position.y=2.68;
+const cabin=meshBox(13.2,1.15,2.55,uWood);cabin.position.set(0,3.25,0);
+const rL=meshBox(13.8,0.16,1.65,rWood);rL.position.set(0,4.02,0.72);rL.rotation.x=0.28;
+const rR=meshBox(13.8,0.16,1.65,rWood);rR.position.set(0,4.02,-0.72);rR.rotation.x=-0.28;
+const ridge=meshBox(13.9,0.16,0.24,tWood);ridge.position.set(0,4.24,0);
+arkDeck3RoofMesh.add(d3,cabin,rL,rR,ridge);
+const winGlow=matStd(0xffdf8e,{emissive:0xe6911e,emissiveIntensity:0.55,roughness:0.25});
+for(let wx=-5.2;wx<=5.2;wx+=2.6){
+if(Math.abs(wx)<0.5)continue;
+const sw=meshBox(0.85,0.42,2.62,winGlow);sw.position.set(wx,3.38,0);arkDeck3RoofMesh.add(sw);
+const bar=meshBox(0.06,0.44,2.66,tWood);bar.position.set(wx,3.38,0);arkDeck3RoofMesh.add(bar);
+}
+const winF=meshBox(1.6,0.8,2.66,tWood);winF.position.set(0,3.35,0);arkDeck3RoofMesh.add(winF);
+arkWindowMesh=meshBox(1.32,0.58,2.7,matStd(0x7cc4e8,{emissive:0x0c5e8a,emissiveIntensity:0.35}));
+arkWindowMesh.position.set(0,3.35,0);arkDeck3RoofMesh.add(arkWindowMesh);
+arkLanternLight=new THREE.PointLight(0xffb84d,1.1,16,1.6);arkLanternLight.position.set(0,3.6,2.1);arkDeck3RoofMesh.add(arkLanternLight);
+noahCabinMesh=new THREE.Group();
+const nt=meshCyl(0.24,0.3,0.42,10,new THREE.MeshStandardMaterial({map:getFabricTex(0x6e4323,0xb57b3c),roughness:0.86}));nt.position.y=0.06;
+const nh=buildNoahHead(0.68);nh.position.set(0,0.44,0);
+const na=meshBox(0.14,0.14,0.55,0x6e4323);na.position.set(0.22,0.22,0.32);
+noahCabinMesh.add(nt,nh,na);
+noahCabinMesh.position.set(0,3.12,1.42);noahCabinMesh.visible=false;arkDeck3RoofMesh.add(noahCabinMesh);
+arkDeck3RoofMesh.visible=false;arkGroup.add(arkDeck3RoofMesh);
+arkPitchCoatMesh=new THREE.Group();
+const pMesh=new THREE.Mesh(extrudeHull(hL+.06,hW+.04,0.44),matStd(0x1b222c,{roughness:0.28,metalness:0.15}));
+pMesh.position.y=0.46;arkPitchCoatMesh.add(pMesh);arkPitchCoatMesh.visible=false;arkGroup.add(arkPitchCoatMesh);
+arkRampMesh=new THREE.Group();
+const rLen=4.2,rAng=0.32;
+const rBoard=meshBox(2.1,0.18,rLen,uWood,{recv:true});rBoard.position.set(0,0.65,hW+2.05);rBoard.rotation.x=rAng;arkRampMesh.add(rBoard);
+[-0.98,0.98].forEach(rx=>{const rail=meshBox(0.1,0.12,rLen,tWood);rail.position.set(rx,1.15,hW+2.05);rail.rotation.x=rAng;arkRampMesh.add(rail)});
+for(let s=-1.6;s<=1.6;s+=0.55){const sb=meshBox(2.14,0.08,0.12,tWood);sb.position.set(0,0.74-s*Math.sin(rAng),hW+2.05+s*Math.cos(rAng));sb.rotation.x=rAng;arkRampMesh.add(sb)}
+arkRampMesh.visible=false;arkGroup.add(arkRampMesh);
+}
+function registerInteractiveProp(group,key,label){
+group.userData={type:'ch1_material',key,label};
+group.traverse(c=>{if(c.isMesh){c.userData={type:'ch1_material',key,parentGroup:group};interactiveProps.push(c)}});
+materialPropsMap[key]=group;
+}
+function buildChapter1Materials(){
+const wTex=getWoodTex(0x9a5c2c,3);
+const wGroup=new THREE.Group();
+[[-0.4,0.3,0],[0.4,0.3,0],[0,0.85,0]].forEach(([lx,ly,lz])=>{
+const log=meshCyl(0.32,0.32,2.8,10,new THREE.MeshStandardMaterial({map:wTex.map,bumpMap:wTex.bump,bumpScale:0.12,roughness:0.86}));
+log.rotation.z=Math.PI/2;log.position.set(lx,ly,lz);wGroup.add(log);
+});
+wGroup.position.set(-7.5,0,7.5);scene.add(wGroup);registerInteractiveProp(wGroup,'gopherWood','Gỗ Bách');
+const tarGroup=new THREE.Group();
+const b=meshCyl(0.75,0.65,1.5,14,matStd(0x364152,{roughness:0.65,metalness:0.25}));b.position.y=0.75;
+const bt=meshCyl(0.68,0.68,0.1,14,matStd(0x0f172a,{roughness:0.16,metalness:0.2}));bt.position.y=1.51;
+tarGroup.add(b,bt);tarGroup.position.set(0,0,9.2);scene.add(tarGroup);registerInteractiveProp(tarGroup,'pitchTar','Chai Hắc Ín');
+const tGroup=new THREE.Group();
+const cr=meshBox(1.3,0.9,1.1,new THREE.MeshStandardMaterial({map:getWoodTex(0xb8732a,4).map,roughness:0.85}));cr.position.y=0.45;
+const hh=meshBox(0.7,0.35,0.35,matStd(0x8894a6,{metalness:0.78,roughness:0.28}));hh.position.set(0,1.35,0);hh.rotation.z=0.4;
+const hand=meshCyl(0.08,0.08,1.1,8,0x693617);hand.position.set(0.2,1.0,0);hand.rotation.z=-0.4;
+tGroup.add(cr,hh,hand);tGroup.position.set(8.5,0,8.2);scene.add(tGroup);registerInteractiveProp(tGroup,'hammerNails','Búa & Đinh');
+}
+function addAnimalEyes(parent,xOff,y,z){
+const ew=new THREE.MeshBasicMaterial({color:0xf5efe6}),ep=new THREE.MeshBasicMaterial({color:0x17110d});
+[-xOff,xOff].forEach(ex=>{
+const w=new THREE.Mesh(new THREE.SphereGeometry(0.06,6,6),ew);w.position.set(ex,y,z);
+const p=new THREE.Mesh(new THREE.SphereGeometry(0.036,6,6),ep);p.position.set(ex,y,z+0.042);
+parent.add(w,p);
+});
+}
+function addLegs(parent,positions,rt,rb,h,col){
+positions.forEach(([lx,lz])=>{const l=meshCyl(rt,rb,h,7,col);l.position.set(lx,h/2,lz);parent.add(l)});
+}
+function createLionMesh(){
+const g=new THREE.Group(),fur=matStd(0xc98b2c,{roughness:0.86}),mane=matStd(0x783d14,{roughness:0.94});
+const bd=meshCyl(0.36,0.38,1.25,10,fur);bd.rotation.x=Math.PI/2;bd.position.y=0.72;g.add(bd);
+addLegs(g,[[-0.24,0.45],[0.24,0.45],[-0.24,-0.45],[0.24,-0.45]],0.1,0.08,0.6,fur);
+const mn=new THREE.Mesh(new THREE.DodecahedronGeometry(0.48,1),mane);mn.position.set(0,0.92,0.64);mn.castShadow=true;g.add(mn);
+const hd=new THREE.Mesh(new THREE.SphereGeometry(0.3,10,10),fur);hd.position.set(0,0.92,0.82);g.add(hd);
+const mz=meshBox(0.24,0.18,0.22,0xdfba78);mz.position.set(0,0.84,1.06);g.add(mz);
+const ns=new THREE.Mesh(new THREE.SphereGeometry(0.05,6,6),matStd(0x2a1a12));ns.position.set(0,0.89,1.16);g.add(ns);
+addAnimalEyes(g,0.12,0.98,1.05);return g;
+}
+function createElephantMesh(){
+const g=new THREE.Group(),skin=matStd(0x777d87,{roughness:0.9}),ivory=matStd(0xece6d5,{roughness:0.4});
+const bd=new THREE.Mesh(new THREE.SphereGeometry(0.82,12,10),skin);bd.scale.set(0.85,0.82,1.15);bd.position.y=1.08;bd.castShadow=true;g.add(bd);
+addLegs(g,[[-0.36,0.5],[0.36,0.5],[-0.36,-0.5],[0.36,-0.5]],0.18,0.16,0.85,skin);
+const hd=new THREE.Mesh(new THREE.SphereGeometry(0.52,12,10),skin);hd.position.set(0,1.25,0.95);g.add(hd);
+[-1,1].forEach(s=>{
+const ear=meshBox(0.08,0.68,0.5,skin);ear.position.set(s*0.52,1.25,0.82);ear.rotation.y=-s*0.45;g.add(ear);
+const tusk=meshCone(0.055,0.55,6,ivory);tusk.position.set(s*0.18,1.02,1.42);tusk.rotation.x=1.2;g.add(tusk);
+});
+const tr=meshCyl(0.14,0.08,1.0,8,skin);tr.position.set(0,0.82,1.48);tr.rotation.x=-0.35;g.add(tr);
+addAnimalEyes(g,0.22,1.38,1.36);return g;
+}
+function createGiraffeMesh(){
+const g=new THREE.Group(),coat=new THREE.MeshStandardMaterial({map:getGiraffeTex(),roughness:0.86});
+const bd=meshCyl(0.36,0.4,1.25,10,coat);bd.rotation.x=Math.PI/2;bd.position.y=1.22;g.add(bd);
+addLegs(g,[[-0.24,0.45],[0.24,0.45],[-0.24,-0.45],[0.24,-0.45]],0.08,0.06,1.15,coat);
+const nk=meshCyl(0.14,0.22,1.95,8,coat);nk.position.set(0,2.22,0.56);nk.rotation.x=0.16;g.add(nk);
+const hd=new THREE.Mesh(new THREE.SphereGeometry(0.24,10,8),coat);hd.scale.set(0.85,0.85,1.4);hd.position.set(0,3.15,0.82);g.add(hd);
+[-0.08,0.08].forEach(hx=>{const h=meshCyl(0.025,0.03,0.22,5,0x6e3d1a);h.position.set(hx,3.38,0.72);g.add(h)});
+addAnimalEyes(g,0.12,3.2,0.98);return g;
+}
+function createSheepMesh(){
+const g=new THREE.Group(),wool=matStd(0xe8e4dc,{roughness:0.96}),face=matStd(0x3a3735,{roughness:0.84});
+const wl=new THREE.Mesh(new THREE.DodecahedronGeometry(0.62,1),wool);wl.scale.set(0.95,0.82,1.25);wl.position.y=0.72;wl.castShadow=true;g.add(wl);
+addLegs(g,[[-0.24,0.35],[0.24,0.35],[-0.24,-0.35],[0.24,-0.35]],0.07,0.055,0.52,face);
+const hd=new THREE.Mesh(new THREE.SphereGeometry(0.24,10,8),face);hd.scale.set(0.85,0.9,1.2);hd.position.set(0,0.84,0.72);g.add(hd);
+addAnimalEyes(g,0.11,0.89,0.9);return g;
+}
+function createDoveBirdMesh(){
+const g=new THREE.Group(),wMat=matStd(0xf0eee9,{roughness:0.78});
+const bd=meshCone(0.32,0.88,8,wMat);bd.rotation.x=Math.PI/2;bd.position.y=0.45;g.add(bd);
+const hd=new THREE.Mesh(new THREE.SphereGeometry(0.22,10,8),wMat);hd.position.set(0,0.68,0.34);g.add(hd);
+const bk=meshCone(0.06,0.2,5,0xd98a16);bk.rotation.x=Math.PI/2;bk.position.set(0,0.66,0.56);g.add(bk);
+addAnimalEyes(g,0.1,0.72,0.48);return g;
+}
+function buildChapter2Animals(){
+[
+{id:'lion',name:'Sư Tử',clean:false,p1:[-10,0,6.5],p2:[9.5,0,11.5],b:createLionMesh},
+{id:'elephant',name:'Voi Lớn',clean:false,p1:[-12.5,0,11],p2:[11.5,0,5.5],b:createElephantMesh},
+{id:'giraffe',name:'Hươu Cao Cổ',clean:false,p1:[-5.5,0,13.5],p2:[6,0,13.5],b:createGiraffeMesh},
+{id:'sheep',name:'Cừu Trắng (Thanh sạch)',clean:true,p1:[-3.5,0,9.5],p2:[3.8,0,10.2],b:createSheepMesh},
+{id:'dove',name:'Chim Bồ Câu (Thanh sạch)',clean:true,p1:[-8,0,12.5],p2:[8.2,0,9],b:createDoveBirdMesh}
+].forEach(sp=>{
+[sp.p1,sp.p2].forEach((pos,idx)=>{
+const m=sp.b();m.position.set(...pos);m.lookAt(0,0,5);m.visible=false;
+const ring=new THREE.Mesh(new THREE.RingGeometry(0.95,1.25,24),new THREE.MeshBasicMaterial({color:0xfbbf24,side:THREE.DoubleSide,transparent:true,opacity:0}));
+ring.rotation.x=-Math.PI/2;ring.position.y=0.05;m.add(ring);
+const ent={uid:`${sp.id}_${idx}`,species:sp.id,name:sp.name,clean:sp.clean,mesh:m,ring,paired:false,boarding:false,boardProgress:0,startPos:new THREE.Vector3(...pos)};
+m.traverse(c=>{if(c.isMesh){c.userData={type:'ch2_animal',entity:ent};interactiveProps.push(c)}});
+scene.add(m);animalEntities.push(ent);
+});
+});
+}
+function buildOceanAndRain(){
+const seg=IS_MOB?24:36;
+oceanGeo=new THREE.PlaneGeometry(180,180,seg,seg);oceanGeo.rotateX(-Math.PI/2);
+for(let i=0;i<oceanGeo.attributes.position.count;i++)initialOceanY.push(oceanGeo.attributes.position.getY(i));
+oceanMesh=new THREE.Mesh(oceanGeo,new THREE.MeshStandardMaterial({
+color:0x0f5678,bumpMap:getWaterTex(),bumpScale:0.18,roughness:0.22,metalness:0.28,transparent:true,opacity:0.9
+}));
+oceanMesh.position.y=-4.5;oceanMesh.receiveShadow=true;scene.add(oceanMesh);
+const rCount=IS_MOB?550:1100;rainGeo=new THREE.BufferGeometry();
+const pos=new Float32Array(rCount*3);
+for(let i=0;i<rCount;i++){pos[i*3]=(Math.random()-.5)*88;pos[i*3+1]=Math.random()*45;pos[i*3+2]=(Math.random()-.5)*88}
+rainGeo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+rainSystem=new THREE.Points(rainGeo,new THREE.PointsMaterial({color:0xb8d4e8,size:0.32,transparent:true,opacity:0.72}));
+rainSystem.visible=false;scene.add(rainSystem);
+}
+function buildBirdsAndRainbow(){
+ravenMesh=new THREE.Group();
+const rb=meshCone(0.28,0.85,7,0x1e2530);rb.rotation.x=Math.PI/2;ravenMesh.add(rb);
+const rwL=meshBox(0.95,0.05,0.34,0x0f172a);rwL.position.x=-0.46;ravenMesh.add(rwL);
+const rwR=rwL.clone();rwR.position.x=0.46;ravenMesh.add(rwR);
+ravenMesh.userData={wingL:rwL,wingR:rwR};ravenMesh.visible=false;scene.add(ravenMesh);
+doveMesh=new THREE.Group();
+const db=meshCone(0.3,0.9,8,matStd(0xf0eee9,{roughness:0.72,emissive:0xf8fafc,emissiveIntensity:0.12}));db.rotation.x=Math.PI/2;doveMesh.add(db);
+const dwL=meshBox(1.05,0.05,0.38,0xedeae4);dwL.position.x=-0.52;doveMesh.add(dwL);
+const dwR=dwL.clone();dwR.position.x=0.52;doveMesh.add(dwR);
+oliveBranchMesh=new THREE.Group();
+const tw=meshCyl(0.02,0.02,0.45,5,0x5a8c1e);tw.rotation.z=Math.PI/2;oliveBranchMesh.add(tw);
+const l1=new THREE.Mesh(new THREE.SphereGeometry(0.1,6,6),matStd(0x2e8c3a));l1.scale.set(1.6,0.4,0.8);l1.position.set(0.15,0.05,0.06);
+const l2=l1.clone();l2.position.set(-0.1,0.04,-0.06);oliveBranchMesh.add(l1,l2);
+oliveBranchMesh.position.set(0,0.05,0.55);oliveBranchMesh.visible=false;doveMesh.add(oliveBranchMesh);
+doveMesh.userData={wingL:dwL,wingR:dwR};doveMesh.visible=false;scene.add(doveMesh);
+rainbowGroup=new THREE.Group();
+[0xd9463b,0xe07b26,0xd9b326,0x2ca34f,0x1a9ab8,0x2d6fd4,0x8b4cd4].forEach((col,i)=>{
+rainbowGroup.add(new THREE.Mesh(new THREE.TorusGeometry(28-i*.75,0.38,10,64,Math.PI),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.78})));
+});
+rainbowGroup.position.set(0,0,-18);rainbowGroup.rotation.y=0.15;rainbowGroup.scale.setScalar(0.01);rainbowGroup.visible=false;scene.add(rainbowGroup);
+}
+function startGame(){
+sound.init();sound.playSuccessChime();gameState.started=true;
+document.getElementById('intro-screen').classList.add('opacity-0','pointer-events-none');
+setTimeout(()=>document.getElementById('intro-screen').classList.add('hidden'),500);
+document.getElementById('top-hud').classList.remove('hidden');
+document.getElementById('story-panel').classList.remove('hidden');
+loadChapter(1);
+}
+function jumpToChapter(ch){if(gameState.started)loadChapter(ch)}
+function addScore(p){gameState.score+=p;document.getElementById('faith-score').textContent=gameState.score}
+function showToast(msg,type='success'){
+const b=document.getElementById('toast-box'),t=document.getElementById('toast-text'),i=document.getElementById('toast-icon');
+t.textContent=msg;
+i.className=type==='success'?'fa-solid fa-circle-check text-emerald-400':type==='info'?'fa-solid fa-dove text-sky-400':'fa-solid fa-circle-exclamation text-amber-400';
+b.classList.remove('opacity-0','-translate-y-3');clearTimeout(window.toastTimer);
+window.toastTimer=setTimeout(()=>b.classList.add('opacity-0','-translate-y-3'),3000);
+}
+function setCameraGoal(px,py,pz,lx,ly,lz){targetCamPos.set(px,py,pz);targetLookAt.set(lx,ly,lz);isAutoCameraTransition=true}
+function focusNoahFace(){
+if(noahCabinMesh&&noahCabinMesh.visible){
+const wp=new THREE.Vector3();noahCabinMesh.getWorldPosition(wp);
+setCameraGoal(wp.x+0.8,wp.y+0.7,wp.z+3.6,wp.x,wp.y+0.42,wp.z);
+}else if(noahMesh&&noahMesh.visible){
+const p=noahMesh.position,a=noahMesh.rotation.y;
+setCameraGoal(p.x+Math.sin(a)*4.2,p.y+2.55,p.z+Math.cos(a)*4.2,p.x,p.y+2.12,p.z);
+}
+showToast('Đã zoom gần để xem rõ khuôn mặt ông Nô-ê!','info');
+}
+function resetCameraView(){
+if(gameState.chapter===1)setCameraGoal(18,10,22,0,2.4,0);
+else if(gameState.chapter===2)setCameraGoal(0,13,25,0,2,4);
+else if(gameState.chapter===3)setCameraGoal(21,12.5,21,0,4.8,-1);
+else if(gameState.chapter===4)setCameraGoal(15,11,22,4,5.2,2);
+else setCameraGoal(0,22,38,0,13,-4);
+showToast('Đã đặt lại góc nhìn 3D chuẩn','info');
+}
+function loadChapter(ch){
+gameState.chapter=ch;gameState.freeExplore=false;
+noahTarget=null;arkTarget=null;if(moveMarkerMesh)moveMarkerMesh.visible=false;
+document.getElementById('free-explore-banner').classList.add('hidden');
+document.getElementById('story-panel').classList.remove('hidden');
+for(let i=1;i<=5;i++){
+document.getElementById(`step-btn-${i}`).className=`chapter-pill flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${i===ch?'bg-amber-600 text-white shadow':i<ch?'bg-emerald-100 text-emerald-800':'bg-slate-100 text-slate-500'}`;
+}
+if(ch===1){setupChapter1();playVoice('intro')}
+else if(ch===2){setupChapter2();playVoice('ch2')}
+else if(ch===3){setupChapter3();playVoice('ch3')}
+else if(ch===4){setupChapter4();playVoice('ch4')}
+else if(ch===5){setupChapter5();playVoice('ch5')}
+}
+function setupChapter1(){
+sound.stopRain();setAtmosphere('sunny');setCameraGoal(18,10,22,0,2.4,0);
+oceanMesh.position.y=-4.5;rainSystem.visible=false;forestGroup.visible=true;
+oliveIslandGroup.visible=araratMountainGroup.visible=stoneAltarGroup.visible=rainbowGroup.visible=ravenMesh.visible=doveMesh.visible=false;
+arkGroup.position.set(0,0,-2);arkGroup.rotation.set(0,0,0);setArkDoorOpen(true);
+gameState.noahBoarding=gameState.noahInsideArk=false;
+noahMesh.visible=true;noahMesh.position.set(5.2,0,7.2);noahMesh.rotation.set(0,0.35,0);noahMesh.scale.setScalar(1);
+noahCabinMesh.visible=false;
+animalEntities.forEach(a=>a.mesh.visible=false);
+Object.keys(materialPropsMap).forEach(k=>materialPropsMap[k].visible=!gameState.ch1Materials[k]);
+updateArkAssemblyVisuals();
+document.getElementById('chapter-badge').textContent='Chương 1 • Sáng Thế Ký 6:14-22';
+document.getElementById('chapter-badge').className='inline-block px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-bold uppercase tracking-wider mb-1';
+document.getElementById('chapter-title').textContent='Lời Kêu Gọi & Đóng Tàu Gỗ Bách';
+document.getElementById('chapter-desc').textContent='Nhấn vào 3 vật liệu phát sáng quanh bãi cỏ (Gỗ bách, Chai hắc ín, Búa & đinh) hoặc bấm các nút bên dưới để đóng Con Tàu 3 tầng.';
+document.getElementById('chapter-verse').textContent='“Nô-ê làm theo mọi điều Đức Chúa Trời đã phán dặn mình.” (Sáng Thế Ký 6:22)';
+renderChapter1Buttons();
+}
+function renderChapter1Buttons(){
+const m=gameState.ch1Materials,c=document.getElementById('chapter-actions');
+if(m.gopherWood&&m.pitchTar&&m.hammerNails){
+c.innerHTML=`<div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold mb-2.5 flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-600 text-base"></i><span>Con tàu 3 tầng đã hoàn thành chuẩn tỉ lệ Kinh Thánh!</span></div><button onclick="loadChapter(2)" class="btn-pulse w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition flex items-center justify-center gap-2 cursor-pointer"><span>Sang Chương 2: Đón Muông Thú Vào Tàu</span><i class="fa-solid fa-arrow-right"></i></button>`;return;
+}
+c.innerHTML=`<div class="grid grid-cols-3 gap-2">
+<button onclick="collectMaterial('gopherWood')" class="p-2.5 rounded-xl border text-xs font-bold flex flex-col items-center gap-1 transition cursor-pointer ${m.gopherWood?'bg-emerald-50 border-emerald-300 text-emerald-700':'bg-white hover:bg-amber-50 border-amber-300 text-slate-800 shadow-sm'}"><i class="fa-solid ${m.gopherWood?'fa-check text-emerald-600':'fa-tree text-amber-700'} text-base"></i><span>1. Gỗ Bách</span></button>
+<button onclick="collectMaterial('hammerNails')" class="p-2.5 rounded-xl border text-xs font-bold flex flex-col items-center gap-1 transition cursor-pointer ${m.hammerNails?'bg-emerald-50 border-emerald-300 text-emerald-700':'bg-white hover:bg-amber-50 border-amber-300 text-slate-800 shadow-sm'}"><i class="fa-solid ${m.hammerNails?'fa-check text-emerald-600':'fa-hammer text-orange-600'} text-base"></i><span>2. Mái &amp; Cabin</span></button>
+<button onclick="collectMaterial('pitchTar')" class="p-2.5 rounded-xl border text-xs font-bold flex flex-col items-center gap-1 transition cursor-pointer ${m.pitchTar?'bg-emerald-50 border-emerald-300 text-emerald-700':'bg-white hover:bg-amber-50 border-amber-300 text-slate-800 shadow-sm'}"><i class="fa-solid ${m.pitchTar?'fa-check text-emerald-600':'fa-fill-drip text-slate-700'} text-base"></i><span>3. Trét Hắc Ín</span></button>
+</div>`;
+}
+function collectMaterial(key){
+if(gameState.ch1Materials[key])return;gameState.ch1Materials[key]=true;
+if(materialPropsMap[key])materialPropsMap[key].visible=false;
+sound.playWoodKnock();setTimeout(()=>sound.playSuccessChime(1.1),120);addScore(15);
+showToast({gopherWood:'Đã đóng xong thân tàu 3 tầng bằng gỗ bách! (+15 điểm)',hammerNails:'Đã dựng cabin mái gỗ & ô cửa sổ tầng trên! (+15 điểm)',pitchTar:'Đã trét hắc ín chống thấm & hạ cầu thang gỗ! (+15 điểm)'}[key],'success');
+updateArkAssemblyVisuals();renderChapter1Buttons();
+}
+function updateArkAssemblyVisuals(){
+const m=gameState.ch1Materials;
+arkHullMesh.visible=m.gopherWood;arkDeck3RoofMesh.visible=m.hammerNails;
+arkPitchCoatMesh.visible=m.pitchTar&&m.gopherWood;arkRampMesh.visible=m.gopherWood&&m.pitchTar&&m.hammerNails;
+setArkDoorOpen(arkRampMesh.visible);
+}
+function setArkDoorOpen(isOpen){
+if(!arkSideDoorMesh)return;
+if(isOpen){arkSideDoorMesh.rotation.x=Math.PI/2.2;arkSideDoorMesh.position.set(0,0.72,2.45)}
+else{arkSideDoorMesh.rotation.x=0;arkSideDoorMesh.position.set(0,1.35,2.11)}
+}
+function setupChapter2(){
+gameState.ch1Materials={gopherWood:true,pitchTar:true,hammerNails:true};
+Object.values(materialPropsMap).forEach(g=>g.visible=false);
+updateArkAssemblyVisuals();sound.stopRain();setAtmosphere('sunny');setCameraGoal(0,13,25,0,2,4);
+oceanMesh.position.y=-4.5;rainSystem.visible=false;forestGroup.visible=true;
+oliveIslandGroup.visible=araratMountainGroup.visible=stoneAltarGroup.visible=rainbowGroup.visible=ravenMesh.visible=doveMesh.visible=false;
+arkGroup.position.set(0,0,-2);arkGroup.rotation.set(0,0,0);setArkDoorOpen(true);
+gameState.noahBoarding=gameState.noahInsideArk=false;
+noahMesh.visible=true;noahMesh.position.set(2.4,0,4.8);noahMesh.rotation.set(0,-0.25,0);noahMesh.scale.setScalar(1);noahCabinMesh.visible=false;
+animalEntities.forEach(ent=>{
+if(!ent.paired){ent.mesh.visible=true;ent.mesh.position.copy(ent.startPos);ent.mesh.scale.setScalar(1);ent.ring.material.opacity=0;ent.boarding=false}
+else ent.mesh.visible=false;
+});
+document.getElementById('chapter-badge').textContent='Chương 2 • Sáng Thế Ký 7:1-9';
+document.getElementById('chapter-badge').className='inline-block px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-bold uppercase tracking-wider mb-1';
+document.getElementById('chapter-title').textContent='Tập Hợp Muông Thú Từng Đôi';
+document.getElementById('chapter-desc').textContent='Ông Nô-ê đang đón bên cầu thang. Hãy chạm chọn 2 cá thể CÙNG LOÀI trên bãi cỏ để dẫn từng đôi lên tàu an toàn!';
+document.getElementById('chapter-verse').textContent='“Các loài vật thanh sạch mỗi loài bảy cặp; loài không thanh sạch mỗi loài một cặp... đều từng đôi một vào tàu.” (Sáng Thế Ký 7:2, 9)';
+renderChapter2UI();
+}
+function handleAnimalClick(entity){
+if(!entity||entity.paired||entity.boarding)return;const cur=gameState.ch2SelectedAnimal;
+if(cur&&cur.uid===entity.uid){entity.ring.material.opacity=0;gameState.ch2SelectedAnimal=null;showToast(`Đã bỏ chọn ${entity.name}`,'info');return}
+if(!cur){gameState.ch2SelectedAnimal=entity;entity.ring.material.color.setHex(0xfbbf24);entity.ring.material.opacity=.95;sound.playSuccessChime(.9);showToast(`Đã chọn ${entity.name}. Hãy chạm con cùng loài!`,'info');return}
+if(cur.species===entity.species){
+cur.paired=entity.paired=cur.boarding=entity.boarding=true;
+cur.ring.material.color.setHex(0x10b981);entity.ring.material.color.setHex(0x10b981);
+gameState.ch2SelectedAnimal=null;gameState.ch2PairedSpecies.push(entity.species);
+sound.playSuccessChime(1.2);addScore(15);showToast(`Tuyệt vời! Đôi ${entity.name} đang bước lên tàu! (+15 điểm)`,'success');renderChapter2UI();
+}else{
+sound.playErrorTone();cur.ring.material.opacity=0;
+entity.ring.material.color.setHex(0xfbbf24);entity.ring.material.opacity=.95;
+gameState.ch2SelectedAnimal=entity;showToast(`Khác loài rồi! Đã chọn ${entity.name}.`,'warning');
+}
+}
+function openChapter2Quiz(){if(gameState.ch2QuizDone){loadChapter(3);return}showQuizModal(QUIZ_DATA.ch2,()=>{gameState.ch2QuizDone=true;loadChapter(3)})}
+function renderChapter2UI(){
+const d=gameState.ch2PairedSpecies.length,c=document.getElementById('chapter-actions');
+if(d>=5){
+c.innerHTML=`<div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold mb-2.5 flex items-center gap-2"><i class="fa-solid fa-paw text-emerald-600 text-base"></i><span>Tất cả 5 đôi muông thú đã lên tàu an toàn!</span></div><button onclick="openChapter2Quiz()" class="btn-pulse w-full py-3 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm shadow transition flex items-center justify-center gap-2 cursor-pointer"><i class="fa-solid fa-circle-question"></i><span>Trả Lời Câu Hỏi Kinh Thánh &amp; Sang Chương 3</span></button>`;return;
+}
+const badges=[{id:'lion',l:'Sư Tử',ic:'fa-paw'},{id:'elephant',l:'Voi Lớn',ic:'fa-hippo'},{id:'giraffe',l:'Hươu Cao Cổ',ic:'fa-horse'},{id:'sheep',l:'Cừu (7 cặp)',ic:'fa-cloud'},{id:'dove',l:'Bồ Câu (7 cặp)',ic:'fa-dove'}].map(sp=>{
+const done=gameState.ch2PairedSpecies.includes(sp.id);
+return `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold ${done?'bg-emerald-100 text-emerald-800 border border-emerald-300':'bg-slate-100 text-slate-600'}"><i class="fa-solid ${done?'fa-check text-emerald-600':sp.ic}"></i><span>${sp.l}</span></span>`;
+}).join('');
+c.innerHTML=`<div class="flex items-center justify-between text-xs font-bold text-slate-700 mb-1.5"><span>Tiến độ ghép đôi:</span><span class="text-emerald-700">${d} / 5 đôi</span></div><div class="flex flex-wrap gap-1.5">${badges}</div>`;
+}
+function setupChapter3(){
+gameState.ch1Materials={gopherWood:true,pitchTar:true,hammerNails:true};
+Object.values(materialPropsMap).forEach(g=>g.visible=false);
+updateArkAssemblyVisuals();animalEntities.forEach(a=>a.mesh.visible=false);
+oliveIslandGroup.visible=araratMountainGroup.visible=stoneAltarGroup.visible=rainbowGroup.visible=ravenMesh.visible=doveMesh.visible=false;
+setAtmosphere('storm');sound.startRain();sound.playThunder();setCameraGoal(20,12,21,0,4.2,-1);
+rainSystem.visible=true;forestGroup.visible=false;
+if(!gameState.noahInsideArk){noahMesh.visible=true;noahMesh.position.set(2.2,0,5.2);noahMesh.scale.setScalar(1);gameState.noahBoarding=true;gameState.noahBoardProgress=0;arkRampMesh.visible=true;setArkDoorOpen(true)}
+else{noahMesh.visible=false;arkRampMesh.visible=false;setArkDoorOpen(false);noahCabinMesh.visible=true}
+document.getElementById('chapter-badge').textContent='Chương 3 • Sáng Thế Ký 7:11-24';
+document.getElementById('chapter-badge').className='inline-block px-2.5 py-0.5 rounded-lg bg-sky-100 text-sky-800 text-[11px] font-bold uppercase tracking-wider mb-1';
+document.getElementById('chapter-title').textContent='Nô-ê Lên Tàu & Đại Hồng Thủy 40 Ngày';
+document.getElementById('chapter-desc').textContent='Nô-ê cùng gia đình bước lên tàu, Chúa đóng cửa tàu an toàn. Nô-ê quan sát qua ô cửa sổ cabin tầng trên khi nước dâng cao 40 ngày đêm.';
+document.getElementById('chapter-verse').textContent='“Đức Giê-hô-va bèn đóng cửa tàu lại... Nước dâng lên bội phần trên mặt đất, và tàu nổi trên mặt nước.” (Sáng Thế Ký 7:16, 18)';
+renderChapter3UI();
+}
+function performChapter3Task(key){
+if(gameState.ch3Tasks[key])return;gameState.ch3Tasks[key]=true;sound.playSuccessChime(1.05);addScore(15);
+showToast({feedAnimals:'Đã phân phát thức ăn cho thú trong tàu! (+15 điểm)',checkWindow:'Nô-ê nhìn qua cửa sổ — con tàu nổi vững vàng! (+15 điểm)',steadyHelm:'Vững lòng tin cậy lời hứa Chúa vượt qua 40 ngày bão! (+15 điểm)'}[key],'success');
+renderChapter3UI();
+}
+function renderChapter3UI(){
+const t=gameState.ch3Tasks,c=document.getElementById('chapter-actions');
+if(t.feedAnimals&&t.checkWindow&&t.steadyHelm){
+c.innerHTML=`<div class="p-3 rounded-2xl bg-sky-50 border border-sky-200 text-sky-900 text-xs font-semibold mb-2.5"><i class="fa-solid fa-shield-halved text-sky-600 mr-1.5"></i>Gia đình Nô-ê (8 người) và muông thú bình an qua 40 ngày đêm mưa lớn!</div><button onclick="startChapter3Quizzes()" class="btn-pulse w-full py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow transition flex items-center justify-center gap-2 cursor-pointer"><i class="fa-solid fa-book-open"></i><span>Trả Lời Câu Hỏi Kinh Thánh &amp; Sang Chương 4</span></button>`;return;
+}
+c.innerHTML=`<div class="grid grid-cols-3 gap-2">
+<button onclick="performChapter3Task('feedAnimals')" class="p-2.5 rounded-xl border text-xs font-bold flex flex-col items-center gap-1 transition cursor-pointer ${t.feedAnimals?'bg-emerald-50 border-emerald-300 text-emerald-700':'bg-white hover:bg-sky-50 border-sky-300 text-slate-800 shadow-sm'}"><i class="fa-solid ${t.feedAnimals?'fa-check text-emerald-600':'fa-wheat-awn text-amber-600'} text-base"></i><span>Cho Thú Ăn</span></button>
+<button onclick="performChapter3Task('checkWindow')" class="p-2.5 rounded-xl border text-xs font-bold flex flex-col items-center gap-1 transition cursor-pointer ${t.checkWindow?'bg-emerald-50 border-emerald-300 text-emerald-700':'bg-white hover:bg-sky-50 border-sky-300 text-slate-800 shadow-sm'}"><i class="fa-solid ${t.checkWindow?'fa-check text-emerald-600':'fa-window-maximize text-sky-600'} text-base"></i><span>Nhìn Cửa Sổ</span></button>
+<button onclick="performChapter3Task('steadyHelm')" class="p-2.5 rounded-xl border text-xs font-bold flex flex-col items-center gap-1 transition cursor-pointer ${t.steadyHelm?'bg-emerald-50 border-emerald-300 text-emerald-700':'bg-white hover:bg-sky-50 border-sky-300 text-slate-800 shadow-sm'}"><i class="fa-solid ${t.steadyHelm?'fa-check text-emerald-600':'fa-anchor text-indigo-600'} text-base"></i><span>Vững Đức Tin</span></button>
+</div>`;
+}
+function startChapter3Quizzes(){showQuizModal(QUIZ_DATA.ch3_1,()=>setTimeout(()=>showQuizModal(QUIZ_DATA.ch3_2,()=>loadChapter(4)),250))}
+function setupChapter4(){
+gameState.ch1Materials={gopherWood:true,pitchTar:true,hammerNails:true};
+Object.values(materialPropsMap).forEach(g=>g.visible=false);updateArkAssemblyVisuals();
+arkRampMesh.visible=false;setArkDoorOpen(false);animalEntities.forEach(a=>a.mesh.visible=false);
+noahMesh.visible=false;gameState.noahInsideArk=true;noahCabinMesh.visible=true;
+sound.stopRain();setAtmosphere('sunny');
+rainSystem.visible=forestGroup.visible=araratMountainGroup.visible=stoneAltarGroup.visible=rainbowGroup.visible=false;
+oceanMesh.position.y=1.6;arkGroup.position.set(-2,1.3,-2);arkGroup.rotation.set(0,0.15,0);
+oliveIslandGroup.visible=true;oliveIslandGroup.position.set(14.5,-0.2,6.5);
+if(!gameState.ch4RavenSent)ravenMesh.visible=false;
+if(!gameState.ch4Dove1Sent&&!gameState.ch4Dove2Sent)doveMesh.visible=false;
+setCameraGoal(15,11,22,4,5.2,2);
+document.getElementById('chapter-badge').textContent='Chương 4 • Sáng Thế Ký 8:6-12';
+document.getElementById('chapter-badge').className='inline-block px-2.5 py-0.5 rounded-lg bg-teal-100 text-teal-800 text-[11px] font-bold uppercase tracking-wider mb-1';
+document.getElementById('chapter-title').textContent='Thả Chim Bồ Câu & Chim Bay Về';
+document.getElementById('chapter-desc').textContent='Mưa tạnh và nước rút dần. Hãy giúp Nô-ê mở cửa sổ cabin thả chim quạ và chim bồ câu thăm dò mặt đất!';
+document.getElementById('chapter-verse').textContent='“Chim bồ câu bay về cùng người lúc chiều tối, và nầy, trong mỏ nó ngậm một lá ô-liu tươi.” (Sáng Thế Ký 8:11)';
+renderChapter4UI();
+}
+function releaseRaven(){
+if(gameState.ch4RavenSent)return;gameState.ch4RavenSent=true;ravenMesh.visible=true;ravenMesh.position.set(-2,4.7,-.5);
+birdFlightState.ravenActive=true;birdFlightState.ravenTime=0;sound.playBirdChirp();addScore(10);
+showToast('Nô-ê thả chim quạ bay đi bay lại đợi nước khô trên mặt đất (Sáng Thế Ký 8:7).','info');renderChapter4UI();
+}
+function releaseDoveFirstTime(){
+if(gameState.ch4Dove1Sent)return;gameState.ch4Dove1Sent=true;doveMesh.visible=true;oliveBranchMesh.visible=false;
+doveMesh.position.set(-2,4.7,-.5);birdFlightState.doveMode='scout1_out';birdFlightState.doveTime=0;sound.playBirdChirp();addScore(10);
+showToast('Chim bồ câu bay đi lần 1... chưa tìm được chỗ đậu vì nước còn ngập.','info');renderChapter4UI();
+setTimeout(()=>{birdFlightState.doveMode='scout1_return'},2400);
+setTimeout(()=>{gameState.ch4Dove1Returned=true;birdFlightState.doveMode='perched';sound.playBirdChirp();showToast('Chim bồ câu đã bay về, Nô-ê đưa tay đỡ nó vào tàu (Sáng Thế Ký 8:9).','success');renderChapter4UI()},4300);
+}
+function releaseDoveSecondTime(){
+if(gameState.ch4Dove2Sent)return;gameState.ch4Dove2Sent=true;doveMesh.visible=true;oliveBranchMesh.visible=false;
+doveMesh.position.set(-2,4.7,-.5);birdFlightState.doveMode='scout2_to_olive';birdFlightState.doveTime=0;sound.playBirdChirp();addScore(15);
+setCameraGoal(16,10,21,7,4.8,3);showToast('Thả bồ câu lần 2! Hãy nhìn chim bay đến cây ô-liu...','info');renderChapter4UI();
+setTimeout(()=>{birdFlightState.doveHasOlive=true;oliveBranchMesh.visible=true;birdFlightState.doveMode='scout2_return';sound.playBirdChirp();showToast('Chim bồ câu ngậm một lá ô-liu tươi bay trở về tàu!','success')},2600);
+setTimeout(()=>{gameState.ch4OliveReturned=true;birdFlightState.doveMode='perched';sound.playSuccessChime(1.3);addScore(15);showToast('Chim bồ câu mang lá ô-liu tươi về đậu trên tay Nô-ê! Nước đã rút bớt!','success');renderChapter4UI()},5000);
+}
+function openChapter4Quiz(){if(gameState.ch4QuizDone){loadChapter(5);return}showQuizModal(QUIZ_DATA.ch4,()=>{gameState.ch4QuizDone=true;loadChapter(5)})}
+function renderChapter4UI(){
+const c=document.getElementById('chapter-actions'),s=gameState;
+if(!s.ch4RavenSent)c.innerHTML=`<button onclick="releaseRaven()" class="btn-pulse w-full py-3 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm shadow transition flex items-center justify-center gap-2 cursor-pointer"><i class="fa-solid fa-crow"></i><span>1. Mở Cửa Sổ Cabin Thả Chim Quạ</span></button>`;
+else if(!s.ch4Dove1Sent)c.innerHTML=`<button onclick="releaseDoveFirstTime()" class="btn-pulse w-full py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow transition flex items-center justify-center gap-2 cursor-pointer"><i class="fa-solid fa-dove"></i><span>2. Thả Chim Bồ Câu Lần Đầu</span></button>`;
+else if(!s.ch4Dove1Returned)c.innerHTML=`<div class="p-3 rounded-2xl bg-sky-50 border border-sky-200 text-sky-800 text-xs font-semibold flex items-center gap-2"><i class="fa-solid fa-spinner fa-spin text-sky-600"></i><span>Chim bồ câu đang bay lượn tìm đất khô rồi quay về...</span></div>`;
+else if(!s.ch4Dove2Sent)c.innerHTML=`<button onclick="releaseDoveSecondTime()" class="btn-pulse w-full py-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow transition flex items-center justify-center gap-2 cursor-pointer"><i class="fa-solid fa-leaf"></i><span>3. Thả Chim Bồ Câu Lần 2 (Lá Ô-liu)</span></button>`;
+else if(!s.ch4OliveReturned)c.innerHTML=`<div class="p-3 rounded-2xl bg-teal-50 border border-teal-200 text-teal-900 text-xs font-semibold flex items-center gap-2"><i class="fa-solid fa-spinner fa-spin text-teal-600"></i><span>Chim bồ câu đang sà xuống cây ô-liu và mang lá về...</span></div>`;
+else c.innerHTML=`<div class="p-2.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold mb-2"><i class="fa-solid fa-check-circle text-emerald-600 mr-1"></i>Chim bồ câu đã mang lá ô-liu tươi về đậu bên cửa sổ tàu!</div><button onclick="openChapter4Quiz()" class="btn-pulse w-full py-3 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm shadow transition flex items-center justify-center gap-2 cursor-pointer"><i class="fa-solid fa-mountain-sun"></i><span>Trả Lời Câu Hỏi &amp; Sang Chương 5 (Núi A-ra-rát)</span></button>`;
+}
+function setupChapter5(){
+gameState.ch1Materials={gopherWood:true,pitchTar:true,hammerNails:true};
+Object.values(materialPropsMap).forEach(g=>g.visible=false);updateArkAssemblyVisuals();
+sound.stopRain();setAtmosphere('sunny');rainSystem.visible=false;forestGroup.visible=true;
+oliveIslandGroup.visible=ravenMesh.visible=doveMesh.visible=noahCabinMesh.visible=false;
+oceanMesh.position.y=-4.5;araratMountainGroup.visible=true;arkGroup.position.set(-1.5,12,-2.5);arkGroup.rotation.set(0,-.18,0);
+setArkDoorOpen(true);arkRampMesh.visible=true;
+noahMesh.visible=true;noahMesh.position.set(4.5,12,5.2);noahMesh.rotation.set(0,.28,0);noahMesh.scale.setScalar(1);
+const spots=[[-6.5,12,4.5],[-4.5,12,6.2],[8.5,12,2.5],[9.8,12,4.2],[-8.5,12,1.5],[-7.2,12,2.8],[1.8,12,6.8],[3,12,7.2],[-2.2,12,6.5],[-1,12,7]];
+animalEntities.forEach((e,i)=>{e.mesh.visible=true;e.boarding=false;e.ring.material.opacity=0;e.mesh.scale.setScalar(.85);e.mesh.position.set(...spots[i%spots.length]);e.mesh.lookAt(4.5,12,5.2)});
+rainbowGroup.position.set(0,11,-18);rainbowGroup.visible=gameState.ch5RainbowShown;if(gameState.ch5RainbowShown)rainbowGroup.scale.setScalar(1);
+stoneAltarGroup.visible=gameState.ch5AltarBuilt;setCameraGoal(0,22,38,0,13,-4);
+document.getElementById('chapter-badge').textContent='Chương 5 • Sáng Thế Ký 8–9';
+document.getElementById('chapter-badge').className='inline-block px-2.5 py-0.5 rounded-lg bg-violet-100 text-violet-800 text-[11px] font-bold uppercase tracking-wider mb-1';
+document.getElementById('chapter-title').textContent='Đỉnh Núi A-ra-rát & Giao Ước Cầu Vồng';
+document.getElementById('chapter-desc').textContent='Nước đã rút cạn! Con tàu Nô-ê đậu vững chãi trên đỉnh núi A-ra-rát. Nô-ê cùng muông thú ra khỏi tàu để lập bàn thờ tạ ơn Đức Chúa Trời.';
+document.getElementById('chapter-verse').textContent='“Ta đặt mống của Ta trên mây, dùng làm dấu chỉ sự giao ước giữa Ta với đất.” (Sáng Thế Ký 9:13)';
+renderChapter5UI();
+}
+function buildStoneAltarOnArarat(){
+if(gameState.ch5AltarBuilt)return;gameState.ch5AltarBuilt=true;stoneAltarGroup.visible=true;
+sound.playWoodKnock();setTimeout(()=>sound.playSuccessChime(1.15),150);addScore(20);
+setCameraGoal(6,18,24,2,13,2);showToast('Nô-ê đã lập bàn thờ đá trên núi A-ra-rát dâng lễ tạ ơn Chúa! (Sáng Thế Ký 8:20)','success');renderChapter5UI();
+}
+function revealRainbowCovenant(){
+gameState.ch5RainbowShown=true;rainbowGroup.visible=true;rainbowGroup.scale.setScalar(.05);
+setCameraGoal(0,22,42,0,15,-6);sound.playVictoryFanfare();addScore(30);
+showToast('Cầu Vồng Giao Ước 7 sắc rực rỡ xuất hiện trên bầu trời núi A-ra-rát!','success');renderChapter5UI();
+setTimeout(()=>showQuizModal(QUIZ_DATA.ch5,()=>{
+document.getElementById('final-score').textContent=gameState.score;
+document.getElementById('summary-modal').classList.remove('hidden');
+document.getElementById('summary-modal').classList.add('flex');playVoice('victory');
+}),3000);
+}
+function renderChapter5UI(){
+const c=document.getElementById('chapter-actions');
+if(!gameState.ch5AltarBuilt)c.innerHTML=`<button onclick="buildStoneAltarOnArarat()" class="btn-pulse w-full py-3 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm shadow transition flex items-center justify-center gap-2 cursor-pointer"><i class="fa-solid fa-fire-flame-curved"></i><span>1. Lập Bàn Thờ Đá Tạ Ơn Chúa Trên Núi A-ra-rát</span></button>`;
+else if(!gameState.ch5RainbowShown)c.innerHTML=`<button onclick="revealRainbowCovenant()" class="btn-pulse w-full py-3 rounded-2xl bg-gradient-to-r from-amber-500 via-pink-500 to-indigo-600 text-white font-bold text-sm shadow-lg transition flex items-center justify-center gap-2 cursor-pointer"><i class="fa-solid fa-rainbow"></i><span>2. Đón Nhận Lời Hứa &amp; Ngắm Cầu Vồng Giao Ước</span></button>`;
+else c.innerHTML=`<button onclick="document.getElementById('summary-modal').classList.remove('hidden');document.getElementById('summary-modal').classList.add('flex')" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition flex items-center justify-center gap-2 cursor-pointer"><i class="fa-solid fa-award"></i><span>Xem Bảng Tổng Kết &amp; Câu Ghi Nhớ</span></button>`;
+}
+function setAtmosphere(mode){
+const s=mode==='storm';
+scene.background.setHex(s?0x263447:0x7ca2c0);
+scene.fog.color.setHex(s?0x2a384b:0x9fb8c9);
+scene.fog.density=s?0.014:0.0068;
+sunLight.intensity=s?0.42:1.18;
+hemiLight.intensity=s?0.36:0.58;
+if(skyDome)skyDome.material.map=getSkyTex(s);
+}
+function showQuizModal(quiz,onComplete){
+activeQuizCallback=onComplete;const m=document.getElementById('quiz-modal');
+document.getElementById('quiz-tag').textContent=quiz.tag;document.getElementById('quiz-question').textContent=quiz.question;
+const fb=document.getElementById('quiz-feedback'),nxt=document.getElementById('quiz-next-btn'),optC=document.getElementById('quiz-options');
+fb.classList.add('hidden');nxt.classList.add('hidden');optC.innerHTML='';
+quiz.options.forEach(opt=>{
+const btn=document.createElement('button');
+btn.className='w-full text-left p-3.5 rounded-2xl border-2 border-slate-200 hover:border-amber-400 bg-white hover:bg-amber-50/50 text-xs sm:text-sm font-semibold text-slate-800 transition cursor-pointer';
+btn.textContent=opt.text;
+btn.onclick=()=>{
+if(opt.correct){
+sound.playSuccessChime(1.25);addScore(20);
+btn.className='w-full text-left p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-xs sm:text-sm font-bold text-emerald-900';
+fb.className='rounded-2xl p-3 text-xs sm:text-sm font-medium mb-4 bg-emerald-100/80 text-emerald-900 border border-emerald-300';
+fb.innerHTML=`<i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i> ${quiz.explanation} (+20 điểm)`;
+fb.classList.remove('hidden');nxt.classList.remove('hidden');Array.from(optC.children).forEach(b=>b.disabled=true);
+}else{
+sound.playErrorTone();
+btn.className='w-full text-left p-3.5 rounded-2xl border-2 border-rose-300 bg-rose-50 text-xs sm:text-sm font-semibold text-rose-800 opacity-75';btn.disabled=true;
+fb.className='rounded-2xl p-3 text-xs sm:text-sm font-medium mb-4 bg-amber-50 text-amber-900 border border-amber-200';
+fb.innerHTML='<i class="fa-solid fa-rotate-left text-amber-600 mr-1.5"></i> Chưa chính xác rồi, hãy thử chọn đáp án khác nhé!';fb.classList.remove('hidden');
+}
+};optC.appendChild(btn);
+});
+m.classList.remove('hidden');m.classList.add('flex');
+}
+function closeQuizAndProceed(){const m=document.getElementById('quiz-modal');m.classList.add('hidden');m.classList.remove('flex');if(activeQuizCallback){const cb=activeQuizCallback;activeQuizCallback=null;cb()}}
+function toggleBibleModal(show){const m=document.getElementById('bible-modal');m.classList.toggle('hidden',!show);m.classList.toggle('flex',show)}
+function toggleAudio(){const on=sound.toggle();document.getElementById('audio-icon').className=on?'fa-solid fa-volume-high text-emerald-600':'fa-solid fa-volume-xmark text-slate-400';showToast(on?'Đã bật âm thanh':'Đã tắt âm thanh','info')}
+function togglePanelMinimize(){
+gameState.isMinimized=!gameState.isMinimized;
+document.getElementById('panel-body').classList.toggle('hidden',gameState.isMinimized);
+document.getElementById('minimize-icon').className=gameState.isMinimized?'fa-solid fa-chevron-up text-[10px]':'fa-solid fa-chevron-down text-[10px]';
+const lbl=document.getElementById('minimize-label');if(lbl)lbl.textContent=gameState.isMinimized?'Chi tiết':'Thu gọn';
+}
+function enterFreeExplore(){
+document.getElementById('summary-modal').classList.add('hidden');document.getElementById('summary-modal').classList.remove('flex');
+document.getElementById('story-panel').classList.add('hidden');document.getElementById('free-explore-banner').classList.remove('hidden');
+gameState.freeExplore=true;showToast('Bạn có thể tự do xoay và thu phóng toàn cảnh 3D!','info');
+}
+function restartGame(){
+document.getElementById('summary-modal').classList.add('hidden');document.getElementById('summary-modal').classList.remove('flex');
+document.getElementById('free-explore-banner').classList.add('hidden');
+gameState.score=0;document.getElementById('faith-score').textContent='0';
+gameState.ch1Materials={gopherWood:false,pitchTar:false,hammerNails:false};
+gameState.ch2SelectedAnimal=null;gameState.ch2PairedSpecies=[];gameState.ch2QuizDone=false;
+gameState.noahBoarding=gameState.noahInsideArk=false;gameState.noahBoardProgress=0;
+gameState.ch3Tasks={feedAnimals:false,checkWindow:false,steadyHelm:false};
+gameState.ch4RavenSent=gameState.ch4Dove1Sent=gameState.ch4Dove1Returned=gameState.ch4Dove2Sent=gameState.ch4OliveReturned=gameState.ch4QuizDone=false;
+gameState.ch5AltarBuilt=gameState.ch5RainbowShown=false;
+birdFlightState.ravenActive=false;birdFlightState.doveMode='idle';birdFlightState.doveHasOlive=false;
+animalEntities.forEach(a=>{a.paired=a.boarding=false;a.boardProgress=0});
+loadChapter(1);showToast('Đã khởi động lại hành trình từ Chương 1!','info');
+}
+function getPointerNDC(e){const r=renderer.domElement.getBoundingClientRect();mouse.x=((e.clientX-r.left)/r.width)*2-1;mouse.y=-((e.clientY-r.top)/r.height)*2+1}
+function onPointerMove(e){
+if(!gameState.started)return;getPointerNDC(e);raycaster.setFromCamera(mouse,camera);
+const v=raycaster.intersectObjects(interactiveProps,false).find(h=>h.object.visible&&h.object.parent&&h.object.parent.visible);
+renderer.domElement.style.cursor=v?'pointer':'grab';
+}
+function onPointerDown(e){
+_downXY.x=e.clientX;_downXY.y=e.clientY;
+}
+function onPointerUp(e){
+if(!gameState.started)return;
+if(Math.hypot(e.clientX-_downXY.x,e.clientY-_downXY.y)>6)return;
+getPointerNDC(e);raycaster.setFromCamera(mouse,camera);
+// 1. Check interactive chapter props/animals first
+for(const h of raycaster.intersectObjects(interactiveProps,false)){
+const o=h.object;if(!o.visible||(o.parent&&!o.parent.visible))continue;
+if(o.userData.type==='ch1_material'&&gameState.chapter===1){collectMaterial(o.userData.key);return}
+if(o.userData.type==='ch2_animal'&&gameState.chapter===2){handleAnimalClick(o.userData.entity);return}
+}
+// 2. Click-to-move: Noah on land (Ch 1,2,5) or Ark on water (Ch 3,4)
+if((gameState.chapter===3||gameState.chapter===4)&&oceanMesh){
+const hits=raycaster.intersectObject(oceanMesh,false);
+if(hits.length>0){
+const pt=hits[0].point;
+const tx=THREE.MathUtils.clamp(pt.x,-34,34),tz=THREE.MathUtils.clamp(pt.z,-34,34);
+arkTarget=new THREE.Vector3(tx,arkGroup.position.y,tz);
+moveMarkerMesh.material.color.setHex(0x38bdf8);
+moveMarkerMesh.position.set(tx,oceanMesh.position.y+0.25,tz);
+moveMarkerMesh.visible=true;
+sound.tone(320,'sine',.09,.06,0,420);
+}
+}else if((gameState.chapter===1||gameState.chapter===2||gameState.chapter===5)&&noahMesh&&noahMesh.visible&&!gameState.noahBoarding){
+const baseY=gameState.chapter===5?12:0;
+_moveGroundPlane.constant=-baseY;
+const pt=new THREE.Vector3();
+if(raycaster.ray.intersectPlane(_moveGroundPlane,pt)){
+const lim=gameState.chapter===5?10.5:26;
+const dLen=Math.hypot(pt.x,pt.z);
+if(dLen>lim){pt.x=pt.x/dLen*lim;pt.z=pt.z/dLen*lim}
+noahTarget=new THREE.Vector3(pt.x,baseY,pt.z);
+moveMarkerMesh.material.color.setHex(0xfbbf24);
+moveMarkerMesh.position.set(pt.x,baseY+0.12,pt.z);
+moveMarkerMesh.visible=true;
+sound.tone(240,'sine',.06,.045,0,180);
+}
+}
+}
+function onWindowResize(){camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();renderer.setSize(window.innerWidth,window.innerHeight)}
+const _midV=new THREE.Vector3(0,0,4.4),_doorV=new THREE.Vector3(0,1.35,0.2),_nStart=new THREE.Vector3(2.2,0,5.2),_nRamp=new THREE.Vector3(0,0,4.2),_nDoor=new THREE.Vector3(0,1.4,0.1);
+const _cabPos=new THREE.Vector3(),_oTop=new THREE.Vector3(14.5,5.4,6.5),_tgtV=new THREE.Vector3();
+function animate(){
+requestAnimationFrame(animate);
+const dt=Math.min(clock.getDelta(),0.1),elapsed=clock.getElapsedTime();
+if(isAutoCameraTransition){
+camera.position.lerp(targetCamPos,0.055);controls.target.lerp(targetLookAt,0.065);
+if(camera.position.distanceTo(targetCamPos)<0.12)isAutoCameraTransition=false;
+}
+controls.update();
+if(gameState.chapter===1)Object.values(materialPropsMap).forEach((grp,i)=>{if(grp.visible){grp.position.y=Math.sin(elapsed*3+i)*.15;grp.rotation.y=Math.sin(elapsed*1.5+i)*.25}});
+animalEntities.forEach((ent,idx)=>{
+if(!ent.mesh.visible)return;
+if(ent.boarding){
+ent.boardProgress+=dt*0.65;const p=Math.min(ent.boardProgress,1);
+if(p<0.55){ent.mesh.position.lerpVectors(ent.startPos,_midV,p/.55);ent.mesh.lookAt(_midV)}
+else{const sp=(p-.55)/.45;ent.mesh.position.lerpVectors(_midV,_doorV,sp);ent.mesh.lookAt(_doorV);ent.mesh.scale.setScalar(1-sp*.6)}
+ent.mesh.position.y+=Math.abs(Math.sin(elapsed*12+idx))*.22;
+if(p>=1){ent.boarding=false;ent.mesh.visible=false}
+}else ent.mesh.position.y=(gameState.chapter===5?12:0)+Math.abs(Math.sin(elapsed*2.5+idx))*.06;
+});
+if(gameState.chapter===3&&gameState.noahBoarding){
+gameState.noahBoardProgress+=dt*0.7;const p=Math.min(gameState.noahBoardProgress,1);
+if(p<0.45){noahMesh.position.lerpVectors(_nStart,_nRamp,p/.45);noahMesh.lookAt(_nRamp)}
+else{const sp=(p-.45)/.55;noahMesh.position.lerpVectors(_nRamp,_nDoor,sp);noahMesh.lookAt(_nDoor);noahMesh.scale.setScalar(1-sp*.45)}
+noahMesh.position.y+=Math.abs(Math.sin(elapsed*14))*.1;
+if(p>=1){
+gameState.noahBoarding=false;gameState.noahInsideArk=true;
+noahMesh.visible=false;arkRampMesh.visible=false;setArkDoorOpen(false);noahCabinMesh.visible=true;
+sound.playWoodKnock();showToast('Nô-ê đã lên tàu và Chúa đóng cửa tàu an toàn!','info');
+}
+}
+if(gameState.chapter===3){
+oceanMesh.position.y=THREE.MathUtils.lerp(oceanMesh.position.y,3.2,.02);
+arkGroup.position.y=oceanMesh.position.y-.45+Math.sin(elapsed*2.2)*.35;
+arkGroup.rotation.z=Math.sin(elapsed*1.7)*.055;arkGroup.rotation.x=Math.cos(elapsed*1.3)*.03;
+if(rainSystem.visible){
+const rArr=rainGeo.attributes.position.array;
+for(let i=1;i<rArr.length;i+=3){rArr[i]-=34*dt;if(rArr[i]<0)rArr[i]=42}
+rainGeo.attributes.position.needsUpdate=true;
+}
+}else if(gameState.chapter===4){
+oceanMesh.position.y=THREE.MathUtils.lerp(oceanMesh.position.y,1.6,.025);
+arkGroup.position.y=oceanMesh.position.y-.35+Math.sin(elapsed*1.6)*.12;
+arkGroup.rotation.z=Math.sin(elapsed*1.2)*.02;arkGroup.rotation.x=0;
+}else if(gameState.chapter===5){
+oceanMesh.position.y=THREE.MathUtils.lerp(oceanMesh.position.y,-4.5,.04);
+arkGroup.position.y=12;arkGroup.rotation.set(0,-.18,0);
+if(altarFireMesh&&stoneAltarGroup.visible){const sc=.9+Math.sin(elapsed*12)*.14;altarFireMesh.scale.set(sc,sc*1.12,sc);altarLight.intensity=1.6+Math.sin(elapsed*9)*.3}
+}
+if(arkLanternLight&&arkDeck3RoofMesh.visible)arkLanternLight.intensity=1.0+Math.sin(elapsed*6)*.12;
+if(oceanMesh.position.y>-4.2){
+const posA=oceanGeo.attributes.position;
+for(let i=0;i<posA.count;i++){
+const vx=posA.getX(i),vz=posA.getZ(i);
+posA.setY(i,initialOceanY[i]+Math.sin(vx*.22+elapsed*2.5)*.32+Math.cos(vz*.22+elapsed*2)*.32);
+}
+posA.needsUpdate=true;
+}
+if(birdFlightState.ravenActive&&ravenMesh.visible&&gameState.chapter===4){
+birdFlightState.ravenTime+=dt;const t=birdFlightState.ravenTime*1.05;
+ravenMesh.position.set(Math.cos(t)*16,9.5+Math.sin(t*2)*1.6,Math.sin(t)*13);
+ravenMesh.lookAt(Math.cos(t+.1)*16,ravenMesh.position.y,Math.sin(t+.1)*13);
+const fl=Math.sin(elapsed*16)*.5;ravenMesh.userData.wingL.rotation.z=fl;ravenMesh.userData.wingR.rotation.z=-fl;
+}
+if(doveMesh.visible&&gameState.chapter===4){
+birdFlightState.doveTime+=dt;
+_cabPos.set(arkGroup.position.x+.25,arkGroup.position.y+3.45,arkGroup.position.z+1.85);
+if(birdFlightState.doveMode==='scout1_out'){
+const t=birdFlightState.doveTime*1.3;_tgtV.set(-12+Math.sin(t)*8,9.5+Math.cos(t*2)*1.2,10+Math.cos(t)*6);
+doveMesh.position.lerp(_tgtV,.04);doveMesh.lookAt(_tgtV);
+}else if(birdFlightState.doveMode==='scout1_return'||birdFlightState.doveMode==='scout2_return'){
+doveMesh.position.lerp(_cabPos,.05);doveMesh.lookAt(_cabPos);
+}else if(birdFlightState.doveMode==='scout2_to_olive'){
+_tgtV.set(_oTop.x+Math.sin(elapsed*4)*1.2,_oTop.y+.4+Math.cos(elapsed*5)*.3,_oTop.z+Math.cos(elapsed*4)*1.2);
+doveMesh.position.lerp(_tgtV,.045);doveMesh.lookAt(_oTop);
+}else if(birdFlightState.doveMode==='perched'){
+doveMesh.position.lerp(_cabPos,.12);doveMesh.lookAt(_cabPos.x,_cabPos.y,_cabPos.z+5);
+}
+const fl=Math.sin(elapsed*(birdFlightState.doveMode==='perched'?4:18))*(birdFlightState.doveMode==='perched'?.12:.55);
+doveMesh.userData.wingL.rotation.z=fl;doveMesh.userData.wingR.rotation.z=-fl;
+}
+if(rainbowGroup.visible&&rainbowGroup.scale.x<1)rainbowGroup.scale.setScalar(THREE.MathUtils.lerp(rainbowGroup.scale.x,1,.035));
+// Click-to-move animation for Noah (on land) & Ark (on water)
+if(noahTarget&&noahMesh&&noahMesh.visible&&!gameState.noahBoarding){
+const dx=noahTarget.x-noahMesh.position.x,dz=noahTarget.z-noahMesh.position.z,dist=Math.hypot(dx,dz);
+if(dist>0.18){
+const step=Math.min(dist,5.4*dt);
+noahMesh.position.x+=(dx/dist)*step;noahMesh.position.z+=(dz/dist)*step;
+noahMesh.position.y=noahTarget.y+Math.abs(Math.sin(elapsed*11))*0.12;
+let diff=Math.atan2(dx,dz)-noahMesh.rotation.y;
+while(diff>Math.PI)diff-=Math.PI*2;while(diff<-Math.PI)diff+=Math.PI*2;
+noahMesh.rotation.y+=diff*Math.min(1,dt*10);
+}else{noahMesh.position.y=noahTarget.y;noahTarget=null;if(moveMarkerMesh)moveMarkerMesh.visible=false}
+}
+if(arkTarget&&(gameState.chapter===3||gameState.chapter===4)){
+const dx=arkTarget.x-arkGroup.position.x,dz=arkTarget.z-arkGroup.position.z,dist=Math.hypot(dx,dz);
+if(dist>0.35){
+const step=Math.min(dist,4.8*dt);
+arkGroup.position.x+=(dx/dist)*step;arkGroup.position.z+=(dz/dist)*step;
+// Hull bows along local X axis, so align rotation.y with -atan2(dz, dx)
+const targetYaw=-Math.atan2(dz,dx);
+let diff=targetYaw-arkGroup.rotation.y;
+while(diff>Math.PI)diff-=Math.PI*2;while(diff<-Math.PI)diff+=Math.PI*2;
+arkGroup.rotation.y+=diff*Math.min(1,dt*3.2);
+}else{arkTarget=null;if(moveMarkerMesh)moveMarkerMesh.visible=false}
+}
+if(moveMarkerMesh&&moveMarkerMesh.visible)moveMarkerMesh.scale.setScalar(1+Math.sin(elapsed*6)*0.12);
+renderer.render(scene,camera);
+}
+let voiceEnabled=true,voiceAudio=null,voiceToken=0,pendingVoice=null,lastVoiceTrack='intro';
+function stopVoice(){voiceToken++;if(voiceAudio){try{voiceAudio.pause();voiceAudio.src=''}catch(e){}voiceAudio=null}}
+function playVoice(track,onEnd){
+lastVoiceTrack=track;if(!voiceEnabled){if(onEnd)onEnd();return}
+stopVoice();pendingVoice=null;const tk=voiceToken,a=new Audio('Voise/noe/'+track+'.mp3');voiceAudio=a;
+const done=()=>{if(tk!==voiceToken)return;voiceAudio=null;if(onEnd)onEnd()};
+a.onended=done;a.onerror=done;a.play().catch(()=>{if(tk===voiceToken){voiceAudio=null;pendingVoice={track,onEnd}}});
+}
+function toggleVoice(){
+voiceEnabled=!voiceEnabled;document.getElementById('voice-icon').textContent=voiceEnabled?'🎙️':'🔇';
+if(voiceEnabled)playVoice(lastVoiceTrack);else{stopVoice();pendingVoice=null}
+}
+['pointerdown','keydown','touchstart'].forEach(ev=>window.addEventListener(ev,()=>{if(pendingVoice){const p=pendingVoice;pendingVoice=null;playVoice(p.track,p.onEnd)}},{capture:true}));
+window.onload=()=>{initThreeScene();animate();startGame()};
+</script>
+</body>
+</html>

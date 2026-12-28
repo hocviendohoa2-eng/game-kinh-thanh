@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Hành Trình Cuối Của Mô-se: Núi Nebo 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap&subset=vietnamese" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <style>
+    :root {
+      --vi-font: 'Be Vietnam Pro', 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif;
+      --gold: #e8b349;
+      --gold-deep: #b8741e;
+      --ink: #1a120b;
+      --cream: #f7eedc;
+      --panel: rgba(20, 14, 10, 0.80);
+      --border: rgba(232, 179, 73, 0.34);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      font-family: var(--vi-font);
+      font-feature-settings: "kern" 1, "liga" 1;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      background: #16100b; color: var(--cream);
+      overscroll-behavior: none;
+    }
+    button, a { font-family: var(--vi-font); touch-action: manipulation; }
+    #game-canvas-container { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+    #start-screen {
+      position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 20px;
+      background: radial-gradient(circle at center, rgba(36, 22, 12, 0.68) 0%, rgba(12, 8, 5, 0.90) 100%);
+      backdrop-filter: blur(6px); transition: opacity 0.45s ease;
+    }
+    #start-screen.hidden { opacity: 0; pointer-events: none; }
+    .start-card {
+      max-width: 520px; width: 100%; background: rgba(24, 16, 11, 0.92); border: 1px solid rgba(232, 179, 73, 0.38);
+      border-radius: 22px; padding: 28px 24px; text-align: center; box-shadow: 0 22px 54px rgba(0, 0, 0, 0.72);
+    }
+    .start-badge {
+      display: inline-block; padding: 6px 14px; border-radius: 999px; background: rgba(217, 145, 36, 0.16);
+      border: 1px solid rgba(232, 179, 73, 0.42); color: #f5cd73; font-size: 0.78rem; font-weight: 700;
+      letter-spacing: 0.04em; text-transform: uppercase; line-height: 1.4; margin-bottom: 12px;
+    }
+    .start-card h1 { font-size: clamp(1.42rem, 4vw, 1.96rem); font-weight: 800; line-height: 1.36; color: #fff6e5; margin-bottom: 12px; }
+    .start-card p { font-size: 0.94rem; line-height: 1.66; color: #e2d8c8; margin-bottom: 22px; }
+    .start-actions { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .start-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 32px; min-height: 50px;
+      border: none; border-radius: 999px; background: linear-gradient(135deg, #e8a538 0%, #c06a14 100%);
+      color: #1c130b; font-size: 1rem; font-weight: 800; line-height: 1.35; cursor: pointer;
+      box-shadow: 0 8px 24px rgba(192, 106, 20, 0.42); transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .start-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(192, 106, 20, 0.56); }
+    .start-btn:active { transform: scale(0.97); }
+    .back-link {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 16px; border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.06); color: #e5ded2;
+      text-decoration: none; font-size: 0.85rem; font-weight: 600; line-height: 1.4; transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .back-link:hover { background: rgba(255, 255, 255, 0.13); border-color: rgba(232, 179, 73, 0.45); color: #fef3c7; }
+
+    #hud-layer { position: fixed; inset: 0; z-index: 10; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 12px; }
+    .top-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; pointer-events: none; }
+    .scene-tabs, .camera-controls { display: flex; flex-wrap: wrap; gap: 6px; pointer-events: auto; }
+    .hud-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 8px 12px; min-height: 38px;
+      border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(18, 13, 9, 0.72);
+      backdrop-filter: blur(8px); color: #f4ece0; font-size: 0.78rem; font-weight: 600; line-height: 1.4;
+      text-decoration: none; cursor: pointer; transition: all 0.2s ease;
+    }
+    .hud-btn:hover { background: rgba(38, 27, 18, 0.88); border-color: rgba(232, 179, 73, 0.5); }
+    .hud-btn.active {
+      background: linear-gradient(135deg, rgba(224, 152, 42, 0.94), rgba(182, 98, 20, 0.94));
+      color: #19110a; border-color: #f3d286; font-weight: 700; box-shadow: 0 4px 14px rgba(182, 98, 20, 0.35);
+    }
+
+    #toast-msg {
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%) translateY(-10px); z-index: 30;
+      padding: 9px 18px; border-radius: 999px; background: rgba(18, 13, 9, 0.90); border: 1px solid rgba(232, 179, 73, 0.45);
+      color: #fef0c7; font-size: 0.84rem; font-weight: 600; line-height: 1.45; opacity: 0; pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
+    }
+    #toast-msg.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .bottom-area { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; pointer-events: none; }
+    .action-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; pointer-events: auto; }
+    .action-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 22px; min-height: 46px;
+      border: none; border-radius: 999px; background: linear-gradient(135deg, #de8b22 0%, #bf4f12 100%);
+      color: #fff8ea; font-size: 0.92rem; font-weight: 700; line-height: 1.38; cursor: pointer;
+      box-shadow: 0 6px 20px rgba(191, 79, 18, 0.42); transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .action-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(191, 79, 18, 0.56); }
+    .action-btn:active { transform: scale(0.96); }
+    .action-btn.secondary { background: linear-gradient(135deg, #109e70 0%, #067452 100%); box-shadow: 0 6px 20px rgba(6, 116, 82, 0.38); }
+    .action-btn.gold { background: linear-gradient(135deg, #ecb344 0%, #c07414 100%); color: #19110a; }
+
+    .progress-pill {
+      display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 999px;
+      background: rgba(18, 13, 9, 0.82); border: 1px solid var(--border); font-size: 0.82rem; font-weight: 600; color: #f6d58e; line-height: 1.4;
+    }
+    .progress-track { width: 96px; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #e8b349, #d96b1f); border-radius: 999px; transition: width 0.1s linear; }
+
+    .subtitle-dock {
+      width: 100%; max-width: 740px; background: var(--panel); backdrop-filter: blur(10px);
+      border: 1px solid var(--border); border-radius: 16px; padding: 11px 15px; pointer-events: auto; transition: all 0.25s ease;
+    }
+    .subtitle-dock.collapsed { max-width: 260px; padding: 7px 12px; }
+    .subtitle-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .subtitle-title { font-size: 0.77rem; font-weight: 800; color: #f0bc58; letter-spacing: 0.03em; text-transform: uppercase; line-height: 1.45; }
+    .subtitle-tools { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .drag-hint { font-size: 0.72rem; color: #b5a998; line-height: 1.4; }
+    .toggle-text-btn {
+      padding: 4px 10px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08); color: #f5efe6; font-size: 0.74rem; font-weight: 600; line-height: 1.4; cursor: pointer;
+    }
+    .toggle-text-btn:hover { background: rgba(255, 255, 255, 0.16); }
+    .subtitle-body { margin-top: 6px; font-size: 0.87rem; line-height: 1.56; color: #f5efe6; }
+    .subtitle-dock.collapsed .subtitle-body, .subtitle-dock.collapsed .drag-hint { display: none; }
+
+    #summary-modal {
+      position: fixed; inset: 0; z-index: 45; display: none; align-items: center; justify-content: center; padding: 18px;
+      background: rgba(10, 7, 5, 0.76); backdrop-filter: blur(6px);
+    }
+    #summary-modal.open { display: flex; }
+    .summary-card {
+      max-width: 540px; width: 100%; background: rgba(24, 17, 12, 0.96); border: 1px solid rgba(232, 179, 73, 0.45);
+      border-radius: 22px; padding: 24px; box-shadow: 0 24px 55px rgba(0, 0, 0, 0.7);
+      max-height: 90dvh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    }
+    .summary-card h2 { font-size: 1.28rem; line-height: 1.4; color: #f6cd70; margin-bottom: 12px; }
+    .summary-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+    .summary-list li { font-size: 0.89rem; line-height: 1.58; color: #e8dfd2; padding-left: 14px; border-left: 3px solid #d99124; }
+    .summary-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+
+    @media (max-width: 900px), (hover: none) and (pointer: coarse) {
+      * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    }
+    @media (max-width: 640px) {
+      #hud-layer { padding: 8px; }
+      .hud-btn { padding: 6px 9px; font-size: 0.72rem; min-height: 34px; }
+      .action-btn { padding: 10px 16px; font-size: 0.84rem; min-height: 44px; }
+      .subtitle-body { font-size: 0.81rem; line-height: 1.52; }
+      .drag-hint { display: none; }
+      .summary-card { max-width: calc(100vw - 16px); padding: 18px 16px; }
+    }
+  </style>
+  <script>
+    window.__IS_MOBILE_PERF__ = window.innerWidth <= 900 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  </script>
+</head>
+<body>
+  <div id="game-canvas-container"></div>
+
+  <div id="start-screen">
+    <div class="start-card">
+      <div class="start-badge">Trải Nghiệm Lịch Sử 3D</div>
+      <h1>Hành Trình Cuối Của Mô-se:<br>Đỉnh Núi Nebo</h1>
+      <p>
+        Cùng đồng hành với Mô-se trong những dấu mốc cuối đời: từ sai lầm đập gậy vào tảng đá tại hoang mạc Kadesh, nghi thức trao quyền cho Giô-suê bên bờ sông Jordan, cho đến bước chân đơn độc lên đỉnh Nebo ngắm nhìn Miền Đất Hứa Canaan.
+      </p>
+      <div class="start-actions">
+        <button class="start-btn" onclick="startExperience()">▶ Bắt Đầu Hành Trình</button>
+        <a href="giaoduc.html" class="back-link">⬅ Quay về trang Giáo Dục</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-msg"></div>
+
+  <div id="hud-layer">
+    <div class="top-bar">
+      <div class="scene-tabs">
+        <a href="giaoduc.html" class="hud-btn" title="Quay về trang Giáo Dục">🏠 Giáo Dục</a>
+        <button class="hud-btn active" id="tab-s1" onclick="loadScene(1)">1. Kadesh</button>
+        <button class="hud-btn" id="tab-s2" onclick="loadScene(2)">2. Sông Jordan</button>
+        <button class="hud-btn" id="tab-s3" onclick="loadScene(3)">3. Leo Núi Nebo</button>
+        <button class="hud-btn" id="tab-s4" onclick="loadScene(4)">4. Miền Đất Hứa</button>
+      </div>
+      <div class="camera-controls">
+        <button class="hud-btn active" id="cam-story" onclick="setCameraMode('story')" title="Camera bám sát mạch truyện">🎬 Mạch truyện</button>
+        <button class="hud-btn" id="cam-character" onclick="setCameraMode('character')" title="Góc nhìn qua vai Mô-se">👁️ Góc nhìn Mô-se</button>
+        <button class="hud-btn" id="cam-overview" onclick="setCameraMode('overview')" title="Góc nhìn toàn cảnh">🦅 Toàn cảnh</button>
+        <button class="hud-btn active" id="voice-toggle-btn" onclick="toggleVoice()" title="Bật/Tắt giọng đọc dẫn chuyện">🗣️ Giọng đọc</button>
+        <button class="hud-btn active" id="sound-toggle-btn" onclick="toggleAudio()" title="Bật/Tắt âm thanh &amp; nhạc nền">🔊 Âm thanh</button>
+      </div>
+    </div>
+
+    <div class="bottom-area">
+      <div class="action-bar" id="action-bar"></div>
+      <div class="subtitle-dock" id="subtitle-dock">
+        <div class="subtitle-header">
+          <span class="subtitle-title" id="subtitle-title">📖 CẢNH 1: SAI LẦM TẠI HOANG MẠC KADESH</span>
+          <div class="subtitle-tools">
+            <span class="drag-hint">Kéo/Vuốt để tự chỉnh góc nhìn</span>
+            <button class="toggle-text-btn" id="toggle-text-btn" onclick="toggleSubtitle()">🔽 Ẩn chữ</button>
+          </div>
+        </div>
+        <div class="subtitle-body" id="subtitle-body">
+          Trong 40 năm lưu lạc, dân chúng kêu khát. Chúa bảo Mô-se chỉ cần nói với tảng đá, nhưng vì nóng giận ông đã dùng gậy đập mạnh hai lần.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="summary-modal">
+    <div class="summary-card">
+      <h2>✨ Ghi Nhớ Hành Trình Cuối Của Mô-se</h2>
+      <ul class="summary-list">
+        <li><strong>Hoang mạc Kadesh:</strong> Vì mất bình tĩnh trước sự kêu ca của dân chúng, Mô-se đập gậy 2 lần vào tảng đá thay vì chỉ nói như lời Chúa truyền. Nước vẫn phun trào tạo thành vũng nước giải khát, nhưng ông bị tước quyền vào Miền Đất Hứa.</li>
+        <li><strong>Bờ đông sông Jordan:</strong> Khi 40 năm lưu lạc kết thúc, Mô-se ở tuổi 120 đã trao quyền lãnh đạo lại cho học trò trung thành là Giô-suê và dặn dò dân chúng lần cuối.</li>
+        <li><strong>Đỉnh núi Nebo &amp; Canaan:</strong> Mô-se một mình leo lên đỉnh Nebo, mắt vẫn sáng rõ ngắm nhìn trọn vẹn Miền Đất Hứa Canaan rồi qua đời thanh thản. Ngay sau đó, Giô-suê dẫn thế hệ mới vượt sông Jordan vào vùng đất mới.</li>
+      </ul>
+      <div class="summary-actions">
+        <a href="giaoduc.html" class="hud-btn">🏠 Về trang Giáo Dục</a>
+        <button class="hud-btn" onclick="closeSummaryModal()">Tiếp tục ngắm cảnh 3D</button>
+        <button class="action-btn gold" onclick="restartGame()">🔄 Chơi lại từ đầu</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. HỆ THỐNG ÂM THANH & NHẠC NỀN (WEB AUDIO API)
+    // =========================================================================
+    class SoundEngine {
+      constructor() {
+        this.ctx = null; this.masterGain = null; this.musicGain = null; this.sfxGain = null;
+        this.muted = false; this.ducked = false; this.musicTimer = null;
+        this.waterLoopNode = null; this.waterLoopGain = null; this.currentScene = 1; this.stepIdx = 0;
+      }
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          this.ctx = new AC();
+          this.masterGain = this.ctx.createGain(); this.masterGain.gain.value = 0.85; this.masterGain.connect(this.ctx.destination);
+          this.musicGain = this.ctx.createGain(); this.musicGain.gain.value = 0.16; this.musicGain.connect(this.masterGain);
+          this.sfxGain = this.ctx.createGain(); this.sfxGain.gain.value = 0.85; this.sfxGain.connect(this.masterGain);
+        }
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        this.startMusic();
+      }
+      setMuted(mute) {
+        this.muted = mute;
+        if (!this.ctx || !this.masterGain) return;
+        const n = this.ctx.currentTime;
+        this.masterGain.gain.cancelScheduledValues(n);
+        this.masterGain.gain.setTargetAtTime(mute ? 0.0001 : 0.85, n, 0.08);
+      }
+      setDucked(duck) {
+        this.ducked = duck;
+        if (!this.ctx || !this.musicGain) return;
+        const n = this.ctx.currentTime;
+        this.musicGain.gain.cancelScheduledValues(n);
+        this.musicGain.gain.setTargetAtTime(duck ? 0.045 : 0.16, n, 0.18);
+        if (this.waterLoopGain && !this.muted) {
+          this.waterLoopGain.gain.cancelScheduledValues(n);
+          this.waterLoopGain.gain.setTargetAtTime(duck ? 0.03 : 0.10, n, 0.2);
+        }
+      }
+      setSceneMood(s) { this.currentScene = s; this.stepIdx = 0; }
+      startMusic() {
+        if (this.musicTimer) return;
+        const P = {
+          1: { t: 780, n: [293.66, 311.13, 392.00, 369.99, 311.13, 293.66, 261.63, 293.66] },
+          2: { t: 720, n: [261.63, 329.63, 392.00, 440.00, 392.00, 329.63, 293.66, 329.63] },
+          3: { t: 840, n: [220.00, 261.63, 329.63, 349.23, 440.00, 392.00, 329.63, 293.66] },
+          4: { t: 760, n: [293.66, 369.99, 440.00, 587.33, 493.88, 440.00, 369.99, 293.66] }
+        };
+        const tick = () => {
+          if (this.ctx && !this.muted && this.ctx.state === 'running') {
+            const p = P[this.currentScene] || P[1];
+            const f = p.n[this.stepIdx % p.n.length]; this.stepIdx++;
+            this._oud(f, 0.20);
+            if (this.stepIdx % 4 === 1) this._oud(f * 0.5, 0.14);
+          }
+          this.musicTimer = setTimeout(tick, (P[this.currentScene] || P[1]).t);
+        };
+        this.musicTimer = setTimeout(tick, 400);
+      }
+      _oud(freq, vol) {
+        if (!this.ctx || !this.musicGain) return;
+        try {
+          const n = this.ctx.currentTime, o = this.ctx.createOscillator(), h = this.ctx.createOscillator();
+          const fl = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+          o.type = 'triangle'; o.frequency.setValueAtTime(freq, n);
+          h.type = 'sine'; h.frequency.setValueAtTime(freq * 2, n);
+          fl.type = 'lowpass'; fl.frequency.setValueAtTime(freq * 3.6, n);
+          fl.frequency.exponentialRampToValueAtTime(freq * 1.1, n + 0.95);
+          g.gain.setValueAtTime(0.001, n); g.gain.linearRampToValueAtTime(vol, n + 0.025);
+          g.gain.exponentialRampToValueAtTime(0.0008, n + 1.35);
+          o.connect(fl); h.connect(fl); fl.connect(g).connect(this.musicGain);
+          o.start(n); h.start(n); o.stop(n + 1.4); h.stop(n + 1.4);
+        } catch (e) {}
+      }
+      playTone(freq, dur, type = 'sine', vol = 0.14, delay = 0) {
+        if (this.muted || !this.ctx) return;
+        try {
+          const n = this.ctx.currentTime + delay, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+          o.type = type; o.frequency.setValueAtTime(freq, n);
+          g.gain.setValueAtTime(0.001, n); g.gain.exponentialRampToValueAtTime(vol, n + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, n + dur);
+          o.connect(g).connect(this.sfxGain); o.start(n); o.stop(n + dur + 0.03);
+        } catch (e) {}
+      }
+      playRockStrike() {
+        if (this.muted || !this.ctx) return;
+        try {
+          const n = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+          o.type = 'triangle'; o.frequency.setValueAtTime(155, n); o.frequency.exponentialRampToValueAtTime(45, n + 0.26);
+          g.gain.setValueAtTime(0.38, n); g.gain.exponentialRampToValueAtTime(0.001, n + 0.30);
+          o.connect(g).connect(this.sfxGain); o.start(n); o.stop(n + 0.32);
+          const sz = Math.floor(this.ctx.sampleRate * 0.16), buf = this.ctx.createBuffer(1, sz, this.ctx.sampleRate), d = buf.getChannelData(0);
+          for (let i = 0; i < sz; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sz * 0.22));
+          const src = this.ctx.createBufferSource(); src.buffer = buf;
+          const fl = this.ctx.createBiquadFilter(); fl.type = 'highpass'; fl.frequency.value = 850;
+          const ng = this.ctx.createGain(); ng.gain.setValueAtTime(0.24, n); ng.gain.exponentialRampToValueAtTime(0.001, n + 0.16);
+          src.connect(fl).connect(ng).connect(this.sfxGain); src.start(n);
+        } catch (e) {}
+      }
+      playWaterBurst() {
+        if (this.muted || !this.ctx) return;
+        try {
+          const n = this.ctx.currentTime, sz = Math.floor(this.ctx.sampleRate * 1.4);
+          const buf = this.ctx.createBuffer(1, sz, this.ctx.sampleRate), d = buf.getChannelData(0);
+          for (let i = 0; i < sz; i++) d[i] = (Math.random() * 2 - 1) * 0.26;
+          const src = this.ctx.createBufferSource(); src.buffer = buf;
+          const fl = this.ctx.createBiquadFilter(); fl.type = 'bandpass';
+          fl.frequency.setValueAtTime(750, n); fl.frequency.linearRampToValueAtTime(1450, n + 0.8); fl.frequency.linearRampToValueAtTime(650, n + 1.4);
+          const g = this.ctx.createGain(); g.gain.setValueAtTime(0.01, n); g.gain.linearRampToValueAtTime(0.22, n + 0.25); g.gain.exponentialRampToValueAtTime(0.001, n + 1.4);
+          src.connect(fl).connect(g).connect(this.sfxGain); src.start(n);
+        } catch (e) {}
+      }
+      startWaterFlow() {
+        if (!this.ctx || this.waterLoopNode) return;
+        try {
+          const sz = this.ctx.sampleRate * 2, buf = this.ctx.createBuffer(1, sz, this.ctx.sampleRate), d = buf.getChannelData(0);
+          let last = 0;
+          for (let i = 0; i < sz; i++) { last = (last + 0.05 * (Math.random() * 2 - 1)) / 1.05; d[i] = last * 2.4; }
+          const src = this.ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+          const fl = this.ctx.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.value = 740; fl.Q.value = 0.75;
+          const g = this.ctx.createGain();
+          g.gain.setValueAtTime(0.001, this.ctx.currentTime);
+          g.gain.linearRampToValueAtTime(this.muted ? 0 : (this.ducked ? 0.03 : 0.10), this.ctx.currentTime + 0.7);
+          src.connect(fl).connect(g).connect(this.sfxGain); src.start();
+          this.waterLoopNode = src; this.waterLoopGain = g;
+        } catch (e) {}
+      }
+      stopWaterFlow() {
+        if (this.waterLoopNode) { try { this.waterLoopNode.stop(); } catch (e) {} this.waterLoopNode = null; this.waterLoopGain = null; }
+      }
+      playSacredChime() {
+        this.playTone(392, 0.9, 'sine', 0.12, 0); this.playTone(493.88, 1.0, 'sine', 0.11, 0.12);
+        this.playTone(587.33, 1.2, 'sine', 0.12, 0.25); this.playTone(783.99, 1.5, 'sine', 0.10, 0.40);
+      }
+      playFootstep() { this.playTone(125 + Math.random() * 25, 0.075, 'triangle', 0.06, 0); }
+      playClickStep() { this.playTone(520, 0.11, 'sine', 0.08, 0); }
+    }
+
+    const sound = new SoundEngine();
+    let soundEnabled = true;
+    function initAudio() { sound.init(); }
+    function toggleAudio() {
+      initAudio(); soundEnabled = !soundEnabled; sound.setMuted(!soundEnabled);
+      const b = document.getElementById('sound-toggle-btn');
+      b.textContent = soundEnabled ? '🔊 Âm thanh' : '🔇 Tắt tiếng';
+      b.classList.toggle('active', soundEnabled);
+      showToast(soundEnabled ? '🔊 Đã bật âm thanh & nhạc nền' : '🔇 Đã tắt âm thanh & nhạc nền');
+    }
+
+    // GIỌNG ĐỌC NAM EDGE TTS (Voise/mosecuoi/*.mp3)
+    let voiceEnabled = true, currentVoiceAudio = null, experienceStarted = false;
+    function stopVoice() {
+      if (currentVoiceAudio) { currentVoiceAudio.pause(); currentVoiceAudio.currentTime = 0; currentVoiceAudio = null; }
+      if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+      sound.setDucked(false);
+    }
+    function playVoiceClip(key, fallback = '') {
+      if (!voiceEnabled || !experienceStarted) return;
+      stopVoice();
+      const a = new Audio(`Voise/mosecuoi/${key}.mp3`);
+      currentVoiceAudio = a; sound.setDucked(true);
+      a.addEventListener('ended', () => { if (currentVoiceAudio === a) currentVoiceAudio = null; sound.setDucked(false); });
+      a.addEventListener('error', () => {
+        if (currentVoiceAudio === a) currentVoiceAudio = null;
+        sound.setDucked(false);
+        if (fallback && 'speechSynthesis' in window) {
+          try { const u = new SpeechSynthesisUtterance(fallback); u.lang = 'vi-VN'; u.rate = 0.98; window.speechSynthesis.speak(u); } catch (e) {}
+        }
+      });
+      a.play().catch(() => sound.setDucked(false));
+    }
+    function toggleVoice() {
+      voiceEnabled = !voiceEnabled;
+      const b = document.getElementById('voice-toggle-btn');
+      b.textContent = voiceEnabled ? '🗣️ Giọng đọc' : '🔇 Tắt thoại';
+      b.classList.toggle('active', voiceEnabled);
+      if (!voiceEnabled) { stopVoice(); showToast('🔇 Đã tắt giọng đọc dẫn chuyện'); }
+      else showToast('🗣️ Đã bật giọng đọc dẫn chuyện');
+    }
+
+    // =========================================================================
+    // 2. KHỞI TẠO 3D, ÁNH SÁNG TỰ NHIÊN & CHẤT LIỆU PBR CÂN BẰNG (KHÔNG CHÓI)
+    // =========================================================================
+    const IS_MOBILE = !!window.__IS_MOBILE_PERF__;
+    const container = document.getElementById('game-canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x9e714c);
+    scene.fog = new THREE.FogExp2(0x9f744f, 0.0115);
+
+    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 280);
+    camera.position.set(3.2, 2.7, 0.3);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: !IS_MOBILE, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.25 : 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = IS_MOBILE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.90;
+    container.appendChild(renderer.domElement);
+
+    const maxAniso = Math.min(IS_MOBILE ? 2 : 4, renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 1);
+
+    let controls;
+    if (typeof THREE.OrbitControls === 'function') {
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true; controls.dampingFactor = 0.08;
+      controls.maxPolarAngle = Math.PI * 0.49; controls.minDistance = 2.0; controls.maxDistance = 68;
+    } else {
+      controls = { target: new THREE.Vector3(0, 1.8, 0), update: function () { camera.lookAt(this.target); }, addEventListener: function () {} };
+    }
+    let isUserDragging = false, userManualOrbit = false;
+    controls.addEventListener('start', () => { isUserDragging = true; userManualOrbit = true; });
+    controls.addEventListener('end', () => { isUserDragging = false; });
+
+    // Ánh sáng tự nhiên cân bằng: đủ rõ chi tiết PBR & khuôn mặt, không quá sáng
+    const hemiLight = new THREE.HemisphereLight(0xdbe8f8, 0x6b472d, 0.56);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xffdfb0, 1.12);
+    sunLight.position.set(16, 22, 14);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(IS_MOBILE ? 512 : 1024, IS_MOBILE ? 512 : 1024);
+    sunLight.shadow.camera.near = 1; sunLight.shadow.camera.far = 85;
+    sunLight.shadow.camera.left = -26; sunLight.shadow.camera.right = 26;
+    sunLight.shadow.camera.top = 26; sunLight.shadow.camera.bottom = -26;
+    sunLight.shadow.bias = -0.0005;
+    sunLight.shadow.normalBias = 0.03;
+    scene.add(sunLight);
+
+    // Đèn fill lạnh nhẹ từ phía đối diện tạo khối tự nhiên cho da mặt & nếp vải
+    const fillLight = new THREE.DirectionalLight(0xa7c5eb, 0.34);
+    fillLight.position.set(-14, 10, -12);
+    scene.add(fillLight);
+
+    // Đèn nhấn dịu ngay trước mặt nhân vật chính để luôn thấy rõ ánh mắt, mũi, râu
+    const faceFillLight = new THREE.PointLight(0xffe9c8, 0.58, 9.5, 1.6);
+    scene.add(faceFillLight);
+
+    // Vòm trời gradient thay vì màu phẳng
+    const skyCanvas = document.createElement('canvas'); skyCanvas.width = 32; skyCanvas.height = 256;
+    const skyTex = new THREE.CanvasTexture(skyCanvas); skyTex.encoding = THREE.sRGBEncoding;
+    const skyDome = new THREE.Mesh(
+      new THREE.SphereGeometry(195, 24, 16),
+      new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false, depthWrite: false })
+    );
+    scene.add(skyDome);
+
+    const sunDisc = new THREE.Mesh(
+      new THREE.SphereGeometry(3.8, 16, 16),
+      new THREE.MeshBasicMaterial({ color: 0xffebb8, fog: false })
+    );
+    sunDisc.position.set(62, 28, -68);
+    scene.add(sunDisc);
+
+    function updateSkyMood(topHex, midHex, botHex, fogHex, fogDens, sunColor, hemiSky, hemiGround, sunInt) {
+      const ctx = skyCanvas.getContext('2d'), grd = ctx.createLinearGradient(0, 0, 0, 256);
+      grd.addColorStop(0, topHex); grd.addColorStop(0.46, midHex); grd.addColorStop(0.72, botHex); grd.addColorStop(1, botHex);
+      ctx.fillStyle = grd; ctx.fillRect(0, 0, 32, 256);
+      skyTex.needsUpdate = true;
+      scene.background.setHex(fogHex); scene.fog.color.setHex(fogHex); scene.fog.density = fogDens;
+      sunLight.color.setHex(sunColor); sunLight.intensity = sunInt;
+      hemiLight.color.setHex(hemiSky); hemiLight.groundColor.setHex(hemiGround);
+    }
+
+    // Seedable pseudo-random để texture PBR sắc nét & ổn định
+    function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+
+    function makeTex(size, rx, ry, isColor, drawFn) {
+      const c = document.createElement('canvas'); c.width = size; c.height = size;
+      drawFn(c.getContext('2d'), size);
+      const t = new THREE.CanvasTexture(c);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(rx, ry);
+      t.anisotropy = maxAniso;
+      if (isColor) t.encoding = THREE.sRGBEncoding;
+      return t;
+    }
+
+    // Tạo bộ PBR textures (Albedo + Bump + Roughness) gọn nhẹ mà cực rõ chất liệu
+    const texSize = IS_MOBILE ? 128 : 256;
+    const tex = {
+      sandMap: makeTex(texSize, 14, 14, true, (ctx, s) => {
+        const r = rng(11);
+        ctx.fillStyle = '#a87b52'; ctx.fillRect(0, 0, s, s);
+        for (let y = 0; y < s; y += 2) {
+          const v = Math.sin(y * 0.16) * 0.5 + 0.5;
+          ctx.fillStyle = `rgba(${132 + v * 52 | 0},${92 + v * 38 | 0},${58 + v * 22 | 0},0.55)`;
+          ctx.fillRect(0, y, s, 2);
+        }
+        for (let i = 0; i < s * 9; i++) {
+          ctx.fillStyle = r() > 0.45 ? 'rgba(220,185,142,0.18)' : 'rgba(84,54,30,0.22)';
+          ctx.fillRect(r() * s, r() * s, 1 + r() * 2, 1 + r());
+        }
+      }),
+      sandBump: makeTex(texSize, 14, 14, false, (ctx, s) => {
+        const r = rng(12);
+        ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, s, s);
+        for (let y = 0; y < s; y += 2) {
+          const g = 100 + Math.sin(y * 0.16) * 44 | 0;
+          ctx.fillStyle = `rgb(${g},${g},${g})`; ctx.fillRect(0, y, s, 2);
+        }
+        for (let i = 0; i < s * 6; i++) {
+          const g = r() > 0.5 ? 168 : 88; ctx.fillStyle = `rgba(${g},${g},${g},0.3)`;
+          ctx.fillRect(r() * s, r() * s, 2, 2);
+        }
+      }),
+      rockMap: makeTex(texSize, 2, 2, true, (ctx, s) => {
+        const r = rng(21);
+        ctx.fillStyle = '#755c4a'; ctx.fillRect(0, 0, s, s);
+        for (let y = 0; y < s; y += 5) {
+          const tone = r();
+          ctx.fillStyle = tone > 0.6 ? 'rgba(150,122,98,0.42)' : (tone > 0.25 ? 'rgba(92,69,54,0.45)' : 'rgba(54,40,32,0.48)');
+          ctx.fillRect(0, y, s, 3 + r() * 4);
+        }
+        // Vết nứt đá tự nhiên
+        ctx.strokeStyle = 'rgba(34,24,18,0.52)'; ctx.lineWidth = 1.2;
+        for (let i = 0; i < 12; i++) {
+          ctx.beginPath(); let x = r() * s, y = r() * s; ctx.moveTo(x, y);
+          for (let j = 0; j < 4; j++) { x += (r() - 0.5) * 28; y += r() * 16; ctx.lineTo(x, y); }
+          ctx.stroke();
+        }
+        for (let i = 0; i < s * 8; i++) {
+          ctx.fillStyle = r() > 0.5 ? 'rgba(192,168,142,0.16)' : 'rgba(42,30,22,0.25)';
+          ctx.fillRect(r() * s, r() * s, 2 + r() * 2, 2);
+        }
+      }),
+      rockBump: makeTex(texSize, 2, 2, false, (ctx, s) => {
+        const r = rng(22);
+        ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, s, s);
+        for (let y = 0; y < s; y += 4) {
+          const g = 80 + r() * 90 | 0; ctx.fillStyle = `rgb(${g},${g},${g})`; ctx.fillRect(0, y, s, 4);
+        }
+        ctx.strokeStyle = '#202020'; ctx.lineWidth = 1.8;
+        for (let i = 0; i < 10; i++) {
+          ctx.beginPath(); let x = r() * s, y = r() * s; ctx.moveTo(x, y);
+          for (let j = 0; j < 3; j++) { x += (r() - 0.5) * 26; y += r() * 18; ctx.lineTo(x, y); }
+          ctx.stroke();
+        }
+      }),
+      grassMap: makeTex(texSize, 12, 12, true, (ctx, s) => {
+        const r = rng(31);
+        ctx.fillStyle = '#3f6e2e'; ctx.fillRect(0, 0, s, s);
+        for (let i = 0; i < s * 11; i++) {
+          const p = r();
+          ctx.fillStyle = p > 0.65 ? 'rgba(104,148,54,0.34)' : (p > 0.25 ? 'rgba(44,88,36,0.38)' : 'rgba(92,76,46,0.28)');
+          ctx.fillRect(r() * s, r() * s, 2, 3 + r() * 3);
+        }
+      }),
+      waterMap: makeTex(texSize, 2, 8, true, (ctx, s) => {
+        const r = rng(41);
+        ctx.fillStyle = '#146d91'; ctx.fillRect(0, 0, s, s);
+        for (let i = 0; i < 95; i++) {
+          const x = r() * s, y = r() * s;
+          ctx.strokeStyle = r() > 0.45 ? 'rgba(128,206,232,0.28)' : 'rgba(10,64,88,0.36)';
+          ctx.lineWidth = 1.5 + r() * 1.5;
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 14, y + 6, x + 28, y - 2); ctx.stroke();
+        }
+      }),
+      waterBump: makeTex(texSize, 2, 8, false, (ctx, s) => {
+        const r = rng(42);
+        ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, s, s);
+        for (let i = 0; i < 80; i++) {
+          const g = r() > 0.5 ? 210 : 50;
+          ctx.strokeStyle = `rgba(${g},${g},${g},0.45)`; ctx.lineWidth = 2;
+          const x = r() * s, y = r() * s;
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 16, y + 5, x + 32, y); ctx.stroke();
+        }
+      }),
+      fabricMap: makeTex(128, 3, 3, true, (ctx, s) => {
+        const r = rng(51);
+        ctx.fillStyle = '#eae4da'; ctx.fillRect(0, 0, s, s);
+        for (let i = 0; i < s; i += 3) {
+          ctx.fillStyle = i % 6 === 0 ? 'rgba(110,88,68,0.13)' : 'rgba(255,255,255,0.08)';
+          ctx.fillRect(i, 0, 1, s); ctx.fillRect(0, i, s, 1);
+        }
+        for (let i = 0; i < 420; i++) {
+          ctx.fillStyle = r() > 0.5 ? 'rgba(85,68,52,0.09)' : 'rgba(255,248,236,0.09)';
+          ctx.fillRect(r() * s, r() * s, 2, 1);
+        }
+      }),
+      fabricBump: makeTex(128, 3, 3, false, (ctx, s) => {
+        ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, s, s);
+        ctx.fillStyle = '#a8a8a8';
+        for (let i = 0; i < s; i += 3) { ctx.fillRect(i, 0, 1, s); ctx.fillRect(0, i, s, 1); }
+      }),
+      woodMap: makeTex(128, 2, 4, true, (ctx, s) => {
+        const r = rng(61);
+        ctx.fillStyle = '#5a3a22'; ctx.fillRect(0, 0, s, s);
+        for (let x = 0; x < s; x += 2) {
+          ctx.fillStyle = r() > 0.5 ? 'rgba(38,22,12,0.34)' : 'rgba(122,82,48,0.22)';
+          ctx.fillRect(x, 0, 2, s);
+        }
+      }),
+      barkMap: makeTex(128, 2, 3, true, (ctx, s) => {
+        const r = rng(71);
+        ctx.fillStyle = '#4e3726'; ctx.fillRect(0, 0, s, s);
+        for (let i = 0; i < 90; i++) {
+          ctx.fillStyle = r() > 0.45 ? 'rgba(28,18,12,0.42)' : 'rgba(108,82,60,0.28)';
+          ctx.fillRect(r() * s, r() * s, 2 + r() * 3, 14 + r() * 20);
+        }
+      })
+    };
+
+    const mats = {
+      sand: new THREE.MeshStandardMaterial({ map: tex.sandMap, bumpMap: tex.sandBump, bumpScale: 0.10, roughness: 0.94, metalness: 0.02 }),
+      rock: new THREE.MeshStandardMaterial({ map: tex.rockMap, bumpMap: tex.rockBump, bumpScale: 0.18, roughness: 0.90, metalness: 0.04 }),
+      mountain: new THREE.MeshStandardMaterial({ map: tex.rockMap, bumpMap: tex.rockBump, bumpScale: 0.22, color: 0xb38e70, roughness: 0.94, metalness: 0.02 }),
+      grass: new THREE.MeshStandardMaterial({ map: tex.grassMap, bumpMap: tex.sandBump, bumpScale: 0.07, roughness: 0.88, metalness: 0.02 }),
+      water: new THREE.MeshStandardMaterial({ map: tex.waterMap, bumpMap: tex.waterBump, bumpScale: 0.06, color: 0x2699bf, emissive: 0x062f42, emissiveIntensity: 0.10, roughness: 0.14, metalness: 0.30 }),
+      wood: new THREE.MeshStandardMaterial({ map: tex.woodMap, bumpMap: tex.woodMap, bumpScale: 0.05, roughness: 0.84 }),
+      bark: new THREE.MeshStandardMaterial({ map: tex.barkMap, bumpMap: tex.barkMap, bumpScale: 0.08, roughness: 0.92 }),
+      leather: new THREE.MeshStandardMaterial({ color: 0x4b2a16, bumpMap: tex.fabricBump, bumpScale: 0.03, roughness: 0.56, metalness: 0.06 }),
+      gold: new THREE.MeshStandardMaterial({ color: 0xc9963b, roughness: 0.32, metalness: 0.72 }),
+      foliage: new THREE.MeshStandardMaterial({ color: 0x2e6c38, bumpMap: tex.grassMap, bumpScale: 0.05, roughness: 0.84 }),
+      scrub: new THREE.MeshStandardMaterial({ color: 0x6c6e3b, bumpMap: tex.grassMap, bumpScale: 0.05, roughness: 0.90 }),
+      tent: new THREE.MeshStandardMaterial({ map: tex.fabricMap, bumpMap: tex.fabricBump, bumpScale: 0.04, color: 0x8a6d52, roughness: 0.92 })
+    };
+
+    // Tạo geometry đá biến dạng hữu cơ (dùng chung giúp chạy mượt trên mobile)
+    function makeOrganicRockGeo(detail = 1, seed = 1) {
+      const geo = new THREE.DodecahedronGeometry(1, detail), p = geo.attributes.position, r = rng(seed);
+      const map = {};
+      for (let i = 0; i < p.count; i++) {
+        const key = `${p.getX(i).toFixed(2)},${p.getY(i).toFixed(2)},${p.getZ(i).toFixed(2)}`;
+        if (map[key] === undefined) map[key] = 0.80 + r() * 0.38;
+        const s = map[key];
+        p.setXYZ(i, p.getX(i) * s, p.getY(i) * (s * 0.92), p.getZ(i) * s);
+      }
+      geo.computeVertexNormals();
+      return geo;
+    }
+    const rockGeoA = makeOrganicRockGeo(IS_MOBILE ? 1 : 2, 101);
+    const rockGeoB = makeOrganicRockGeo(1, 202);
+    const shrubGeo = makeOrganicRockGeo(1, 303);
+
+    function createRock(radius = 1, sx = 1, sy = 0.85, sz = 1, mat = mats.rock, hi = false) {
+      const m = new THREE.Mesh(hi ? rockGeoA : rockGeoB, mat);
+      m.scale.set(radius * sx, radius * sy, radius * sz);
+      m.rotation.set((Math.random() - 0.5) * 0.3, Math.random() * Math.PI * 2, (Math.random() - 0.5) * 0.3);
+      m.castShadow = !IS_MOBILE || radius > 1.0; m.receiveShadow = true;
+      return m;
+    }
+
+    function createMountainCluster(x, y, z, radius = 8, height = 11, mat = mats.mountain) {
+      const g = new THREE.Group();
+      const main = new THREE.Mesh(new THREE.ConeGeometry(radius, height, 7), mat);
+      main.position.y = height * 0.48; main.rotation.y = Math.random() * Math.PI; main.receiveShadow = true; g.add(main);
+      const sub = new THREE.Mesh(new THREE.ConeGeometry(radius * 0.66, height * 0.66, 6), mat);
+      sub.position.set(radius * 0.52, height * 0.30, radius * 0.28); sub.rotation.y = Math.random() * Math.PI; g.add(sub);
+      const ridge = new THREE.Mesh(new THREE.ConeGeometry(radius * 0.52, height * 0.48, 5), mat);
+      ridge.position.set(-radius * 0.46, height * 0.22, -radius * 0.18); g.add(ridge);
+      g.position.set(x, y, z);
+      return g;
+    }
+
+    function createScrub(x, y, z, s = 1) {
+      const m = new THREE.Mesh(shrubGeo, mats.scrub);
+      m.scale.set(0.45 * s, 0.24 * s, 0.42 * s);
+      m.position.set(x, y + 0.12 * s, z); m.rotation.y = Math.random() * Math.PI * 2;
+      m.receiveShadow = true;
+      return m;
+    }
+
+    function createTent(x, z, rot = 0) {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.ConeGeometry(1.9, 1.8, 4), mats.tent);
+      body.position.y = 0.9; body.rotation.y = Math.PI / 4; body.scale.set(1.25, 1, 0.95); body.castShadow = true; g.add(body);
+      const door = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 1.0), new THREE.MeshBasicMaterial({ color: 0x1c140e }));
+      door.position.set(0, 0.5, 1.24); g.add(door);
+      g.position.set(x, 0, z); g.rotation.y = rot;
+      return g;
+    }
+
+    function createTree(x, y, z, s = 1) {
+      const g = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.11 * s, 0.20 * s, 1.5 * s, 7), mats.bark);
+      trunk.position.y = 0.75 * s; trunk.castShadow = !IS_MOBILE; g.add(trunk);
+      const c1 = new THREE.Mesh(shrubGeo, mats.foliage); c1.scale.set(0.95 * s, 0.65 * s, 0.92 * s); c1.position.y = 1.75 * s; c1.castShadow = !IS_MOBILE; g.add(c1);
+      const c2 = new THREE.Mesh(shrubGeo, mats.foliage); c2.scale.set(0.68 * s, 0.52 * s, 0.65 * s); c2.position.set(0.32 * s, 2.22 * s, 0.16 * s); g.add(c2);
+      g.position.set(x, y, z);
+      return g;
+    }
+
+    // =========================================================================
+    // 3. TẠO NHÂN VẬT CHÂN THẬT — THẤY RÕ KHUÔN MẶT, MẮT, MŨI, MIỆNG & RÂU TÓC
+    // =========================================================================
+    function makeFaceTex(baseHex, isElderly, hasStubble) {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = baseHex; ctx.fillRect(0, 0, 256, 256);
+
+      // UV của SphereGeometry: mặt hướng +Z nằm quanh x = 64 (u = 0.25)!
+      // Đổ bóng khối mặt tự nhiên (má, hốc mắt, trán)
+      const cx = 64; // chính diện +Z
+      const cheek = (ox) => {
+        const gr = ctx.createRadialGradient(cx + ox, 142, 4, cx + ox, 142, 26);
+        gr.addColorStop(0, 'rgba(165, 76, 56, 0.24)'); gr.addColorStop(1, 'rgba(165, 76, 56, 0)');
+        ctx.fillStyle = gr; ctx.fillRect(cx + ox - 28, 114, 56, 56);
+      };
+      cheek(-20); cheek(20);
+
+      // Nếp nhăn trán nhẹ cho Mô-se cao tuổi
+      if (isElderly) {
+        ctx.strokeStyle = 'rgba(110, 68, 42, 0.28)'; ctx.lineWidth = 1.6;
+        [86, 94].forEach(y => { ctx.beginPath(); ctx.moveTo(cx - 18, y); ctx.quadraticCurveTo(cx, y - 3, cx + 18, y); ctx.stroke(); });
+      }
+      // Bóng dưới mắt & hốc mắt
+      [-14, 14].forEach(ox => {
+        const es = ctx.createRadialGradient(cx + ox, 118, 2, cx + ox, 118, 13);
+        es.addColorStop(0, 'rgba(90, 52, 34, 0.30)'); es.addColorStop(1, 'rgba(90, 52, 34, 0)');
+        ctx.fillStyle = es; ctx.fillRect(cx + ox - 14, 104, 28, 28);
+      });
+
+      // Cặp mắt rõ nét: lòng trắng, tròng nâu, đồng tử, điểm sáng
+      [-14, 14].forEach(ox => {
+        const ex = cx + ox, ey = 120;
+        ctx.fillStyle = '#f2ede6';
+        ctx.beginPath(); ctx.ellipse(ex, ey, 7.6, 4.9, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = isElderly ? '#4c3a2c' : '#3a2618';
+        ctx.beginPath(); ctx.arc(ex, ey, 4.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#120c08';
+        ctx.beginPath(); ctx.arc(ex, ey, 2.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(ex - 1.5, ey - 1.6, 1.35, 0, Math.PI * 2); ctx.fill();
+        // Mí mắt trên
+        ctx.strokeStyle = '#2a1a12'; ctx.lineWidth = 2.1;
+        ctx.beginPath(); ctx.arc(ex, ey + 1.2, 7.6, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke();
+      });
+
+      // Sống mũi & bóng cánh mũi
+      ctx.fillStyle = 'rgba(245, 212, 182, 0.32)';
+      ctx.fillRect(cx - 2.5, 118, 5, 22);
+      ctx.fillStyle = 'rgba(110, 62, 38, 0.28)';
+      ctx.beginPath(); ctx.arc(cx - 4.5, 142, 2.2, 0, Math.PI * 2); ctx.arc(cx + 4.5, 142, 2.2, 0, Math.PI * 2); ctx.fill();
+
+      // Miệng tự nhiên rõ nét
+      ctx.strokeStyle = '#6f3626'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(cx - 9, 159); ctx.quadraticCurveTo(cx, 162, cx + 9, 159); ctx.stroke();
+      ctx.fillStyle = 'rgba(145, 68, 54, 0.32)';
+      ctx.beginPath(); ctx.ellipse(cx, 161.5, 7.5, 2.6, 0, 0, Math.PI); ctx.fill();
+
+      // Râu lún phún nhẹ quanh hàm cho nhân vật trẻ
+      if (hasStubble && !isElderly) {
+        ctx.fillStyle = 'rgba(42, 30, 22, 0.16)';
+        ctx.beginPath(); ctx.ellipse(cx, 174, 24, 18, 0, 0, Math.PI); ctx.fill();
+      }
+      const t = new THREE.CanvasTexture(c);
+      t.encoding = THREE.sRGBEncoding;
+      return t;
+    }
+
+    // Dáng áo choàng xòe có nếp gấp tự nhiên bằng LatheGeometry
+    const robeLathePts = [
+      new THREE.Vector2(0.45, 0.0), new THREE.Vector2(0.41, 0.32), new THREE.Vector2(0.36, 0.72),
+      new THREE.Vector2(0.31, 0.96), new THREE.Vector2(0.35, 1.24), new THREE.Vector2(0.28, 1.38), new THREE.Vector2(0.14, 1.42)
+    ];
+    const sharedRobeGeo = new THREE.LatheGeometry(robeLathePts, IS_MOBILE ? 12 : 16);
+    const sharedLegGeo = new THREE.CylinderGeometry(0.105, 0.09, 0.68, 8);
+    const sharedArmGeo = new THREE.CylinderGeometry(0.088, 0.072, 0.56, 8);
+
+    function createCharacter(opts = {}) {
+      const {
+        robeColor = 0xd8cbb4, cloakColor = 0x6f2c14, skinColor = '#c58c62',
+        beardColor = 0xd8d3cc, hasBeard = true, hasStaff = false, isElderly = false,
+        scale = 1, detailedFace = false
+      } = opts;
+      const group = new THREE.Group();
+      const robeMat = new THREE.MeshStandardMaterial({ color: robeColor, map: tex.fabricMap, bumpMap: tex.fabricBump, bumpScale: 0.035, roughness: 0.90 });
+      const cloakMat = new THREE.MeshStandardMaterial({ color: cloakColor, map: tex.fabricMap, bumpMap: tex.fabricBump, bumpScale: 0.04, roughness: 0.86, side: THREE.DoubleSide });
+      const skinMat = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.62, metalness: 0.02 });
+      const hairMat = new THREE.MeshStandardMaterial({
+        color: isElderly ? 0xd9d6d0 : beardColor, bumpMap: tex.woodMap, bumpScale: 0.025, roughness: 0.88
+      });
+
+      // Chân & dép da
+      const makeLeg = (sx) => {
+        const l = new THREE.Group(); l.position.set(sx, 0.68, 0);
+        const leg = new THREE.Mesh(sharedLegGeo, robeMat); leg.position.y = -0.34; leg.castShadow = true; l.add(leg);
+        const foot = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.07, 0.25), mats.leather); foot.position.set(0, -0.65, 0.05); l.add(foot);
+        return l;
+      };
+      const leftLeg = makeLeg(-0.14); group.add(leftLeg);
+      const rightLeg = makeLeg(0.14); group.add(rightLeg);
+
+      // Thân áo dệt vải & đai lưng da
+      const robe = new THREE.Mesh(sharedRobeGeo, robeMat);
+      robe.position.y = 0.28; robe.castShadow = true; robe.receiveShadow = true; group.add(robe);
+
+      const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.325, 0.34, 0.11, 14), mats.leather);
+      belt.position.y = 1.15; belt.castShadow = true; group.add(belt);
+      const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.08, 0.05), mats.gold);
+      buckle.position.set(0, 1.15, 0.33); group.add(buckle);
+      const sashEnd = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.42, 0.04), mats.leather);
+      sashEnd.position.set(0.10, 0.92, 0.34); sashEnd.rotation.z = -0.1; group.add(sashEnd);
+
+      // Áo choàng vai có viền cổ
+      const cloak = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.33, 0.48, 1.12, 14, 1, true, Math.PI * 0.28, Math.PI * 1.44),
+        cloakMat
+      );
+      cloak.position.set(0, 1.18, -0.04); cloak.castShadow = true; group.add(cloak);
+      const shoulders = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.088, 8, 16), cloakMat);
+      shoulders.position.set(0, 1.60, 0.0); shoulders.rotation.x = Math.PI / 2; shoulders.scale.set(1.26, 0.92, 0.85); shoulders.castShadow = true; group.add(shoulders);
+
+      // Cổ nối liền đầu
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.12, 0.20, 10), skinMat);
+      neck.position.set(0, 1.72, 0.01); group.add(neck);
+
+      // Cánh tay + bàn tay
+      const makeArm = (sx) => {
+        const p = new THREE.Group(); p.position.set(sx, 1.57, 0);
+        const sleeve = new THREE.Mesh(sharedArmGeo, robeMat); sleeve.position.y = -0.27; sleeve.castShadow = true; p.add(sleeve);
+        const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.018, 6, 10), cloakMat); cuff.position.y = -0.52; cuff.rotation.x = Math.PI / 2; p.add(cuff);
+        const hand = new THREE.Mesh(new THREE.SphereGeometry(0.072, 8, 8), skinMat); hand.position.y = -0.59; hand.scale.set(0.95, 1.1, 0.82); p.add(hand);
+        return p;
+      };
+      const leftArmPivot = makeArm(-0.36); group.add(leftArmPivot);
+      const rightArmPivot = makeArm(0.36);
+
+      if (hasStaff) {
+        const sg = new THREE.Group(); sg.position.set(0.04, -0.55, 0.15); sg.rotation.x = 0.16;
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.028, 2.38, 8), mats.wood);
+        pole.position.y = 0.24; pole.castShadow = true; sg.add(pole);
+        const wrap = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.044, 0.20, 8), mats.leather);
+        wrap.position.y = 0.56; sg.add(wrap);
+        const hook = new THREE.Mesh(new THREE.TorusGeometry(0.135, 0.031, 8, 14, Math.PI * 1.18), mats.wood);
+        hook.position.set(0, 1.40, 0.09); hook.rotation.y = Math.PI / 2; hook.castShadow = true; sg.add(hook);
+        rightArmPivot.add(sg);
+      }
+      group.add(rightArmPivot);
+
+      // Đầu với texture khuôn mặt thật & mũi/tai 3D nổi
+      const headY = isElderly ? 1.97 : 2.00;
+      const headZ = isElderly ? 0.03 : 0.01;
+      const faceMat = detailedFace
+        ? new THREE.MeshStandardMaterial({ map: makeFaceTex(skinColor, isElderly, hasBeard), roughness: 0.60, metalness: 0.02 })
+        : skinMat;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.255, detailedFace ? 20 : 12, detailedFace ? 18 : 10), faceMat);
+      head.position.set(0, headY, headZ);
+      head.scale.set(0.94, 1.06, 0.98);
+      // Xoay nhẹ -PI/2 để phần u=0.25 trên texture mặt hướng thẳng +Z!
+      if (detailedFace) head.rotation.y = 0;
+      head.castShadow = true; head.receiveShadow = true; group.add(head);
+
+      // Lưu ý Three.js SphereGeometry: u=0.25 ứng với +Z (x=0, z=+r)
+      // Mũi 3D nhỏ gọn tạo khối rõ khi nhìn nghiêng
+      const nose = new THREE.Mesh(new THREE.ConeGeometry(0.036, 0.095, 6), skinMat);
+      nose.position.set(0, headY - 0.025, headZ + 0.255);
+      nose.rotation.x = Math.PI * 0.44;
+      group.add(nose);
+
+      // Tai hai bên
+      const earGeo = new THREE.SphereGeometry(0.042, 6, 6);
+      const earL = new THREE.Mesh(earGeo, skinMat); earL.position.set(-0.235, headY - 0.01, headZ - 0.01); earL.scale.set(0.55, 1.15, 0.8); group.add(earL);
+      const earR = new THREE.Mesh(earGeo, skinMat); earR.position.set(0.235, headY - 0.01, headZ - 0.01); earR.scale.set(0.55, 1.15, 0.8); group.add(earR);
+
+      // Nếu không dùng faceTex chi tiết (đám đông ở xa), thêm mắt rõ bằng mesh
+      if (!detailedFace) {
+        const eMat = new THREE.MeshBasicMaterial({ color: 0x1a120c });
+        const eL = new THREE.Mesh(new THREE.SphereGeometry(0.022, 6, 6), eMat); eL.position.set(-0.078, headY + 0.025, headZ + 0.228); group.add(eL);
+        const eR = new THREE.Mesh(new THREE.SphereGeometry(0.022, 6, 6), eMat); eR.position.set(0.078, headY + 0.025, headZ + 0.228); group.add(eR);
+      }
+
+      let browLeft = null, browRight = null;
+      if (isElderly) {
+        // Mái tóc bạc hất gọn ra sau để mở hoàn toàn khuôn mặt Mô-se
+        const crown = new THREE.Mesh(new THREE.SphereGeometry(0.268, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.48), hairMat);
+        crown.position.set(0, headY + 0.03, headZ - 0.04); crown.scale.set(0.98, 1.02, 1.05); crown.rotation.x = -0.22; crown.castShadow = true; group.add(crown);
+        const sideL = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.11, 0.50, 8), hairMat);
+        sideL.position.set(-0.22, headY - 0.14, headZ - 0.08); sideL.rotation.z = 0.14; group.add(sideL);
+        const sideR = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.11, 0.50, 8), hairMat);
+        sideR.position.set(0.22, headY - 0.14, headZ - 0.08); sideR.rotation.z = -0.14; group.add(sideR);
+        const backHair = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.27, 0.62, 10), hairMat);
+        backHair.position.set(0, headY - 0.22, headZ - 0.15); backHair.rotation.x = 0.14; backHair.castShadow = true; group.add(backHair);
+
+        // Chân mày biểu cảm rõ nét (nhíu lại khi giận ở Cảnh 1)
+        browLeft = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.028, 0.036), hairMat);
+        browLeft.position.set(-0.082, headY + 0.085, headZ + 0.238); browLeft.rotation.z = 0.10; group.add(browLeft);
+        browRight = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.028, 0.036), hairMat);
+        browRight.position.set(0.082, headY + 0.085, headZ + 0.238); browRight.rotation.z = -0.10; group.add(browRight);
+
+        // Ria mép & râu dài phân tầng, để hở rõ mũi và miệng phần trên
+        const mustL = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.036, 0.055), hairMat);
+        mustL.position.set(-0.048, headY - 0.072, headZ + 0.24); mustL.rotation.z = 0.18; group.add(mustL);
+        const mustR = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.036, 0.055), hairMat);
+        mustR.position.set(0.048, headY - 0.072, headZ + 0.24); mustR.rotation.z = -0.18; group.add(mustR);
+        const beardChin = new THREE.Mesh(new THREE.SphereGeometry(0.155, 12, 10), hairMat);
+        beardChin.position.set(0, headY - 0.20, headZ + 0.14); beardChin.scale.set(1.02, 0.85, 0.78); group.add(beardChin);
+        const longBeard = new THREE.Mesh(new THREE.ConeGeometry(0.165, 0.56, 10), hairMat);
+        longBeard.position.set(0, headY - 0.44, headZ + 0.16); longBeard.rotation.x = Math.PI - 0.08; longBeard.castShadow = true; group.add(longBeard);
+      } else {
+        // Khăn trùm đầu (keffiyeh) lùi nhẹ ra sau để thấy trọn khuôn mặt Giô-suê và dân chúng
+        const wrap = new THREE.Mesh(new THREE.SphereGeometry(0.272, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.52), cloakMat);
+        wrap.position.set(0, headY + 0.04, headZ - 0.05); wrap.rotation.x = -0.26; wrap.castShadow = true; group.add(wrap);
+        const band = new THREE.Mesh(new THREE.TorusGeometry(0.242, 0.028, 8, 16), mats.leather);
+        band.position.set(0, headY + 0.11, headZ - 0.02); band.rotation.x = Math.PI / 2 - 0.18; group.add(band);
+        const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.26, 0.45, 8, 1, true, Math.PI * 0.5, Math.PI), cloakMat);
+        tail.position.set(0, headY - 0.16, headZ - 0.12); group.add(tail);
+
+        if (detailedFace) {
+          browLeft = new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.022, 0.03), hairMat);
+          browLeft.position.set(-0.075, headY + 0.082, headZ + 0.232); browLeft.rotation.z = 0.06; group.add(browLeft);
+          browRight = new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.022, 0.03), hairMat);
+          browRight.position.set(0.075, headY + 0.082, headZ + 0.232); browRight.rotation.z = -0.06; group.add(browRight);
+        }
+        if (hasBeard) {
+          const b = new THREE.Mesh(new THREE.ConeGeometry(0.115, 0.22, 8), hairMat);
+          b.position.set(0, headY - 0.22, headZ + 0.145); b.rotation.x = Math.PI - 0.12; group.add(b);
+        }
+      }
+
+      group.scale.setScalar(scale);
+      group.userData = { leftLeg, rightLeg, leftArmPivot, rightArmPivot, browLeft, browRight };
+      return group;
+    }
+
+    const moses = createCharacter({
+      robeColor: 0xdccbb0, cloakColor: 0x7a2f15, skinColor: '#c38b61',
+      beardColor: 0xd8d4ce, hasBeard: true, hasStaff: true, isElderly: true, scale: 1.22, detailedFace: true
+    });
+    scene.add(moses);
+
+    const joshua = createCharacter({
+      robeColor: 0xc9d1d9, cloakColor: 0x1e4079, skinColor: '#c88e64',
+      beardColor: 0x2c221b, hasBeard: true, hasStaff: false, isElderly: false, scale: 1.12, detailedFace: true
+    });
+    scene.add(joshua);
+
+    // =========================================================================
+    // 4. DỰNG 4 PHÂN CẢNH 3D PHONG PHÚ, SÂU & CHÂN THẬT
+    // =========================================================================
+    const sceneGroups = { 1: new THREE.Group(), 2: new THREE.Group(), 3: new THREE.Group(), 4: new THREE.Group() };
+    Object.values(sceneGroups).forEach(g => scene.add(g));
+
+    // Hạt bụi nắng nhẹ bay trong không khí tạo chiều sâu điện ảnh
+    const moteCount = IS_MOBILE ? 45 : 90;
+    const moteGeo = new THREE.BufferGeometry(), motePos = new Float32Array(moteCount * 3);
+    for (let i = 0; i < moteCount; i++) {
+      motePos[i * 3] = (Math.random() - 0.5) * 34;
+      motePos[i * 3 + 1] = 0.5 + Math.random() * 14;
+      motePos[i * 3 + 2] = (Math.random() - 0.5) * 34;
+    }
+    moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
+    const ambientMotes = new THREE.Points(moteGeo, new THREE.PointsMaterial({ color: 0xf4dca8, size: 0.11, transparent: true, opacity: 0.42, depthWrite: false }));
+    scene.add(ambientMotes);
+
+    // --- CẢNH 1: HOANG MẠC KADESH ---
+    let waterParticles, waterPoolGroup, waterRipple1, waterRipple2;
+    const crowdS1 = [];
+
+    function buildScene1() {
+      const g = sceneGroups[1];
+      const desert = new THREE.Mesh(new THREE.CircleGeometry(82, 48), mats.sand);
+      desert.rotation.x = -Math.PI / 2; desert.receiveShadow = true; g.add(desert);
+
+      // Tảng đá Kadesh phân tầng chân thật
+      const mainRock = createRock(2.35, 1.32, 1.06, 0.92, mats.rock, true); mainRock.position.set(0, 1.50, -2.7); g.add(mainRock);
+      const ledge = createRock(1.45, 1.5, 0.55, 1.1, mats.rock, false); ledge.position.set(0.3, 0.5, -1.75); g.add(ledge);
+      const subRock = createRock(1.18, 1.1, 0.78, 1.0, mats.rock, true); subRock.position.set(-2.05, 0.62, -2.15); g.add(subRock);
+      const subRock2 = createRock(0.98, 1.22, 0.72, 0.9, mats.rock, false); subRock2.position.set(2.15, 0.50, -2.45); g.add(subRock2);
+
+      // Đá rải rác & bụi cỏ khô hoang mạc
+      [[-6.5,-4.5,1.1],[-9.2,1.5,0.85],[-11.5,-7,1.5],[7.2,-5.2,1.2],[9.8,0.8,0.95],[12.5,-8.5,1.6],[-4.5,-9.5,1.8],[5.2,-11,1.4],[-14,7.5,1.2],[14.5,6.8,1.3],[-8.5,-14,2.1],[10,-15.5,1.9]].forEach(([rx, rz, rs]) => {
+        const r = createRock(rs, 1.18, 0.72, 1.0); r.position.set(rx, rs * 0.36, rz); g.add(r);
+      });
+      [[-3.2,-1.6,1.1],[3.4,-1.8,0.9],[-5.8,-2.8,1.2],[5.5,-3.2,1.3],[-4.8,3.6,0.9],[5.2,4.1,1.0],[8.2,-1.5,1.2],[-7.6,2.2,1.1]].forEach(([x,z,s]) => g.add(createScrub(x, 0, z, s)));
+
+      // Lều trại Israel xa phía sau đoàn dân tạo bối cảnh sống động
+      g.add(createTent(-9.5, 13.5, 0.4)); g.add(createTent(-4.2, 15.8, 0.1));
+      g.add(createTent(5.4, 15.2, -0.2)); g.add(createTent(10.8, 12.8, -0.5));
+
+      for (let i = 0; i < 14; i++) {
+        const ang = -Math.PI * 0.88 + (i / 13) * Math.PI * 1.76, dist = 42 + (i % 3) * 6;
+        g.add(createMountainCluster(Math.sin(ang) * dist, -0.5, -Math.cos(ang) * dist, 7.5 + (i % 3) * 2.2, 10 + (i % 4) * 3.2));
+      }
+
+      // Vũng nước dưới chân Mô-se và chân tảng đá
+      waterPoolGroup = new THREE.Group();
+      waterPoolGroup.position.set(0, 0.025, 0.95);
+      waterPoolGroup.scale.set(0.01, 1, 0.01); waterPoolGroup.visible = false;
+
+      const wetRim = new THREE.Mesh(new THREE.CircleGeometry(2.8, 36), new THREE.MeshStandardMaterial({ color: 0x624429, roughness: 0.42, transparent: true, opacity: 0.78 }));
+      wetRim.rotation.x = -Math.PI / 2; wetRim.scale.set(1.12, 1.32, 1); wetRim.position.y = -0.005; waterPoolGroup.add(wetRim);
+
+      const poolSurface = new THREE.Mesh(
+        new THREE.CircleGeometry(2.42, 36),
+        new THREE.MeshStandardMaterial({ map: tex.waterMap, bumpMap: tex.waterBump, bumpScale: 0.04, color: 0x2aa8cc, emissive: 0x052f42, emissiveIntensity: 0.12, roughness: 0.10, metalness: 0.34, transparent: true, opacity: 0.86 })
+      );
+      poolSurface.rotation.x = -Math.PI / 2; poolSurface.scale.set(1.10, 1.30, 1); poolSurface.receiveShadow = true; waterPoolGroup.add(poolSurface);
+
+      waterRipple1 = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.41, 28), new THREE.MeshBasicMaterial({ color: 0xcbeafa, transparent: true, opacity: 0.55, side: THREE.DoubleSide }));
+      waterRipple1.rotation.x = -Math.PI / 2; waterRipple1.position.set(0, 0.012, -0.75); waterPoolGroup.add(waterRipple1);
+      waterRipple2 = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.63, 28), new THREE.MeshBasicMaterial({ color: 0x9edbf5, transparent: true, opacity: 0.42, side: THREE.DoubleSide }));
+      waterRipple2.rotation.x = -Math.PI / 2; waterRipple2.position.set(0, 0.012, -0.75); waterPoolGroup.add(waterRipple2);
+      g.add(waterPoolGroup);
+
+      const pCount = IS_MOBILE ? 150 : 240, pGeo = new THREE.BufferGeometry(), pPos = new Float32Array(pCount * 3), pVel = [];
+      for (let i = 0; i < pCount; i++) {
+        pPos[i * 3] = 0; pPos[i * 3 + 1] = 1.62; pPos[i * 3 + 2] = -1.35;
+        pVel.push({ vx: (Math.random() - 0.5) * 1.9, vy: 1.3 + Math.random() * 2.2, vz: 1.8 + Math.random() * 2.1 });
+      }
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+      waterParticles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0x9dd8f2, size: 0.20, transparent: true, opacity: 0.86 }));
+      waterParticles.userData.velocities = pVel; waterParticles.visible = false; g.add(waterParticles);
+
+      // Đám đông dân Israel
+      const robeCols = [0xc2b8a6, 0xcab082, 0xb89c84, 0x9fa9b3], cloakCols = [0x78381c, 0x3b4856, 0x61391c, 0x3b4f26];
+      const skins = ['#c99268', '#b87d52', '#d19a70', '#a97049'];
+      for (let i = 0; i < 12; i++) {
+        const row = Math.floor(i / 6), col = (i % 6) - 2.5;
+        const homeX = col * 1.9 + row * 0.7, homeZ = 5.8 + row * 2.0;
+        const arc = -0.18 * Math.PI + (i / 11) * (1.36 * Math.PI), rr = 4.1 + (i % 2) * 0.85;
+        const npc = createCharacter({
+          robeColor: robeCols[i % 4], cloakColor: cloakCols[i % 4], skinColor: skins[i % 4],
+          beardColor: i % 3 === 0 ? 0x6b6058 : 0x2a2018, hasBeard: i % 2 === 0, scale: 0.95 + (i % 3) * 0.05
+        });
+        npc.position.set(homeX, 0, homeZ); npc.rotation.y = Math.PI;
+        npc.userData.homePos = { x: homeX, z: homeZ };
+        npc.userData.cheerPos = { x: Math.cos(arc) * rr, z: 0.95 + Math.sin(arc) * rr };
+        g.add(npc); crowdS1.push(npc);
+      }
+    }
+
+    // --- CẢNH 2: BỜ ĐÔNG SÔNG JORDAN ---
+    let joshuaSkyLightGroup, joshuaBeamOuter, joshuaBeamInner;
+
+    function buildScene2() {
+      const g = sceneGroups[2];
+      const eastBank = new THREE.Mesh(new THREE.BoxGeometry(40, 1, 74), mats.sand);
+      eastBank.position.set(-22, -0.5, 0); eastBank.receiveShadow = true; g.add(eastBank);
+
+      const river = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 74, 8, 16), mats.water);
+      river.rotation.x = -Math.PI / 2; river.position.set(1.2, -0.18, 0); river.receiveShadow = true; g.add(river);
+
+      const westBank = new THREE.Mesh(new THREE.BoxGeometry(56, 1, 74), mats.grass);
+      westBank.position.set(32.5, -0.5, 0); westBank.receiveShadow = true; g.add(westBank);
+
+      for (let i = 0; i < 16; i++) {
+        const z = -22 + i * 2.9;
+        const rL = createRock(0.55 + (i % 3) * 0.22, 1.3, 0.56, 1.0); rL.position.set(-2.3 - (i % 2) * 0.5, 0.14, z); g.add(rL);
+        const rR = createRock(0.58 + (i % 2) * 0.28, 1.2, 0.60, 1.1); rR.position.set(4.8 + (i % 3) * 0.5, 0.16, z + 0.8); g.add(rR);
+        if (i % 2 === 0) { g.add(createScrub(5.1, 0, z, 0.85)); g.add(createScrub(-2.8, 0, z + 1.1, 0.75)); }
+      }
+      for (let i = 0; i < 6; i++) {
+        const r = createRock(1.1 + (i % 2) * 0.5, 1.2, 0.8, 1.0);
+        r.position.set(-14 - (i % 3) * 3, 0.42, -14 + i * 5.5); g.add(r);
+      }
+      for (let i = 0; i < 18; i++) {
+        g.add(createTree(7 + (i % 6) * 4.2 + Math.sin(i) * 1.2, 0, -16 + Math.floor(i / 6) * 13 + Math.cos(i) * 3.5, 1.0 + (i % 3) * 0.25));
+      }
+      for (let i = 0; i < 8; i++) {
+        g.add(createMountainCluster(42 + (i % 2) * 8, -0.5, -28 + i * 8, 8.5, 12 + (i % 3) * 3));
+        if (i < 5) g.add(createMountainCluster(-34, -0.5, -22 + i * 11, 7.5, 9 + (i % 2) * 3));
+      }
+      for (let i = 0; i < 10; i++) {
+        const npc = createCharacter({
+          robeColor: i % 2 === 0 ? 0xcab998 : 0xbbc4cc, cloakColor: i % 3 === 0 ? 0x1e5c56 : 0x7c3318,
+          skinColor: i % 2 === 0 ? '#c78f65' : '#b47a50', hasBeard: i % 2 === 0, scale: 0.96
+        });
+        npc.position.set(-10.5 - (i % 2) * 2.0, 0, -5.5 + i * 1.25); npc.rotation.y = Math.PI / 2; g.add(npc);
+      }
+
+      joshuaSkyLightGroup = new THREE.Group();
+      joshuaSkyLightGroup.position.set(-3.2, 0, -0.3); joshuaSkyLightGroup.visible = false;
+      joshuaBeamOuter = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.45, 2.0, 18, 20, 1, true),
+        new THREE.MeshBasicMaterial({ color: 0xf4cf6e, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false })
+      );
+      joshuaBeamOuter.position.y = 9.0; joshuaSkyLightGroup.add(joshuaBeamOuter);
+      joshuaBeamInner = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.18, 0.90, 18, 16, 1, true),
+        new THREE.MeshBasicMaterial({ color: 0xfff0c2, transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false })
+      );
+      joshuaBeamInner.position.y = 9.0; joshuaSkyLightGroup.add(joshuaBeamInner);
+      const jGlow = new THREE.PointLight(0xf3c969, 0.95, 8.5); jGlow.position.set(0, 3.6, 0); joshuaSkyLightGroup.add(jGlow);
+      g.add(joshuaSkyLightGroup);
+    }
+
+    // --- CẢNH 3: LEO NÚI NEBO ---
+    const neboClickableTargets = [];
+    let neboTargetRing;
+    function getNeboStepPos(t) { return new THREE.Vector3(-12 + t * 24, t * 10.2, Math.sin(t * Math.PI * 1.2) * 2.2); }
+
+    function buildScene3() {
+      const g = sceneGroups[3];
+      const valley = new THREE.Mesh(new THREE.CircleGeometry(96, 40), mats.sand);
+      valley.rotation.x = -Math.PI / 2; valley.position.y = -2.2; valley.receiveShadow = true; g.add(valley);
+
+      const totalSteps = 34;
+      const stepGeo = new THREE.BoxGeometry(1.18, 0.36, 2.75);
+      for (let i = 0; i <= totalSteps; i++) {
+        const t = i / totalSteps, pos = getNeboStepPos(t);
+        const step = new THREE.Mesh(stepGeo, mats.rock);
+        step.position.set(pos.x, pos.y - 0.18, pos.z);
+        step.castShadow = !IS_MOBILE || i % 2 === 0; step.receiveShadow = true; step.userData.targetProgress = t;
+        g.add(step); neboClickableTargets.push(step);
+
+        if (i % 3 === 0 && pos.y > 0.2) {
+          const ph = pos.y + 2.2;
+          const mass = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.85, ph, 7), mats.mountain);
+          mass.position.set(pos.x, pos.y - 0.2 - ph / 2, pos.z - 0.35);
+          mass.receiveShadow = true; mass.userData.targetProgress = t; g.add(mass); neboClickableTargets.push(mass);
+        }
+      }
+
+      for (let i = 0; i < 12; i++) {
+        const t = (i + 0.5) / 12, pos = getNeboStepPos(t);
+        const r = createRock(0.95 + (i % 3) * 0.4, 1.3, 0.82, 1.1);
+        r.position.set(pos.x, -1.7 + (i % 2) * 0.3, pos.z - 4.0 - (i % 3) * 2.2); g.add(r);
+        if (i % 2 === 0) g.add(createScrub(pos.x + 0.8, pos.y - 0.1, pos.z - 1.1, 0.72));
+      }
+
+      const topPos = getNeboStepPos(1);
+      const summitPad = new THREE.Mesh(new THREE.CylinderGeometry(2.7, 3.2, 0.75, 14), mats.rock);
+      summitPad.position.set(topPos.x + 1.2, topPos.y - 0.38, topPos.z); summitPad.receiveShadow = true;
+      summitPad.userData.targetProgress = 1.0; g.add(summitPad); neboClickableTargets.push(summitPad);
+
+      const glow = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.25, 1.55, 8, 16, 1, true),
+        new THREE.MeshBasicMaterial({ color: 0xf2c96c, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false })
+      );
+      glow.position.set(topPos.x + 1.2, topPos.y + 4, topPos.z);
+      glow.userData.targetProgress = 1.0; g.add(glow); neboClickableTargets.push(glow);
+
+      neboTargetRing = new THREE.Mesh(
+        new THREE.RingGeometry(0.55, 0.76, 24),
+        new THREE.MeshBasicMaterial({ color: 0xf7d674, transparent: true, opacity: 0.82, side: THREE.DoubleSide })
+      );
+      neboTargetRing.rotation.x = -Math.PI / 2; neboTargetRing.visible = false; g.add(neboTargetRing);
+
+      for (let i = 0; i < 9; i++) g.add(createMountainCluster(-48 + i * 13, -2.2, -38 - (i % 2) * 10, 10 + (i % 3) * 2.5, 13 + (i % 3) * 4));
+      g.add(createMountainCluster(-34, -2.2, -10, 9, 12));
+      g.add(createMountainCluster(32, -2.2, -12, 10, 14));
+    }
+
+    // --- CẢNH 4: ĐỈNH NEBO NHÌN XUỐNG CANAAN ---
+    let valleyMarchGroup, ascensionParticles, mosesHalo;
+
+    function buildScene4() {
+      const g = sceneGroups[4];
+      const summit = new THREE.Mesh(new THREE.CylinderGeometry(4.9, 7.6, 12.2, 10), mats.rock);
+      summit.position.set(-9.5, 5.9, 0); summit.receiveShadow = true; g.add(summit);
+
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        const r = createRock(1.5, 1.3, 0.9, 1.1);
+        r.position.set(-9.5 + Math.cos(a) * 7.2, 0.45, Math.sin(a) * 7.2); g.add(r);
+      }
+      g.add(createScrub(-10.8, 12.0, 2.2, 0.85)); g.add(createScrub(-8.9, 12.0, -2.9, 0.8));
+
+      const east = new THREE.Mesh(new THREE.BoxGeometry(34, 1, 92), mats.sand);
+      east.position.set(-13, -0.5, 0); east.receiveShadow = true; g.add(east);
+      const river = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 94), mats.water);
+      river.rotation.x = -Math.PI / 2; river.position.set(7.5, -0.1, 0); g.add(river);
+      const canaan = new THREE.Mesh(new THREE.BoxGeometry(86, 1, 98), mats.grass);
+      canaan.position.set(53.5, -0.5, 0); canaan.receiveShadow = true; g.add(canaan);
+
+      for (let i = 0; i < 28; i++) {
+        g.add(createTree(14 + (i % 7) * 6.5 + Math.sin(i * 2) * 2, 0, -26 + Math.floor(i / 7) * 16 + Math.cos(i) * 3, 1.3 + (i % 3) * 0.35));
+      }
+      for (let i = 0; i < 8; i++) g.add(createMountainCluster(62 + (i % 2) * 9, -0.5, -34 + i * 10, 10, 12 + (i % 3) * 3.5));
+      for (let i = 0; i < 5; i++) g.add(createMountainCluster(-26, -0.5, -24 + i * 12, 8, 11 + (i % 2) * 3));
+
+      valleyMarchGroup = new THREE.Group();
+      const miniJ = createCharacter({ robeColor: 0xc9d1d9, cloakColor: 0x1e4079, scale: 0.85 });
+      miniJ.position.set(2.4, 0, 0); miniJ.rotation.y = Math.PI / 2; valleyMarchGroup.add(miniJ);
+      for (let i = 0; i < 12; i++) {
+        const f = createCharacter({ robeColor: i % 2 === 0 ? 0xcab998 : 0xbbc4cc, cloakColor: i % 3 === 0 ? 0x8a4718 : 0x1e5c56, scale: 0.72 });
+        f.position.set(-Math.floor(i / 3) * 1.4, 0, ((i % 3) - 1) * 1.4); f.rotation.y = Math.PI / 2; valleyMarchGroup.add(f);
+      }
+      valleyMarchGroup.position.set(-1.5, 0.05, 3.5); g.add(valleyMarchGroup);
+
+      mosesHalo = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.5, 2.1, 7.5, 18, 1, true),
+        new THREE.MeshBasicMaterial({ color: 0xf4cf6e, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false })
+      );
+      mosesHalo.position.set(-7.5, 15.6, 0); mosesHalo.visible = false; g.add(mosesHalo);
+
+      const ac = IS_MOBILE ? 70 : 120, aGeo = new THREE.BufferGeometry(), aPos = new Float32Array(ac * 3);
+      for (let i = 0; i < ac; i++) {
+        aPos[i * 3] = -7.5 + (Math.random() - 0.5) * 3.4; aPos[i * 3 + 1] = 12.2 + Math.random() * 6.5; aPos[i * 3 + 2] = (Math.random() - 0.5) * 3.4;
+      }
+      aGeo.setAttribute('position', new THREE.BufferAttribute(aPos, 3));
+      ascensionParticles = new THREE.Points(aGeo, new THREE.PointsMaterial({ color: 0xf5d67f, size: 0.22, transparent: true, opacity: 0.85 }));
+      ascensionParticles.visible = false; g.add(ascensionParticles);
+    }
+
+    buildScene1(); buildScene2(); buildScene3(); buildScene4();
+
+    // =========================================================================
+    // 5. QUẢN LÝ TRẠNG THÁI & TƯƠNG TÁC (GIỮ NGUYÊN 100% LOGIC GAMEPLAY)
+    // =========================================================================
+    let currentScene = 1, cameraMode = 'story', cameraShakeTime = 0, stepSoundTimer = 0, toastTimer = null;
+    const state = {
+      s1: { strikeCount: 0, waterActive: false, staffAnimTime: 0 },
+      s2: { transferred: false, transferAnim: 0 },
+      s3: { climbProgress: 0, targetProgress: null, isClimbing: false, reachedTop: false },
+      s4: { resting: false, restAnim: 0, completed: false }
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('toast-msg');
+      el.textContent = msg; el.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+    function setSubtitle(title, body) {
+      document.getElementById('subtitle-title').textContent = title;
+      document.getElementById('subtitle-body').textContent = body;
+    }
+    function toggleSubtitle() {
+      const dock = document.getElementById('subtitle-dock'), btn = document.getElementById('toggle-text-btn');
+      dock.classList.toggle('collapsed');
+      btn.textContent = dock.classList.contains('collapsed') ? '🔼 Hiện chữ' : '🔽 Ẩn chữ';
+    }
+    function startExperience() {
+      experienceStarted = true; initAudio(); sound.playSacredChime();
+      document.getElementById('start-screen').classList.add('hidden');
+      loadScene(1, { voiceKey: 'intro' });
+    }
+    function setCameraMode(mode) {
+      cameraMode = mode; userManualOrbit = false;
+      document.querySelectorAll('.camera-controls .hud-btn[id^="cam-"]').forEach(b => b.classList.remove('active'));
+      document.getElementById('cam-' + mode).classList.add('active');
+      showToast({ story: '🎬 Camera tập trung theo mạch câu chuyện', character: '👁️ Góc nhìn nhân vật (qua vai Mô-se)', overview: '🦅 Góc nhìn Toàn cảnh bao quát' }[mode]);
+    }
+
+    function loadScene(num, opts = {}) {
+      const prevScene = currentScene; currentScene = num; userManualOrbit = false;
+      sound.setSceneMood(num);
+      if (num !== 1) sound.stopWaterFlow(); else if (state.s1.waterActive) sound.startWaterFlow();
+
+      for (let i = 1; i <= 4; i++) {
+        sceneGroups[i].visible = (i === num);
+        const tab = document.getElementById('tab-s' + i);
+        if (tab) tab.classList.toggle('active', i === num);
+      }
+      moses.visible = true; moses.rotation.set(0, 0, 0);
+      moses.userData.leftLeg.rotation.x = 0; moses.userData.rightLeg.rotation.x = 0;
+      moses.userData.leftArmPivot.rotation.set(0, 0, 0); moses.userData.rightArmPivot.rotation.set(0, 0, 0);
+      joshua.visible = false;
+
+      const actionBar = document.getElementById('action-bar'); actionBar.innerHTML = '';
+
+      if (num === 1) {
+        updateSkyMood('#4c6078', '#8d7a6c', '#c78c56', 0xa87a52, 0.0115, 0xffd7a0, 0xd8d3c8, 0x6b472d, 1.08);
+        moses.position.set(0, 0, 2.2); moses.rotation.y = Math.PI;
+        if (state.s1.strikeCount < 2) {
+          setSubtitle('📖 CẢNH 1: SAI LẦM TẠI HOANG MẠC KADESH', 'Dân chúng kêu khát giữa hoang mạc. Chúa bảo Mô-se chỉ cần NÓI với tảng đá, nhưng vì quá bực tức ông đã mất bình tĩnh.');
+          actionBar.innerHTML = `<button class="action-btn" onclick="strikeRock()">🦯 Đập gậy vào tảng đá (${state.s1.strikeCount}/2)</button>`;
+          if (opts.voiceKey) playVoiceClip(opts.voiceKey); else if (prevScene !== 1 && state.s1.strikeCount === 0) playVoiceClip('intro');
+        } else {
+          setSubtitle('📖 CẢNH 1: NƯỚC PHUN TRÀO & VŨNG NƯỚC DƯỚI CHÂN', 'Nước phun trào tạo vũng nước lớn dưới chân cứu dân chúng, nhưng hành động nóng giận đập đá sai lời truyền đã khiến Mô-se bị tước quyền vào Miền Đất Hứa.');
+          actionBar.innerHTML = `<button class="action-btn secondary" onclick="loadScene(2)">➡ Sang Cảnh 2: Bờ Sông Jordan</button>`;
+        }
+      } else if (num === 2) {
+        updateSkyMood('#3e6a96', '#729ec2', '#b5cde0', 0x8db0c9, 0.0095, 0xfff0cc, 0xcbe0f4, 0x5c4a38, 1.06);
+        moses.position.set(-5.6, 0, 0.5); moses.rotation.y = Math.PI / 2;
+        joshua.visible = true; joshua.position.set(-3.2, 0, -0.3);
+        joshua.rotation.y = state.s2.transferred ? Math.PI / 2 : -Math.PI / 2;
+        if (!state.s2.transferred) {
+          setSubtitle('📖 CẢNH 2: BỜ ĐÔNG SÔNG JORDAN', '40 năm lưu lạc kết thúc, thế hệ mới tập kết bên bờ đông sông Jordan đối diện Canaan. Mô-se chuẩn bị trao lại sứ mệnh cho Giô-suê.');
+          actionBar.innerHTML = `<button class="action-btn gold" onclick="performTransfer()">✨ Trao quyền lãnh đạo cho Giô-suê</button>`;
+          if (prevScene !== 2 || opts.forceVoice) playVoiceClip('s2_intro');
+        } else {
+          setSubtitle('📖 CẢNH 2: TRAO TRUYỀN SỨ MỆNH', 'Ánh sáng từ trời chiếu xuống Giô-suê khi Mô-se trao quyền lãnh đạo và dặn dò dân chúng lần cuối trước khi rời đi.');
+          actionBar.innerHTML = `<button class="action-btn secondary" onclick="loadScene(3)">➡ Sang Cảnh 3: Leo Đỉnh Núi Nebo</button>`;
+        }
+      } else if (num === 3) {
+        updateSkyMood('#394662', '#8f6458', '#ca8251', 0x9e6a4a, 0.0105, 0xffc680, 0xd4b69c, 0x5d3d28, 1.05);
+        updateMosesOnNeboPath();
+        if (!state.s3.reachedTop) {
+          setSubtitle('📖 CẢNH 3: BƯỚC CHÂN ĐƠN ĐỘC LÊN ĐỈNH NEBO', 'Sau khi dặn dò dân chúng, Mô-se lặng lẽ leo từng bậc đá lên đỉnh núi Nebo. Click chuột lên bậc đá / đỉnh núi hoặc nhấn giữ nút để di chuyển lên đỉnh.');
+          const pct = Math.round(state.s3.climbProgress * 100);
+          actionBar.innerHTML = `
+            <div class="progress-pill"><span>Độ cao: <strong id="climb-pct">${pct}%</strong></span>
+            <div class="progress-track"><div class="progress-fill" id="climb-fill" style="width:${pct}%"></div></div></div>
+            <button class="action-btn" id="climb-btn" onmousedown="setClimbing(true)" onmouseup="setClimbing(false)" onmouseleave="setClimbing(false)" ontouchstart="event.preventDefault(); setClimbing(true)" ontouchend="setClimbing(false)">🥾 Nhấn giữ để leo (hoặc Click lên núi)</button>
+            <button class="action-btn gold" onclick="climbToSummit()">⛰️ Click đi thẳng lên đỉnh</button>`;
+          if (prevScene !== 3 || opts.forceVoice) playVoiceClip('s3_intro');
+        } else {
+          setSubtitle('📖 CẢNH 3: CHẠM ĐỈNH NÚI NEBO', 'Mô-se đã một mình bước lên tới đỉnh núi Nebo lộng gió, sẵn sàng phóng tầm mắt ngắm nhìn Miền Đất Hứa.');
+          actionBar.innerHTML = `<button class="action-btn secondary" onclick="loadScene(4)">➡ Sang Cảnh 4: Ngắm Nhìn Miền Đất Hứa</button>`;
+        }
+      } else if (num === 4) {
+        updateSkyMood('#465a72', '#9d8360', '#cca163', 0xad8958, 0.0082, 0xffe2a8, 0xdfd3be, 0x59422e, 1.04);
+        moses.position.set(-7.5, 12.0, 0); moses.rotation.y = Math.PI / 2;
+        if (!state.s4.resting) {
+          setSubtitle('📖 CẢNH 4: NGẮM NHÌN MIỀN ĐẤT HỨA CANAAN', 'Từ đỉnh cao núi Nebo, mắt Mô-se vẫn sáng rõ, bao quát toàn bộ vùng đất Canaan trù phú trải dài trước mặt — giấc mơ cả đời của ông.');
+          actionBar.innerHTML = `<button class="action-btn gold" onclick="triggerMosesRest()">🕊️ Hoàn thành sứ mệnh &amp; An nghỉ thanh thản</button>`;
+          if (prevScene !== 4 || opts.forceVoice) playVoiceClip('s4_intro');
+        } else {
+          setSubtitle('📖 CẢNH 4: AN NGHỈ &amp; THẾ HỆ MỚI VƯỢT SÔNG', 'Mô-se qua đời thanh thản trên đỉnh Nebo. Bên dưới thung lũng, Giô-suê dẫn đoàn dân Israel vượt sông Jordan tiến vào vùng đất mới.');
+          actionBar.innerHTML = `<button class="action-btn gold" onclick="openSummaryModal()">📜 Xem tổng kết bài học</button><button class="action-btn secondary" onclick="restartGame()">🔄 Chơi lại</button>`;
+        }
+      }
+    }
+
+    function strikeRock() {
+      initAudio(); if (state.s1.strikeCount >= 2) return;
+      userManualOrbit = false; state.s1.strikeCount++; state.s1.staffAnimTime = 0.55; cameraShakeTime = 0.26;
+      sound.playRockStrike();
+      if (state.s1.strikeCount === 1) {
+        showToast('💥 Lần đập 1: Mô-se nóng giận vung gậy!'); playVoiceClip('s1_strike1'); loadScene(1);
+      } else {
+        state.s1.waterActive = true; waterParticles.visible = true; waterPoolGroup.visible = true;
+        sound.playWaterBurst(); sound.startWaterFlow();
+        showToast('🌊 Nước phun trào tạo vũng nước — đoàn dân reo vui mừng!'); playVoiceClip('s1_water'); loadScene(1);
+      }
+    }
+
+    function performTransfer() {
+      initAudio(); if (state.s2.transferred) return;
+      userManualOrbit = false; state.s2.transferred = true; state.s2.transferAnim = 0;
+      joshuaSkyLightGroup.visible = true; sound.playSacredChime();
+      showToast('✨ Ánh sáng từ trời chiếu xuống Giô-suê!'); playVoiceClip('s2_transfer'); loadScene(2);
+    }
+
+    function setClimbing(active) {
+      if (currentScene !== 3 || state.s3.reachedTop) { state.s3.isClimbing = false; return; }
+      if (active) { initAudio(); userManualOrbit = false; state.s3.targetProgress = null; if (neboTargetRing) neboTargetRing.visible = false; }
+      state.s3.isClimbing = active;
+    }
+
+    function climbToSummit(targetP = 1.0) {
+      if (currentScene !== 3 || state.s3.reachedTop) return;
+      initAudio(); userManualOrbit = false;
+      const clamped = Math.max(state.s3.climbProgress + 0.02, Math.min(1.0, targetP));
+      state.s3.targetProgress = clamped; sound.playClickStep();
+      if (neboTargetRing) { const rp = getNeboStepPos(clamped); neboTargetRing.position.set(rp.x, rp.y + 0.05, rp.z); neboTargetRing.visible = true; }
+      showToast(clamped >= 0.98 ? '⛰️ Mô-se đang bước lên đỉnh núi Nebo...' : '🥾 Mô-se đang di chuyển lên bậc đá...');
+    }
+
+    function updateMosesOnNeboPath() {
+      const p = getNeboStepPos(state.s3.climbProgress), nextP = getNeboStepPos(Math.min(1, state.s3.climbProgress + 0.02));
+      moses.position.copy(p); moses.rotation.y = Math.atan2(nextP.x - p.x, nextP.z - p.z);
+    }
+
+    const raycaster = new THREE.Raycaster(), pointerDownPos = { x: 0, y: 0, time: 0 };
+    renderer.domElement.addEventListener('pointerdown', e => { pointerDownPos.x = e.clientX; pointerDownPos.y = e.clientY; pointerDownPos.time = performance.now(); });
+    renderer.domElement.addEventListener('pointerup', e => {
+      if (currentScene !== 3 || state.s3.reachedTop || !experienceStarted) return;
+      if (Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) > 8 || performance.now() - pointerDownPos.time > 400) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      const mouse = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+      raycaster.setFromCamera(mouse, camera);
+      const hits = raycaster.intersectObjects(neboClickableTargets, false);
+      if (hits.length > 0 && typeof hits[0].object.userData.targetProgress === 'number') climbToSummit(hits[0].object.userData.targetProgress);
+    });
+
+    window.addEventListener('keydown', e => { if (e.key === 'w' || e.key === 'W' || e.key === 'ArrowUp') setClimbing(true); });
+    window.addEventListener('keyup', e => { if (e.key === 'w' || e.key === 'W' || e.key === 'ArrowUp') setClimbing(false); });
+
+    function triggerMosesRest() {
+      initAudio(); if (state.s4.resting) return;
+      userManualOrbit = false; state.s4.resting = true; state.s4.restAnim = 0;
+      mosesHalo.visible = true; ascensionParticles.visible = true; sound.playSacredChime();
+      showToast('🕊️ Mô-se an nghỉ thanh thản — Giô-suê dẫn dân vượt sông Jordan!'); playVoiceClip('s4_rest'); loadScene(4);
+    }
+
+    function openSummaryModal() { document.getElementById('summary-modal').classList.add('open'); }
+    function closeSummaryModal() { document.getElementById('summary-modal').classList.remove('open'); }
+
+    function restartGame() {
+      closeSummaryModal(); stopVoice(); sound.stopWaterFlow();
+      state.s1 = { strikeCount: 0, waterActive: false, staffAnimTime: 0 };
+      state.s2 = { transferred: false, transferAnim: 0 };
+      state.s3 = { climbProgress: 0, targetProgress: null, isClimbing: false, reachedTop: false };
+      state.s4 = { resting: false, restAnim: 0, completed: false };
+      waterParticles.visible = false; waterPoolGroup.visible = false; waterPoolGroup.scale.set(0.01, 1, 0.01);
+      crowdS1.forEach(npc => {
+        if (npc.userData.homePos) {
+          npc.position.set(npc.userData.homePos.x, 0, npc.userData.homePos.z); npc.rotation.y = Math.PI;
+          npc.userData.leftLeg.rotation.x = 0; npc.userData.rightLeg.rotation.x = 0;
+          npc.userData.leftArmPivot.rotation.set(0, 0, 0); npc.userData.rightArmPivot.rotation.set(0, 0, 0);
+        }
+      });
+      joshuaSkyLightGroup.visible = false; mosesHalo.visible = false; ascensionParticles.visible = false;
+      if (neboTargetRing) neboTargetRing.visible = false;
+      valleyMarchGroup.position.set(-1.5, 0.05, 3.5);
+      setCameraMode('story'); loadScene(1, { voiceKey: 'intro' });
+      showToast('🔄 Bắt đầu lại hành trình từ vùng Kadesh!');
+    }
+
+    // =========================================================================
+    // 6. CAMERA — ƯU TIÊN THẤY RÕ KHUÔN MẶT MÔ-SE & GIÔ-SUÊ Ở MỌI CẢNH
+    // =========================================================================
+    function updateCamera(dt) {
+      if (isUserDragging || userManualOrbit) return;
+      const desiredPos = new THREE.Vector3(), desiredTarget = new THREE.Vector3();
+      const mx = moses.position.x, my = moses.position.y, mz = moses.position.z;
+      const forward = new THREE.Vector3(0, 0, 1).applyQuaternion(moses.quaternion).normalize();
+      const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
+
+      if (cameraMode === 'character') {
+        if (currentScene === 1) { desiredPos.set(mx + 1.55, my + 2.6, mz + 2.7); desiredTarget.set(mx, my + 1.7, mz - 4.4); }
+        else if (currentScene === 2) { desiredPos.set(mx - 2.3, my + 2.45, mz + 1.45); desiredTarget.set(mx + 7.0, my + 1.6, mz - 0.3); }
+        else if (currentScene === 3) {
+          desiredPos.copy(moses.position).addScaledVector(forward, -3.5).addScaledVector(right, 1.3); desiredPos.y = my + 2.6;
+          desiredTarget.copy(moses.position).addScaledVector(forward, 5.5); desiredTarget.y = my + 2.1;
+        } else { desiredPos.set(mx - 2.4, my + 2.45, mz + 1.35); desiredTarget.set(mx + 22.0, my - 5.2, mz); }
+      } else if (cameraMode === 'story') {
+        if (currentScene === 1) {
+          // Góc 3/4 chính diện thấy rõ khuôn mặt cau mày, ánh mắt & gậy Mô-se bên cạnh tảng đá Kadesh
+          if (state.s1.strikeCount === 0) { desiredPos.set(2.95, 2.55, 0.25); desiredTarget.set(0.0, 1.92, 2.15); }
+          else if (state.s1.strikeCount === 1) { desiredPos.set(2.55, 2.45, 0.05); desiredTarget.set(0.0, 1.95, 2.15); }
+          else { desiredPos.set(6.2, 3.6, 0.6); desiredTarget.set(0.0, 1.35, 1.15); }
+        } else if (currentScene === 2) {
+          // Thấy rõ cả mặt Mô-se và Giô-suê hướng về nhau bên bờ sông Jordan
+          if (!state.s2.transferred) { desiredPos.set(-3.4, 2.65, 5.4); desiredTarget.set(-4.3, 1.95, 0.1); }
+          else { desiredPos.set(-1.5, 3.1, 6.4); desiredTarget.set(-4.0, 2.05, 0.0); }
+        } else if (currentScene === 3) {
+          // Đặt camera phía trước-chéo khi leo để thấy rõ mặt Mô-se bước lên từng bậc
+          if (!state.s3.reachedTop) { desiredPos.set(mx + 4.4, my + 2.8, mz + 6.4); desiredTarget.set(mx + 0.1, my + 1.95, mz); }
+          else { desiredPos.set(mx + 3.6, my + 2.55, mz + 4.4); desiredTarget.set(mx, my + 2.0, mz); }
+        } else {
+          // Trước khi an nghỉ: cận cảnh 3/4 chính diện gương mặt thanh thản của Mô-se; sau khi an nghỉ: bao quát thung lũng Canaan
+          if (!state.s4.resting) { desiredPos.set(mx + 4.1, my + 2.55, mz + 3.8); desiredTarget.set(mx, my + 1.95, mz); }
+          else { desiredPos.set(mx - 6.0, my + 5.2, mz + 10.2); desiredTarget.set(mx + 14.0, my - 5.2, mz + 1.2); }
+        }
+      } else {
+        if (currentScene === 1) { desiredPos.set(3.5, 15.5, 18.5); desiredTarget.set(0, 1.2, 0.5); }
+        else if (currentScene === 2) { desiredPos.set(-2.0, 19.0, 23.0); desiredTarget.set(1.0, 0.8, 0); }
+        else if (currentScene === 3) { desiredPos.set(0, 16.5, 29.0); desiredTarget.set(0, 5.2, 0); }
+        else { desiredPos.set(-2.0, 26.0, 32.0); desiredTarget.set(8.0, 4.0, 0); }
+      }
+
+      camera.position.lerp(desiredPos, Math.min(1, dt * 3.2));
+      controls.target.lerp(desiredTarget, Math.min(1, dt * 4.0));
+      if (cameraShakeTime > 0) {
+        cameraShakeTime -= dt;
+        camera.position.x += (Math.random() - 0.5) * 0.28; camera.position.y += (Math.random() - 0.5) * 0.28;
+      }
+    }
+
+    // =========================================================================
+    // 7. VÒNG LẶP HOẠT ẢNH CHÍNH
+    // =========================================================================
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05), elapsed = clock.getElapsedTime();
+
+      // Giữ đèn fill dịu ngay phía trước mặt Mô-se để khuôn mặt luôn rõ nét ở mọi góc nhìn
+      const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(moses.quaternion).normalize();
+      faceFillLight.position.set(moses.position.x + fwd.x * 2.1 + 0.5, moses.position.y + 2.65, moses.position.z + fwd.z * 2.1 + 0.8);
+
+      tex.waterMap.offset.y -= dt * 0.30;
+      tex.waterBump.offset.y -= dt * 0.30;
+
+      // Hạt bụi nắng chuyển động chậm tạo không khí tự nhiên
+      const mp = ambientMotes.geometry.attributes.position;
+      for (let i = 0; i < mp.count; i++) {
+        let px = mp.getX(i) + Math.sin(elapsed * 0.3 + i) * dt * 0.22;
+        let py = mp.getY(i) + dt * 0.14;
+        if (py > 15) py = 0.6;
+        mp.setXY(i, px, py);
+      }
+      mp.needsUpdate = true;
+
+      if (moses.userData.browLeft && moses.userData.browRight && (currentScene !== 1 || state.s1.strikeCount >= 2)) {
+        moses.userData.browLeft.rotation.z = 0.10; moses.userData.browRight.rotation.z = -0.10;
+      }
+
+      if (currentScene === 1) {
+        const isAngry = state.s1.strikeCount < 2;
+        if (moses.userData.browLeft && moses.userData.browRight) {
+          moses.userData.browLeft.rotation.z = isAngry ? -0.34 : 0.10;
+          moses.userData.browRight.rotation.z = isAngry ? 0.34 : -0.10;
+        }
+        if (state.s1.staffAnimTime > 0) {
+          state.s1.staffAnimTime -= dt;
+          moses.userData.rightArmPivot.rotation.x = -1.65 * Math.sin((state.s1.staffAnimTime / 0.55) * Math.PI);
+        } else if (isAngry) {
+          moses.userData.leftArmPivot.rotation.x = -1.15 + Math.sin(elapsed * 8.5) * 0.26;
+          moses.userData.leftArmPivot.rotation.z = -0.22;
+          moses.userData.rightArmPivot.rotation.x = -0.22 + Math.sin(elapsed * 6.0) * 0.10;
+          moses.rotation.z = Math.sin(elapsed * 9.5) * 0.022;
+        } else {
+          moses.userData.leftArmPivot.rotation.set(0, 0, 0);
+          moses.userData.rightArmPivot.rotation.x = Math.sin(elapsed * 1.8) * 0.05;
+          moses.rotation.z = 0;
+        }
+
+        crowdS1.forEach((npc, idx) => {
+          if (state.s1.waterActive && npc.userData.cheerPos) {
+            const target = npc.userData.cheerPos, dx = target.x - npc.position.x, dz = target.z - npc.position.z, dist = Math.hypot(dx, dz);
+            if (dist > 0.12) {
+              const step = Math.min(dist, dt * 2.4);
+              let nx = npc.position.x + (dx / dist) * step, nz = npc.position.z + (dz / dist) * step;
+              const pdx = nx, pdz = nz - 0.95, pdist = Math.hypot(pdx, pdz);
+              if (pdist < 3.55 && pdist > 0.001) { nx = (pdx / pdist) * 3.55; nz = 0.95 + (pdz / pdist) * 3.55; }
+              npc.position.x = nx; npc.position.z = nz; npc.rotation.y = Math.atan2(dx, dz); npc.position.y = 0;
+              const w = elapsed * 7.5 + idx;
+              npc.userData.leftLeg.rotation.x = Math.sin(w) * 0.45; npc.userData.rightLeg.rotation.x = -Math.sin(w) * 0.45;
+              npc.userData.leftArmPivot.rotation.x = -Math.sin(w) * 0.25; npc.userData.rightArmPivot.rotation.x = Math.sin(w) * 0.25;
+            } else {
+              npc.rotation.y = Math.atan2(-npc.position.x, 0.95 - npc.position.z);
+              npc.userData.leftLeg.rotation.x = 0; npc.userData.rightLeg.rotation.x = 0;
+              npc.position.y = Math.abs(Math.sin(elapsed * 6.2 + idx * 0.9)) * 0.28;
+              npc.userData.leftArmPivot.rotation.x = -2.42 + Math.sin(elapsed * 8.0 + idx) * 0.30;
+              npc.userData.rightArmPivot.rotation.x = -2.42 - Math.sin(elapsed * 8.0 + idx) * 0.30;
+            }
+          } else {
+            npc.position.y = Math.abs(Math.sin(elapsed * 2.4 + idx)) * 0.06;
+          }
+        });
+
+        if (state.s1.waterActive) {
+          waterPoolGroup.scale.lerp(new THREE.Vector3(1, 1, 1), dt * 2.2);
+          const r1 = (elapsed * 1.1) % 1; waterRipple1.scale.setScalar(0.5 + r1 * 3.2); waterRipple1.material.opacity = (1 - r1) * 0.55;
+          const r2 = ((elapsed * 1.1) + 0.5) % 1; waterRipple2.scale.setScalar(0.5 + r2 * 3.2); waterRipple2.material.opacity = (1 - r2) * 0.42;
+          const pa = waterParticles.geometry.attributes.position, vels = waterParticles.userData.velocities;
+          for (let i = 0; i < vels.length; i++) {
+            let px = pa.getX(i) + vels[i].vx * dt, py = pa.getY(i) + vels[i].vy * dt, pz = pa.getZ(i) + vels[i].vz * dt;
+            vels[i].vy -= 6.8 * dt;
+            if (py < 0.04) {
+              px = (Math.random() - 0.5) * 0.35; py = 1.62; pz = -1.35;
+              vels[i].vx = (Math.random() - 0.5) * 1.9; vels[i].vy = 1.3 + Math.random() * 2.2; vels[i].vz = 1.8 + Math.random() * 2.1;
+            }
+            pa.setXYZ(i, px, py, pz);
+          }
+          pa.needsUpdate = true;
+        }
+      }
+
+      if (currentScene === 2 && state.s2.transferred) {
+        state.s2.transferAnim = Math.min(1, state.s2.transferAnim + dt * 0.85);
+        const t = state.s2.transferAnim, pulse = 0.18 + Math.sin(elapsed * 3.2) * 0.04;
+        joshuaBeamOuter.material.opacity = t * pulse; joshuaBeamInner.material.opacity = t * (pulse + 0.08);
+        joshuaSkyLightGroup.rotation.y += dt * 0.35; moses.userData.rightArmPivot.rotation.x = -0.85;
+      }
+
+      if (currentScene === 3) {
+        const autoW = state.s3.targetProgress !== null && state.s3.climbProgress < state.s3.targetProgress;
+        if ((state.s3.isClimbing || autoW) && !state.s3.reachedTop) {
+          state.s3.climbProgress = Math.min(autoW ? state.s3.targetProgress : 1, state.s3.climbProgress + dt * (autoW ? 0.28 : 0.20));
+          updateMosesOnNeboPath();
+          if (autoW && state.s3.climbProgress >= state.s3.targetProgress) { state.s3.targetProgress = null; if (neboTargetRing) neboTargetRing.visible = false; }
+          const w = elapsed * 6.5;
+          moses.userData.leftLeg.rotation.x = Math.sin(w) * 0.45; moses.userData.rightLeg.rotation.x = -Math.sin(w) * 0.45;
+          moses.userData.rightArmPivot.rotation.x = -0.35 + Math.sin(w) * 0.25; moses.userData.leftArmPivot.rotation.x = -Math.sin(w) * 0.25;
+          stepSoundTimer -= dt; if (stepSoundTimer <= 0) { sound.playFootstep(); stepSoundTimer = 0.42; }
+          const pct = Math.round(state.s3.climbProgress * 100), pe = document.getElementById('climb-pct'), fe = document.getElementById('climb-fill');
+          if (pe) pe.textContent = pct + '%'; if (fe) fe.style.width = pct + '%';
+          if (state.s3.climbProgress >= 1) {
+            state.s3.reachedTop = true; state.s3.isClimbing = false; state.s3.targetProgress = null;
+            if (neboTargetRing) neboTargetRing.visible = false;
+            sound.playSacredChime(); showToast('⛰️ Mô-se đã lên tới đỉnh núi Nebo!'); playVoiceClip('s3_top'); loadScene(3);
+          }
+        } else {
+          moses.userData.leftLeg.rotation.x *= 0.85; moses.userData.rightLeg.rotation.x *= 0.85;
+        }
+      }
+
+      if (currentScene === 4 && state.s4.resting) {
+        state.s4.restAnim += dt; mosesHalo.rotation.y += dt * 0.4;
+        const aPos = ascensionParticles.geometry.attributes.position;
+        for (let i = 0; i < aPos.count; i++) { let py = aPos.getY(i) + dt * 1.1; if (py > 19.5) py = 12.2; aPos.setY(i, py); }
+        aPos.needsUpdate = true;
+        if (valleyMarchGroup.position.x < 22) valleyMarchGroup.position.x += dt * 2.2;
+      }
+
+      updateCamera(dt); controls.update(); renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+    window.onload = function () { loadScene(1); animate(); };
+  </script>
+</body>
+</html>

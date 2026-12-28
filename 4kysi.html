@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>Khải Huyền 3D: Bốn Kỵ Sĩ &amp; Chiên Con</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#eab308;--gold-soft:#fef08a;--bg-glass:rgba(12,14,20,.72);--border-glass:rgba(255,255,255,.14);--text-main:#f8fafc;--text-sub:#cbd5e1;--font-ui:'Be Vietnam Pro',system-ui,sans-serif;--font-title:'Playfair Display','Be Vietnam Pro',Georgia,serif}
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#07080c;font-family:var(--font-ui);color:var(--text-main)}
+#webgl-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1;touch-action:none}
+#flash-overlay{position:fixed;inset:0;z-index:15;background:#fffbeb;opacity:0;pointer-events:none;transition:opacity .55s ease-out}
+#start-overlay{position:fixed;inset:0;z-index:40;background:radial-gradient(circle at center,rgba(20,24,36,.82) 0%,rgba(7,8,12,.94) 100%);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px;transition:opacity .45s ease,visibility .45s ease}
+#start-overlay.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.start-card{max-width:420px;width:100%;text-align:center;background:rgba(16,18,28,.88);border:1px solid rgba(234,179,8,.38);border-radius:20px;padding:26px 22px;box-shadow:0 24px 60px rgba(0,0,0,.7)}
+.start-badge{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-soft);background:rgba(234,179,8,.16);border:1px solid rgba(234,179,8,.35);padding:4px 12px;border-radius:99px;margin-bottom:12px}
+.start-title{font-family:var(--font-title);font-size:clamp(20px,5vw,26px);color:#fff;line-height:1.25;margin-bottom:10px}
+.start-desc{font-size:13px;color:var(--text-sub);line-height:1.5;margin-bottom:20px}
+.start-btn{width:100%;height:44px;border-radius:12px;border:1px solid rgba(254,240,138,.5);background:linear-gradient(135deg,#facc15 0%,#ca8a04 100%);color:#0b0c10;font-family:var(--font-ui);font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(234,179,8,.32);transition:transform .15s ease}
+.start-btn:active{transform:scale(.97)}
+.start-back-link{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin-top:12px;width:100%;height:38px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:var(--text-sub);font-size:13px;font-weight:600;text-decoration:none;transition:background .2s,color .2s,border-color .2s}
+.start-back-link:hover{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)}
+#hud-layer{position:fixed;inset:0;z-index:10;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:max(8px,env(safe-area-inset-top)) 10px max(12px,env(safe-area-inset-bottom)) 10px}
+.glass{background:var(--bg-glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--border-glass);box-shadow:0 8px 24px rgba(0,0,0,.45);pointer-events:auto}
+.top-stack{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+.top-bar{height:44px;max-width:820px;width:100%;margin:0 auto;border-radius:12px;padding:0 8px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.top-left{display:flex;align-items:center;gap:6px}
+.back-home-btn{text-decoration:none;color:var(--gold-soft);border-color:rgba(234,179,8,.36);background:rgba(234,179,8,.12)}
+.back-home-btn:hover{background:rgba(234,179,8,.24)}
+.chapter-pills{display:flex;align-items:center;gap:4px}
+.ch-btn{width:28px;height:28px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:var(--text-sub);font-size:12px;font-weight:700;cursor:pointer;transition:all .2s ease}
+.ch-btn.done{border-color:rgba(234,179,8,.55);color:var(--gold-soft)}
+.ch-btn.active{background:var(--gold);color:#0b0c10;border-color:var(--gold);transform:scale(1.06)}
+.top-actions{display:flex;align-items:center;gap:4px}
+.tool-btn{height:30px;padding:0 8px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:var(--text-main);font-size:11.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;transition:background .2s,border-color .2s}
+.tool-btn.active{background:rgba(234,179,8,.24);border-color:rgba(234,179,8,.65);color:var(--gold-soft)}
+.tool-btn:active{transform:scale(.95)}
+#voice-indicator{display:none;align-items:center;gap:7px;padding:4px 12px;border-radius:99px;font-size:11.5px;font-weight:600;color:var(--gold-soft);background:rgba(15,16,22,.82);border:1px solid rgba(234,179,8,.42);pointer-events:none}
+.voice-dot{width:7px;height:7px;border-radius:50%;background:#facc15;animation:pulseDot 1s infinite ease-in-out}
+@keyframes pulseDot{0%,100%{transform:scale(.85);opacity:.6}50%{transform:scale(1.25);opacity:1}}
+.bottom-area{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;max-width:600px;margin:0 auto}
+#mini-toast{padding:6px 14px;border-radius:99px;font-size:12px;font-weight:500;color:var(--gold-soft);background:rgba(15,16,22,.88);border:1px solid rgba(234,179,8,.42);opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .25s ease,transform .25s ease;text-align:center;max-width:94%}
+#mini-toast.show{opacity:1;transform:translateY(0)}
+.bottom-bar{width:100%;border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.bottom-bar.hidden-ui{display:none}
+.caption-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.caption-title{font-family:var(--font-title);font-size:clamp(13px,3.4vw,15px);font-weight:700;color:var(--gold-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.caption-summary{font-size:clamp(11.5px,2.9vw,12.5px);line-height:1.35;color:var(--text-sub)}
+.bottom-controls{display:flex;align-items:center;gap:6px}
+.nav-btn{width:34px;height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#fff;font-size:13px;font-weight:700;cursor:pointer;flex-shrink:0}
+.nav-btn:disabled{opacity:.3;cursor:not-allowed}
+.seal-btn{flex:1;height:34px;border-radius:10px;border:1px solid rgba(254,240,138,.45);background:linear-gradient(135deg,#facc15 0%,#ca8a04 100%);color:#0b0c10;font-family:var(--font-ui);font-size:12.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.seal-btn:active{transform:scale(.98)}
+.compare-btn{height:34px;padding:0 10px;border-radius:10px;border:1px solid rgba(234,179,8,.5);background:rgba(234,179,8,.16);color:var(--gold-soft);font-size:12px;font-weight:600;cursor:pointer;display:none;align-items:center;gap:4px;white-space:nowrap}
+.compare-btn.visible{display:inline-flex}
+#btn-expand-bottom{display:none;height:30px;padding:0 14px;border-radius:99px;font-size:12px;font-weight:600;color:var(--gold-soft);cursor:pointer}
+#btn-expand-bottom.show{display:inline-flex;align-items:center;gap:6px}
+#btn-show-hud{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;z-index:20;display:none;height:34px;padding:0 12px;border-radius:10px;color:var(--gold-soft);font-size:12px;font-weight:600;cursor:pointer}
+#btn-show-hud.show{display:inline-flex;align-items:center;gap:5px}
+.modal-overlay{position:fixed;inset:0;z-index:35;background:rgba(6,7,11,.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .25s ease}
+.modal-overlay.open{opacity:1;pointer-events:auto}
+.modal-card{max-width:520px;width:100%;background:rgba(16,18,26,.96);border:1px solid rgba(234,179,8,.35);border-radius:18px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.75)}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.modal-title{font-family:var(--font-title);font-size:16px;color:var(--gold-soft)}
+.close-btn{width:28px;height:28px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;cursor:pointer}
+.cmp-table{width:100%;border-collapse:collapse;font-size:12px}
+.cmp-table th{background:rgba(234,179,8,.16);color:var(--gold-soft);padding:8px 6px;text-align:left;border-bottom:1px solid rgba(234,179,8,.3)}
+.cmp-table td{padding:7px 6px;border-bottom:1px solid rgba(255,255,255,.08);color:#e2e8f0;line-height:1.35}
+@media(max-width:520px){.tool-label{display:none}.ch-btn{width:24px;height:24px;font-size:11px}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
+</script>
+<style id="mobile-perf-patch">
+html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+button,a,input,select,textarea,[role="button"]{touch-action:manipulation}
+canvas{touch-action:none}
+@media(max-width:900px),(hover:none) and (pointer:coarse){*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+@media(max-width:640px){.modal-card,.modal-content,.game-modal,[role="dialog"]{max-width:calc(100vw - 16px)!important;max-height:90dvh!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}}
+</style>
+<script id="mobile-webgl-perf">
+window.__IS_MOBILE_PERF__=window.innerWidth<=900||(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches);
+</script>
+</head>
+<body>
+<canvas id="webgl-canvas"></canvas>
+<div id="flash-overlay"></div>
+<div id="start-overlay">
+<div class="start-card">
+<div class="start-badge">Khải Huyền 6 &amp; 19 • Tương Tác</div>
+<h1 class="start-title">Bốn Kỵ Sĩ &amp; Cuộc Khải Hoàn Của Chiên Con</h1>
+<p class="start-desc">Xoay 360° khám phá từng phong ấn, chạm vào Kỵ Sĩ, công trình và đám đông xung quanh để mở khóa ý nghĩa Kinh Thánh.</p>
+<button class="start-btn" id="btn-start">BẮT ĐẦU HÀNH TRÌNH</button>
+<a href="giaoduc.html" class="start-back-link">← Về Thư mục Giáo Dục</a>
+</div>
+</div>
+<button class="glass" id="btn-show-hud">👁️ Hiện HUD</button>
+<div id="hud-layer">
+<div class="top-stack">
+<div class="glass top-bar" id="top-bar">
+<div class="top-left">
+<a href="giaoduc.html" class="tool-btn back-home-btn" title="Quay về Thư mục Giáo Dục">← <span class="tool-label">Giáo Dục</span></a>
+<div class="chapter-pills" id="chapter-pills">
+<button class="ch-btn active" data-idx="0">1</button>
+<button class="ch-btn" data-idx="1">2</button>
+<button class="ch-btn" data-idx="2">3</button>
+<button class="ch-btn" data-idx="3">4</button>
+<button class="ch-btn" data-idx="4">5</button>
+</div>
+</div>
+<div class="top-actions">
+<button class="tool-btn" id="btn-style" title="Đổi phong cách vật liệu"><span id="style-icon">🏛️</span><span class="tool-label" id="style-name">Cẩm Thạch</span></button>
+<button class="tool-btn active" id="btn-rotate" title="Tự động xoay 360°">🔄</button>
+<button class="tool-btn active" id="btn-voice" title="Bật/Tắt giọng dẫn chuyện">🎙️</button>
+<button class="tool-btn" id="btn-audio" title="Bật/Tắt nhạc nền">🔇</button>
+<button class="tool-btn" id="btn-eye" title="Ẩn toàn bộ HUD">👁️</button>
+</div>
+</div>
+<div id="voice-indicator"><span class="voice-dot"></span><span id="voice-caption">Đang dẫn chuyện...</span></div>
+</div>
+<div class="bottom-area">
+<div id="mini-toast">Chạm vào Kỵ sĩ, đám đông hoặc công trình để xem ý nghĩa</div>
+<button class="glass" id="btn-expand-bottom">▲ Hiện chú thích</button>
+<div class="glass bottom-bar" id="bottom-bar">
+<div class="caption-head">
+<div class="caption-title" id="ui-title">Ấn 1 • Ngựa Bạch — Chinh Phục</div>
+<button class="tool-btn" id="btn-collapse" style="height:24px;padding:0 7px" title="Thu gọn">▼</button>
+</div>
+<div class="caption-summary" id="ui-summary">Đội mão tạm thời, cầm cung mở đầu tham vọng đế quốc (Khải Huyền 6:2).</div>
+<div class="bottom-controls">
+<button class="nav-btn" id="btn-prev" disabled>◀</button>
+<button class="seal-btn" id="btn-interact"><span id="act-icon">🏹</span><span id="act-text">MỞ ẤN THỨ NHẤT</span></button>
+<button class="compare-btn" id="btn-compare">📖 Đối chiếu</button>
+<button class="nav-btn" id="btn-next">▶</button>
+</div>
+</div>
+</div>
+</div>
+<div class="modal-overlay" id="compare-modal">
+<div class="modal-card">
+<div class="modal-header">
+<h2 class="modal-title">Đối Chiếu: Khải Huyền 6 vs. Khải Huyền 19</h2>
+<button class="close-btn" id="btn-close-modal">✕</button>
+</div>
+<table class="cmp-table">
+<thead><tr><th>Khía cạnh</th><th>Bốn Kỵ Sĩ (Khải Huyền 6)</th><th>Chiên Con Khải Hoàn (Khải Huyền 19)</th></tr></thead>
+<tbody>
+<tr><td><strong>Quyền lực</strong></td><td>Thế gian tạm thời, gây hỗn loạn</td><td>Quyền tể trị công bình vĩnh cửu</td></tr>
+<tr><td><strong>Vũ khí</strong></td><td>Cung, đại kiếm, cân bất công, lưỡi hái</td><td>Gươm Lời Chân Lý từ miệng Ngài</td></tr>
+<tr><td><strong>Mão triều thiên</strong></td><td>Một mão đơn (<em>stephanos</em>)</td><td>Nhiều mão vương quyền (<em>diademata</em>)</td></tr>
+<tr><td><strong>Đám đông</strong></td><td>Quỳ lạy mù quáng, hỗn chiến, đói khổ, gục ngã</td><td>Đạo binh Thiên Sứ áo trắng tinh ca ngợi</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const IS_MOBILE = !!window.__IS_MOBILE_PERF__;
+const TEX_SIZE = IS_MOBILE ? 256 : 512;
+
+class AudioEngine {
+  constructor() {
+    this.ctx = null; this.enabled = false; this.ducked = false;
+    this.masterGain = null; this.musicGain = null; this.filter = null;
+    this.oscs = []; this.arpTimer = null; this.arpStep = 0; this.chapterIdx = 0;
+  }
+  init() {
+    if (this.ctx) return;
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    this.ctx = new Ctx();
+    this.masterGain = this.ctx.createGain();
+    this.masterGain.gain.value = 0.0001;
+    this.masterGain.connect(this.ctx.destination);
+    this.musicGain = this.ctx.createGain();
+    this.musicGain.gain.value = 1;
+    this.musicGain.connect(this.masterGain);
+    this.filter = this.ctx.createBiquadFilter();
+    this.filter.type = 'lowpass';
+    this.filter.frequency.value = 320;
+    this.filter.Q.value = 1.4;
+    this.filter.connect(this.musicGain);
+    ['sawtooth','triangle','sine'].forEach((tp, i) => {
+      const osc = this.ctx.createOscillator(), g = this.ctx.createGain();
+      osc.type = tp; osc.frequency.value = [65.41, 98, 155.56][i];
+      g.gain.value = i === 0 ? 0.38 : i === 1 ? 0.32 : 0.22;
+      osc.connect(g); g.connect(this.filter); osc.start(); this.oscs.push(osc);
+    });
+    this.startArpeggiator();
+  }
+  startArpeggiator() {
+    if (this.arpTimer) clearInterval(this.arpTimer);
+    const patterns = [
+      [130.81,196,155.56,196],
+      [110,164.81,116.54,146.83],
+      [98,146.83,116.54,98],
+      [82.41,116.54,123.47,82.41],
+      [146.83,220,293.66,369.99,440,587.33]
+    ];
+    this.arpTimer = setInterval(() => {
+      if (!this.ctx || !this.enabled || this.ctx.state !== 'running') return;
+      const pat = patterns[this.chapterIdx] || patterns[0];
+      const freq = pat[this.arpStep++ % pat.length];
+      const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      const isH = this.chapterIdx === 4;
+      o.type = isH ? 'sine' : (this.chapterIdx === 1 ? 'triangle' : 'sine');
+      o.frequency.setValueAtTime(freq, t);
+      const vol = isH ? 0.055 : 0.038, dur = isH ? 1.1 : 0.75;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.06);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(this.musicGain); o.start(t); o.stop(t + dur + 0.05);
+    }, 620);
+  }
+  setDucked(d) {
+    this.ducked = d;
+    if (this.ctx && this.musicGain) this.musicGain.gain.setTargetAtTime(d ? 0.25 : 1, this.ctx.currentTime, 0.22);
+  }
+  toggle(force = null) {
+    if (!this.ctx) this.init();
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    this.enabled = force !== null ? force : !this.enabled;
+    this.masterGain.gain.setTargetAtTime(this.enabled ? 0.14 : 0.0001, this.ctx.currentTime, 0.25);
+    return this.enabled;
+  }
+  setChapterMood(idx) {
+    this.chapterIdx = idx; this.arpStep = 0;
+    if (!this.ctx || !this.enabled) return;
+    const moods = [
+      {f1:65.41,f2:98,f3:155.56,cut:280},
+      {f1:55,f2:82.41,f3:116.54,cut:380},
+      {f1:49,f2:73.42,f3:116.54,cut:190},
+      {f1:41.2,f2:58.27,f3:123.47,cut:150},
+      {f1:73.42,f2:110,f3:185,cut:680}
+    ];
+    const m = moods[idx] || moods[0], t = this.ctx.currentTime;
+    if (this.oscs.length >= 3) {
+      this.oscs[0].frequency.setTargetAtTime(m.f1, t, 0.45);
+      this.oscs[1].frequency.setTargetAtTime(m.f2, t, 0.45);
+      this.oscs[2].frequency.setTargetAtTime(m.f3, t, 0.45);
+    }
+    this.filter.frequency.setTargetAtTime(m.cut, t, 0.45);
+  }
+  playSealOpen(idx) {
+    if (!this.ctx || !this.enabled) return;
+    const t = this.ctx.currentTime, isH = idx === 4;
+    const chords = [
+      [130.81,196,261.63,311.13],
+      [110,146.83,220,233.08],
+      [98,146.83,196],
+      [82.41,116.54,164.81],
+      [293.66,369.99,440,587.33,739.99]
+    ];
+    (chords[idx] || chords[0]).forEach((freq, i) => {
+      const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = isH ? 'sine' : (idx === 1 ? 'sawtooth' : 'triangle');
+      o.frequency.setValueAtTime(freq, t + i * 0.045);
+      g.gain.setValueAtTime(0.0001, t + i * 0.045);
+      g.gain.linearRampToValueAtTime(isH ? 0.16 : 0.12, t + i * 0.045 + 0.04);
+      g.gain.exponentialRampToValueAtTime(0.0005, t + (isH ? 2.2 : 1.15));
+      o.connect(g); g.connect(this.masterGain); o.start(t + i * 0.045); o.stop(t + (isH ? 2.3 : 1.25));
+    });
+  }
+  playTap() {
+    if (!this.ctx || !this.enabled) return;
+    const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(523.25, t);
+    o.frequency.exponentialRampToValueAtTime(783.99, t + 0.09);
+    g.gain.setValueAtTime(0.11, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+    o.connect(g); g.connect(this.masterGain); o.start(t); o.stop(t + 0.13);
+  }
+  playNav() {
+    if (!this.ctx || !this.enabled) return;
+    const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = 'triangle'; o.frequency.setValueAtTime(320, t);
+    o.frequency.exponentialRampToValueAtTime(220, t + 0.06);
+    g.gain.setValueAtTime(0.06, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+    o.connect(g); g.connect(this.masterGain); o.start(t); o.stop(t + 0.08);
+  }
+}
+const audio = new AudioEngine();
+
+const VOICE_CAPTIONS = {
+  intro:'Giới thiệu: Hướng dẫn khám phá Khải Huyền',
+  ch1:'Ấn 1: Ngựa Bạch — Tham vọng chinh phục',
+  ch1_seal:'Ấn 1 đã mở — Vinh quang chóng tàn',
+  ch2:'Ấn 2: Ngựa Đỏ — Chiến tranh & bạo lực',
+  ch2_seal:'Ấn 2 đã mở — Hòa bình bị tước đoạt',
+  ch3:'Ấn 3: Ngựa Đen — Nạn đói & bất công',
+  ch3_seal:'Ấn 3 đã mở — Cán cân khắc nghiệt',
+  ch4:'Ấn 4: Ngựa Xanh Xao — Sự Chết & Âm Phủ',
+  ch4_seal:'Bốn phong ấn đầu tiên đã khép lại',
+  ch5:'Khải Huyền 19: Chiên Con Khải Hoàn',
+  ch5_seal:'Chiên Con đã chiến thắng đời đời!'
+};
+
+class VoiceManager {
+  constructor() {
+    this.enabled = true; this.currentAudio = null; this.playToken = 0;
+    this.lastTrack = null; this.autoplayHooked = false;
+  }
+  stop() {
+    this.playToken++;
+    if (this.currentAudio) {
+      try { this.currentAudio.pause(); this.currentAudio.src = ''; } catch {}
+      this.currentAudio = null;
+    }
+    this.updateIndicator(false);
+    audio.setDucked(false);
+  }
+  updateIndicator(show, track = '') {
+    const el = document.getElementById('voice-indicator');
+    const cap = document.getElementById('voice-caption');
+    if (el) el.style.display = show ? 'inline-flex' : 'none';
+    if (show && cap) cap.textContent = VOICE_CAPTIONS[track] || 'Đang dẫn chuyện...';
+  }
+  play(track, retryOnBlock = false) {
+    this.lastTrack = track;
+    if (!this.enabled) return;
+    this.stop();
+    const tok = this.playToken;
+    const el = new Audio(`Voise/4kysi/${track}.mp3`);
+    el.volume = 1;
+    this.currentAudio = el;
+    el.onplaying = () => { if (tok === this.playToken) { this.updateIndicator(true, track); audio.setDucked(true); } };
+    el.onended = el.onerror = () => { if (tok === this.playToken) { this.currentAudio = null; this.updateIndicator(false); audio.setDucked(false); } };
+    el.play().catch(() => {
+      if (tok !== this.playToken) return;
+      this.currentAudio = null; this.updateIndicator(false); audio.setDucked(false);
+      if (retryOnBlock && !this.autoplayHooked) {
+        this.autoplayHooked = true;
+        const resume = () => {
+          window.removeEventListener('pointerdown', resume);
+          window.removeEventListener('keydown', resume);
+          const so = document.getElementById('start-overlay');
+          if (this.enabled && !this.currentAudio && so && !so.classList.contains('hidden')) this.play(track, false);
+        };
+        window.addEventListener('pointerdown', resume, {once:true});
+        window.addEventListener('keydown', resume, {once:true});
+      }
+    });
+  }
+  setEnabled(v) {
+    this.enabled = v;
+    const btn = document.getElementById('btn-voice');
+    if (btn) { btn.textContent = v ? '🎙️' : '🔇'; btn.classList.toggle('active', v); }
+    if (!v) this.stop(); else if (this.lastTrack) this.play(this.lastTrack, false);
+  }
+}
+const voice = new VoiceManager();
+
+const CHAPTERS = [
+  {
+    title:"Ấn 1 • Ngựa Bạch — Chinh Phục",
+    summary:"Đội mão tạm thời, cầm cung mở đầu tham vọng đế quốc (Khải Huyền 6:2).",
+    heroNote:"Kỵ Sĩ Ngựa Bạch: Đội một mão (stephanos) tạm thời, cầm cung chinh phục.",
+    icon:"🏹", btnText:"MỞ ẤN THỨ NHẤT", doneText:"ĐÃ MỞ ẤN 1 • TIẾP TỤC ▶",
+    sky:0x101829, skyTop:0x0b1530, skyMid:0x1e3354, skyHor:0x4a6fa5, sunCol:0xdbeafe,
+    fog:0x1e2c42, fogDensity:0.021, exp:1.12,
+    hemiTop:0xdbeafe, hemiBot:0x293548, hemiInt:0.78,
+    keyColor:0xeef6ff, keyInt:2.85, rimColor:0x60a5fa, fillColor:0x93c5fd,
+    horseColor:0xf1f5f9, armorColor:0xcbd5e1, cloakColor:0xf8fafc,
+    groundTint:0x6c7a8d, ridgeColor:0x162235, accent:0x93c5fd, particle:0xe2e8f0
+  },
+  {
+    title:"Ấn 2 • Ngựa Đỏ — Chiến Tranh",
+    summary:"Hòa bình bị tước đoạt, binh lính hỗn chiến giữa biển lửa (Khải Huyền 6:4).",
+    heroNote:"Kỵ Sĩ Ngựa Đỏ: Cầm đại kiếm rực lửa, cất lấy hòa bình khỏi mặt đất.",
+    icon:"⚔️", btnText:"MỞ ẤN THỨ HAI", doneText:"ĐÃ MỞ ẤN 2 • TIẾP TỤC ▶",
+    sky:0x26080b, skyTop:0x1c0608, skyMid:0x4d1514, skyHor:0xc2410c, sunCol:0xfb923c,
+    fog:0x3b1111, fogDensity:0.026, exp:1.16,
+    hemiTop:0xffbfa0, hemiBot:0x2f1210, hemiInt:0.72,
+    keyColor:0xff8f5e, keyInt:3.15, rimColor:0xef4444, fillColor:0x991b1b,
+    horseColor:0x991b1b, armorColor:0x4a1d1d, cloakColor:0xb91c1c,
+    groundTint:0x5f261e, ridgeColor:0x220909, accent:0xf97316, particle:0xfb923c
+  },
+  {
+    title:"Ấn 3 • Ngựa Đen — Nạn Đói & Bất Công",
+    summary:"Dân nghèo giơ bát rỗng, đối lập quý tộc bên dầu và rượu (Khải Huyền 6:5-6).",
+    heroNote:"Kỵ Sĩ Ngựa Đen: Cầm cán cân đo lường lương thực đắt đỏ thời nạn đói.",
+    icon:"⚖️", btnText:"MỞ ẤN THỨ BA", doneText:"ĐÃ MỞ ẤN 3 • TIẾP TỤC ▶",
+    sky:0x121016, skyTop:0x14101c, skyMid:0x2f2636, skyHor:0x78563a, sunCol:0xe8c391,
+    fog:0x1f1a24, fogDensity:0.027, exp:1.10,
+    hemiTop:0xd6c0a8, hemiBot:0x1e1a18, hemiInt:0.68,
+    keyColor:0xe2b882, keyInt:2.65, rimColor:0xa855f7, fillColor:0x71717a,
+    horseColor:0x202026, armorColor:0x2e2e34, cloakColor:0x1c1c20,
+    groundTint:0x4e4336, ridgeColor:0x18131a, accent:0xd97706, particle:0xd4d4d8
+  },
+  {
+    title:"Ấn 4 • Ngựa Xanh Xao — Sự Chết & Âm Phủ",
+    summary:"Gươm dao, đói kém, dịch bệnh vây bủa; Âm Phủ theo sau (Khải Huyền 6:8).",
+    heroNote:"Kỵ Sĩ Sự Chết: Cầm lưỡi hái tử khí, bóng ma Âm Phủ vươn lên phía sau.",
+    icon:"🕯️", btnText:"MỞ ẤN THỨ TƯ", doneText:"VƯỢT BÓNG TỬ THẦN • TIẾP TỤC ▶",
+    sky:0x0a1613, skyTop:0x071210, skyMid:0x123029, skyHor:0x2a6658, sunCol:0x6ee7b7,
+    fog:0x0f2520, fogDensity:0.030, exp:1.12,
+    hemiTop:0xa7f3d0, hemiBot:0x0d1f1a, hemiInt:0.70,
+    keyColor:0x8ff5cc, keyInt:2.45, rimColor:0x14b8a6, fillColor:0x34d399,
+    horseColor:0x6b7c74, armorColor:0x24332d, cloakColor:0x1e2e28,
+    groundTint:0x243b33, ridgeColor:0x0b1c17, accent:0x34d399, particle:0x6ee7b7
+  },
+  {
+    title:"Khải Huyền 19 • Chiên Con Khải Hoàn",
+    summary:"Vua Các Vua cùng đạo binh áo trắng thắng bằng Lời Chân Lý (Khải Huyền 19:11-16).",
+    heroNote:"Đấng Thành Tín & Chân Thật: Nhiều mão vàng, áo đẫm máu, gươm từ miệng Ngài.",
+    icon:"✝️", btnText:"KÍCH HOẠT LỜI CHÂN LÝ", doneText:"CHIÊN CON ĐÃ CHIẾN THẮNG!",
+    sky:0x2b1e08, skyTop:0x3b2a0c, skyMid:0x9e7122, skyHor:0xfde68a, sunCol:0xfffbeb,
+    fog:0x573e14, fogDensity:0.015, exp:1.18,
+    hemiTop:0xfffbeb, hemiBot:0x5c4215, hemiInt:0.95,
+    keyColor:0xfff6c7, keyInt:3.75, rimColor:0xf59e0b, fillColor:0xfef08a,
+    horseColor:0xffffff, armorColor:0xfbbf24, cloakColor:0x991b1b,
+    groundTint:0xc9a453, ridgeColor:0x4a3310, accent:0xfef08a, particle:0xfef08a
+  }
+];
+
+const PBR_STYLES = [
+  {id:'marble',icon:'🏛️',name:'Cẩm Thạch',rough:0.32,metal:0.12,clearcoat:0.24,armorMetal:0.86,armorRough:0.23,trans:0,opacity:1},
+  {id:'ceramic',icon:'🏺',name:'Gốm Sứ',rough:0.22,metal:0.04,clearcoat:0.88,armorMetal:0.36,armorRough:0.34,trans:0,opacity:1},
+  {id:'crystal',icon:'💎',name:'Pha Lê',rough:0.08,metal:0.12,clearcoat:1.00,armorMetal:0.48,armorRough:0.11,trans:0.42,opacity:0.88}
+];
+let styleIdx = 0;
+
+// --- Renderer, Scene, PMREM ---
+const canvas = document.getElementById('webgl-canvas');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:!IS_MOBILE, powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.25 : 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = CHAPTERS[0].exp;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = IS_MOBILE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(CHAPTERS[0].sky);
+scene.fog = new THREE.FogExp2(CHAPTERS[0].fog, CHAPTERS[0].fogDensity);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
+scene.environment = envRT.texture;
+scene.environmentIntensity = 0.78;
+
+const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 140);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.enablePan = false;
+controls.minDistance = 4.6;
+controls.maxDistance = 17.5;
+controls.maxPolarAngle = Math.PI * 0.475;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 0.62;
+controls.target.set(0, 1.55, 0);
+
+function fitCameraToAspect() {
+  const aspect = window.innerWidth / window.innerHeight;
+  camera.aspect = aspect; camera.updateProjectionMatrix();
+  const isP = aspect < 0.85;
+  const dist = isP ? 11.4 : 8.4, yPos = isP ? 4.0 : 3.2;
+  const dir = camera.position.clone().sub(controls.target);
+  if (dir.lengthSq() < 0.1) dir.set(0.65, 0.35, 0.75);
+  dir.normalize().multiplyScalar(dist);
+  camera.position.set(dir.x, Math.max(yPos, dir.y), dir.z);
+}
+camera.position.set(5.8, 3.4, 7.2);
+fitCameraToAspect();
+
+// --- Natural 4-point lighting ---
+const hemiLight = new THREE.HemisphereLight(CHAPTERS[0].hemiTop, CHAPTERS[0].hemiBot, CHAPTERS[0].hemiInt);
+scene.add(hemiLight);
+
+const keyLight = new THREE.DirectionalLight(CHAPTERS[0].keyColor, CHAPTERS[0].keyInt);
+keyLight.position.set(8, 13.5, 7);
+keyLight.castShadow = true;
+const shSize = IS_MOBILE ? 1024 : 2048;
+keyLight.shadow.mapSize.set(shSize, shSize);
+keyLight.shadow.camera.near = 1; keyLight.shadow.camera.far = 42;
+const sCam = 13.5;
+keyLight.shadow.camera.left = -sCam; keyLight.shadow.camera.right = sCam;
+keyLight.shadow.camera.top = sCam; keyLight.shadow.camera.bottom = -sCam;
+keyLight.shadow.bias = -0.0004; keyLight.shadow.normalBias = 0.02;
+scene.add(keyLight);
+
+const rimLight = new THREE.SpotLight(CHAPTERS[0].rimColor, 26, 34, Math.PI / 3.0, 0.55, 1);
+rimLight.position.set(-7.5, 7.5, -7.5);
+rimLight.target.position.set(0, 1.5, 0);
+scene.add(rimLight, rimLight.target);
+
+const fillLight = new THREE.DirectionalLight(CHAPTERS[0].fillColor, 0.55);
+fillLight.position.set(-6, 3.5, 8);
+scene.add(fillLight);
+
+// --- Cached procedural CanvasTextures (r160 colorSpace API) ---
+function mkCanvas(size) {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  return [c, c.getContext('2d')];
+}
+function finishTex(c, repeat, isColor = true) {
+  const t = new THREE.CanvasTexture(c);
+  if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat, repeat); }
+  if (isColor) t.colorSpace = THREE.SRGBColorSpace;
+  t.needsUpdate = true;
+  return t;
+}
+function makeMarbleTex() {
+  const [c, ctx] = mkCanvas(TEX_SIZE), s = TEX_SIZE;
+  ctx.fillStyle = '#eaecf0'; ctx.fillRect(0, 0, s, s);
+  for (let i = 0; i < 18; i++) {
+    ctx.strokeStyle = `rgba(92,106,128,${0.08 + Math.random() * 0.16})`;
+    ctx.lineWidth = 0.8 + Math.random() * (s / 120);
+    ctx.beginPath();
+    let x = Math.random() * s, y = 0; ctx.moveTo(x, y);
+    for (let k = 1; k <= 4; k++) {
+      const nx = x + (Math.random() - 0.5) * s * 0.35, ny = (k / 4) * s;
+      ctx.quadraticCurveTo(x + (Math.random() - 0.5) * s * 0.25, (y + ny) * 0.5, nx, ny);
+      x = nx; y = ny;
+    }
+    ctx.stroke();
+  }
+  return finishTex(c, 3, true);
+}
+function makeCeramicTex() {
+  const [c, ctx] = mkCanvas(TEX_SIZE), s = TEX_SIZE;
+  ctx.fillStyle = '#efe8de'; ctx.fillRect(0, 0, s, s);
+  const count = Math.floor(s * 6);
+  for (let i = 0; i < count; i++) {
+    const v = 175 + Math.floor(Math.random() * 55);
+    ctx.fillStyle = `rgba(${v},${v - 10},${v - 20},0.18)`;
+    ctx.fillRect(Math.random() * s, Math.random() * s, 2.5, 2);
+  }
+  ctx.strokeStyle = 'rgba(130,115,95,0.10)'; ctx.lineWidth = 1;
+  for (let i = 0; i < 12; i++) {
+    ctx.beginPath();
+    const x = Math.random() * s, y = Math.random() * s;
+    ctx.moveTo(x, y); ctx.lineTo(x + (Math.random() - 0.5) * s * 0.4, y + (Math.random() - 0.5) * s * 0.4);
+    ctx.stroke();
+  }
+  return finishTex(c, 3, true);
+}
+function makeCrystalTex() {
+  const [c, ctx] = mkCanvas(TEX_SIZE), s = TEX_SIZE;
+  ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, s, s);
+  for (let i = 0; i < 44; i++) {
+    const g = ctx.createLinearGradient(0, 0, s, s);
+    g.addColorStop(0, `rgba(255,255,255,${0.12 + Math.random() * 0.25})`);
+    g.addColorStop(1, `rgba(186,230,253,${0.08 + Math.random() * 0.16})`);
+    ctx.fillStyle = g;
+    const x = Math.random() * s, y = Math.random() * s, r = s * (0.08 + Math.random() * 0.14);
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + r, y + r * 0.35); ctx.lineTo(x + r * 0.25, y + r); ctx.closePath(); ctx.fill();
+  }
+  return finishTex(c, 2, true);
+}
+function makeGroundBump() {
+  const [c, ctx] = mkCanvas(TEX_SIZE), s = TEX_SIZE;
+  ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, s, s);
+  const cx = s / 2, cy = s / 2;
+  for (let r = s * 0.12; r < s * 0.5; r += s * 0.085) {
+    ctx.strokeStyle = 'rgba(220,220,220,0.28)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+  }
+  const n = Math.floor(s * 8);
+  for (let i = 0; i < n; i++) {
+    const v = 90 + Math.floor(Math.random() * 80);
+    ctx.fillStyle = `rgba(${v},${v},${v},0.22)`;
+    ctx.fillRect(Math.random() * s, Math.random() * s, 2 + Math.random() * 3, 2 + Math.random() * 2);
+  }
+  return finishTex(c, 1, false);
+}
+function makeFabricBump() {
+  const [c, ctx] = mkCanvas(128);
+  ctx.fillStyle = '#787878'; ctx.fillRect(0, 0, 128, 128);
+  for (let y = 0; y < 128; y += 4) {
+    ctx.fillStyle = y % 8 === 0 ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.14)';
+    ctx.fillRect(0, y, 128, 2);
+  }
+  for (let x = 0; x < 128; x += 4) {
+    ctx.fillStyle = x % 8 === 0 ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)';
+    ctx.fillRect(x, 0, 2, 128);
+  }
+  return finishTex(c, 4, false);
+}
+function makeMetalTex() {
+  const [c, ctx] = mkCanvas(128);
+  ctx.fillStyle = '#d4d8de'; ctx.fillRect(0, 0, 128, 128);
+  for (let y = 0; y < 128; y++) {
+    const v = 185 + Math.floor(Math.random() * 55);
+    ctx.fillStyle = `rgba(${v},${v},${v},0.22)`;
+    ctx.fillRect(0, y, 128, 1);
+  }
+  return finishTex(c, 2, true);
+}
+function makeGoldTex() {
+  const [c, ctx] = mkCanvas(128);
+  ctx.fillStyle = '#fbbf24'; ctx.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 65; i++) {
+    ctx.fillStyle = `rgba(255,244,180,${0.08 + Math.random() * 0.16})`;
+    ctx.beginPath(); ctx.arc(Math.random() * 128, Math.random() * 128, 2 + Math.random() * 6, 0, Math.PI * 2); ctx.fill();
+  }
+  return finishTex(c, 2, true);
+}
+function makeRadialTex(inner, mid, outer) {
+  const [c, ctx] = mkCanvas(128);
+  const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0, inner); g.addColorStop(0.45, mid); g.addColorStop(1, outer);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
+  return finishTex(c, 0, true);
+}
+
+const TEX = {
+  marble: makeMarbleTex(),
+  ceramic: makeCeramicTex(),
+  crystal: makeCrystalTex(),
+  groundBump: makeGroundBump(),
+  fabricBump: makeFabricBump(),
+  metal: makeMetalTex(),
+  gold: makeGoldTex(),
+  softDot: makeRadialTex('rgba(255,255,255,1)', 'rgba(255,255,255,0.45)', 'rgba(255,255,255,0)'),
+  shadowBlob: makeRadialTex('rgba(0,0,0,0.58)', 'rgba(0,0,0,0.22)', 'rgba(0,0,0,0)')
+};
+const styleTextures = {marble:TEX.marble, ceramic:TEX.ceramic, crystal:TEX.crystal};
+
+// --- Procedural Shader Sky Dome ---
+const skyUniforms = {
+  uTop:{value:new THREE.Color(CHAPTERS[0].skyTop)},
+  uMid:{value:new THREE.Color(CHAPTERS[0].skyMid)},
+  uHor:{value:new THREE.Color(CHAPTERS[0].skyHor)},
+  uSun:{value:new THREE.Color(CHAPTERS[0].sunCol)},
+  uSunDir:{value:new THREE.Vector3(0.48, 0.34, -0.81).normalize()},
+  uTime:{value:0},
+  uGlow:{value:0.35}
+};
+const skyMat = new THREE.ShaderMaterial({
+  side:THREE.BackSide, depthWrite:false, fog:false,
+  uniforms:skyUniforms,
+  vertexShader:`varying vec3 vDir;void main(){vDir=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`
+    uniform vec3 uTop,uMid,uHor,uSun,uSunDir;
+    uniform float uTime,uGlow;
+    varying vec3 vDir;
+    float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+    float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
+    void main(){
+      vec3 d=normalize(vDir);
+      float h=clamp(d.y,0.,1.);
+      vec3 col=mix(uHor,uMid,smoothstep(0.,.28,h));
+      col=mix(col,uTop,smoothstep(.22,.88,h));
+      vec2 uv=d.xz/(max(d.y,.12)+.35);
+      float cl=noise(uv*1.8+vec2(uTime*.018,uTime*.006))*.6+noise(uv*3.6-vec2(uTime*.01,0.))*.4;
+      col=mix(col,mix(uHor,uSun,.45),smoothstep(.48,.82,cl)*smoothstep(.04,.28,h)*smoothstep(.95,.3,h)*.24);
+      float s=max(dot(d,normalize(uSunDir)),0.);
+      col+=uSun*(pow(s,28.)*.45+pow(s,220.)*.95)*uGlow;
+      float hz=pow(1.-abs(d.y),6.);
+      col+=uHor*hz*.22;
+      gl_FragColor=vec4(col,1.);
+    }`
+});
+const skyDome = new THREE.Mesh(new THREE.SphereGeometry(62, IS_MOBILE ? 20 : 32, IS_MOBILE ? 14 : 20), skyMat);
+scene.add(skyDome);
+
+// --- Layered Horizon Silhouettes ---
+const ridgeMat1 = new THREE.MeshStandardMaterial({color:CHAPTERS[0].ridgeColor, roughness:0.95, metalness:0.05});
+const ridgeMat2 = new THREE.MeshStandardMaterial({color:CHAPTERS[0].ridgeColor, roughness:0.96, metalness:0.02});
+function addRidgeRing(radius, baseH, amp, segs, mat) {
+  const geo = new THREE.CylinderGeometry(radius, radius + 1.8, baseH, segs, 1, true);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    if (pos.getY(i) > 0) {
+      const a = Math.atan2(pos.getZ(i), pos.getX(i));
+      const h = baseH * 0.5 + (Math.sin(a * 5) * 0.45 + Math.cos(a * 11 + 1.2) * 0.35 + Math.sin(a * 19) * 0.2) * amp;
+      pos.setY(i, Math.max(0.4, h));
+    }
+  }
+  geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, mat);
+  m.position.y = baseH * 0.38;
+  m.material.side = THREE.DoubleSide;
+  scene.add(m);
+  return m;
+}
+addRidgeRing(23.5, 4.2, 2.8, IS_MOBILE ? 48 : 72, ridgeMat1);
+addRidgeRing(36.0, 8.8, 5.4, IS_MOBILE ? 48 : 80, ridgeMat2);
+
+// --- Ground Plinth & Outer Details ---
+const groundMat = new THREE.MeshStandardMaterial({
+  map:TEX.marble, bumpMap:TEX.groundBump, bumpScale:0.04,
+  color:CHAPTERS[0].groundTint, roughness:0.80, metalness:0.08
+});
+const ground = new THREE.Mesh(new THREE.CylinderGeometry(24, 24.5, 0.5, 64), groundMat);
+ground.position.y = -0.25; ground.receiveShadow = true;
+scene.add(ground);
+
+const rimCurbMat = new THREE.MeshStandardMaterial({map:TEX.marble, color:0x94a3b8, roughness:0.55, metalness:0.15});
+const rimCurb = new THREE.Mesh(new THREE.TorusGeometry(8.9, 0.14, 8, 64), rimCurbMat);
+rimCurb.rotation.x = Math.PI / 2; rimCurb.position.y = 0.02; rimCurb.receiveShadow = true;
+scene.add(rimCurb);
+
+const sealRingMat = new THREE.MeshBasicMaterial({color:CHAPTERS[0].accent, side:THREE.DoubleSide, transparent:true, opacity:0.58});
+const sealRing = new THREE.Mesh(new THREE.RingGeometry(2.3, 2.48, 64), sealRingMat);
+sealRing.rotation.x = -Math.PI / 2; sealRing.position.y = 0.018;
+scene.add(sealRing);
+
+const sealInnerRing = new THREE.Mesh(new THREE.RingGeometry(1.78, 1.84, 64), sealRingMat);
+sealInnerRing.rotation.x = -Math.PI / 2; sealInnerRing.position.y = 0.016;
+scene.add(sealInnerRing);
+
+// Scattered outer rocks (instanced-like shared geometry/material)
+const rockGeo = new THREE.DodecahedronGeometry(0.28, 0);
+const rockMat = new THREE.MeshStandardMaterial({color:0x475569, roughness:0.9, metalness:0.05});
+const rockCount = IS_MOBILE ? 18 : 30;
+for (let i = 0; i < rockCount; i++) {
+  const a = (i / rockCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.15;
+  const r = 9.4 + Math.random() * 8.5;
+  const rk = new THREE.Mesh(rockGeo, rockMat);
+  const sx = 0.7 + Math.random() * 1.4, sy = 0.4 + Math.random() * 0.9, sz = 0.7 + Math.random() * 1.4;
+  rk.scale.set(sx, sy, sz);
+  rk.position.set(Math.cos(a) * r, sy * 0.14, Math.sin(a) * r);
+  rk.rotation.set(Math.random() * 0.4, Math.random() * 6, Math.random() * 0.4);
+  rk.receiveShadow = true;
+  scene.add(rk);
+}
+
+// --- Shared Materials ---
+const horseMat = new THREE.MeshPhysicalMaterial({
+  map:TEX.marble, color:CHAPTERS[0].horseColor, roughness:0.32, metalness:0.12, clearcoat:0.24, depthWrite:true
+});
+const armorMat = new THREE.MeshPhysicalMaterial({
+  map:TEX.metal, color:CHAPTERS[0].armorColor, roughness:0.23, metalness:0.86, clearcoat:0.32, depthWrite:true
+});
+const cloakMat = new THREE.MeshStandardMaterial({
+  bumpMap:TEX.fabricBump, bumpScale:0.025, color:CHAPTERS[0].cloakColor,
+  roughness:0.74, metalness:0.05, side:THREE.DoubleSide
+});
+const goldMat = new THREE.MeshStandardMaterial({
+  map:TEX.gold, color:0xfbbf24, roughness:0.22, metalness:0.92, emissive:0x78350f, emissiveIntensity:0.20
+});
+const skinHeroMat = new THREE.MeshStandardMaterial({color:0xe2bfa3, roughness:0.56, metalness:0.04});
+const leatherMat = new THREE.MeshStandardMaterial({color:0x3b2314, roughness:0.72, metalness:0.08});
+const eyeGlossMat = new THREE.MeshPhysicalMaterial({color:0x0f172a, roughness:0.04, clearcoat:1});
+const flameEyeMat = new THREE.MeshBasicMaterial({color:0xfef08a});
+const hoofMat = new THREE.MeshStandardMaterial({color:0x1e293b, roughness:0.42, metalness:0.28});
+const shadowMat = new THREE.MeshBasicMaterial({map:TEX.shadowBlob, transparent:true, opacity:0.62, depthWrite:false});
+const sharedShadowGeo = new THREE.PlaneGeometry(1, 1);
+
+function addContactShadow(parent, w, d, y = 0.012, op = 1) {
+  const m = op === 1 ? shadowMat : new THREE.MeshBasicMaterial({map:TEX.shadowBlob, transparent:true, opacity:0.62 * op, depthWrite:false});
+  const s = new THREE.Mesh(sharedShadowGeo, m);
+  s.rotation.x = -Math.PI / 2; s.scale.set(w, d, 1); s.position.y = y;
+  parent.add(s);
+  return s;
+}
+
+// --- Sculpted Horse Rig ---
+const horseRoot = new THREE.Group();
+scene.add(horseRoot);
+addContactShadow(horseRoot, 2.2, 3.3, 0.014, 1);
+
+const horseBody = new THREE.Group();
+horseBody.position.set(0, 1.35, 0);
+horseRoot.add(horseBody);
+
+const barrelGeo = new THREE.CapsuleGeometry(0.41, 1.06, 12, 22);
+barrelGeo.rotateX(Math.PI / 2);
+const barrelMesh = new THREE.Mesh(barrelGeo, horseMat);
+barrelMesh.castShadow = true; barrelMesh.receiveShadow = true;
+horseBody.add(barrelMesh);
+
+const chestMesh = new THREE.Mesh(new THREE.SphereGeometry(0.44, 18, 16), horseMat);
+chestMesh.position.set(0, 0.05, 0.54); chestMesh.scale.set(0.95, 1.05, 1.08);
+chestMesh.castShadow = true; horseBody.add(chestMesh);
+
+const croupMesh = new THREE.Mesh(new THREE.SphereGeometry(0.43, 18, 16), horseMat);
+croupMesh.position.set(0, 0.04, -0.55); croupMesh.scale.set(0.97, 1.02, 1.1);
+croupMesh.castShadow = true; horseBody.add(croupMesh);
+
+// Chest armor peytral
+const peytral = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.36, 0.32, 18, 1, false, -Math.PI * 0.42, Math.PI * 0.84), armorMat);
+peytral.position.set(0, 0.06, 0.66); peytral.rotation.x = 0.25;
+horseBody.add(peytral);
+const peytralTrim = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.018, 8, 16), goldMat);
+peytralTrim.position.set(0, 0.05, 1.02);
+horseBody.add(peytralTrim);
+
+// Saddle blanket, saddle, pommel, cantle & stirrups
+const saddleBlanket = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.44, 0.44, 0.72, 22, 1, false, -Math.PI * 0.64, Math.PI * 1.28),
+  cloakMat
+);
+saddleBlanket.rotation.z = Math.PI / 2; saddleBlanket.position.set(0, 0.02, -0.02);
+horseBody.add(saddleBlanket);
+
+const saddleTrim = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.04, 0.74), goldMat);
+saddleTrim.position.set(0, 0.36, -0.02); horseBody.add(saddleTrim);
+
+const saddleSeat = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.14, 0.54), leatherMat);
+saddleSeat.position.set(0, 0.43, -0.02); horseBody.add(saddleSeat);
+const pommel = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.15, 0.12, 10), goldMat);
+pommel.position.set(0, 0.52, 0.22); pommel.rotation.x = 0.22; horseBody.add(pommel);
+const cantle = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.14, 0.08), leatherMat);
+cantle.position.set(0, 0.52, -0.26); cantle.rotation.x = -0.22; horseBody.add(cantle);
+
+[-0.43, 0.43].forEach(sx => {
+  const strap = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.48, 0.05), leatherMat);
+  strap.position.set(sx, 0.14, 0.04); horseBody.add(strap);
+  const stirrup = new THREE.Mesh(new THREE.TorusGeometry(0.065, 0.012, 6, 12), goldMat);
+  stirrup.position.set(sx, -0.12, 0.04); stirrup.rotation.y = Math.PI / 2; horseBody.add(stirrup);
+});
+
+// Neck & mane
+const neckPivot = new THREE.Group();
+neckPivot.position.set(0, 0.22, 0.66); neckPivot.rotation.x = 0.42;
+horseBody.add(neckPivot);
+
+const neckMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.275, 0.88, 16), horseMat);
+neckMesh.position.set(0, 0.36, 0); neckMesh.castShadow = true; neckPivot.add(neckMesh);
+
+for (let i = 0; i < 6; i++) {
+  const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.22, 6), armorMat);
+  tuft.position.set(0, 0.12 + i * 0.14, -0.19 + i * 0.018);
+  tuft.rotation.x = -1.35; tuft.scale.set(0.65, 1, 1.3);
+  neckPivot.add(tuft);
+}
+
+// Sculpted horse head + bridle
+const headGroup = new THREE.Group();
+headGroup.position.set(0, 0.81, 0.08); headGroup.rotation.x = -0.58;
+neckPivot.add(headGroup);
+
+const skull = new THREE.Mesh(new THREE.SphereGeometry(0.195, 16, 14), horseMat);
+skull.scale.set(0.86, 0.96, 1.18); skull.castShadow = true; headGroup.add(skull);
+
+const muzzle = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.145, 0.44, 14), horseMat);
+muzzle.rotation.x = Math.PI / 2; muzzle.position.set(0, -0.04, 0.27); muzzle.castShadow = true;
+headGroup.add(muzzle);
+
+const noseBand = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.014, 8, 18), leatherMat);
+noseBand.position.set(0, -0.03, 0.34); headGroup.add(noseBand);
+const browBand = new THREE.Mesh(new THREE.TorusGeometry(0.165, 0.012, 8, 18, Math.PI), goldMat);
+browBand.position.set(0, 0.08, 0.12); browBand.rotation.x = Math.PI * 0.32; headGroup.add(browBand);
+
+[-0.09, 0.09].forEach(ex => {
+  const ear = new THREE.Mesh(new THREE.ConeGeometry(0.046, 0.17, 8), horseMat);
+  ear.position.set(ex, 0.21, -0.04); ear.rotation.z = ex > 0 ? -0.18 : 0.18; headGroup.add(ear);
+  const eye = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 10), eyeGlossMat);
+  eye.position.set(ex * 1.5, 0.045, 0.10); headGroup.add(eye);
+  const nostril = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), hoofMat);
+  nostril.position.set(ex * 0.58, -0.02, 0.47); headGroup.add(nostril);
+  const bitRing = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.008, 6, 12), goldMat);
+  bitRing.position.set(ex * 1.15, -0.06, 0.36); bitRing.rotation.y = Math.PI / 2; headGroup.add(bitRing);
+});
+
+// Subtle leather reins curving to saddle
+[-0.18, 0.18].forEach(rx => {
+  const curve = new THREE.QuadraticBezierCurve3(
+    new THREE.Vector3(rx, 0.65, 0.96),
+    new THREE.Vector3(rx * 1.35, 0.48, 0.58),
+    new THREE.Vector3(rx * 0.95, 0.68, 0.22)
+  );
+  horseBody.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 12, 0.011, 6, false), leatherMat));
+});
+
+// Fuller layered tail
+const tailPivot = new THREE.Group();
+tailPivot.position.set(0, 0.14, -0.94); horseBody.add(tailPivot);
+const tailUpper = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.48, 8, 12), armorMat);
+tailUpper.position.set(0, -0.24, -0.11); tailUpper.rotation.x = -0.34; tailUpper.castShadow = true;
+tailPivot.add(tailUpper);
+const tailLower = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.46, 10), armorMat);
+tailLower.position.set(0, -0.62, -0.24); tailLower.rotation.x = Math.PI - 0.16; tailLower.castShadow = true;
+tailPivot.add(tailLower);
+
+// Legs with fetlocks & hooves
+const horseLegs = [];
+[
+  {x:-0.24, z:0.54, front:true, left:true},
+  {x:0.24, z:0.54, front:true, left:false},
+  {x:-0.24, z:-0.56, front:false, left:true},
+  {x:0.24, z:-0.56, front:false, left:false}
+].forEach(lp => {
+  const upperPivot = new THREE.Group();
+  upperPivot.position.set(lp.x, -0.20, lp.z); horseBody.add(upperPivot);
+  upperPivot.add(new THREE.Mesh(new THREE.SphereGeometry(0.118, 10, 10), horseMat));
+  const upperMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.108, 0.076, 0.56, 12), horseMat);
+  upperMesh.position.y = -0.28; upperMesh.castShadow = true; upperPivot.add(upperMesh);
+  const lowerPivot = new THREE.Group(); lowerPivot.position.y = -0.56; upperPivot.add(lowerPivot);
+  lowerPivot.add(new THREE.Mesh(new THREE.SphereGeometry(0.078, 10, 10), horseMat));
+  const lowerMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.056, 0.50, 12), horseMat);
+  lowerMesh.position.y = -0.25; lowerMesh.castShadow = true; lowerPivot.add(lowerMesh);
+  const fetlock = new THREE.Mesh(new THREE.ConeGeometry(0.068, 0.11, 8), armorMat);
+  fetlock.position.set(0, -0.46, -0.02); fetlock.rotation.x = -0.2; lowerPivot.add(fetlock);
+  const hoof = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.084, 0.09, 12), hoofMat);
+  hoof.position.y = -0.545; hoof.castShadow = true; lowerPivot.add(hoof);
+  horseLegs.push({upperPivot, lowerPivot, ...lp});
+});
+
+// --- Sculpted Rider Rig ---
+const riderGroup = new THREE.Group();
+riderGroup.position.set(0, 0.45, -0.02); horseBody.add(riderGroup);
+
+[-1, 1].forEach(side => {
+  const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.34, 8, 12), armorMat);
+  thigh.position.set(side * 0.29, -0.07, 0.10); thigh.rotation.z = side * 0.46; thigh.rotation.x = -0.45;
+  riderGroup.add(thigh);
+  const shin = new THREE.Mesh(new THREE.CapsuleGeometry(0.072, 0.34, 8, 12), armorMat);
+  shin.position.set(side * 0.39, -0.37, 0.14); shin.rotation.x = 0.22;
+  riderGroup.add(shin);
+  const boot = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.09, 0.23), hoofMat);
+  boot.position.set(side * 0.39, -0.55, 0.19);
+  riderGroup.add(boot);
+  const tasset = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.22, 0.18), armorMat);
+  tasset.position.set(side * 0.21, 0.04, 0.02); tasset.rotation.z = side * 0.28;
+  riderGroup.add(tasset);
+});
+
+const riderTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.195, 0.56, 16), armorMat);
+riderTorso.position.y = 0.33; riderTorso.castShadow = true; riderGroup.add(riderTorso);
+const breastplate = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 12, -Math.PI * 0.4, Math.PI * 0.8), armorMat);
+breastplate.position.set(0, 0.40, 0.06); breastplate.scale.set(1.02, 0.9, 0.82); riderGroup.add(breastplate);
+const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.215, 0.215, 0.085, 16), goldMat);
+belt.position.y = 0.09; riderGroup.add(belt);
+const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.09, 0.04), goldMat);
+buckle.position.set(0, 0.09, 0.215); riderGroup.add(buckle);
+
+[-0.28, 0.28].forEach(sx => {
+  const pauldron = new THREE.Mesh(new THREE.SphereGeometry(0.132, 12, 10), armorMat);
+  pauldron.position.set(sx, 0.57, 0); pauldron.scale.set(1.12, 0.86, 1.04); riderGroup.add(pauldron);
+  const trim = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.015, 6, 14), goldMat);
+  trim.position.set(sx, 0.53, 0); trim.rotation.x = Math.PI / 2; riderGroup.add(trim);
+});
+
+// Cloak with collar & clasp
+const cloakPivot = new THREE.Group();
+cloakPivot.position.set(0, 0.58, -0.18); riderGroup.add(cloakPivot);
+const cloakMesh = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.23, 0.56, 1.08, 18, 1, true, Math.PI * 0.60, Math.PI * 0.80),
+  cloakMat
+);
+cloakMesh.position.set(0, -0.51, -0.06); cloakMesh.rotation.x = 0.22; cloakMesh.castShadow = true;
+cloakPivot.add(cloakMesh);
+const collar = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.03, 8, 18), goldMat);
+collar.position.set(0, 0.02, 0.16); collar.rotation.x = Math.PI / 2; cloakPivot.add(collar);
+
+// Sculpted rider head + face features
+const riderHeadGroup = new THREE.Group();
+riderHeadGroup.position.y = 0.76; riderGroup.add(riderHeadGroup);
+const riderNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.098, 0.14, 12), skinHeroMat);
+riderNeck.position.y = -0.12; riderHeadGroup.add(riderNeck);
+const faceMesh = new THREE.Mesh(new THREE.SphereGeometry(0.155, 16, 16), skinHeroMat);
+faceMesh.scale.set(0.95, 1.04, 0.98); faceMesh.castShadow = true; riderHeadGroup.add(faceMesh);
+const nose = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.065, 6), skinHeroMat);
+nose.position.set(0, -0.005, 0.158); nose.rotation.x = Math.PI * 0.42; riderHeadGroup.add(nose);
+const brow = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.024, 0.04), skinHeroMat);
+brow.position.set(0, 0.05, 0.135); riderHeadGroup.add(brow);
+
+const riderEyes = [];
+[-0.055, 0.055].forEach(ex => {
+  const eye = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), eyeGlossMat);
+  eye.position.set(ex, 0.022, 0.14); riderHeadGroup.add(eye); riderEyes.push(eye);
+});
+
+const headGears = {};
+const hg0 = new THREE.Group();
+hg0.add(new THREE.Mesh(new THREE.SphereGeometry(0.165, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.56), new THREE.MeshStandardMaterial({color:0x334155, roughness:0.72})));
+const crown1 = new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.026, 10, 24), goldMat);
+crown1.rotation.x = Math.PI / 2; crown1.position.y = 0.11; hg0.add(crown1);
+riderHeadGroup.add(hg0); headGears[0] = hg0;
+
+const hg1 = new THREE.Group();
+hg1.add(new THREE.Mesh(new THREE.SphereGeometry(0.172, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.62), armorMat));
+const crest = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.17, 0.30), new THREE.MeshStandardMaterial({color:0xdc2626, roughness:0.5}));
+crest.position.set(0, 0.175, -0.02); hg1.add(crest); hg1.visible = false;
+riderHeadGroup.add(hg1); headGears[1] = hg1;
+
+const hg2 = new THREE.Group();
+hg2.add(new THREE.Mesh(new THREE.SphereGeometry(0.18, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.68), cloakMat));
+hg2.visible = false; riderHeadGroup.add(hg2); headGears[2] = hg2;
+
+const hg3 = new THREE.Group();
+const hood3 = new THREE.Mesh(new THREE.ConeGeometry(0.215, 0.37, 14), cloakMat);
+hood3.position.set(0, 0.10, -0.04); hood3.rotation.x = -0.25; hg3.add(hood3);
+hg3.visible = false; riderHeadGroup.add(hg3); headGears[3] = hg3;
+
+const hg4 = new THREE.Group();
+hg4.add(new THREE.Mesh(new THREE.SphereGeometry(0.168, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.6), new THREE.MeshStandardMaterial({color:0xffffff, roughness:0.38})));
+const beard4 = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10, 0, Math.PI * 2, Math.PI * 0.48, Math.PI * 0.52), new THREE.MeshStandardMaterial({color:0xf8fafc, roughness:0.65}));
+beard4.position.set(0, -0.075, 0.065); beard4.scale.set(1.05, 1.15, 0.85); hg4.add(beard4);
+for (let i = 0; i < 3; i++) {
+  const c = new THREE.Mesh(new THREE.TorusGeometry(0.165 - i * 0.02, 0.023, 10, 24), goldMat);
+  c.rotation.x = Math.PI / 2; c.position.y = 0.10 + i * 0.055; hg4.add(c);
+}
+const halo = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.43, 32), new THREE.MeshBasicMaterial({color:0xfef08a, side:THREE.DoubleSide, transparent:true, opacity:0.86}));
+halo.position.set(0, 0.04, -0.18); hg4.add(halo);
+hg4.visible = false; riderHeadGroup.add(hg4); headGears[4] = hg4;
+
+// Arms & gauntlets
+const leftArm = new THREE.Group(); leftArm.position.set(-0.28, 0.53, 0.02);
+const lUpper = new THREE.Mesh(new THREE.CapsuleGeometry(0.062, 0.25, 6, 10), armorMat);
+lUpper.position.set(0, -0.14, 0.08); lUpper.rotation.x = -0.55;
+const lHand = new THREE.Mesh(new THREE.SphereGeometry(0.058, 10, 10), skinHeroMat);
+lHand.position.set(0.05, -0.24, 0.24);
+leftArm.add(lUpper, lHand); riderGroup.add(leftArm);
+
+const rightArmPivot = new THREE.Group(); rightArmPivot.position.set(0.28, 0.53, 0.02);
+riderGroup.add(rightArmPivot);
+const rUpper = new THREE.Mesh(new THREE.CapsuleGeometry(0.064, 0.25, 6, 10), armorMat);
+rUpper.position.set(0.04, -0.12, 0.08); rUpper.rotation.x = -0.6;
+rightArmPivot.add(rUpper);
+const rightHandSlot = new THREE.Group(); rightHandSlot.position.set(0.08, -0.22, 0.28);
+rightArmPivot.add(rightHandSlot);
+rightHandSlot.add(new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 10), skinHeroMat));
+
+// Weapons
+const weapons = {};
+const bow = new THREE.Group();
+const bowArc = new THREE.Mesh(new THREE.TorusGeometry(0.50, 0.025, 8, 24, Math.PI * 1.05), goldMat);
+bowArc.rotation.z = -Math.PI * 0.52;
+const bowStr = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.98, 6), new THREE.MeshBasicMaterial({color:0xffffff}));
+bowStr.position.x = -0.06;
+const arrow = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.72, 6), goldMat);
+arrow.rotation.x = Math.PI / 2; arrow.position.z = 0.24;
+bow.add(bowArc, bowStr, arrow); bow.position.set(0, 0.05, 0.14);
+rightHandSlot.add(bow); weapons[0] = bow;
+
+const sword2 = new THREE.Group();
+const b2 = new THREE.Mesh(new THREE.BoxGeometry(0.042, 1.28, 0.125), new THREE.MeshStandardMaterial({color:0xffedd5, emissive:0xea580c, emissiveIntensity:0.95, metalness:0.92, roughness:0.14}));
+b2.position.y = 0.68;
+const h2 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.36), goldMat);
+h2.position.y = 0.06;
+sword2.add(b2, h2); sword2.rotation.x = 0.25; sword2.visible = false;
+rightHandSlot.add(sword2); weapons[1] = sword2;
+
+const scaleGrp = new THREE.Group();
+const scaleHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.28, 8), goldMat);
+scaleHandle.position.y = 0.14;
+const beamPivot = new THREE.Group(); beamPivot.position.y = 0.28;
+const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.78, 8), goldMat);
+beam.rotation.z = Math.PI / 2; beamPivot.add(beam);
+[-0.36, 0.36].forEach(sx => {
+  const ch = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.32, 6), goldMat);
+  ch.position.set(sx, -0.16, 0);
+  const pan = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.08, 0.04, 14), goldMat);
+  pan.position.set(sx, -0.32, 0);
+  beamPivot.add(ch, pan);
+});
+scaleGrp.add(scaleHandle, beamPivot); scaleGrp.position.set(0.04, 0, 0.12); scaleGrp.visible = false;
+rightHandSlot.add(scaleGrp); weapons[2] = scaleGrp;
+
+const scythe = new THREE.Group();
+const staff = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.75, 8), armorMat);
+staff.position.y = 0.35;
+const sBlade = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.027, 8, 18, Math.PI * 0.75), new THREE.MeshStandardMaterial({color:0xa7f3d0, emissive:0x059669, emissiveIntensity:0.72, metalness:0.9, roughness:0.18}));
+sBlade.position.set(-0.30, 1.05, 0); sBlade.rotation.z = 0.4;
+scythe.add(staff, sBlade); scythe.visible = false;
+rightHandSlot.add(scythe); weapons[3] = scythe;
+
+const wordSword = new THREE.Group();
+const lBlade = new THREE.Mesh(new THREE.ConeGeometry(0.095, 1.65, 4), new THREE.MeshBasicMaterial({color:0xffffff}));
+lBlade.rotation.x = Math.PI / 2; lBlade.position.z = 0.92;
+const lAura = new THREE.Mesh(new THREE.ConeGeometry(0.21, 1.85, 8), new THREE.MeshBasicMaterial({color:0xfde047, transparent:true, opacity:0.46, depthWrite:false}));
+lAura.rotation.x = Math.PI / 2; lAura.position.z = 0.98;
+wordSword.add(lBlade, lAura); wordSword.position.set(0, -0.02, 0.15); wordSword.visible = false;
+riderHeadGroup.add(wordSword); weapons[4] = wordSword;
+
+horseRoot.traverse(ch => { if (ch.isMesh && ch.material !== shadowMat) ch.userData.isHero = true; });
+
+// --- Cached Crowd Materials & Geometries ---
+const dioramas = [], animatedCrowd = [], styleTargetMaterials = [];
+const matCache = {robe:new Map(), skin:new Map(), hair:new Map()};
+const sharedWingMat = new THREE.MeshStandardMaterial({color:0xffffff, emissive:0xfef08a, emissiveIntensity:0.38, roughness:0.32});
+const sharedFlagMat = new THREE.MeshStandardMaterial({color:0xe2e8f0, bumpMap:TEX.fabricBump, bumpScale:0.015, side:THREE.DoubleSide});
+const sharedBowlMat = new THREE.MeshStandardMaterial({color:0x78716c, roughness:0.82});
+const sharedEyeMat = new THREE.MeshBasicMaterial({color:0x111827});
+
+function getCachedMat(map, key, makeFn) {
+  if (!map.has(key)) map.set(key, makeFn());
+  return map.get(key);
+}
+
+const crowdGeo = {
+  boot:new THREE.BoxGeometry(0.11, 0.08, 0.18),
+  leg:new THREE.CylinderGeometry(0.055, 0.048, 0.34, 8),
+  robeStand:new THREE.CylinderGeometry(0.16, 0.235, 0.68, 12),
+  robeKneel:new THREE.CylinderGeometry(0.16, 0.255, 0.46, 12),
+  sash:new THREE.CylinderGeometry(0.185, 0.195, 0.06, 12),
+  neck:new THREE.CylinderGeometry(0.055, 0.065, 0.08, 8),
+  head:new THREE.SphereGeometry(0.125, 12, 12),
+  hair:new THREE.SphereGeometry(0.132, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.56),
+  eye:new THREE.SphereGeometry(0.014, 6, 6),
+  arm:new THREE.CapsuleGeometry(0.042, 0.26, 4, 8),
+  spear:new THREE.CylinderGeometry(0.014, 0.014, 1.55, 6),
+  sword:new THREE.BoxGeometry(0.028, 0.54, 0.065),
+  shield:new THREE.CylinderGeometry(0.18, 0.18, 0.04, 12),
+  bowl:new THREE.CylinderGeometry(0.11, 0.06, 0.06, 10),
+  cup:new THREE.CylinderGeometry(0.06, 0.035, 0.12, 8),
+  wing:new THREE.BoxGeometry(0.04, 0.68, 0.24)
+};
+
+function createHumanCharacter({pose='stand', color=0x94a3b8, skin=0xdfb99b, hairColor=0x334155, prop='none', wings=false, emissive=0, opacity=1}) {
+  const root = new THREE.Group();
+  const rKey = `${color}_${emissive}_${opacity}`;
+  const sKey = `${skin}_${opacity}`;
+  const hKey = `${hairColor}_${opacity}`;
+  const mat = getCachedMat(matCache.robe, rKey, () => new THREE.MeshStandardMaterial({
+    color, bumpMap:TEX.fabricBump, bumpScale:0.02, roughness:0.68, metalness:0.08,
+    emissive, emissiveIntensity:emissive ? 0.42 : 0, transparent:opacity < 1, opacity, depthWrite:opacity === 1
+  }));
+  const skinMat = getCachedMat(matCache.skin, sKey, () => new THREE.MeshStandardMaterial({color:skin, roughness:0.58, transparent:opacity < 1, opacity}));
+  const hairMat = getCachedMat(matCache.hair, hKey, () => new THREE.MeshStandardMaterial({color:hairColor, roughness:0.74, transparent:opacity < 1, opacity}));
+
+  const isKneel = pose === 'kneel', isFallen = pose === 'fallen';
+  if (!isFallen && opacity === 1) addContactShadow(root, 0.85, 0.85, 0.011, 0.85);
+  const bc = new THREE.Group(); root.add(bc);
+
+  if (!isKneel) {
+    [-0.085, 0.085].forEach(lx => {
+      const boot = new THREE.Mesh(crowdGeo.boot, hoofMat); boot.position.set(lx, 0.04, 0.03);
+      const leg = new THREE.Mesh(crowdGeo.leg, mat); leg.position.set(lx, 0.24, 0);
+      bc.add(boot, leg);
+    });
+  }
+  const torsoY = isKneel ? 0.23 : 0.72;
+  const torso = new THREE.Mesh(isKneel ? crowdGeo.robeKneel : crowdGeo.robeStand, mat);
+  torso.position.y = torsoY; torso.castShadow = opacity === 1; bc.add(torso);
+  if (opacity === 1) {
+    const sash = new THREE.Mesh(crowdGeo.sash, goldMat);
+    sash.position.y = isKneel ? 0.22 : 0.62; bc.add(sash);
+  }
+  const headY = isKneel ? 0.58 : 1.18;
+  const neck = new THREE.Mesh(crowdGeo.neck, skinMat); neck.position.y = headY - 0.11;
+  const head = new THREE.Mesh(crowdGeo.head, skinMat); head.position.y = headY;
+  const hair = new THREE.Mesh(crowdGeo.hair, hairMat); hair.position.y = headY + 0.015;
+  bc.add(neck, head, hair);
+  if (opacity >= 0.8) {
+    [-0.042, 0.042].forEach(ex => {
+      const e = new THREE.Mesh(crowdGeo.eye, sharedEyeMat);
+      e.position.set(ex, 0.012, 0.115); head.add(e);
+    });
+  }
+  if (wings) {
+    [-1, 1].forEach(side => {
+      const w = new THREE.Mesh(crowdGeo.wing, sharedWingMat);
+      w.position.set(side * 0.24, torsoY + 0.14, -0.20);
+      w.rotation.y = side * 0.35; w.rotation.z = side * -0.28; bc.add(w);
+    });
+  }
+  const shY = isKneel ? 0.42 : 0.98;
+  const armL = new THREE.Group(); armL.position.set(-0.21, shY, 0);
+  const armLM = new THREE.Mesh(crowdGeo.arm, mat); armLM.position.y = -0.15; armL.add(armLM);
+  const armR = new THREE.Group(); armR.position.set(0.21, shY, 0);
+  const armRM = new THREE.Mesh(crowdGeo.arm, mat); armRM.position.y = -0.15; armR.add(armRM);
+  bc.add(armL, armR);
+
+  if (pose === 'cheer' || pose === 'heaven') { armL.rotation.z = 2.5; armR.rotation.z = -2.5; }
+  else if (pose === 'kneel') { armL.rotation.x = -1.15; armR.rotation.x = -1.15; }
+  else if (pose === 'fight') { armR.rotation.x = -1.35; armL.rotation.x = -0.9; }
+  else if (pose === 'panic') { armL.rotation.z = 2.1; armR.rotation.z = -2.1; }
+  else if (prop === 'cup') { armR.rotation.x = -1.2; }
+
+  if (prop === 'spear') {
+    const sp = new THREE.Mesh(crowdGeo.spear, goldMat); sp.position.set(0, 0.25, 0.06);
+    const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.38, 0.22), sharedFlagMat);
+    flag.position.set(0.20, 0.85, 0.06); armR.add(sp, flag);
+    const sh = new THREE.Mesh(crowdGeo.shield, goldMat); sh.rotation.x = Math.PI / 2; sh.position.set(-0.04, -0.22, 0.12);
+    armL.add(sh);
+  } else if (prop === 'sword') {
+    const sw = new THREE.Mesh(crowdGeo.sword, armorMat); sw.position.set(0, -0.32, 0.16); sw.rotation.x = Math.PI / 2; armR.add(sw);
+    const sh = new THREE.Mesh(crowdGeo.shield, goldMat); sh.rotation.x = Math.PI / 2; sh.position.set(-0.04, -0.20, 0.12); armL.add(sh);
+  } else if (prop === 'bowl') {
+    const bw = new THREE.Mesh(crowdGeo.bowl, sharedBowlMat); bw.position.set(0, shY - 0.14, 0.30); bc.add(bw);
+  } else if (prop === 'cup') {
+    const cup = new THREE.Mesh(crowdGeo.cup, goldMat); cup.position.set(0, -0.30, 0.05); cup.rotation.x = 1.2; armR.add(cup);
+  }
+  if (isFallen) { bc.rotation.z = Math.PI / 2 - 0.1; bc.position.set(0.55, 0.20, 0); }
+  return {group:root, armL, armR, head, pose, phase:Math.random() * Math.PI * 2};
+}
+
+function tagInteractive(obj, note) {
+  obj.traverse(ch => { if (ch.isMesh && ch.material !== shadowMat) ch.userData.note = note; });
+}
+
+// --- CHƯƠNG 1: QUẢNG TRƯỜNG ĐẾ QUỐC ---
+const d1 = new THREE.Group();
+const stoneMat1 = new THREE.MeshStandardMaterial({map:TEX.marble, bumpMap:TEX.groundBump, bumpScale:0.025, color:0xcbd5e1, roughness:0.46});
+styleTargetMaterials.push(stoneMat1);
+
+const archGrp = new THREE.Group(); archGrp.position.set(0, 0, -6.5);
+const pL = new THREE.Mesh(new THREE.BoxGeometry(1.1, 4.4, 1.1), stoneMat1); pL.position.set(-2.3, 2.2, 0); pL.castShadow = true;
+const pR = pL.clone(); pR.position.x = 2.3;
+const topBeam = new THREE.Mesh(new THREE.BoxGeometry(6.2, 1.0, 1.3), stoneMat1); topBeam.position.set(0, 4.7, 0); topBeam.castShadow = true;
+const archCrown = new THREE.Mesh(new THREE.BoxGeometry(6.5, 0.22, 1.5), goldMat); archCrown.position.set(0, 5.26, 0);
+archGrp.add(pL, pR, topBeam, archCrown);
+tagInteractive(archGrp, "Cổng Khải Hoàn: Biểu tượng quyền lực đế quốc hào nhoáng.");
+d1.add(archGrp);
+
+for (let i = 0; i < 6; i++) {
+  const side = i % 2 === 0 ? -1 : 1;
+  const col = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 3.4, 14), stoneMat1);
+  col.position.set(side * 6.2, 1.7, -4.5 + Math.floor(i / 2) * 3.8); col.castShadow = true; d1.add(col);
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.34, 0.2, 14), goldMat);
+  cap.position.set(col.position.x, 3.45, col.position.z); d1.add(cap);
+}
+const crowd1 = new THREE.Group();
+for (let i = 0; i < 16; i++) {
+  const a = (i / 16) * Math.PI * 2, r = 4.6 + (i % 2) * 1.3;
+  const p = createHumanCharacter({pose:i % 3 === 0 ? 'kneel' : 'cheer', color:i % 2 === 0 ? 0x64748b : 0x94a3b8});
+  p.group.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); p.group.lookAt(0, 0, 0);
+  crowd1.add(p.group); animatedCrowd.push({...p, chapter:0});
+}
+for (let i = 0; i < 6; i++) {
+  const side = i % 2 === 0 ? -1 : 1;
+  const p = createHumanCharacter({pose:'stand', color:0x334155, prop:'spear'});
+  p.group.position.set(side * 5.2, 0, -4.2 + Math.floor(i / 2) * 3.0); p.group.lookAt(0, 0, 0);
+  crowd1.add(p.group); animatedCrowd.push({...p, chapter:0});
+}
+tagInteractive(crowd1, "Thần dân & Binh lính: Quỳ lạy và tung hô quyền lực chinh phục tạm thời.");
+d1.add(crowd1); scene.add(d1); dioramas.push(d1);
+
+// --- CHƯƠNG 2: CHIẾN TRƯỜNG NHAM THẠCH ---
+const d2 = new THREE.Group(); d2.visible = false;
+const lavaMat = new THREE.MeshBasicMaterial({color:0xf97316});
+for (let i = 0; i < 6; i++) {
+  const crack = new THREE.Mesh(new THREE.PlaneGeometry(0.30, 5.4), lavaMat);
+  crack.rotation.x = -Math.PI / 2; crack.rotation.z = (i / 6) * Math.PI;
+  crack.position.set(Math.cos(i) * 3.2, 0.022, Math.sin(i) * 3.2); d2.add(crack);
+}
+const ruinMat = new THREE.MeshStandardMaterial({color:0x3f231e, bumpMap:TEX.groundBump, bumpScale:0.04, roughness:0.86});
+for (let i = 0; i < 4; i++) {
+  const r = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.9, 0.5), ruinMat);
+  r.position.set((i % 2 === 0 ? -1 : 1) * 6.0, 0.95, -3.2 + Math.floor(i / 2) * 5.8);
+  r.rotation.y = 0.4 * (i % 2 === 0 ? 1 : -1); r.castShadow = true; d2.add(r);
+}
+const crowd2 = new THREE.Group();
+for (let i = 0; i < 14; i++) {
+  const a = (i / 14) * Math.PI * 2, r = 4.6 + (i % 2) * 1.4, teamA = i % 2 === 0;
+  const p = createHumanCharacter({pose:'fight', color:teamA ? 0x991b1b : 0x475569, prop:'sword'});
+  p.group.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
+  p.group.rotation.y = a + (teamA ? Math.PI * 0.6 : -Math.PI * 0.4);
+  crowd2.add(p.group); animatedCrowd.push({...p, chapter:1});
+}
+for (let i = 0; i < 6; i++) {
+  const p = createHumanCharacter({pose:'panic', color:0x78716c});
+  p.group.position.set((i % 2 === 0 ? -7.2 : 7.2), 0, -2.6 + Math.floor(i / 2) * 2.4); p.group.lookAt(0, 0, 0);
+  crowd2.add(p.group); animatedCrowd.push({...p, chapter:1});
+}
+tagInteractive(crowd2, "Chiến tranh & Bạo lực: Hòa bình bị cất đi, người ta tàn sát lẫn nhau.");
+d2.add(crowd2); scene.add(d2); dioramas.push(d2);
+
+// --- CHƯƠNG 3: NẠN ĐÓI & BẤT CÔNG ---
+const d3 = new THREE.Group(); d3.visible = false;
+const richZone = new THREE.Group(); richZone.position.set(5.2, 0, -3.4);
+const dais = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 2.05, 0.3, 24), goldMat); dais.position.y = 0.15; dais.receiveShadow = true; richZone.add(dais);
+const oilJar = new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 14), goldMat); oilJar.scale.set(0.85, 1.35, 0.85); oilJar.position.set(-0.42, 0.68, 0);
+const wineJar = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.24, 0.72, 12), new THREE.MeshStandardMaterial({color:0x881337, roughness:0.2, metalness:0.4}));
+wineJar.position.set(0.42, 0.66, 0); richZone.add(oilJar, wineJar);
+for (let i = 0; i < 4; i++) {
+  const a = (i / 4) * Math.PI * 2 + 0.4;
+  const noble = createHumanCharacter({pose:'stand', color:i % 2 === 0 ? 0x7e22ce : 0xb45309, prop:'cup'});
+  noble.group.position.set(Math.cos(a) * 1.25, 0.3, Math.sin(a) * 1.25); noble.group.lookAt(0, 0.3, 0);
+  richZone.add(noble.group); animatedCrowd.push({...noble, chapter:2, role:'rich', basePos:noble.group.position.clone()});
+}
+tagInteractive(richZone, "Bệ Dầu & Rượu: Xa xỉ phẩm của giới giàu vẫn được bảo toàn.");
+d3.add(richZone);
+
+const poorCrowd = new THREE.Group();
+for (let i = 0; i < 16; i++) {
+  const a = Math.PI * 0.2 + (i / 16) * Math.PI * 1.5, r = 4.5 + (i % 3) * 1.1;
+  const p = createHumanCharacter({pose:'kneel', color:0x57534e, prop:'bowl'});
+  p.group.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); p.group.lookAt(0, 0, 0);
+  poorCrowd.add(p.group); animatedCrowd.push({...p, chapter:2, role:'poor', basePos:p.group.position.clone()});
+}
+tagInteractive(poorCrowd, "Dân nghèo đói kém: Lương thực đắt đỏ, bất công kinh tế.");
+d3.add(poorCrowd); scene.add(d3); dioramas.push(d3);
+
+// --- CHƯƠNG 4: SỰ CHẾT & ÂM PHỦ ---
+const d4 = new THREE.Group(); d4.visible = false;
+const toxicMat = new THREE.MeshBasicMaterial({color:0x10b981, transparent:true, opacity:0.42});
+for (let i = 0; i < 5; i++) {
+  const pool = new THREE.Mesh(new THREE.CircleGeometry(1.0 + (i % 2) * 0.4, 18), toxicMat);
+  pool.rotation.x = -Math.PI / 2; pool.position.set(Math.cos(i * 1.3) * 4.8, 0.02, Math.sin(i * 1.3) * 4.8); d4.add(pool);
+}
+const tombMat = new THREE.MeshStandardMaterial({color:0x334155, bumpMap:TEX.groundBump, bumpScale:0.03, roughness:0.9});
+for (let i = 0; i < 6; i++) {
+  const a = (i / 6) * Math.PI * 2 + 0.3;
+  const tomb = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.1, 0.16), tombMat);
+  tomb.position.set(Math.cos(a) * 6.8, 0.52, Math.sin(a) * 6.8); tomb.rotation.z = (i % 2 === 0 ? 1 : -1) * 0.16; tomb.lookAt(0, 0.5, 0);
+  tomb.castShadow = true; d4.add(tomb);
+}
+const victims4 = new THREE.Group();
+for (let i = 0; i < 14; i++) {
+  const a = (i / 14) * Math.PI * 2, r = 4.6 + (i % 2) * 1.3;
+  const p = createHumanCharacter({pose:i % 2 === 0 ? 'fallen' : 'panic', color:0x334155});
+  p.group.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); p.group.rotation.y = a;
+  victims4.add(p.group); animatedCrowd.push({...p, chapter:3});
+}
+tagInteractive(victims4, "Dịch bệnh & Tử khí: Hậu quả bi thảm của gươm dao và đói kém.");
+d4.add(victims4);
+
+const hadesGiant = createHumanCharacter({pose:'cheer', color:0x10b981, skin:0x6ee7b7, hairColor:0x064e3b, emissive:0x059669, opacity:0.42});
+hadesGiant.group.scale.setScalar(2.6); hadesGiant.group.position.set(0, 0.1, -5.2);
+tagInteractive(hadesGiant.group, "Âm Phủ (Hades) khổng lồ theo sau Sự Chết, nhưng vẫn có giới hạn.");
+d4.add(hadesGiant.group); animatedCrowd.push({...hadesGiant, chapter:3, isGhost:true});
+
+const soulsGroup = new THREE.Group(), risingSouls = [];
+for (let i = 0; i < 14; i++) {
+  const a = (i / 14) * Math.PI * 2 + 0.2, r = 3.8 + (i % 3) * 1.3;
+  const soul = createHumanCharacter({pose:'heaven', color:0xa7f3d0, skin:0xecfdf5, hairColor:0x6ee7b7, emissive:0x34d399, opacity:0.58});
+  soul.group.scale.setScalar(0.75 + (i % 3) * 0.12);
+  const sx = Math.cos(a) * r, sz = Math.sin(a) * r;
+  soul.group.position.set(sx, 0.2, sz); soul.group.visible = false;
+  soulsGroup.add(soul.group);
+  risingSouls.push({...soul, baseX:sx, baseZ:sz, angle:a, radius:r, speed:0.9 + (i % 4) * 0.35, offset:(i / 14) * 5.5});
+}
+d4.add(soulsGroup); scene.add(d4); dioramas.push(d4);
+
+// --- CHƯƠNG 5: KHẢI HOÀN CỦA CHIÊN CON ---
+const d5 = new THREE.Group(); d5.visible = false;
+const gate5 = new THREE.Group(); gate5.position.set(0, 0, -7.2);
+const gateRing = new THREE.Mesh(
+  new THREE.TorusGeometry(3.8, 0.20, 12, 48, Math.PI),
+  new THREE.MeshStandardMaterial({color:0xfef08a, emissive:0xf59e0b, emissiveIntensity:0.88, metalness:0.9, roughness:0.1})
+);
+gateRing.position.y = 0.2; gate5.add(gateRing);
+tagInteractive(gate5, "Cổng Trời mở ra: Vinh hiển của Vua Các Vua và Chúa Các Chúa.");
+d5.add(gate5);
+
+const cloudMat = new THREE.MeshStandardMaterial({color:0xfffbeb, roughness:0.92, emissive:0xfde047, emissiveIntensity:0.14});
+for (let i = 0; i < 12; i++) {
+  const a = (i / 12) * Math.PI * 2;
+  const cl = new THREE.Mesh(new THREE.SphereGeometry(1.05 + (i % 3) * 0.25, 12, 10), cloudMat);
+  cl.scale.set(1.5, 0.42, 1.2); cl.position.set(Math.cos(a) * 7.8, 0.15, Math.sin(a) * 7.8); d5.add(cl);
+}
+const heavenArmy = new THREE.Group();
+for (let i = 0; i < 22; i++) {
+  const ring = i < 10 ? 0 : 1, cnt = ring === 0 ? 10 : 12, idxIn = ring === 0 ? i : i - 10;
+  const a = -Math.PI * 0.85 + (idxIn / (cnt - 1)) * Math.PI * 1.7, r = ring === 0 ? 4.6 : 6.1;
+  const p = createHumanCharacter({pose:'heaven', color:0xffffff, skin:0xfffbeb, hairColor:0xfde047, wings:true, emissive:0xfef08a});
+  p.group.position.set(Math.cos(a) * r, 0, Math.sin(a) * r - 0.5); p.group.lookAt(0, 0, 1.5);
+  heavenArmy.add(p.group); animatedCrowd.push({...p, chapter:4});
+}
+tagInteractive(heavenArmy, "Đạo binh Thiên Sứ: Áo vải gai mịn trắng tinh ca ngợi Chiên Con.");
+d5.add(heavenArmy);
+
+const darkFoes = new THREE.Group();
+for (let i = 0; i < 6; i++) {
+  const p = createHumanCharacter({pose:'fallen', color:0x18181b, skin:0x27272a, opacity:0.5});
+  p.group.position.set(-3.5 + i * 1.4, 0, 6.2 + (i % 2) * 0.6); darkFoes.add(p.group);
+}
+tagInteractive(darkFoes, "Thế lực bóng tối bị đánh bại hoàn toàn bởi Lời Chân Lý.");
+d5.add(darkFoes); scene.add(d5); dioramas.push(d5);
+
+// --- Seal Wave & Pillar Effects ---
+const sealWaveMat = new THREE.MeshBasicMaterial({color:0xfef08a, side:THREE.DoubleSide, transparent:true, opacity:0, depthWrite:false});
+const sealWaveRing = new THREE.Mesh(new THREE.RingGeometry(1.6, 2.2, 48), sealWaveMat);
+sealWaveRing.rotation.x = -Math.PI / 2; sealWaveRing.position.y = 0.05; sealWaveRing.visible = false;
+scene.add(sealWaveRing);
+
+const sealPillarMat = new THREE.MeshBasicMaterial({color:0xfef08a, transparent:true, opacity:0, side:THREE.DoubleSide, depthWrite:false});
+const sealPillar = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.6, 9, 32, 1, true), sealPillarMat);
+sealPillar.position.y = 4.5; sealPillar.visible = false;
+scene.add(sealPillar);
+
+// --- Soft Radial Sprite Particles ---
+const P_COUNT = IS_MOBILE ? 130 : 260;
+const pPos = new Float32Array(P_COUNT * 3);
+const pSpd = new Float32Array(P_COUNT);
+for (let i = 0; i < P_COUNT; i++) {
+  pPos[i * 3] = (Math.random() - 0.5) * 20;
+  pPos[i * 3 + 1] = Math.random() * 7.5;
+  pPos[i * 3 + 2] = (Math.random() - 0.5) * 20;
+  pSpd[i] = 0.35 + Math.random() * 0.85;
+}
+const pGeo = new THREE.BufferGeometry();
+pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+const pMat = new THREE.PointsMaterial({
+  map:TEX.softDot, color:CHAPTERS[0].particle, size:IS_MOBILE ? 0.24 : 0.28,
+  transparent:true, opacity:0.78, alphaTest:0.01, depthWrite:false, blending:THREE.AdditiveBlending
+});
+scene.add(new THREE.Points(pGeo, pMat));
+
+// --- State, Chapter Switching & UI ---
+let currentChapter = 0, hasStarted = false;
+const sealOpened = [false, false, false, false, false];
+let pulseBoost = 0, sealEffectTimer = 0, toastTimer = null;
+
+const chBtns = document.querySelectorAll('.ch-btn');
+const uiTitle = document.getElementById('ui-title');
+const uiSummary = document.getElementById('ui-summary');
+const actIcon = document.getElementById('act-icon');
+const actText = document.getElementById('act-text');
+const btnPrev = document.getElementById('btn-prev');
+const btnNext = document.getElementById('btn-next');
+const btnCompare = document.getElementById('btn-compare');
+const miniToast = document.getElementById('mini-toast');
+const flashOverlay = document.getElementById('flash-overlay');
+
+function showToast(msg) {
+  miniToast.textContent = msg; miniToast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => miniToast.classList.remove('show'), 3600);
+}
+function triggerFlash(color = '#fffbeb') {
+  flashOverlay.style.background = color; flashOverlay.style.opacity = '0.58';
+  setTimeout(() => flashOverlay.style.opacity = '0', 70);
+}
+function applyStyle(idx) {
+  styleIdx = idx;
+  const st = PBR_STYLES[idx], tex = styleTextures[st.id];
+  document.getElementById('style-icon').textContent = st.icon;
+  document.getElementById('style-name').textContent = st.name;
+  horseMat.map = tex; horseMat.roughness = st.rough; horseMat.metalness = st.metal;
+  horseMat.clearcoat = st.clearcoat; horseMat.transmission = st.trans;
+  horseMat.transparent = st.opacity < 1; horseMat.opacity = st.opacity;
+  horseMat.depthWrite = true; horseMat.needsUpdate = true;
+  armorMat.roughness = st.armorRough; armorMat.metalness = st.armorMetal;
+  armorMat.clearcoat = st.clearcoat; armorMat.needsUpdate = true;
+  groundMat.map = tex; groundMat.needsUpdate = true;
+  rimCurbMat.map = tex; rimCurbMat.needsUpdate = true;
+  styleTargetMaterials.forEach(m => { m.map = tex; m.roughness = Math.min(0.85, st.rough + 0.18); m.needsUpdate = true; });
+}
+function loadChapter(idx, playVoice = false) {
+  currentChapter = idx;
+  const c = CHAPTERS[idx];
+  uiTitle.textContent = c.title;
+  uiSummary.textContent = c.summary;
+  actIcon.textContent = c.icon;
+  actText.textContent = sealOpened[idx] ? c.doneText : c.btnText;
+  btnPrev.disabled = idx === 0; btnNext.disabled = idx === CHAPTERS.length - 1;
+  btnCompare.classList.toggle('visible', idx === 4);
+  chBtns.forEach((b, i) => { b.classList.toggle('active', i === idx); b.classList.toggle('done', sealOpened[i]); });
+
+  scene.background.setHex(c.sky);
+  scene.fog.color.setHex(c.fog); scene.fog.density = c.fogDensity;
+  renderer.toneMappingExposure = c.exp;
+  skyUniforms.uTop.value.setHex(c.skyTop);
+  skyUniforms.uMid.value.setHex(c.skyMid);
+  skyUniforms.uHor.value.setHex(c.skyHor);
+  skyUniforms.uSun.value.setHex(c.sunCol);
+  skyUniforms.uGlow.value = idx === 4 ? 0.72 : idx === 1 ? 0.45 : 0.32;
+  ridgeMat1.color.setHex(c.ridgeColor); ridgeMat2.color.setHex(c.ridgeColor);
+
+  hemiLight.color.setHex(c.hemiTop); hemiLight.groundColor.setHex(c.hemiBot); hemiLight.intensity = c.hemiInt;
+  keyLight.color.setHex(c.keyColor); keyLight.intensity = c.keyInt;
+  rimLight.color.setHex(c.rimColor); fillLight.color.setHex(c.fillColor);
+
+  horseMat.color.setHex(c.horseColor); armorMat.color.setHex(c.armorColor);
+  cloakMat.color.setHex(c.cloakColor); groundMat.color.setHex(c.groundTint);
+  sealRingMat.color.setHex(c.accent); pMat.color.setHex(c.particle);
+
+  Object.keys(weapons).forEach(k => weapons[k].visible = Number(k) === idx);
+  Object.keys(headGears).forEach(k => headGears[k].visible = Number(k) === idx);
+  riderEyes.forEach(e => e.material = idx === 4 ? flameEyeMat : eyeGlossMat);
+  dioramas.forEach((d, i) => d.visible = i === idx);
+
+  audio.setChapterMood(idx);
+  if (playVoice && hasStarted) voice.play(`ch${idx + 1}`, false);
+}
+
+// Raycaster interaction
+const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
+let downX = 0, downY = 0;
+canvas.addEventListener('pointerdown', e => { downX = e.clientX; downY = e.clientY; });
+canvas.addEventListener('pointerup', e => {
+  if (Math.hypot(e.clientX - downX, e.clientY - downY) > 10) return;
+  pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+  pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects([horseRoot, dioramas[currentChapter]], true);
+  for (const h of hits) {
+    if (h.object.userData.isHero) { audio.playTap(); showToast(CHAPTERS[currentChapter].heroNote); break; }
+    if (h.object.userData.note) { audio.playTap(); showToast(h.object.userData.note); break; }
+  }
+});
+
+// UI bindings
+document.getElementById('btn-start').addEventListener('click', () => {
+  hasStarted = true;
+  document.getElementById('start-overlay').classList.add('hidden');
+  const on = audio.toggle(true), ba = document.getElementById('btn-audio');
+  ba.textContent = on ? '🔊' : '🔇'; ba.classList.toggle('active', on);
+  audio.setChapterMood(currentChapter); audio.playTap();
+  voice.play(`ch${currentChapter + 1}`, false);
+});
+chBtns.forEach(b => b.addEventListener('click', () => { audio.playNav(); loadChapter(Number(b.dataset.idx), true); }));
+btnPrev.addEventListener('click', () => { if (currentChapter > 0) { audio.playNav(); loadChapter(currentChapter - 1, true); } });
+btnNext.addEventListener('click', () => { if (currentChapter < CHAPTERS.length - 1) { audio.playNav(); loadChapter(currentChapter + 1, true); } });
+
+document.getElementById('btn-interact').addEventListener('click', () => {
+  if (!sealOpened[currentChapter]) {
+    sealOpened[currentChapter] = true; pulseBoost = 1; sealEffectTimer = 1.6;
+    sealWaveMat.color.setHex(CHAPTERS[currentChapter].accent);
+    sealPillarMat.color.setHex(CHAPTERS[currentChapter].accent);
+    sealWaveRing.visible = true; sealPillar.visible = true;
+    audio.playSealOpen(currentChapter);
+    triggerFlash(currentChapter === 4 ? '#fef08a' : '#ffffff');
+    loadChapter(currentChapter, false);
+    if (hasStarted) voice.play(`ch${currentChapter + 1}_seal`, false);
+  } else if (currentChapter < CHAPTERS.length - 1) {
+    audio.playNav(); loadChapter(currentChapter + 1, true);
+  } else {
+    audio.playTap(); document.getElementById('compare-modal').classList.add('open');
+  }
+});
+document.getElementById('btn-style').addEventListener('click', () => {
+  audio.playTap(); applyStyle((styleIdx + 1) % PBR_STYLES.length);
+  showToast(`Phong cách vật liệu: ${PBR_STYLES[styleIdx].name}`);
+});
+const btnRotate = document.getElementById('btn-rotate');
+btnRotate.addEventListener('click', () => { audio.playNav(); controls.autoRotate = !controls.autoRotate; btnRotate.classList.toggle('active', controls.autoRotate); });
+document.getElementById('btn-voice').addEventListener('click', () => voice.setEnabled(!voice.enabled));
+const btnAudio = document.getElementById('btn-audio');
+btnAudio.addEventListener('click', () => {
+  const on = audio.toggle(); btnAudio.textContent = on ? '🔊' : '🔇'; btnAudio.classList.toggle('active', on);
+  if (on) audio.setChapterMood(currentChapter);
+});
+
+const hudLayer = document.getElementById('hud-layer');
+const bottomBar = document.getElementById('bottom-bar');
+const btnExpand = document.getElementById('btn-expand-bottom');
+const btnShowHud = document.getElementById('btn-show-hud');
+document.getElementById('btn-collapse').addEventListener('click', () => { bottomBar.classList.add('hidden-ui'); btnExpand.classList.add('show'); });
+btnExpand.addEventListener('click', () => { bottomBar.classList.remove('hidden-ui'); btnExpand.classList.remove('show'); });
+document.getElementById('btn-eye').addEventListener('click', () => { hudLayer.style.display = 'none'; btnShowHud.classList.add('show'); });
+btnShowHud.addEventListener('click', () => { hudLayer.style.display = 'flex'; btnShowHud.classList.remove('show'); });
+
+const modal = document.getElementById('compare-modal');
+btnCompare.addEventListener('click', () => { audio.playTap(); modal.classList.add('open'); });
+document.getElementById('btn-close-modal').addEventListener('click', () => modal.classList.remove('open'));
+modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+
+// --- Animation Loop with Visibility Pause ---
+const clock = new THREE.Clock();
+let rafId = 0, isPaused = false;
+
+function animate() {
+  if (isPaused) { rafId = 0; return; }
+  rafId = requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.getElapsedTime();
+  skyUniforms.uTime.value = t;
+
+  pulseBoost = Math.max(0, pulseBoost - dt * 2.2);
+  if (sealEffectTimer > 0) {
+    sealEffectTimer = Math.max(0, sealEffectTimer - dt);
+    const prog = 1 - sealEffectTimer / 1.6;
+    const ws = 1 + prog * 5.2;
+    sealWaveRing.scale.set(ws, ws, 1); sealWaveMat.opacity = Math.max(0, (1 - prog) * 0.85);
+    sealPillar.scale.set(1 + prog * 1.4, 1, 1 + prog * 1.4); sealPillarMat.opacity = Math.max(0, (1 - prog) * 0.38);
+    if (sealEffectTimer === 0) { sealWaveRing.visible = false; sealPillar.visible = false; }
+  }
+
+  const speed = 4.6 + pulseBoost * 4.5;
+  horseBody.position.y = 1.35 + Math.abs(Math.sin(t * speed)) * 0.075 + pulseBoost * 0.09;
+  horseBody.rotation.x = Math.cos(t * speed) * 0.04 - pulseBoost * 0.14;
+  neckPivot.rotation.x = 0.42 + Math.sin(t * speed - 0.5) * 0.068 - pulseBoost * 0.08;
+  riderHeadGroup.rotation.y = Math.sin(t * 0.7) * 0.08;
+  riderGroup.rotation.x = Math.sin(t * speed) * 0.025 + pulseBoost * 0.06;
+  tailPivot.rotation.z = Math.sin(t * 3.8) * 0.14;
+  cloakPivot.rotation.x = Math.sin(t * 6) * 0.08 + pulseBoost * 0.2;
+
+  horseLegs.forEach(leg => {
+    const ph = (leg.front ? 0 : Math.PI) + (leg.left ? 0 : Math.PI * 0.65);
+    const swing = Math.sin(t * speed + ph);
+    leg.upperPivot.rotation.x = swing * 0.34;
+    leg.lowerPivot.rotation.x = leg.front ? Math.max(0, -swing) * 0.48 : -Math.max(0, swing) * 0.38;
+  });
+
+  if (currentChapter === 2) beamPivot.rotation.z = Math.sin(t * 2.4) * 0.16;
+  if (currentChapter === 4) {
+    const sc = 1 + Math.sin(t * 7) * 0.07 + pulseBoost * 0.4;
+    wordSword.scale.set(sc, sc, 1 + pulseBoost * 0.4);
+  }
+
+  const isOpened = sealOpened[currentChapter];
+  for (let i = 0; i < animatedCrowd.length; i++) {
+    const c = animatedCrowd[i];
+    if (c.chapter !== currentChapter) continue;
+    if (c.baseY === undefined) c.baseY = c.group.position.y;
+    if (!c.basePos) c.basePos = c.group.position.clone();
+    const wave = Math.sin(t * 2.8 + c.phase);
+    if (c.isGhost) {
+      c.group.position.y = (isOpened ? 0.85 : 0.15) + Math.sin(t * (isOpened ? 2.4 : 1.6) + c.phase) * 0.22;
+      if (isOpened) { c.armL.rotation.z = 2.6 + Math.sin(t * 3.5) * 0.25; c.armR.rotation.z = -2.6 - Math.sin(t * 3.5) * 0.25; }
+    } else if (currentChapter === 0) {
+      if (isOpened) {
+        c.group.position.y = c.baseY + Math.abs(Math.sin(t * 6.5 + c.phase)) * 0.28;
+        c.armL.rotation.x = c.armR.rotation.x = 0;
+        c.armL.rotation.z = 2.55 + Math.sin(t * 8 + c.phase) * 0.3;
+        c.armR.rotation.z = -2.55 - Math.sin(t * 8 + c.phase) * 0.3;
+      } else if (c.pose === 'cheer') {
+        c.armL.rotation.z = 2.45 + wave * 0.14; c.armR.rotation.z = -2.45 - wave * 0.14;
+      } else if (c.pose === 'kneel') { c.head.rotation.x = 0.18 + wave * 0.07; }
+    } else if (currentChapter === 1) {
+      if (c.pose === 'fight') {
+        const spd = isOpened ? 11.5 : 5.5, amp = isOpened ? 0.72 : 0.38;
+        c.armR.rotation.x = -1.25 + Math.sin(t * spd + c.phase) * amp;
+        c.armL.rotation.x = -0.95 + Math.cos(t * spd + c.phase) * (amp * 0.6);
+        if (isOpened) {
+          const lunge = Math.sin(t * 6 + c.phase) * 0.35;
+          c.group.position.x = c.basePos.x + Math.sin(c.group.rotation.y) * lunge;
+          c.group.position.z = c.basePos.z + Math.cos(c.group.rotation.y) * lunge;
+        }
+      } else if (c.pose === 'panic') {
+        c.group.rotation.y += wave * (isOpened ? 0.045 : 0.012);
+        if (isOpened) c.group.position.y = c.baseY + Math.abs(Math.sin(t * 8 + c.phase)) * 0.16;
+      }
+    } else if (currentChapter === 2) {
+      if (c.role === 'rich' && isOpened) {
+        c.group.position.y = c.baseY + Math.abs(Math.sin(t * 4.5 + c.phase)) * 0.14;
+        c.armR.rotation.x = -2.2 + Math.sin(t * 5 + c.phase) * 0.25;
+        c.armL.rotation.z = 1.6 + Math.sin(t * 4 + c.phase) * 0.2;
+      } else if (c.role === 'poor') {
+        if (isOpened) {
+          c.armL.rotation.x = c.armR.rotation.x = -1.85 + Math.sin(t * 6.2 + c.phase) * 0.28;
+          c.head.rotation.x = -0.22 + Math.sin(t * 4.2 + c.phase) * 0.16;
+        } else { c.head.rotation.x = 0.18 + wave * 0.07; }
+      }
+    } else if (currentChapter === 3 && c.pose === 'panic') {
+      c.group.rotation.y += wave * (isOpened ? 0.025 : 0.012);
+    } else if (currentChapter === 4) {
+      if (isOpened) {
+        c.group.position.y = c.baseY + Math.abs(Math.sin(t * 5.8 + c.phase)) * 0.30;
+        c.armL.rotation.z = 2.6 + Math.sin(t * 8.5 + c.phase) * 0.28;
+        c.armR.rotation.z = -2.6 - Math.sin(t * 8.5 + c.phase) * 0.28;
+      } else {
+        c.armL.rotation.z = 2.45 + wave * 0.14; c.armR.rotation.z = -2.45 - wave * 0.14;
+      }
+    }
+  }
+
+  if (currentChapter === 3) {
+    const show = sealOpened[3];
+    for (let i = 0; i < risingSouls.length; i++) {
+      const s = risingSouls[i]; s.group.visible = show;
+      if (show) {
+        const h = (t * s.speed + s.offset) % 6.2, swirl = s.angle + h * 0.35, r = s.radius * (1 - h * 0.06);
+        s.group.position.set(Math.cos(swirl) * r, 0.2 + h, Math.sin(swirl) * r);
+        s.group.rotation.y = swirl + Math.PI;
+        s.armL.rotation.z = 2.4 + Math.sin(t * 4 + s.phase) * 0.2;
+        s.armR.rotation.z = -2.4 - Math.sin(t * 4 + s.phase) * 0.2;
+      }
+    }
+  }
+  if (currentChapter === 4) {
+    darkFoes.visible = !sealOpened[4] || sealEffectTimer > 0.3;
+    darkFoes.position.y = (sealOpened[4] && sealEffectTimer > 0) ? -((1.6 - sealEffectTimer) * 0.6) : 0;
+  }
+
+  const posAttr = pGeo.attributes.position, dirY = (currentChapter === 1 || currentChapter === 4) ? 1 : -0.35;
+  for (let i = 0; i < P_COUNT; i++) {
+    let y = posAttr.getY(i) + dirY * pSpd[i] * dt;
+    if (y > 7.5) y = 0; if (y < 0) y = 7.5;
+    posAttr.setY(i, y);
+  }
+  posAttr.needsUpdate = true;
+
+  sealRing.rotation.z = t * 0.22;
+  sealInnerRing.rotation.z = -t * 0.35;
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+document.addEventListener('visibilitychange', () => {
+  isPaused = document.hidden;
+  if (isPaused) { if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } }
+  else { clock.getDelta(); if (!rafId) animate(); }
+});
+
+window.addEventListener('resize', () => {
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.25 : 2));
+  fitCameraToAspect();
+});
+
+// Clean disposal (keeps shared cached textures intact until explicit teardown)
+const sharedTexSet = new Set(Object.values(TEX));
+window.addEventListener('beforeunload', () => {
+  if (rafId) cancelAnimationFrame(rafId);
+  if (audio.arpTimer) clearInterval(audio.arpTimer);
+  const disposedGeos = new Set(), disposedMats = new Set();
+  scene.traverse(obj => {
+    if (obj.geometry && !disposedGeos.has(obj.geometry)) { disposedGeos.add(obj.geometry); obj.geometry.dispose(); }
+    if (obj.material) {
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      mats.forEach(m => {
+        if (!disposedMats.has(m)) {
+          disposedMats.add(m);
+          ['map','bumpMap','roughnessMap','normalMap'].forEach(k => {
+            if (m[k] && !sharedTexSet.has(m[k])) m[k].dispose();
+          });
+          m.dispose();
+        }
+      });
+    }
+  });
+  envRT.dispose(); pmrem.dispose(); renderer.dispose();
+});
+
+loadChapter(0, false);
+animate();
+voice.play('intro', true);
+</script>
+</body>
+</html>

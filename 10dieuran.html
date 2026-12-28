@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Hành Trình Núi Si-na-i: Mười Điều Răn</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;overflow:hidden;font-family:'Be Vietnam Pro',system-ui,sans-serif;background:#0b101d;color:#f8fafc;user-select:none;-webkit-user-select:none;touch-action:none}
+.font-cinzel{font-family:'Playfair Display','Be Vietnam Pro',Georgia,serif}
+#canvas-container{position:fixed;inset:0;width:100vw;height:100vh;z-index:1;cursor:grab}
+#canvas-container:active{cursor:grabbing}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 18px rgba(251,191,36,.35),inset 0 0 10px rgba(251,191,36,.15)}50%{box-shadow:0 0 30px rgba(251,191,36,.7),inset 0 0 16px rgba(251,191,36,.35)}}
+.holy-glow{animation:pulseGlow 2.6s infinite ease-in-out}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:rgba(15,23,42,.6);border-radius:4px}
+::-webkit-scrollbar-thumb{background:rgba(217,119,6,.7);border-radius:4px}
+</style>
+<style id="mobile-perf-patch">
+html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+button,a,input,select,textarea,[role="button"]{touch-action:manipulation}
+canvas{touch-action:none}
+@media (max-width:900px),(hover:none) and (pointer:coarse){*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+@media (max-width:640px){.modal-card,.modal-content,.game-modal,[role="dialog"]{max-width:calc(100vw - 16px)!important;max-height:90dvh!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}}
+</style>
+<script id="mobile-webgl-perf">
+window.__IS_MOBILE_PERF__=window.innerWidth<=900||(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches);
+</script>
+</head>
+<body class="antialiased">
+<div id="canvas-container"></div>
+<div id="screen-flash" class="fixed inset-0 z-20 pointer-events-none bg-amber-200/0 transition-opacity duration-300"></div>
+
+<div id="ui-layer" class="fixed inset-0 z-10 pointer-events-none flex flex-col justify-between p-3 sm:p-6">
+<header class="flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+<div class="flex items-center gap-2 pointer-events-auto">
+<a href="giaoduc.html" class="bg-slate-950/75 hover:bg-amber-950/85 backdrop-blur-md border border-amber-500/35 hover:border-amber-400 rounded-2xl px-3 py-2 sm:px-3.5 sm:py-2.5 shadow-lg flex items-center gap-1.5 text-amber-200 hover:text-white transition text-xs sm:text-sm font-semibold" title="Quay về trang Giáo Dục">
+<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7"/></svg>
+<span class="hidden sm:inline">Giáo Dục</span>
+</a>
+<div class="bg-slate-950/75 backdrop-blur-md border border-amber-500/30 rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 shadow-lg flex items-center gap-3">
+<div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-700 flex items-center justify-center text-slate-950 font-bold shadow-inner shrink-0">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+</div>
+<div>
+<h1 class="font-cinzel text-sm sm:text-base font-bold text-amber-300 tracking-wider uppercase">Núi Si-na-i</h1>
+<p id="stage-subtitle" class="text-xs text-slate-300">Hành Trình Lãnh Nhận Giao Ước</p>
+</div>
+</div>
+</div>
+<div class="pointer-events-auto bg-slate-950/75 backdrop-blur-md border border-amber-500/30 rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 shadow-lg flex items-center gap-3 sm:gap-4">
+<div id="hud-stats" class="hidden flex items-center gap-3 sm:gap-4">
+<div class="flex items-center gap-2">
+<span class="text-xs uppercase tracking-wider text-amber-400/90 font-semibold" id="hud-label">Độ Cao:</span>
+<span class="text-sm sm:text-base font-bold text-amber-300" id="hud-value">0%</span>
+</div>
+<div id="hud-health-wrap" class="flex items-center gap-1.5 border-l border-slate-700 pl-3">
+<span class="text-xs text-slate-400 hidden sm:inline">Tâm Linh:</span>
+<div id="hud-hearts" class="flex gap-1 text-amber-400 text-sm">♥♥♥</div>
+</div>
+<div class="h-4 w-px bg-slate-700"></div>
+</div>
+<button id="btn-toggle-audio" class="text-amber-300 hover:text-amber-200 transition p-1.5 rounded-lg bg-slate-800/70 cursor-pointer" title="Bật/Tắt Âm Thanh & Giọng Đọc">
+<svg id="icon-sound-on" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+<svg id="icon-sound-off" class="w-4 h-4 sm:w-5 sm:h-5 hidden text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>
+</button>
+</div>
+</header>
+
+<div id="toast-banner" class="mx-auto max-w-md w-full text-center transition-all duration-300 opacity-0 transform -translate-y-2 pointer-events-none">
+<div class="inline-block bg-slate-900/85 backdrop-blur-md border border-amber-400/50 text-amber-200 text-xs sm:text-sm px-4 py-2 rounded-full shadow-xl">
+<span id="toast-text">Click chuột lên sườn núi hoặc dùng phím để dẫn Mô-se lên đỉnh thánh!</span>
+</div>
+</div>
+
+<main class="flex-1 flex items-center justify-center my-2 overflow-hidden pointer-events-none">
+<div id="modal-intro" class="pointer-events-auto bg-slate-950/85 backdrop-blur-xl border border-amber-500/40 rounded-3xl p-6 sm:p-8 max-w-lg w-full text-center shadow-2xl holy-glow">
+<div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-tr from-amber-600 to-amber-300 text-slate-950 mb-4 shadow-lg">
+<svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+</div>
+<h2 class="font-cinzel text-2xl sm:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-400 to-amber-200 mb-2">Mười Điều Răn</h2>
+<p class="text-xs uppercase tracking-widest text-amber-400/80 font-semibold mb-4">Hành Trình Lên Núi Si-na-i</p>
+<p class="text-sm sm:text-base text-slate-300 leading-relaxed mb-5">Theo tiếng gọi thiêng liêng giữa mây mù và sấm chớp, hãy dẫn lối cho Mô-se vượt qua quãng đường núi dài hiểm trở đầy chướng ngại vật để lên đỉnh thánh lãnh nhận <strong>Mười Điều Răn</strong>.</p>
+<div class="grid grid-cols-2 gap-3 text-left text-xs bg-slate-900/80 p-3.5 rounded-2xl border border-slate-800 mb-5">
+<div class="space-y-1"><span class="text-amber-400 font-bold block">Giai đoạn 1: Leo Núi</span><span class="text-slate-400">Click chuột lên mặt núi hoặc dùng WASD/Mũi tên vượt quãng đường dài tránh đá lăn & sấm sét.</span></div>
+<div class="space-y-1"><span class="text-amber-400 font-bold block">Giai đoạn 2: Lãnh Nhận</span><span class="text-slate-400">Chiêm ngưỡng Hai Bia Đá trên đỉnh bằng phẳng khi từng điều răn dần hiện lên theo lời kể.</span></div>
+</div>
+<div class="flex flex-col sm:flex-row gap-2.5">
+<button id="btn-listen-intro" class="py-3.5 px-4 rounded-2xl bg-slate-800/90 hover:bg-slate-700 border border-amber-500/40 text-amber-200 font-semibold text-sm transition cursor-pointer shrink-0">🔊 Nghe Dẫn Chuyện</button>
+<button id="btn-start-game" class="flex-1 py-3.5 px-6 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-base shadow-lg shadow-amber-500/25 transition transform active:scale-95 cursor-pointer">Bắt Đầu Hành Trình</button>
+</div>
+</div>
+
+<div id="modal-stage-transition" class="hidden pointer-events-auto bg-slate-950/85 backdrop-blur-xl border border-amber-400/50 rounded-3xl p-6 sm:p-8 max-w-md w-full text-center shadow-2xl holy-glow">
+<div class="w-14 h-14 mx-auto rounded-full bg-amber-400/20 border border-amber-400 flex items-center justify-center text-amber-300 mb-4">
+<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+</div>
+<h3 class="font-cinzel text-xl sm:text-2xl font-bold text-amber-300 mb-2">Đã Chạm Đỉnh Bằng Si-na-i</h3>
+<p class="text-sm text-slate-300 leading-relaxed mb-6">Vượt qua muôn trùng gian nan, Mô-se đã đứng trên đỉnh núi bằng phẳng giữa đám mây vinh quang. Hai phiến đá đã sẵn sàng đón nhận <strong>Mười Điều Răn</strong>.</p>
+<button id="btn-start-stage2" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-slate-950 font-bold text-base shadow-lg transition transform active:scale-95 cursor-pointer">Lắng Nghe & Lãnh Nhận Mười Điều Răn</button>
+</div>
+
+<div id="modal-victory" class="hidden pointer-events-auto bg-slate-950/90 backdrop-blur-xl border border-amber-400/50 rounded-3xl p-5 sm:p-7 max-w-2xl w-full shadow-2xl holy-glow max-h-[85vh] flex flex-col">
+<div class="text-center mb-4">
+<span class="inline-block px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold uppercase tracking-wider mb-2">Giao Ước Hoàn Tất</span>
+<h2 class="font-cinzel text-2xl sm:text-3xl font-extrabold text-amber-300">Hai Bia Đá Mười Điều Răn</h2>
+<p class="text-xs sm:text-sm text-slate-300 mt-1">Mô-se đã lãnh nhận trọn vẹn Mười Điều Răn khắc trên hai phiến đá từ đỉnh núi Si-na-i.</p>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto pr-1 mb-5 text-left">
+<div class="bg-slate-900/90 border border-amber-500/30 rounded-2xl p-3.5">
+<h4 class="font-cinzel text-sm font-bold text-amber-400 border-b border-slate-800 pb-2 mb-2.5">Bia Đá I: Kính Mến Thiên Chúa</h4>
+<ul id="summary-tablet-1" class="space-y-2 text-xs text-slate-200"></ul>
+</div>
+<div class="bg-slate-900/90 border border-amber-500/30 rounded-2xl p-3.5">
+<h4 class="font-cinzel text-sm font-bold text-amber-400 border-b border-slate-800 pb-2 mb-2.5">Bia Đá II: Yêu Thương Tha Nhân</h4>
+<ul id="summary-tablet-2" class="space-y-2 text-xs text-slate-200"></ul>
+</div>
+</div>
+<div class="flex flex-col sm:flex-row gap-2.5">
+<button id="btn-inspect-tablets" class="flex-1 py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-amber-200 font-semibold text-sm transition cursor-pointer">Chiêm Ngưỡng Bia Đá 3D</button>
+<button id="btn-restart-game" class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-sm shadow-lg transition cursor-pointer">Trải Nghiệm Lại</button>
+<a href="giaoduc.html" class="py-3 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-amber-500/40 text-amber-300 font-semibold text-sm text-center transition">← Về Giáo Dục</a>
+</div>
+</div>
+</main>
+
+<div id="story-subtitle-box" class="hidden pointer-events-auto mx-auto max-w-2xl w-full mb-1 transition-all duration-500">
+<div class="bg-slate-950/80 backdrop-blur-xl border border-amber-400/45 rounded-3xl px-4 py-3.5 sm:px-7 sm:py-4.5 shadow-2xl text-center holy-glow">
+<div class="flex items-center justify-between text-xs mb-1">
+<span id="story-tablet-label" class="font-semibold uppercase tracking-wider text-amber-400">Bia Đá I • Kính Mến Thiên Chúa</span>
+<span id="story-step-label" class="text-slate-400 font-medium">Điều Răn 1 / 10</span>
+</div>
+<h3 id="story-cmd-title" class="font-cinzel text-base sm:text-xl font-bold text-amber-200 mb-1">Điều Răn Thứ Nhất</h3>
+<p id="story-cmd-text" class="text-sm sm:text-base text-slate-100 leading-relaxed min-h-[2.4rem]">"Trước mặt ta, ngươi chớ có các thần khác."</p>
+<div class="mt-2.5 pt-2 border-t border-slate-800/80 flex items-center justify-between gap-3">
+<div class="flex-1 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+<div id="story-progress-bar" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all duration-300" style="width:10%"></div>
+</div>
+<button id="btn-story-next" class="px-4 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 text-xs font-semibold transition cursor-pointer shrink-0">Điều Răn Kế Tiếp →</button>
+</div>
+</div>
+</div>
+
+<footer id="stage1-controls" class="hidden pointer-events-none flex items-end justify-start gap-4 pb-1">
+<div class="bg-slate-950/75 backdrop-blur-md border border-amber-500/30 rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs text-slate-300 shadow-lg max-w-lg">
+<p><strong class="text-amber-300">Điều khiển:</strong> Click/Chạm lên mặt núi để di chuyển (hoặc WASD / Mũi tên) • Kéo 1 ngón/chuột để xoay 360° • Cuộn/Chụm 2 ngón để thu phóng mượt mà</p>
+</div>
+</footer>
+
+<div id="inspect-bar" class="hidden pointer-events-auto mx-auto">
+<button id="btn-back-summary" class="px-5 py-2.5 rounded-full bg-slate-900/90 border border-amber-400/50 text-amber-300 text-xs sm:text-sm font-semibold shadow-lg hover:bg-slate-800 transition cursor-pointer">← Xem Bảng Tổng Kết Mười Điều Răn</button>
+</div>
+</div>
+
+<script>
+const IS_MOB=!!window.__IS_MOBILE_PERF__;
+const COMMANDMENTS=[
+{num:"I",tablet:1,category:"Bia Đá I • Kính Mến Thiên Chúa",title:"Điều Răn Thứ Nhất",text:"Trước mặt ta, ngươi chớ có các thần khác."},
+{num:"II",tablet:1,category:"Bia Đá I • Kính Mến Thiên Chúa",title:"Điều Răn Thứ Hai",text:"Chớ làm tượng chạm và quỳ lạy hình tượng."},
+{num:"III",tablet:1,category:"Bia Đá I • Kính Mến Thiên Chúa",title:"Điều Răn Thứ Ba",text:"Chớ lấy Danh Giê-hô-va làm chơi."},
+{num:"IV",tablet:1,category:"Bia Đá I • Kính Mến Thiên Chúa",title:"Điều Răn Thứ Tư",text:"Nhớ ngày nghỉ làm nên ngày Thánh."},
+{num:"V",tablet:1,category:"Bia Đá I • Kính Mến Thiên Chúa",title:"Điều Răn Thứ Năm",text:"Hiếu kính cha mẹ."},
+{num:"VI",tablet:2,category:"Bia Đá II • Yêu Thương Tha Nhân",title:"Điều Răn Thứ Sáu",text:"Chớ giết người."},
+{num:"VII",tablet:2,category:"Bia Đá II • Yêu Thương Tha Nhân",title:"Điều Răn Thứ Bảy",text:"Chớ phạm tội tà dâm."},
+{num:"VIII",tablet:2,category:"Bia Đá II • Yêu Thương Tha Nhân",title:"Điều Răn Thứ Tám",text:"Chớ trộm cướp."},
+{num:"IX",tablet:2,category:"Bia Đá II • Yêu Thương Tha Nhân",title:"Điều Răn Thứ Chín",text:"Chớ nói chứng dối."},
+{num:"X",tablet:2,category:"Bia Đá II • Yêu Thương Tha Nhân",title:"Điều Răn Thứ Mười",text:"Chớ tham nhà, vợ, tôi tớ, súc vật hay vật của kẻ lân cận."}
+];
+
+/* === SOUND ENGINE === */
+class SoundManager{
+constructor(){this.enabled=true;this.initialized=false;this.musicStarted=false;this.musicMood="climb";this.currentVoice=null;this.voicePlaying=false;this.stepCooldown=0}
+async init(){
+if(this.initialized)return;
+try{
+await Tone.start();
+this.masterFilter=new Tone.Filter(1250,"lowpass").toDestination();
+this.delay=new Tone.FeedbackDelay("4n.",0.24).connect(this.masterFilter);
+this.padSynth=new Tone.PolySynth(Tone.Synth,{oscillator:{type:"triangle"},envelope:{attack:1.4,decay:0.8,sustain:0.65,release:2.6}}).connect(this.delay);
+this.padSynth.volume.value=-21;
+this.harpSynth=new Tone.Synth({oscillator:{type:"sine"},envelope:{attack:0.03,decay:0.9,sustain:0.12,release:1.4}}).connect(this.delay);
+this.harpSynth.volume.value=-20;
+this.fxSynth=new Tone.PolySynth(Tone.Synth,{oscillator:{type:"sine"},envelope:{attack:0.02,decay:0.35,sustain:0.35,release:1.2}}).toDestination();
+this.fxSynth.volume.value=-11;
+this.chiselSynth=new Tone.MetalSynth({frequency:260,envelope:{attack:0.005,decay:0.16,release:0.1},harmonicity:4.8,modulationIndex:14,resonance:3000,octaves:1.1}).toDestination();
+this.chiselSynth.volume.value=-15;
+this.thunderNoise=new Tone.NoiseSynth({noise:{type:"brown"},envelope:{attack:0.04,decay:0.75,sustain:0.1,release:0.8}}).connect(new Tone.Filter(320,"lowpass").toDestination());
+this.thunderNoise.volume.value=-10;
+this.rockImpact=new Tone.MembraneSynth({pitchDecay:0.08,octaves:4,envelope:{attack:0.005,decay:0.35,sustain:0.01,release:0.2}}).toDestination();
+this.rockImpact.volume.value=-9;
+this.initialized=true;this.startMusic();
+}catch(e){console.warn("Audio init skipped:",e)}
+}
+startMusic(){
+if(!this.initialized||this.musicStarted)return;
+this.musicStarted=true;
+const cc=[["D3","A3","F4"],["C3","G3","E4"],["A#2","F3","D4"],["C3","G3","E4"]];
+const sc=[["F3","C4","A4"],["G3","D4","B4"],["C4","G4","E5"],["A3","E4","C5"]];
+const ca=["D4","F4","A4","C5","A4","F4","E4","G4"];
+const sa=["F4","A4","C5","E5","G5","E5","C5","A4"];
+let step=0;
+new Tone.Loop(time=>{
+if(!this.enabled)return;
+const ch=this.musicMood==="summit"?sc:cc,ar=this.musicMood==="summit"?sa:ca;
+if(step%4===0)this.padSynth.triggerAttackRelease(ch[Math.floor(step/4)%ch.length],"1n",time);
+if(step%2===0||this.musicMood==="summit")this.harpSynth.triggerAttackRelease(ar[step%ar.length],"4n",time);
+step++;
+},"2n").start(0);
+Tone.Transport.bpm.value=68;Tone.Transport.start();
+}
+setMusicMood(m){this.musicMood=m}
+duckMusic(d){if(!this.initialized)return;this.padSynth.volume.rampTo(d?-27:-21,0.35);this.harpSynth.volume.rampTo(d?-26:-20,0.35)}
+setEnabled(f){this.enabled=f;if(typeof Tone!=="undefined"&&Tone.Destination)Tone.Destination.mute=!f;if(!f)this.stopVoice()}
+stopVoice(){if(this.currentVoice){this.currentVoice.onended=null;this.currentVoice.pause();this.currentVoice.currentTime=0;this.currentVoice=null}this.voicePlaying=false;this.duckMusic(false)}
+playVoice(name,onEnded=null){
+this.stopVoice();
+if(!this.enabled){if(onEnded)setTimeout(onEnded,3200);return}
+try{
+const el=new Audio(`Voise/10dieuran/${name}.mp3`);
+el.volume=0.95;this.currentVoice=el;this.voicePlaying=true;this.duckMusic(true);
+const fin=()=>{if(this.currentVoice===el){this.voicePlaying=false;this.duckMusic(false)}if(onEnded)onEnded()};
+el.onended=fin;
+el.onerror=()=>{this.voicePlaying=false;this.duckMusic(false);if(onEnded)setTimeout(onEnded,3200)};
+el.play().catch(()=>{this.voicePlaying=false;this.duckMusic(false);if(onEnded)setTimeout(onEnded,3200)});
+}catch(e){if(onEnded)setTimeout(onEnded,3200)}
+}
+playStep(){if(!this.enabled||!this.initialized)return;const n=Tone.now();if(n-this.stepCooldown<0.25)return;this.stepCooldown=n;this.harpSynth.triggerAttackRelease("D3","32n",n,0.3)}
+playCollect(){if(!this.enabled||!this.initialized)return;const n=Tone.now();this.fxSynth.triggerAttackRelease(["F4","A4","C5"],"4n",n);this.fxSynth.triggerAttackRelease(["C5","F5","A5"],"2n",n+0.16)}
+playThunder(){if(!this.enabled||!this.initialized)return;const n=Tone.now();this.thunderNoise.triggerAttackRelease("2n",n);this.fxSynth.triggerAttackRelease(["C2","G1"],"4n",n)}
+playRockHit(){if(!this.enabled||!this.initialized)return;const n=Tone.now();this.rockImpact.triggerAttackRelease("G1","8n",n);this.thunderNoise.triggerAttackRelease("8n",n)}
+playEngraveSuccess(i){if(!this.enabled||!this.initialized)return;const ns=["F4","G4","A4","Bb4","C5","D5","E5","F5","G5","A5"];this.chiselSynth.triggerAttackRelease("16n");this.fxSynth.triggerAttackRelease([ns[i%ns.length],"C6"],"4n")}
+playVictory(){if(!this.enabled||!this.initialized)return;const n=Tone.now();this.fxSynth.triggerAttackRelease(["F4","A4","C5","F5"],"2n",n);this.fxSynth.triggerAttackRelease(["G4","B4","D5","G5"],"2n",n+0.45);this.fxSynth.triggerAttackRelease(["C4","E4","G4","C5","G5"],"1n",n+0.9)}
+}
+const audio=new SoundManager();
+
+/* === RENDERER, SCENE, PMREM, SKY SHADER === */
+const container=document.getElementById("canvas-container");
+const scene=new THREE.Scene();
+const horizonColor=new THREE.Color(0x3a2f2e);
+scene.fog=new THREE.FogExp2(0x2a2732,0.0046);
+const camera=new THREE.PerspectiveCamera(48,window.innerWidth/window.innerHeight,0.2,520);
+camera.position.set(0,28,68);
+const renderer=new THREE.WebGLRenderer({antialias:!IS_MOB,powerPreference:"high-performance"});
+renderer.setSize(window.innerWidth,window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOB?1.25:2));
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=0.92;
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=IS_MOB?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
+container.appendChild(renderer.domElement);
+
+/* Procedural PMREM environment map (r128 sRGBEncoding) */
+function buildEnvMap(){
+const c=document.createElement("canvas");c.width=256;c.height=128;
+const x=c.getContext("2d"),g=x.createLinearGradient(0,0,0,128);
+g.addColorStop(0,"#14213d");g.addColorStop(0.38,"#3d4f70");
+g.addColorStop(0.5,"#d49b63");g.addColorStop(0.62,"#6a4a33");g.addColorStop(1,"#2b221a");
+x.fillStyle=g;x.fillRect(0,0,256,128);
+const sg=x.createRadialGradient(180,44,2,180,44,44);
+sg.addColorStop(0,"rgba(255,232,175,0.95)");sg.addColorStop(1,"rgba(255,190,110,0)");
+x.fillStyle=sg;x.fillRect(0,0,256,128);
+const t=new THREE.CanvasTexture(c);
+t.mapping=THREE.EquirectangularReflectionMapping;t.encoding=THREE.sRGBEncoding;
+const pm=new THREE.PMREMGenerator(renderer);pm.compileEquirectangularShader();
+const rt=pm.fromEquirectangular(t);scene.environment=rt.texture;
+t.dispose();pm.dispose();
+return rt;
+}
+const envRT=buildEnvMap();
+
+/* Dramatic animated storm-to-glory shader sky dome */
+const skyMat=new THREE.ShaderMaterial({
+side:THREE.BackSide,depthWrite:false,
+uniforms:{
+uTime:{value:0},
+uGlory:{value:0},
+uFlash:{value:0},
+uTop:{value:new THREE.Color(0x091326)},
+uMid:{value:new THREE.Color(0x23304c)},
+uHorizon:{value:horizonColor},
+uSun:{value:new THREE.Color(0xf6b868)},
+uSunDir:{value:new THREE.Vector3(0.45,0.42,0.55).normalize()}
+},
+vertexShader:`varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+fragmentShader:`
+uniform float uTime,uGlory,uFlash;
+uniform vec3 uTop,uMid,uHorizon,uSun,uSunDir;
+varying vec3 vW;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=0.5;for(int i=0;i<4;i++){v+=a*noise(p);p*=2.05;a*=0.5;}return v;}
+void main(){
+vec3 d=normalize(vW);
+float h=clamp(d.y,0.,1.);
+vec3 topC=mix(uTop,vec3(0.14,0.22,0.38),uGlory*0.6);
+vec3 midC=mix(uMid,vec3(0.55,0.42,0.32),uGlory*0.45);
+vec3 horC=mix(uHorizon,vec3(0.92,0.68,0.38),uGlory*0.65);
+vec3 col=mix(horC,midC,smoothstep(0.,.26,h));
+col=mix(col,topC,smoothstep(.26,.85,h));
+float sun=pow(max(dot(d,uSunDir),0.),10.);
+col+=uSun*sun*(0.36+uGlory*0.42);
+if(d.y>0.03){
+vec2 uv=d.xz/(d.y+0.26)*2.1+vec2(uTime*0.014,uTime*0.006);
+float n=fbm(uv);
+float n2=fbm(uv*1.9-vec2(uTime*0.01,0.));
+float cl=smoothstep(0.38,0.82,n*0.72+n2*0.38)*smoothstep(0.03,0.24,d.y);
+vec3 cDark=mix(vec3(0.11,0.13,0.2),vec3(0.45,0.36,0.28),uGlory*0.55);
+vec3 cLit=mix(vec3(0.86,0.58,0.33),vec3(1.0,0.9,0.68),uGlory);
+float rim=pow(max(dot(d,uSunDir),0.),3.0)*0.65+0.2;
+vec3 cCol=mix(cDark,cLit,smoothstep(0.35,0.9,n2+rim*0.35));
+col=mix(col,cCol,cl*0.78);
+col+=vec3(0.9,0.93,1.)*uFlash*smoothstep(0.52,0.9,n)*cl*0.95;
+float star=pow(hash(floor(d.xz*260./(d.y+0.3))),22.);
+col+=vec3(0.9,0.95,1.)*star*smoothstep(0.35,0.85,h)*(1.-cl)*(1.-uGlory*0.7)*0.7;
+}
+gl_FragColor=vec4(col,1.);
+}`
+});
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(310,32,20),skyMat));
+
+/* === NATURAL 3-POINT LIGHTING === */
+const mountainRadius=56,mountainHeight=32,plateauRadius=8.5;
+const hemiLight=new THREE.HemisphereLight(0xaec8f0,0x785638,0.78);
+scene.add(hemiLight);
+const keyLight=new THREE.DirectionalLight(0xffdfb0,1.25);
+keyLight.position.set(44,60,38);
+keyLight.castShadow=true;
+keyLight.shadow.mapSize.set(IS_MOB?1024:2048,IS_MOB?1024:2048);
+keyLight.shadow.camera.near=10;keyLight.shadow.camera.far=180;
+keyLight.shadow.bias=-0.00045;
+const dS=68;
+keyLight.shadow.camera.left=-dS;keyLight.shadow.camera.right=dS;
+keyLight.shadow.camera.top=dS;keyLight.shadow.camera.bottom=-dS;
+scene.add(keyLight);
+const rimLight=new THREE.DirectionalLight(0x88b4f5,0.62);
+rimLight.position.set(-48,36,-50);
+scene.add(rimLight);
+const summitLight=new THREE.PointLight(0xfbbf24,0.85,38);
+summitLight.position.set(0,mountainHeight+7.2,-1.6);
+scene.add(summitLight);
+const pillarLight=new THREE.PointLight(0xffa94d,0.8,36);
+pillarLight.position.set(0,mountainHeight+16,0);
+scene.add(pillarLight);
+
+/* === CACHED PROCEDURAL PBR TEXTURES === */
+function createSeededRandom(seed){
+let s=seed%2147483647;if(s<=0)s+=2147483646;
+return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646};
+}
+const TEX_CACHE={};
+function cachedTex(key,fn){if(!TEX_CACHE[key])TEX_CACHE[key]=fn();return TEX_CACHE[key]}
+
+function getRockPBR(){
+return cachedTex("rock",()=>{
+const sz=IS_MOB?256:512,cC=document.createElement("canvas"),bC=document.createElement("canvas");
+cC.width=bC.width=cC.height=bC.height=sz;
+const c=cC.getContext("2d"),b=bC.getContext("2d"),rnd=createSeededRandom(4021);
+c.fillStyle="#8a6d54";c.fillRect(0,0,sz,sz);
+b.fillStyle="#808080";b.fillRect(0,0,sz,sz);
+const bands=["#7a5e46","#967658","#69513e","#a18061","#5f4938"];
+for(let i=0;i<(IS_MOB?90:180);i++){
+const y=rnd()*sz,h=6+rnd()*18;
+c.fillStyle=bands[Math.floor(rnd()*bands.length)];c.globalAlpha=0.16;
+c.fillRect(0,y,sz,h);
+const bv=Math.floor(116+(rnd()-0.5)*28);
+b.fillStyle=`rgba(${bv},${bv},${bv},0.18)`;b.fillRect(0,y,sz,h);
+}
+c.globalAlpha=1;
+for(let i=0;i<(IS_MOB?2200:5600);i++){
+const x=rnd()*sz,y=rnd()*sz,r=0.8+rnd()*3.4,dk=rnd()>0.48;
+c.fillStyle=dk?"rgba(42,30,20,0.22)":"rgba(214,186,152,0.14)";
+c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();
+b.fillStyle=dk?"rgba(78,78,78,0.2)":"rgba(176,176,176,0.18)";
+b.beginPath();b.arc(x,y,r,0,Math.PI*2);b.fill();
+}
+const map=new THREE.CanvasTexture(cC),bumpMap=new THREE.CanvasTexture(bC);
+map.wrapS=map.wrapT=bumpMap.wrapS=bumpMap.wrapT=THREE.RepeatWrapping;
+map.repeat.set(6,6);bumpMap.repeat.set(6,6);map.encoding=THREE.sRGBEncoding;
+return{map,bumpMap};
+});
+}
+
+function getSandPBR(){
+return cachedTex("sand",()=>{
+const sz=IS_MOB?256:512,cC=document.createElement("canvas"),bC=document.createElement("canvas");
+cC.width=bC.width=cC.height=bC.height=sz;
+const c=cC.getContext("2d"),b=bC.getContext("2d"),rnd=createSeededRandom(5512);
+c.fillStyle="#8a6f51";c.fillRect(0,0,sz,sz);
+b.fillStyle="#808080";b.fillRect(0,0,sz,sz);
+for(let y=0;y<sz;y+=2){
+const w=Math.sin(y*0.18)*0.5+0.5;
+c.fillStyle=`rgba(${168+Math.floor(w*35)},${136+Math.floor(w*28)},${96+Math.floor(w*20)},0.28)`;
+c.fillRect(0,y,sz,2);
+const bv=Math.floor(96+w*68);
+b.fillStyle=`rgb(${bv},${bv},${bv})`;b.fillRect(0,y,sz,2);
+}
+for(let i=0;i<(IS_MOB?1200:3200);i++){
+const x=rnd()*sz,y=rnd()*sz;
+c.fillStyle=rnd()>0.5?"rgba(80,58,38,0.16)":"rgba(242,222,188,0.14)";
+c.fillRect(x,y,1.5,1.5);
+}
+const map=new THREE.CanvasTexture(cC),bumpMap=new THREE.CanvasTexture(bC);
+map.wrapS=map.wrapT=bumpMap.wrapS=bumpMap.wrapT=THREE.RepeatWrapping;
+map.repeat.set(16,16);bumpMap.repeat.set(16,16);map.encoding=THREE.sRGBEncoding;
+return{map,bumpMap};
+});
+}
+
+function getLinenPBR(key,baseHex,stripeHex,goldHex){
+return cachedTex("lin_"+key,()=>{
+const sz=IS_MOB?128:256,cC=document.createElement("canvas"),bC=document.createElement("canvas");
+cC.width=bC.width=cC.height=bC.height=sz;
+const c=cC.getContext("2d"),b=bC.getContext("2d");
+c.fillStyle=baseHex;c.fillRect(0,0,sz,sz);
+b.fillStyle="#808080";b.fillRect(0,0,sz,sz);
+for(let i=0;i<sz;i+=4){
+c.fillStyle="rgba(255,255,255,0.055)";c.fillRect(0,i,sz,1);
+c.fillStyle="rgba(0,0,0,0.07)";c.fillRect(i,0,1,sz);
+b.fillStyle=i%8===0?"#a4a4a4":"#646464";b.fillRect(0,i,sz,1);b.fillRect(i,0,1,sz);
+}
+if(stripeHex){c.fillStyle=stripeHex;c.fillRect(0,sz-30,sz,10);c.fillRect(0,sz-13,sz,4)}
+if(goldHex){c.fillStyle=goldHex;c.fillRect(0,sz-20,sz,3)}
+const map=new THREE.CanvasTexture(cC),bumpMap=new THREE.CanvasTexture(bC);
+map.wrapS=map.wrapT=bumpMap.wrapS=bumpMap.wrapT=THREE.RepeatWrapping;
+map.repeat.set(3,2);bumpMap.repeat.set(6,5);map.encoding=THREE.sRGBEncoding;
+return{map,bumpMap};
+});
+}
+
+function getWaterBump(){
+return cachedTex("water",()=>{
+const sz=128,c=document.createElement("canvas");c.width=c.height=sz;
+const x=c.getContext("2d");
+for(let y=0;y<sz;y+=2)for(let px=0;px<sz;px+=2){
+const v=128+Math.sin(px*0.18+Math.cos(y*0.14)*2)*34+Math.cos(y*0.2)*24;
+const cl=Math.max(0,Math.min(255,Math.floor(v)));
+x.fillStyle=`rgb(${cl},${cl},${cl})`;x.fillRect(px,y,2,2);
+}
+const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(16,16);return t;
+});
+}
+
+function getSkinTex(){
+return cachedTex("skin",()=>{
+const sz=IS_MOB?128:256,c=document.createElement("canvas");c.width=c.height=sz;
+const x=c.getContext("2d"),rnd=createSeededRandom(8891);
+x.fillStyle="#dda074";x.fillRect(0,0,sz,sz);
+const g=x.createRadialGradient(sz*.5,sz*.52,8,sz*.5,sz*.52,sz*.44);
+g.addColorStop(0,"rgba(218,118,90,0.24)");g.addColorStop(1,"rgba(221,160,116,0)");
+x.fillStyle=g;x.fillRect(0,0,sz,sz);
+for(let i=0;i<(IS_MOB?600:1800);i++){
+x.fillStyle=rnd()>0.5?"rgba(145,86,52,0.065)":"rgba(255,224,196,0.08)";
+x.fillRect(rnd()*sz,rnd()*sz,1.2,1.2);
+}
+const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t;
+});
+}
+
+function getSoftDotTex(){
+return cachedTex("softDot",()=>{
+const c=document.createElement("canvas");c.width=c.height=64;
+const x=c.getContext("2d"),g=x.createRadialGradient(32,32,0,32,32,32);
+g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(0.28,"rgba(255,244,210,0.8)");
+g.addColorStop(0.65,"rgba(255,215,150,0.22)");g.addColorStop(1,"rgba(255,200,120,0)");
+x.fillStyle=g;x.fillRect(0,0,64,64);
+const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t;
+});
+}
+
+function getShadowBlobTex(){
+return cachedTex("shadowBlob",()=>{
+const c=document.createElement("canvas");c.width=c.height=64;
+const x=c.getContext("2d"),g=x.createRadialGradient(32,32,2,32,32,31);
+g.addColorStop(0,"rgba(12,8,4,0.68)");g.addColorStop(0.55,"rgba(12,8,4,0.28)");
+g.addColorStop(1,"rgba(12,8,4,0)");
+x.fillStyle=g;x.fillRect(0,0,64,64);
+return new THREE.CanvasTexture(c);
+});
+}
+
+const mountainPBR=getRockPBR(),sandPBR=getSandPBR(),waterBump=getWaterBump();
+const robePBR=getLinenPBR("robe","#6b2814","#c88626","#f5c96b");
+const shawlPBR=getLinenPBR("shawl","#efe2c4","#8c3f14","#d49a3a");
+const sashPBR=getLinenPBR("sash","#8f3a18","#e0a838","#fde68a");
+const tentPBR=getLinenPBR("tent","#5c3d28","#2e1f16","#b5834b");
+const skinTex=getSkinTex(),softDotTex=getSoftDotTex(),shadowBlobTex=getShadowBlobTex();
+const shadowBlobMat=new THREE.MeshBasicMaterial({map:shadowBlobTex,transparent:true,depthWrite:false,opacity:0.85});
+function makeContactShadow(r){
+const m=new THREE.Mesh(new THREE.PlaneGeometry(r*2,r*2),shadowBlobMat);
+m.rotation.x=-Math.PI/2;m.position.y=0.05;return m;
+}
+
+/* === GAME STATE & MOUNT SINAI TERRAIN === */
+const state={
+phase:"INTRO",hearts:3,invulnerableTimer:0,knockbackVel:new THREE.Vector2(0,0),knockbackTimer:0,
+cameraYaw:0,targetCameraYaw:0,cameraPitch:0.52,targetCameraPitch:0.52,
+cameraZoom:16.5,targetCameraZoom:16.5,stage2Zoom:7.4,targetStage2Zoom:7.4,
+isDraggingCam:false,dragDistance:0,lastPointerX:0,lastPointerY:0,pinchStartDist:0,pinchStartZoom:16.5,
+activePointers:new Map(),targetPos:null,keys:{up:false,down:false,left:false,right:false},
+currentCmdIndex:0,storyTimer:0,storyDuration:4.5,voiceFinishedForCmd:false,typewriterChars:0,
+gloryTarget:0,glory:0,lightningTimer:4.5,flashVal:0
+};
+
+function getMountainHeight(x,z){
+const r=Math.hypot(x,z);
+if(r<=plateauRadius)return mountainHeight;
+if(r>=mountainRadius){
+const pr=Math.sin(x*0.075)*Math.cos(z*0.075)*0.42+Math.sin((x+z)*0.045)*0.3;
+return Math.max(-0.4,pr);
+}
+const t=(r-plateauRadius)/(mountainRadius-plateauRadius);
+const slope=Math.pow(1-t,1.22);
+const strata=Math.sin(slope*26)*0.22*Math.sin(t*Math.PI);
+const ridge=Math.sin(x*0.21)*Math.cos(z*0.21)*0.68*Math.sin(t*Math.PI)+Math.cos(Math.atan2(z,x)*7)*0.55*t*(1-t)*2;
+return Math.max(0,mountainHeight*slope+ridge+strata);
+}
+
+const gSeg=IS_MOB?56:88;
+const groundGeo=new THREE.PlaneGeometry(360,360,gSeg,gSeg);
+groundGeo.rotateX(-Math.PI/2);
+const gPos=groundGeo.attributes.position;
+for(let i=0;i<gPos.count;i++){
+const gx=gPos.getX(i),gz=gPos.getZ(i),gr=Math.hypot(gx,gz);
+if(gr>mountainRadius-2){
+let y=Math.sin(gx*0.075)*Math.cos(gz*0.075)*0.42+Math.sin((gx+gz)*0.045)*0.3;
+if(gr>128)y+=Math.pow((gr-128)/52,1.6)*14*(0.55+0.45*Math.sin(Math.atan2(gz,gx)*9));
+gPos.setY(i,y);
+}
+}
+groundGeo.computeVertexNormals();
+const groundMesh=new THREE.Mesh(groundGeo,new THREE.MeshStandardMaterial({
+color:0xb59574,map:sandPBR.map,bumpMap:sandPBR.bumpMap,bumpScale:0.22,roughness:0.93,metalness:0.03
+}));
+groundMesh.receiveShadow=true;scene.add(groundMesh);
+
+/* Distant Sinai mountain silhouettes */
+const farMat=new THREE.MeshStandardMaterial({color:0x4a3b34,map:mountainPBR.map,bumpMap:mountainPBR.bumpMap,bumpScale:0.25,roughness:0.95});
+const fRnd=createSeededRandom(9011);
+for(let i=0;i<16;i++){
+const a=(i/16)*Math.PI*2+(fRnd()-0.5)*0.22,d=138+fRnd()*32,h=22+fRnd()*28,rad=22+fRnd()*16;
+const p=new THREE.Mesh(new THREE.ConeGeometry(rad,h,7,2),farMat);
+p.position.set(Math.cos(a)*d,h*0.42-1,Math.sin(a)*d);
+p.rotation.y=fRnd()*Math.PI*2;p.scale.set(1+fRnd()*0.5,1,0.75+fRnd()*0.4);
+scene.add(p);
+}
+
+/* Oasis stream near desert plain */
+const streamGeo=new THREE.RingGeometry(mountainRadius+6,mountainRadius+13.5,64,2,0.15,Math.PI*0.85);
+streamGeo.rotateX(-Math.PI/2);
+const streamMesh=new THREE.Mesh(streamGeo,new THREE.MeshStandardMaterial({
+color:0x22516e,bumpMap:waterBump,bumpScale:0.09,roughness:0.14,metalness:0.42,transparent:true,opacity:0.9
+}));
+streamMesh.position.y=-0.04;streamMesh.receiveShadow=true;scene.add(streamMesh);
+
+/* Stratified Mount Sinai mesh */
+const mSegR=IS_MOB?68:104,mSegH=IS_MOB?34:54;
+const mountainGeo=new THREE.CylinderGeometry(plateauRadius,mountainRadius,mountainHeight,mSegR,mSegH,false);
+const posAttr=mountainGeo.attributes.position,colors=[];
+const cBase=new THREE.Color(0x4b3f35),cMid=new THREE.Color(0x8a6042),cBand=new THREE.Color(0x6e4f3a),cTop=new THREE.Color(0xd2a876);
+for(let i=0;i<posAttr.count;i++){
+const vx=posAttr.getX(i),vy=posAttr.getY(i),vz=posAttr.getZ(i);
+let ny=vy+mountainHeight/2;
+ny=ny>0.05?getMountainHeight(vx,vz):0;
+posAttr.setY(i,ny);
+const ratio=Math.min(1,Math.max(0,ny/mountainHeight));
+const col=new THREE.Color();
+if(ratio<0.52)col.lerpColors(cBase,cMid,ratio/0.52);
+else col.lerpColors(cMid,cTop,(ratio-0.52)/0.48);
+if(Math.sin(ny*1.15)>0.45)col.lerp(cBand,0.28);
+colors.push(col.r,col.g,col.b);
+}
+mountainGeo.setAttribute("color",new THREE.Float32BufferAttribute(colors,3));
+mountainGeo.computeVertexNormals();
+const mountainMesh=new THREE.Mesh(mountainGeo,new THREE.MeshStandardMaterial({
+vertexColors:true,map:mountainPBR.map,bumpMap:mountainPBR.bumpMap,bumpScale:0.14,roughness:0.93,metalness:0.03
+}));
+mountainMesh.receiveShadow=true;mountainMesh.castShadow=true;scene.add(mountainMesh);
+
+/* Summit altar ring & click marker */
+const summitRingGeo=new THREE.RingGeometry(plateauRadius-1.15,plateauRadius-0.42,56);
+summitRingGeo.rotateX(-Math.PI/2);
+const summitRing=new THREE.Mesh(summitRingGeo,new THREE.MeshBasicMaterial({color:0xfbbf24,side:THREE.DoubleSide,transparent:true,opacity:0.72}));
+summitRing.position.y=mountainHeight+0.09;scene.add(summitRing);
+
+const clickMarkerGeo=new THREE.RingGeometry(0.35,0.68,28);
+clickMarkerGeo.rotateX(-Math.PI/2);
+const clickMarker=new THREE.Mesh(clickMarkerGeo,new THREE.MeshBasicMaterial({color:0xfde047,side:THREE.DoubleSide,transparent:true,opacity:0.92}));
+clickMarker.visible=false;scene.add(clickMarker);
+
+/* Summit rim crags */
+const cragMat=new THREE.MeshStandardMaterial({color:0x6b523d,map:mountainPBR.map,bumpMap:mountainPBR.bumpMap,bumpScale:0.12,roughness:0.94});
+for(let i=0;i<10;i++){
+const a=(i/10)*Math.PI*2+0.25;
+if(Math.sin(a)>0.65)continue;
+const cr=new THREE.Mesh(new THREE.DodecahedronGeometry(1.15,0),cragMat);
+const d=plateauRadius+0.4;
+cr.scale.set(1.4,0.85+((i%3)*0.35),1.1);
+cr.position.set(Math.cos(a)*d,mountainHeight-0.1,Math.sin(a)*d);
+cr.rotation.set(i*0.4,a,0.2);cr.castShadow=true;cr.receiveShadow=true;scene.add(cr);
+}
+
+/* === DIVINE CLOUD / FIRE PILLAR & SOFT RADIAL PARTICLES === */
+const pillarGroup=new THREE.Group();
+pillarGroup.position.set(0,mountainHeight,0);
+scene.add(pillarGroup);
+const cloudLayers=[];
+const pillarCount=IS_MOB?12:22;
+for(let i=0;i<pillarCount;i++){
+const t=i/pillarCount;
+const mat=new THREE.SpriteMaterial({
+map:softDotTex,color:t<0.35?0xffb84d:(t<0.7?0xd97736:0x8a95a8),
+transparent:true,opacity:0.22-t*0.06,blending:THREE.AdditiveBlending,depthWrite:false
+});
+const sp=new THREE.Sprite(mat);
+const sc=7.5+t*14;
+sp.scale.set(sc,sc*0.58,1);
+sp.position.set((Math.sin(i*2.4))*2.2,6.5+t*36,Math.cos(i*1.9)*2.2);
+pillarGroup.add(sp);
+cloudLayers.push({sp,mat,baseY:sp.position.y,phase:i*0.8,t});
+}
+
+/* Floating golden dust/ember sprites */
+const dustCount=IS_MOB?75:150;
+const dustGeo=new THREE.BufferGeometry();
+const dustPos=new Float32Array(dustCount*3),dustVel=[];
+const dRnd=createSeededRandom(3137);
+for(let i=0;i<dustCount;i++){
+const ang=dRnd()*Math.PI*2,rad=1.5+dRnd()*42;
+dustPos[i*3]=Math.cos(ang)*rad;
+dustPos[i*3+1]=getMountainHeight(dustPos[i*3],Math.sin(ang)*rad)+1+dRnd()*14;
+dustPos[i*3+2]=Math.sin(ang)*rad;
+dustVel.push({sp:0.4+dRnd()*0.9,ph:dRnd()*Math.PI*2});
+}
+dustGeo.setAttribute("position",new THREE.BufferAttribute(dustPos,3));
+const dustPoints=new THREE.Points(dustGeo,new THREE.PointsMaterial({
+map:softDotTex,size:IS_MOB?1.1:0.9,color:0xfcd34d,transparent:true,opacity:0.75,blending:THREE.AdditiveBlending,depthWrite:false
+}));
+scene.add(dustPoints);
+
+/* === LIVING NATURE, INSTANCED ROCKS & DESERT CAMP BELOW === */
+const natureGroup=new THREE.Group();scene.add(natureGroup);
+const treeCanopies=[],campFires=[];
+const sharedRockGeo=new THREE.DodecahedronGeometry(1.1,1);
+const sharedRockMat=new THREE.MeshStandardMaterial({color:0x6e5946,map:mountainPBR.map,bumpMap:mountainPBR.bumpMap,bumpScale:0.28,roughness:0.92});
+
+function buildLivingNature(){
+const rand=createSeededRandom(7331);
+const barkMat=new THREE.MeshStandardMaterial({color:0x4a3525,roughness:0.92,bumpMap:mountainPBR.bumpMap,bumpScale:0.14});
+const fol1=new THREE.MeshStandardMaterial({color:0x3f5d34,roughness:0.84});
+const fol2=new THREE.MeshStandardMaterial({color:0x557341,roughness:0.8});
+const fGeo=new THREE.IcosahedronGeometry(1,1);
+const treeN=IS_MOB?16:24;
+for(let i=0;i<treeN;i++){
+const ang=(i/treeN)*Math.PI*2+rand()*0.22,dist=mountainRadius-2+rand()*20;
+const tx=Math.cos(ang)*dist,tz=Math.sin(ang)*dist,ty=getMountainHeight(tx,tz);
+const tree=new THREE.Group();tree.position.set(tx,ty,tz);
+const hs=0.85+rand()*0.65;
+const cv=new THREE.CatmullRomCurve3([new THREE.Vector3(0,0,0),new THREE.Vector3((rand()-0.5)*0.5,1.1*hs,(rand()-0.5)*0.5),new THREE.Vector3((rand()-0.5)*0.8,2.4*hs,(rand()-0.5)*0.8)]);
+const tr=new THREE.Mesh(new THREE.TubeGeometry(cv,8,0.16*hs,6,false),barkMat);
+tr.castShadow=true;tr.receiveShadow=true;tree.add(tr);
+const cg=new THREE.Group();cg.position.set(0,2.7*hs,0);
+for(let c=0;c<3;c++){
+const pf=new THREE.Mesh(fGeo,c%2===0?fol1:fol2);
+const ps=(0.85+rand()*0.55)*hs;
+pf.scale.set(ps*1.3,ps*0.65,ps*1.3);
+pf.position.set((rand()-0.5)*1.1,(rand()-0.3)*0.55,(rand()-0.5)*1.1);
+pf.castShadow=true;cg.add(pf);
+}
+tree.add(cg);treeCanopies.push({group:cg,phase:rand()*Math.PI*2});natureGroup.add(tree);
+}
+
+/* Instanced scattered sandstone scree rocks */
+const rockN=IS_MOB?110:210;
+const rockInst=new THREE.InstancedMesh(sharedRockGeo,sharedRockMat,rockN);
+const dum=new THREE.Object3D(),cTmp=new THREE.Color();
+for(let i=0;i<rockN;i++){
+const ang=rand()*Math.PI*2,d=plateauRadius+5+rand()*(mountainRadius+28-plateauRadius);
+const rx=Math.cos(ang)*d,rz=Math.sin(ang)*d,s=0.35+rand()*0.95;
+dum.position.set(rx,getMountainHeight(rx,rz)+s*0.2,rz);
+dum.rotation.set(rand()*3,rand()*3,rand()*3);
+dum.scale.set(s*(0.8+rand()*0.6),s*(0.55+rand()*0.45),s*(0.8+rand()*0.6));
+dum.updateMatrix();rockInst.setMatrixAt(i,dum.matrix);
+cTmp.setHSL(0.075+rand()*0.03,0.22,0.38+rand()*0.22);
+rockInst.setColorAt(i,cTmp);
+}
+rockInst.instanceMatrix.needsUpdate=true;
+if(rockInst.instanceColor)rockInst.instanceColor.needsUpdate=true;
+rockInst.receiveShadow=true;natureGroup.add(rockInst);
+
+/* Instanced desert grass tufts */
+const grassN=IS_MOB?360:780;
+const bGeo=new THREE.ConeGeometry(0.08,0.72,4);bGeo.translate(0,0.36,0);
+const gInst=new THREE.InstancedMesh(bGeo,new THREE.MeshStandardMaterial({color:0x6b7c45,roughness:0.86}),grassN);
+for(let i=0;i<grassN;i++){
+const ang=rand()*Math.PI*2,d=mountainRadius-6+rand()*30;
+const gx=Math.cos(ang)*d,gz=Math.sin(ang)*d;
+dum.position.set(gx,getMountainHeight(gx,gz),gz);
+dum.rotation.set((rand()-0.5)*0.25,rand()*Math.PI*2,(rand()-0.5)*0.25);
+const s=0.6+rand()*1.15;dum.scale.set(s,s*(0.8+rand()*0.6),s);dum.updateMatrix();
+gInst.setMatrixAt(i,dum.matrix);
+const tn=rand();cTmp.setHex(tn>0.9?0xd99b26:(tn>0.45?0x5c743c:0x8c7b48));
+gInst.setColorAt(i,cTmp);
+}
+gInst.instanceMatrix.needsUpdate=true;if(gInst.instanceColor)gInst.instanceColor.needsUpdate=true;
+natureGroup.add(gInst);
+
+/* Desert camp tents, campfires & Israelite figures below Sinai */
+const tentMat=new THREE.MeshStandardMaterial({map:tentPBR.map,bumpMap:tentPBR.bumpMap,bumpScale:0.08,roughness:0.9,side:THREE.DoubleSide});
+const poleMat=new THREE.MeshStandardMaterial({color:0x3e2715,roughness:0.88});
+const figRobeColors=[0x7c4a32,0x3b4e63,0x6e5b3f,0x5a342a,0x4c5942];
+const figHeadMat=new THREE.MeshStandardMaterial({color:0xcf9468,roughness:0.65});
+const figWrapMat=new THREE.MeshStandardMaterial({map:shawlPBR.map,roughness:0.85});
+const figLathe=new THREE.LatheGeometry([
+new THREE.Vector2(0.01,0),new THREE.Vector2(0.32,0),new THREE.Vector2(0.28,0.45),
+new THREE.Vector2(0.2,0.95),new THREE.Vector2(0.22,1.18),new THREE.Vector2(0.11,1.32)
+],10);
+const campAngles=[0.78,1.08,2.15,2.42,-0.55,-0.88,3.6,3.92];
+campAngles.forEach((a,idx)=>{
+const d=mountainRadius+10+(idx%2)*7.5;
+const cx=Math.cos(a)*d,cz=Math.sin(a)*d,cy=getMountainHeight(cx,cz);
+const tg=new THREE.Group();tg.position.set(cx,cy,cz);tg.rotation.y=-a+Math.PI*0.5;
+const sh=new THREE.ConeGeometry(2.8,2.1,4);sh.rotateY(Math.PI/4);
+const canopy=new THREE.Mesh(sh,tentMat);canopy.position.y=1.05;canopy.scale.set(1.25,1,0.95);
+canopy.castShadow=true;canopy.receiveShadow=true;tg.add(canopy);
+const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.08,2.4,6),poleMat);
+pole.position.y=1.2;tg.add(pole);
+tg.add(makeContactShadow(3.1));
+natureGroup.add(tg);
+
+if(idx%2===0){
+const fx=cx+Math.cos(a+0.4)*3.2,fz=cz+Math.sin(a+0.4)*3.2,fy=getMountainHeight(fx,fz);
+const fl=new THREE.Sprite(new THREE.SpriteMaterial({map:softDotTex,color:0xff8c2b,transparent:true,opacity:0.9,blending:THREE.AdditiveBlending,depthWrite:false}));
+fl.position.set(fx,fy+0.6,fz);fl.scale.set(2.2,2.4,1);natureGroup.add(fl);
+campFires.push({sp:fl,ph:idx*1.7});
+if(!IS_MOB&&idx===0){
+const pl=new THREE.PointLight(0xff8c2b,1.1,20);pl.position.set(fx,fy+1.4,fz);natureGroup.add(pl);
+}
+}
+/* Israelite figures gathered near tent */
+const fn=IS_MOB?1:2;
+for(let k=0;k<fn;k++){
+const fx=cx+Math.cos(a+0.7+k*0.9)*3.8,fz=cz+Math.sin(a+0.7+k*0.9)*3.8,fy=getMountainHeight(fx,fz);
+const fg=new THREE.Group();fg.position.set(fx,fy,fz);fg.rotation.y=Math.atan2(-fx,-fz);
+const rm=new THREE.Mesh(figLathe,new THREE.MeshStandardMaterial({color:figRobeColors[(idx+k)%figRobeColors.length],roughness:0.88}));
+rm.castShadow=true;fg.add(rm);
+const hd=new THREE.Mesh(new THREE.SphereGeometry(0.16,10,8),figHeadMat);hd.position.y=1.45;fg.add(hd);
+const hc=new THREE.Mesh(new THREE.SphereGeometry(0.18,10,8,0,Math.PI*2,0,Math.PI*0.6),figWrapMat);
+hc.position.set(0,1.47,-0.02);hc.rotation.x=0.35;fg.add(hc);
+fg.add(makeContactShadow(0.42));
+natureGroup.add(fg);
+}
+});
+}
+buildLivingNature();
+
+/* === SCULPTED MOSES 3D (LatheGeometry Robe, Sash, Mantle, Face, Staff) === */
+const mosesGroup=new THREE.Group();
+const skinMat=new THREE.MeshPhysicalMaterial({color:0xd2976e,map:skinTex,roughness:0.58,metalness:0,clearcoat:0.08,clearcoatRoughness:0.55,sheen:new THREE.Color(0xc48660)});
+const robeMat=new THREE.MeshStandardMaterial({map:robePBR.map,bumpMap:robePBR.bumpMap,bumpScale:0.035,roughness:0.88,metalness:0.02});
+const shawlMat=new THREE.MeshStandardMaterial({color:0xe0d2b5,map:shawlPBR.map,bumpMap:shawlPBR.bumpMap,bumpScale:0.035,roughness:0.86,metalness:0.02});
+const sashMat=new THREE.MeshStandardMaterial({map:sashPBR.map,bumpMap:sashPBR.bumpMap,bumpScale:0.03,roughness:0.82,metalness:0.05});
+const beardMat=new THREE.MeshStandardMaterial({color:0xbec7d4,bumpMap:shawlPBR.bumpMap,bumpScale:0.045,roughness:0.9});
+const staffWoodMat=new THREE.MeshStandardMaterial({color:0x4a2511,bumpMap:mountainPBR.bumpMap,bumpScale:0.05,roughness:0.78});
+const bronzeGoldMat=new THREE.MeshStandardMaterial({color:0xd99b26,metalness:0.88,roughness:0.22});
+
+/* Grounded contact shadow beneath Moses */
+mosesGroup.add(makeContactShadow(0.95));
+
+/* Sandals */
+const sandalMat=new THREE.MeshStandardMaterial({color:0x3d2414,roughness:0.9});
+[-0.14,0.14].forEach(sx=>{
+const f=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.06,0.28),sandalMat);
+f.position.set(sx,0.03,0.08);f.castShadow=true;mosesGroup.add(f);
+});
+
+/* Sculpted LatheGeometry robe with organic folds */
+const robePts=[
+new THREE.Vector2(0.01,0.02),new THREE.Vector2(0.56,0.02),new THREE.Vector2(0.52,0.28),
+new THREE.Vector2(0.45,0.62),new THREE.Vector2(0.36,0.95),new THREE.Vector2(0.31,1.18),
+new THREE.Vector2(0.34,1.38),new THREE.Vector2(0.24,1.48)
+];
+const robeGeo=new THREE.LatheGeometry(robePts,32);
+const rPos=robeGeo.attributes.position;
+for(let i=0;i<rPos.count;i++){
+const vx=rPos.getX(i),vy=rPos.getY(i),vz=rPos.getZ(i);
+const ang=Math.atan2(vz,vx),hf=Math.max(0,1-vy/1.48);
+const fold=Math.sin(ang*9)*0.026*hf+Math.cos(ang*5)*0.016*hf;
+rPos.setX(i,vx+Math.cos(ang)*fold);rPos.setZ(i,vz+Math.sin(ang)*fold);
+}
+robeGeo.computeVertexNormals();
+const bodyMesh=new THREE.Mesh(robeGeo,robeMat);
+bodyMesh.castShadow=true;bodyMesh.receiveShadow=true;mosesGroup.add(bodyMesh);
+
+/* Woven sash + bronze buckle + hanging sash ribbon */
+const sashBelt=new THREE.Mesh(new THREE.TorusGeometry(0.33,0.052,10,28),sashMat);
+sashBelt.rotation.x=Math.PI/2;sashBelt.position.y=0.98;sashBelt.scale.set(1,1,0.92);
+mosesGroup.add(sashBelt);
+const buckle=new THREE.Mesh(new THREE.BoxGeometry(0.11,0.09,0.04),bronzeGoldMat);
+buckle.position.set(0,0.98,0.34);mosesGroup.add(buckle);
+const sashTail=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.42,0.025),sashMat);
+sashTail.position.set(0.06,0.75,0.35);sashTail.rotation.x=-0.16;sashTail.rotation.z=-0.08;
+mosesGroup.add(sashTail);
+
+const upperBodyGroup=new THREE.Group();upperBodyGroup.position.y=1.15;mosesGroup.add(upperBodyGroup);
+
+/* Sculpted woven mantle / shawl fitted to shoulders without clipping arms */
+const shawlPts=[
+new THREE.Vector2(0.36,-0.12),new THREE.Vector2(0.36,0.06),new THREE.Vector2(0.33,0.22),
+new THREE.Vector2(0.28,0.31),new THREE.Vector2(0.18,0.35)
+];
+const shawlGeo=new THREE.LatheGeometry(shawlPts,28);
+const sPos=shawlGeo.attributes.position;
+for(let i=0;i<sPos.count;i++){
+const vx=sPos.getX(i),vy=sPos.getY(i),vz=sPos.getZ(i);
+const ang=Math.atan2(vz,vx),fold=Math.sin(ang*7+vy*5)*0.015;
+sPos.setX(i,vx+Math.cos(ang)*fold);sPos.setZ(i,vz+Math.sin(ang)*fold);
+}
+shawlGeo.computeVertexNormals();
+const shawlMesh=new THREE.Mesh(shawlGeo,shawlMat);
+shawlMesh.castShadow=true;upperBodyGroup.add(shawlMesh);
+
+/* Articulated shoulder pivots + sleeves + hands positioned cleanly outside torso */
+const lArmPivot=new THREE.Group();lArmPivot.position.set(-0.4,0.24,0.04);lArmPivot.rotation.set(-0.22,0,0.26);
+const lShoulder=new THREE.Mesh(new THREE.SphereGeometry(0.1,12,10),shawlMat);lArmPivot.add(lShoulder);
+const lArm=new THREE.Mesh(new THREE.CylinderGeometry(0.088,0.072,0.48,12),robeMat);lArm.position.y=-0.24;lArm.castShadow=true;lArmPivot.add(lArm);
+const lCuff=new THREE.Mesh(new THREE.CylinderGeometry(0.076,0.062,0.06,10),sashMat);lCuff.position.y=-0.46;lArmPivot.add(lCuff);
+const lHand=new THREE.Mesh(new THREE.SphereGeometry(0.065,10,8),skinMat);lHand.position.y=-0.54;lArmPivot.add(lHand);
+upperBodyGroup.add(lArmPivot);
+
+const rArmPivot=new THREE.Group();rArmPivot.position.set(0.4,0.24,0.04);rArmPivot.rotation.set(-0.55,0,-0.22);
+const rShoulder=new THREE.Mesh(new THREE.SphereGeometry(0.1,12,10),shawlMat);rArmPivot.add(rShoulder);
+const rArm=new THREE.Mesh(new THREE.CylinderGeometry(0.088,0.072,0.48,12),robeMat);rArm.position.y=-0.24;rArm.castShadow=true;rArmPivot.add(rArm);
+const rCuff=new THREE.Mesh(new THREE.CylinderGeometry(0.076,0.062,0.06,10),sashMat);rCuff.position.y=-0.46;rArmPivot.add(rCuff);
+const rHand=new THREE.Mesh(new THREE.SphereGeometry(0.068,10,8),skinMat);rHand.position.y=-0.54;rArmPivot.add(rHand);
+upperBodyGroup.add(rArmPivot);
+
+/* Neck & sculpted head */
+const neckMesh=new THREE.Mesh(new THREE.CylinderGeometry(0.095,0.115,0.18,16),skinMat);
+neckMesh.position.set(0,0.36,0.01);upperBodyGroup.add(neckMesh);
+const headPivot=new THREE.Group();headPivot.position.set(0,0.62,0.02);upperBodyGroup.add(headPivot);
+
+const headGeo=new THREE.SphereGeometry(0.28,40,32);
+const hPos=headGeo.attributes.position;
+for(let i=0;i<hPos.count;i++){
+let x=hPos.getX(i),y=hPos.getY(i),z=hPos.getZ(i);
+y*=1.14;x*=0.92;
+if(y<0){const jt=Math.min(1,-y/0.32);x*=(1-jt*0.28);if(z>0)z*=(1-jt*0.12)}
+if(z>0.05){
+const bd=Math.hypot(x*1.4,(y-0.055)*3.5);if(bd<0.24)z+=(1-bd/0.24)*0.024;
+const el=Math.hypot((x+0.088)*1.6,(y-0.025)*2.2),er=Math.hypot((x-0.088)*1.6,(y-0.025)*2.2);
+if(el<0.11)z-=(1-el/0.11)*0.024;if(er<0.11)z-=(1-er/0.11)*0.024;
+if(Math.abs(x)<0.055&&y>-0.075&&y<0.065)z+=Math.max(0,(1-Math.abs(x)/0.055)*(1-Math.abs(y+0.015)/0.08))*0.064;
+const cl=Math.hypot(x+0.12,y+0.03),cr=Math.hypot(x-0.12,y+0.03);
+if(cl<0.12)z+=(1-cl/0.12)*0.018;if(cr<0.12)z+=(1-cr/0.12)*0.018;
+if(Math.abs(x)<0.075&&Math.abs(y+0.115)<0.028)z+=(1-Math.abs(x)/0.075)*(1-Math.abs(y+0.115)/0.028)*0.022;
+}
+hPos.setXYZ(i,x,y,z);
+}
+headGeo.computeVertexNormals();
+const headMesh=new THREE.Mesh(headGeo,skinMat);headMesh.castShadow=true;headPivot.add(headMesh);
+
+/* Ears */
+[-0.245,0.245].forEach(ex=>{
+const ear=new THREE.Mesh(new THREE.SphereGeometry(0.052,10,8),skinMat);
+ear.scale.set(0.45,1.1,0.7);ear.position.set(ex,0.01,-0.01);headPivot.add(ear);
+});
+
+/* Eyes + catchlights + blinking eyelids + silver brows */
+const eyeWhiteMat=new THREE.MeshPhysicalMaterial({color:0xf8fafc,roughness:0.12,clearcoat:0.9});
+const irisMat=new THREE.MeshStandardMaterial({color:0x452712,roughness:0.3});
+const pupilMat=new THREE.MeshBasicMaterial({color:0x090d16});
+const catchMat=new THREE.MeshBasicMaterial({color:0xffffff});
+const upperEyelids=[];
+[-0.086,0.086].forEach((ex,idx)=>{
+const eg=new THREE.Group();eg.position.set(ex,0.028,0.244);
+eg.add(new THREE.Mesh(new THREE.SphereGeometry(0.034,16,14),eyeWhiteMat));
+const ir=new THREE.Mesh(new THREE.CircleGeometry(0.019,16),irisMat);ir.position.z=0.0325;eg.add(ir);
+const pu=new THREE.Mesh(new THREE.CircleGeometry(0.0095,12),pupilMat);pu.position.z=0.0332;eg.add(pu);
+const ca=new THREE.Mesh(new THREE.CircleGeometry(0.0045,8),catchMat);ca.position.set(0.006,0.006,0.0338);eg.add(ca);
+const lid=new THREE.Mesh(new THREE.SphereGeometry(0.036,14,10,0,Math.PI*2,0,Math.PI*0.45),skinMat);
+lid.rotation.x=-0.95;eg.add(lid);upperEyelids.push(lid);headPivot.add(eg);
+const brow=new THREE.Mesh(new THREE.BoxGeometry(0.078,0.017,0.022),beardMat);
+brow.position.set(ex,0.09,0.252);brow.rotation.z=idx===0?0.1:-0.1;headPivot.add(brow);
+});
+
+/* Flowing silver hair behind forehead & layered beard */
+const hairMesh=new THREE.Mesh(new THREE.SphereGeometry(0.292,28,20,0,Math.PI*2,0,Math.PI*0.48),beardMat);
+hairMesh.position.set(0,0.045,-0.048);hairMesh.rotation.x=0.34;headPivot.add(hairMesh);
+const backHair=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.27,0.34,16,1,true,Math.PI*0.35,Math.PI*1.3),beardMat);
+backHair.position.set(0,-0.06,-0.08);headPivot.add(backHair);
+
+const beardGeo=new THREE.ConeGeometry(0.155,0.36,20,6);
+const bPos=beardGeo.attributes.position;
+for(let i=0;i<bPos.count;i++){const bx=bPos.getX(i),by=bPos.getY(i),bz=bPos.getZ(i);bPos.setZ(i,bz+Math.sin(bx*24+by*12)*0.012)}
+beardGeo.computeVertexNormals();
+const beardMesh=new THREE.Mesh(beardGeo,beardMat);
+beardMesh.scale.set(0.92,1,0.58);beardMesh.rotation.x=Math.PI-0.08;beardMesh.position.set(0,-0.29,0.095);
+headPivot.add(beardMesh);
+
+/* Wooden shepherd's staff with curved crook & bronze ring */
+const staffCurve=new THREE.CatmullRomCurve3([
+new THREE.Vector3(0,-1.14,0),new THREE.Vector3(0.02,0,0.01),
+new THREE.Vector3(-0.02,0.85,0.03),new THREE.Vector3(0.05,1.16,0.12),new THREE.Vector3(0.12,1.2,0.18)
+]);
+const staffMesh=new THREE.Mesh(new THREE.TubeGeometry(staffCurve,16,0.036,10,false),staffWoodMat);
+staffMesh.position.set(0.55,-0.04,0.34);staffMesh.castShadow=true;upperBodyGroup.add(staffMesh);
+const staffRing=new THREE.Mesh(new THREE.TorusGeometry(0.045,0.012,8,18),bronzeGoldMat);
+staffRing.position.set(0.56,0.82,0.38);staffRing.rotation.x=Math.PI/2;upperBodyGroup.add(staffRing);
+scene.add(mosesGroup);
+const charAnim={blinkTimer:2.5,isBlinking:false,blinkProgress:0};
+
+/* === OBSTACLES === */
+const obstaclesGroup=new THREE.Group();scene.add(obstaclesGroup);
+const thunderZones=[],rollingBoulders=[];
+const sharedBoulderGeo=new THREE.DodecahedronGeometry(0.95,1);
+const sharedBoulderMat=new THREE.MeshStandardMaterial({color:0x7c3f1d,map:mountainPBR.map,bumpMap:mountainPBR.bumpMap,bumpScale:0.28,roughness:0.88});
+
+function buildObstacles(){
+while(obstaclesGroup.children.length>0)obstaclesGroup.remove(obstaclesGroup.children[0]);
+thunderZones.length=0;rollingBoulders.length=0;
+for(let i=0;i<34;i++){
+const dist=plateauRadius+4.5+((i*1.25)%(mountainRadius-plateauRadius-8)),angle=i*1.68;
+if(Math.abs(angle%(Math.PI*2)-Math.PI*0.5)<0.25&&dist>mountainRadius-10)continue;
+const rx=Math.cos(angle)*dist,rz=Math.sin(angle)*dist;
+const rock=new THREE.Mesh(sharedRockGeo,sharedRockMat);
+const s=0.85+(i%3)*0.28;
+rock.scale.setScalar(s);rock.position.set(rx,getMountainHeight(rx,rz)+0.55*s,rz);
+rock.rotation.set(i,i*0.7,0);rock.castShadow=true;rock.receiveShadow=true;obstaclesGroup.add(rock);
+}
+for(let i=0;i<16;i++){
+const dist=plateauRadius+6+i*2.6;if(dist>mountainRadius-6)continue;
+const angle=i*2.15+0.4,tx=Math.cos(angle)*dist,tz=Math.sin(angle)*dist,radius=2.4+(i%2)*0.6;
+const tGeo=new THREE.CircleGeometry(radius,28);tGeo.rotateX(-Math.PI/2);
+const tMesh=new THREE.Mesh(tGeo,new THREE.MeshBasicMaterial({color:0xef4444,transparent:true,opacity:0.45,side:THREE.DoubleSide}));
+tMesh.position.set(tx,getMountainHeight(tx,tz)+0.16,tz);obstaclesGroup.add(tMesh);
+thunderZones.push({mesh:tMesh,x:tx,z:tz,radius,phase:i*0.9});
+}
+for(let i=0;i<12;i++){
+const angle=(i/12)*Math.PI*2,dist=plateauRadius+2+(i%4)*9.5;
+const bMesh=new THREE.Mesh(sharedBoulderGeo,sharedBoulderMat);
+bMesh.castShadow=true;obstaclesGroup.add(bMesh);
+rollingBoulders.push({mesh:bMesh,angle,dist,speed:5.5+(i%3)*1.4});
+}
+}
+
+/* === STONE TABLETS 3D WITH CARVED GOLDEN GLOW LINES === */
+const tabletsGroup=new THREE.Group();
+tabletsGroup.position.set(0.65,mountainHeight+2.4,-0.35);
+tabletsGroup.visible=false;scene.add(tabletsGroup);
+const tabletTextures=[];
+
+function createTabletCanvas(idx){
+const canvas=document.createElement("canvas");canvas.width=640;canvas.height=960;
+const em=document.createElement("canvas");em.width=640;em.height=960;
+return{canvas,ctx:canvas.getContext("2d"),emCanvas:em,emCtx:em.getContext("2d"),tabletIndex:idx};
+}
+
+function drawTabletOrnament(ctx,cx,cy,flipY=false,col="#4a3319"){
+ctx.save();ctx.translate(cx,cy);if(flipY)ctx.scale(1,-1);
+ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=2.6;
+[-1,1].forEach(d=>{
+ctx.beginPath();ctx.moveTo(d*12,4);ctx.bezierCurveTo(d*65,-14,d*135,16,d*185,-4);ctx.stroke();
+ctx.beginPath();ctx.moveTo(d*18,9);ctx.quadraticCurveTo(d*75,2,d*125,14);ctx.stroke();
+});
+[-0.65,-0.32,0,0.32,0.65].forEach((ang,i)=>{
+ctx.save();ctx.rotate(ang);const len=i===2?24:(i===1||i===3?20:15);
+ctx.beginPath();ctx.ellipse(0,-len*0.55-4,2.8,len*0.5,0,0,Math.PI*2);ctx.fill();ctx.restore();
+});
+ctx.restore();
+}
+
+function drawSandstoneSurface(ctx,w,h,tabletIndex){
+const g=ctx.createRadialGradient(w*.5,h*.5,40,w*.5,h*.5,w*.88);
+g.addColorStop(0,"#4a3b30");g.addColorStop(0.58,"#382c23");g.addColorStop(0.88,"#291f18");g.addColorStop(1,"#1c1510");
+ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+const rnd=createSeededRandom(tabletIndex*9973+1337);
+for(let i=0;i<2200;i++){
+ctx.fillStyle=rnd()>0.5?"rgba(18,12,8,0.18)":"rgba(186,154,116,0.08)";
+ctx.beginPath();ctx.arc(rnd()*w,rnd()*h,0.7+rnd()*2.2,0,Math.PI*2);ctx.fill();
+}
+const cracks=tabletIndex===1
+?[[[22,230],[72,248],[105,282],[132,290]],[[16,420],[68,432],[118,412]],[[618,310],[568,326],[538,318]]]
+:[[[24,195],[74,210],[115,198]],[[616,260],[562,275],[525,258]],[[615,695],[558,678],[516,692]]];
+cracks.forEach(pts=>{
+ctx.strokeStyle="rgba(215,175,110,0.2)";ctx.lineWidth=3;ctx.beginPath();
+pts.forEach((p,i)=>i===0?ctx.moveTo(p[0],p[1]+2):ctx.lineTo(p[0],p[1]+2));ctx.stroke();
+ctx.strokeStyle="rgba(12,8,5,0.68)";ctx.lineWidth=2.2;ctx.beginPath();
+pts.forEach((p,i)=>i===0?ctx.moveTo(p[0],p[1]):ctx.lineTo(p[0],p[1]));ctx.stroke();
+});
+ctx.strokeStyle="rgba(232,188,96,0.38)";ctx.lineWidth=3;
+ctx.strokeRect(36,68,w-72,h-116);
+}
+
+function redrawTabletTexture(tObj,unlockedCount){
+const{canvas,ctx,emCtx,tabletIndex}=tObj,w=canvas.width,h=canvas.height;
+drawSandstoneSurface(ctx,w,h,tabletIndex);
+emCtx.fillStyle="#000000";emCtx.fillRect(0,0,w,h);
+drawTabletOrnament(ctx,w/2,118,false,"#e8be68");
+drawTabletOrnament(ctx,w/2,h-76,true,"#e8be68");
+drawTabletOrnament(emCtx,w/2,118,false,"rgba(255,195,80,0.38)");
+drawTabletOrnament(emCtx,w/2,h-76,true,"rgba(255,195,80,0.38)");
+const list=COMMANDMENTS.filter(c=>c.tablet===tabletIndex);
+list.forEach((cmd,li)=>{
+const gi=COMMANDMENTS.indexOf(cmd),eng=gi<unlockedCount,latest=gi===unlockedCount-1,cy=178+li*142;
+ctx.textAlign="center";emCtx.textAlign="center";
+if(eng){
+ctx.shadowColor="rgba(0,0,0,0.85)";ctx.shadowBlur=6;ctx.shadowOffsetY=2;
+ctx.fillStyle=latest?"#fff0a8":"#f5cf72";ctx.font="bold 40px 'Playfair Display','Be Vietnam Pro',Georgia,serif";
+ctx.fillText(cmd.num,w/2,cy);
+emCtx.fillStyle=latest?"#ffdf7a":"#8c6020";emCtx.font=ctx.font;emCtx.fillText(cmd.num,w/2,cy);
+ctx.fillStyle=latest?"#fff7d6":"#f0e2c0";ctx.font="600 24px 'Be Vietnam Pro',system-ui,sans-serif";emCtx.font=ctx.font;
+const words=`“${cmd.text}”`.split(" "),lines=[];let cl="";
+for(const wd of words){const ts=cl?`${cl} ${wd}`:wd;if(ctx.measureText(ts).width>465){lines.push(cl);cl=wd}else cl=ts}
+if(cl)lines.push(cl);
+lines.forEach((ls,l)=>{
+ctx.fillText(ls,w/2,cy+36+l*30);
+emCtx.fillText(ls,w/2,cy+36+l*30);
+});
+ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+}else{
+ctx.shadowBlur=0;ctx.fillStyle="rgba(220,185,120,0.24)";
+ctx.font="bold 34px 'Playfair Display','Be Vietnam Pro',Georgia,serif";ctx.fillText(cmd.num,w/2,cy);
+}
+if(li<list.length-1){
+ctx.strokeStyle="rgba(232,188,96,0.34)";ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(w*0.2,cy+98);ctx.lineTo(w*0.8,cy+98);ctx.stroke();
+if(eng){emCtx.strokeStyle="rgba(255,195,85,0.28)";emCtx.lineWidth=1.5;emCtx.beginPath();emCtx.moveTo(w*0.2,cy+98);emCtx.lineTo(w*0.8,cy+98);emCtx.stroke()}
+}
+});
+}
+
+function createArchedStoneGeometry(idx){
+const width=2.45,height=3.65,hw=width/2,hh=height/2,ay=hh-0.85,sh=new THREE.Shape(),segs=26;
+sh.moveTo(-hw+0.04,-hh);sh.lineTo(0,-hh-0.03);sh.lineTo(hw-0.04,-hh+0.02);
+for(let i=1;i<=segs;i++){const t=i/segs;sh.lineTo(hw+Math.sin(t*19+idx*2.1)*0.045+Math.cos(t*31)*0.025,-hh+t*(ay+hh))}
+for(let i=1;i<=28;i++){const a=(i/28)*Math.PI,j=Math.sin(a*13+idx)*0.025;sh.lineTo(Math.cos(a)*(hw+j),ay+Math.sin(a)*(0.85+j))}
+for(let i=segs-1;i>=0;i--){const t=i/segs;sh.lineTo(-hw-Math.cos(t*17+idx*3.4)*0.048-Math.sin(t*29)*0.025,-hh+t*(ay+hh))}
+sh.closePath();
+const geo=new THREE.ExtrudeGeometry(sh,{depth:0.34,bevelEnabled:true,bevelSegments:4,steps:2,bevelSize:0.07,bevelThickness:0.07,curveSegments:22});
+geo.center();
+const p=geo.attributes.position,u=geo.attributes.uv,mx=-hw-0.08,sx=width+0.16,my=-hh-0.08,sy=height+0.16;
+for(let i=0;i<p.count;i++){
+const vx=p.getX(i),vy=p.getY(i),vz=p.getZ(i);
+if(Math.abs(vz)<0.16)p.setX(i,vx+Math.sign(vx)*Math.sin(vy*9+vx*7+idx)*0.018);
+u.setXY(i,(vx-mx)/sx,(vy-my)/sy);
+}
+geo.computeVertexNormals();return geo;
+}
+
+const tabletGlowMats=[];
+function initTablets3D(){
+while(tabletsGroup.children.length>0)tabletsGroup.remove(tabletsGroup.children[0]);
+tabletTextures.length=0;tabletGlowMats.length=0;
+/* Soft golden aura behind tablets */
+const aura=new THREE.Sprite(new THREE.SpriteMaterial({map:softDotTex,color:0xffcb5c,transparent:true,opacity:0.22,blending:THREE.AdditiveBlending,depthWrite:false}));
+aura.scale.set(9.2,7.0,1);aura.position.set(0,0.2,-0.85);tabletsGroup.add(aura);
+for(let t=1;t<=2;t++){
+const tObj=createTabletCanvas(t);redrawTabletTexture(tObj,0);
+const tex=new THREE.CanvasTexture(tObj.canvas);tex.encoding=THREE.sRGBEncoding;tex.anisotropy=4;
+const emTex=new THREE.CanvasTexture(tObj.emCanvas);emTex.encoding=THREE.sRGBEncoding;
+tObj.texture=tex;tObj.emTexture=emTex;tabletTextures.push(tObj);
+const faceMat=new THREE.MeshStandardMaterial({map:tex,emissiveMap:emTex,emissive:new THREE.Color(0xffc95c),emissiveIntensity:0.42,roughness:0.95,metalness:0.02,envMapIntensity:0.2});
+const edgeMat=new THREE.MeshStandardMaterial({color:0x3d2e24,bumpMap:mountainPBR.bumpMap,bumpScale:0.1,roughness:0.94,metalness:0.04,envMapIntensity:0.25});
+tabletGlowMats.push(faceMat);
+const m=new THREE.Mesh(createArchedStoneGeometry(t),[faceMat,edgeMat]);
+m.position.x=t===1?-1.26:1.26;m.rotation.y=t===1?0.08:-0.08;m.rotation.z=t===1?0.015:-0.015;
+m.castShadow=true;m.receiveShadow=true;tabletsGroup.add(m);
+}
+}
+initTablets3D();
+
+/* === UI REFERENCES & GAMEPLAY LOGIC === */
+const ui={
+intro:document.getElementById("modal-intro"),transition:document.getElementById("modal-stage-transition"),
+storyBox:document.getElementById("story-subtitle-box"),victory:document.getElementById("modal-victory"),
+hudStats:document.getElementById("hud-stats"),hudLabel:document.getElementById("hud-label"),
+hudValue:document.getElementById("hud-value"),hudHearts:document.getElementById("hud-hearts"),
+hudHealthWrap:document.getElementById("hud-health-wrap"),subtitle:document.getElementById("stage-subtitle"),
+stage1Controls:document.getElementById("stage1-controls"),inspectBar:document.getElementById("inspect-bar"),
+toast:document.getElementById("toast-banner"),toastText:document.getElementById("toast-text"),
+flash:document.getElementById("screen-flash")
+};
+
+let toastTimeout=null;
+function showToast(msg,dur=2800){
+ui.toastText.textContent=msg;ui.toast.classList.remove("opacity-0","-translate-y-2");
+clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>ui.toast.classList.add("opacity-0","-translate-y-2"),dur);
+}
+function triggerFlash(cls="bg-amber-200/35"){
+ui.flash.className=`fixed inset-0 z-20 pointer-events-none transition-opacity duration-300 ${cls}`;
+setTimeout(()=>{ui.flash.className="fixed inset-0 z-20 pointer-events-none bg-amber-200/0 transition-opacity duration-300"},180);
+}
+function updateHeartsUI(){ui.hudHearts.textContent="♥".repeat(Math.max(0,state.hearts))+"♡".repeat(Math.max(0,3-state.hearts))}
+function resetMosesToBase(){
+const sa=Math.PI*0.5,sd=mountainRadius-2.5,sx=Math.cos(sa)*sd,sz=Math.sin(sa)*sd;
+mosesGroup.position.set(sx,getMountainHeight(sx,sz)+0.06,sz);
+mosesGroup.rotation.y=0;state.targetPos=null;clickMarker.visible=false;
+}
+function startStage1(){
+state.phase="STAGE1";state.hearts=3;state.invulnerableTimer=0;
+state.knockbackVel.set(0,0);state.knockbackTimer=0;
+state.targetCameraYaw=0;state.targetCameraPitch=0.52;state.targetCameraZoom=16.5;state.gloryTarget=0.05;
+audio.setMusicMood("climb");updateHeartsUI();resetMosesToBase();buildObstacles();
+tabletsGroup.visible=false;obstaclesGroup.visible=true;
+ui.intro.classList.add("hidden");ui.victory.classList.add("hidden");
+ui.storyBox.classList.add("hidden");ui.inspectBar.classList.add("hidden");
+ui.hudStats.classList.remove("hidden");ui.hudHealthWrap.classList.remove("hidden");
+ui.stage1Controls.classList.remove("hidden");
+ui.subtitle.textContent="Giai Đoạn 1: Hành Trình Lên Đỉnh Bằng Si-na-i";
+ui.hudLabel.textContent="Độ Cao:";ui.hudValue.textContent="0%";
+showToast("Click chuột lên mặt núi hoặc dùng phím để dẫn Mô-se vượt chướng ngại vật lên đỉnh bằng!",3800);
+audio.playVoice("stage1_start");
+}
+function completeStage1(){
+state.phase="TRANSITION";state.targetPos=null;clickMarker.visible=false;state.gloryTarget=0.75;
+audio.playCollect();audio.playVoice("transition");triggerFlash("bg-amber-300/45");
+ui.stage1Controls.classList.add("hidden");ui.transition.classList.remove("hidden");ui.hudValue.textContent="100%";
+}
+function revealStoryCommandment(index){
+const cmd=COMMANDMENTS[index];
+state.currentCmdIndex=index;state.storyTimer=0;state.voiceFinishedForCmd=false;state.typewriterChars=0;
+audio.playEngraveSuccess(index);triggerFlash("bg-amber-300/30");
+tabletTextures.forEach(t=>{redrawTabletTexture(t,index+1);t.texture.needsUpdate=true;t.emTexture.needsUpdate=true});
+document.getElementById("story-tablet-label").textContent=cmd.category;
+document.getElementById("story-step-label").textContent=`Điều Răn ${index+1} / 10`;
+document.getElementById("story-cmd-title").textContent=cmd.title;
+document.getElementById("story-cmd-text").textContent="";
+document.getElementById("story-progress-bar").style.width=`${((index+1)/10)*100}%`;
+ui.hudValue.textContent=`${index+1} / 10`;
+document.getElementById("btn-story-next").textContent=index===COMMANDMENTS.length-1?"Hoàn Tất Giao Ước ✓":"Điều Răn Kế Tiếp →";
+audio.playVoice(`cmd${index+1}`,()=>{if(state.phase==="STAGE2"&&state.currentCmdIndex===index){state.voiceFinishedForCmd=true;state.storyTimer=0}});
+}
+function advanceStory(){
+const ft=`"${COMMANDMENTS[state.currentCmdIndex].text}"`;
+if(state.typewriterChars<ft.length){state.typewriterChars=ft.length;document.getElementById("story-cmd-text").textContent=ft;return}
+if(state.currentCmdIndex<COMMANDMENTS.length-1)revealStoryCommandment(state.currentCmdIndex+1);
+else finishGameVictory();
+}
+function takeDamage(msg,pushDist=2.4,pushDir=null,isBoulder=false){
+if(state.invulnerableTimer>0)return;
+state.hearts--;state.invulnerableTimer=1.6;state.targetPos=null;clickMarker.visible=false;
+if(isBoulder)audio.playRockHit();else audio.playThunder();
+triggerFlash("bg-red-500/35");updateHeartsUI();
+if(state.hearts<=0){
+showToast("Mô-se đã kiệt sức trước thử thách! Hành trình bắt đầu lại từ chân núi.",3000);
+state.hearts=3;state.knockbackTimer=0;state.knockbackVel.set(0,0);updateHeartsUI();resetMosesToBase();
+}else{
+showToast(msg,2200);
+const d=pushDir?pushDir.clone().normalize():new THREE.Vector2(mosesGroup.position.x,mosesGroup.position.z).normalize();
+if(d.lengthSq()<0.01)d.set(0,1);
+state.knockbackTimer=0.35;state.knockbackVel.copy(d).multiplyScalar(pushDist/0.35);
+}
+}
+function startStage2(){
+state.phase="STAGE2";state.targetCameraYaw=0;state.targetCameraPitch=0.08;state.targetStage2Zoom=7.6;state.gloryTarget=1;
+audio.setMusicMood("summit");obstaclesGroup.visible=false;tabletsGroup.visible=true;
+tabletsGroup.position.set(0.72,mountainHeight+2.55,-0.35);
+mosesGroup.position.set(-2.35,mountainHeight+0.06,1.55);mosesGroup.rotation.y=0.58;
+ui.transition.classList.add("hidden");ui.storyBox.classList.remove("hidden");ui.hudHealthWrap.classList.add("hidden");
+ui.subtitle.textContent="Giai Đoạn 2: Khắc Ghi Mười Điều Răn";ui.hudLabel.textContent="Đã Khắc:";
+revealStoryCommandment(0);
+}
+function finishGameVictory(){
+state.phase="VICTORY";state.gloryTarget=1;audio.playVictory();audio.playVoice("victory");triggerFlash("bg-amber-200/45");
+ui.storyBox.classList.add("hidden");ui.victory.classList.remove("hidden");
+ui.subtitle.textContent="Hoàn Thành Giao Ước Mười Điều Răn";
+const t1=document.getElementById("summary-tablet-1"),t2=document.getElementById("summary-tablet-2");
+t1.innerHTML="";t2.innerHTML="";
+COMMANDMENTS.forEach(c=>{
+const li=document.createElement("li");
+li.innerHTML=`<strong class="text-amber-300">${c.num}. ${c.title}:</strong> <span class="text-slate-300">${c.text}</span>`;
+(c.tablet===1?t1:t2).appendChild(li);
+});
+}
+
+/* === INPUT & CAMERA EVENTS === */
+document.getElementById("btn-listen-intro").addEventListener("click",async()=>{await audio.init();audio.playVoice("intro")});
+document.getElementById("btn-start-game").addEventListener("click",async()=>{await audio.init();startStage1()});
+document.getElementById("btn-start-stage2").addEventListener("click",()=>startStage2());
+document.getElementById("btn-story-next").addEventListener("click",()=>advanceStory());
+document.getElementById("btn-restart-game").addEventListener("click",()=>startStage1());
+document.getElementById("btn-inspect-tablets").addEventListener("click",()=>{
+state.phase="INSPECT";state.targetStage2Zoom=6.2;ui.victory.classList.add("hidden");ui.inspectBar.classList.remove("hidden");
+});
+document.getElementById("btn-back-summary").addEventListener("click",()=>{
+state.phase="VICTORY";ui.inspectBar.classList.add("hidden");ui.victory.classList.remove("hidden");
+});
+document.getElementById("btn-toggle-audio").addEventListener("click",async()=>{
+await audio.init();audio.setEnabled(!audio.enabled);
+document.getElementById("icon-sound-on").classList.toggle("hidden",!audio.enabled);
+document.getElementById("icon-sound-off").classList.toggle("hidden",audio.enabled);
+});
+window.addEventListener("keydown",e=>{
+if(["ArrowUp","KeyW"].includes(e.code)){state.keys.up=true;state.targetPos=null}
+if(["ArrowDown","KeyS"].includes(e.code)){state.keys.down=true;state.targetPos=null}
+if(["ArrowLeft","KeyA"].includes(e.code)){state.keys.left=true;state.targetPos=null}
+if(["ArrowRight","KeyD"].includes(e.code)){state.keys.right=true;state.targetPos=null}
+if((e.code==="Space"||e.code==="Enter")&&state.phase==="STAGE2"){e.preventDefault();advanceStory()}
+});
+window.addEventListener("keyup",e=>{
+if(["ArrowUp","KeyW"].includes(e.code))state.keys.up=false;
+if(["ArrowDown","KeyS"].includes(e.code))state.keys.down=false;
+if(["ArrowLeft","KeyA"].includes(e.code))state.keys.left=false;
+if(["ArrowRight","KeyD"].includes(e.code))state.keys.right=false;
+});
+
+const raycaster=new THREE.Raycaster(),pointerNDC=new THREE.Vector2();
+function handleMountainClick(cx,cy){
+if(state.phase!=="STAGE1")return;
+pointerNDC.x=(cx/window.innerWidth)*2-1;pointerNDC.y=-(cy/window.innerHeight)*2+1;
+raycaster.setFromCamera(pointerNDC,camera);
+const hits=raycaster.intersectObjects([mountainMesh,groundMesh],false);
+if(hits.length>0){
+const pt=hits[0].point;
+if(Math.hypot(pt.x,pt.z)<=mountainRadius-1.2){
+state.targetPos=new THREE.Vector3(pt.x,getMountainHeight(pt.x,pt.z),pt.z);
+clickMarker.position.set(pt.x,state.targetPos.y+0.18,pt.z);clickMarker.visible=true;audio.playStep();
+}
+}
+}
+renderer.domElement.addEventListener("pointerdown",e=>{
+state.activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+if(state.activePointers.size===1){state.isDraggingCam=true;state.dragDistance=0;state.lastPointerX=e.clientX;state.lastPointerY=e.clientY}
+else if(state.activePointers.size===2){
+state.isDraggingCam=false;const pts=Array.from(state.activePointers.values());
+state.pinchStartDist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+state.pinchStartZoom=state.phase==="STAGE1"?state.targetCameraZoom:state.targetStage2Zoom;
+}
+});
+window.addEventListener("pointermove",e=>{
+if(!state.activePointers.has(e.pointerId))return;
+state.activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+if(state.activePointers.size===2){
+const pts=Array.from(state.activePointers.values()),cd=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+if(state.pinchStartDist>10){
+const sc=state.pinchStartDist/cd;
+if(state.phase==="STAGE1")state.targetCameraZoom=Math.max(8.5,Math.min(34,state.pinchStartZoom*sc));
+else state.targetStage2Zoom=Math.max(4.4,Math.min(14,state.pinchStartZoom*sc));
+}return;
+}
+if(!state.isDraggingCam)return;
+const dx=e.clientX-state.lastPointerX,dy=e.clientY-state.lastPointerY;
+state.dragDistance+=Math.hypot(dx,dy);state.lastPointerX=e.clientX;state.lastPointerY=e.clientY;
+state.targetCameraYaw-=dx*0.0062;state.targetCameraPitch=Math.max(0.16,Math.min(1.08,state.targetCameraPitch+dy*0.0045));
+});
+function handlePointerRelease(e){
+if(state.activePointers.size===1&&state.isDraggingCam&&state.dragDistance<8)handleMountainClick(e.clientX,e.clientY);
+state.activePointers.delete(e.pointerId);if(state.activePointers.size===0)state.isDraggingCam=false;
+}
+window.addEventListener("pointerup",handlePointerRelease);
+window.addEventListener("pointercancel",handlePointerRelease);
+renderer.domElement.addEventListener("wheel",e=>{
+e.preventDefault();const d=Math.sign(e.deltaY)*1.35;
+if(state.phase==="STAGE1")state.targetCameraZoom=Math.max(8.5,Math.min(34,state.targetCameraZoom+d));
+else if(["STAGE2","INSPECT","VICTORY","TRANSITION"].includes(state.phase))state.targetStage2Zoom=Math.max(4.4,Math.min(14,state.targetStage2Zoom+d*0.65));
+},{passive:false});
+window.addEventListener("resize",()=>{
+camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();
+renderer.setSize(window.innerWidth,window.innerHeight);
+});
+
+/* === RENDER LOOP WITH VISIBILITY PAUSE === */
+const clock=new THREE.Clock(),desiredCamPos=new THREE.Vector3(),lookAtTarget=new THREE.Vector3();
+let rafId=0,isPaused=false;
+document.addEventListener("visibilitychange",()=>{
+isPaused=document.hidden;
+if(isPaused){cancelAnimationFrame(rafId);rafId=0}
+else{clock.getDelta();if(!rafId)rafId=requestAnimationFrame(animate)}
+});
+window.addEventListener("beforeunload",()=>{
+cancelAnimationFrame(rafId);
+if(envRT)envRT.dispose();
+renderer.dispose();
+});
+
+const cGlow=new THREE.Color(0xffe094),cFire=new THREE.Color(0xff9c38),cSmoke=new THREE.Color(0x7c8698);
+function animate(){
+if(isPaused){rafId=0;return}
+rafId=requestAnimationFrame(animate);
+const dt=Math.min(clock.getDelta(),0.05),elapsed=clock.getElapsedTime();
+const damp=1-Math.exp(-10*dt);
+
+state.cameraYaw+=(state.targetCameraYaw-state.cameraYaw)*damp;
+state.cameraPitch+=(state.targetCameraPitch-state.cameraPitch)*damp;
+state.cameraZoom+=(state.targetCameraZoom-state.cameraZoom)*damp;
+state.stage2Zoom+=(state.targetStage2Zoom-state.stage2Zoom)*damp;
+state.glory+=(state.gloryTarget-state.glory)*Math.min(1,dt*1.8);
+
+/* Sky shader & subtle storm lightning */
+skyMat.uniforms.uTime.value=elapsed;
+skyMat.uniforms.uGlory.value=state.glory;
+state.lightningTimer-=dt;
+if(state.lightningTimer<=0&&state.glory<0.5){state.flashVal=0.85;state.lightningTimer=5.5+Math.random()*7}
+state.flashVal=Math.max(0,state.flashVal-dt*3.2);
+skyMat.uniforms.uFlash.value=state.flashVal;
+summitLight.intensity=0.72+state.glory*0.35+Math.sin(elapsed*2.4)*0.12;
+
+/* Divine cloud/fire pillar */
+for(let i=0;i<cloudLayers.length;i++){
+const cl=cloudLayers[i];
+cl.sp.position.y=cl.baseY+Math.sin(elapsed*0.9+cl.phase)*0.6;
+cl.sp.position.x=Math.sin(elapsed*0.35+cl.phase)*2.4;
+cl.mat.color.copy(cl.t<0.35?cFire:cSmoke).lerp(cGlow,state.glory*0.75);
+cl.mat.opacity=(0.16-cl.t*0.04)*(0.7+state.glory*0.55);
+}
+
+/* Rising golden particles */
+const dp=dustGeo.attributes.position;
+for(let i=0;i<dustCount;i++){
+const dv=dustVel[i];let y=dp.getY(i)+dv.sp*dt;
+const x=dp.getX(i),z=dp.getZ(i),h0=getMountainHeight(x,z);
+if(y>h0+20)y=h0+0.8;
+dp.setY(i,y);dp.setX(i,x+Math.sin(elapsed*0.7+dv.ph)*dt*0.25);
+}
+dp.needsUpdate=true;
+
+/* Water, trees & campfires */
+waterBump.offset.x=elapsed*0.035;waterBump.offset.y=elapsed*0.025;
+for(let i=0;i<treeCanopies.length;i++){
+const tc=treeCanopies[i];tc.group.rotation.z=Math.sin(elapsed*1.4+tc.phase)*0.045;
+tc.group.rotation.x=Math.cos(elapsed*1.1+tc.phase)*0.035;
+}
+for(let i=0;i<campFires.length;i++){
+const cf=campFires[i],p=0.88+Math.sin(elapsed*9+cf.ph)*0.16;
+cf.sp.scale.set(2.1*p,2.3*p,1);
+}
+
+/* Moses idle breathing & blink */
+upperBodyGroup.position.y=1.15+Math.sin(elapsed*2.4)*0.014;
+headPivot.rotation.z=Math.sin(elapsed*1.3)*0.03;headPivot.rotation.x=Math.cos(elapsed*1.1)*0.025;
+charAnim.blinkTimer-=dt;
+if(charAnim.blinkTimer<=0&&!charAnim.isBlinking){charAnim.isBlinking=true;charAnim.blinkProgress=0}
+if(charAnim.isBlinking){
+charAnim.blinkProgress+=dt*7.5;
+const lid=-0.95+Math.sin(Math.min(1,charAnim.blinkProgress)*Math.PI)*1.02;
+upperEyelids[0].rotation.x=lid;upperEyelids[1].rotation.x=lid;
+if(charAnim.blinkProgress>=1){charAnim.isBlinking=false;charAnim.blinkTimer=2.5+Math.random()*2.5}
+}
+
+summitRing.rotation.z=elapsed*0.8;summitRing.scale.setScalar(1+Math.sin(elapsed*3)*0.08);
+if(tabletsGroup.visible){
+const gp=0.36+Math.sin(elapsed*2.4)*0.08;
+for(let i=0;i<tabletGlowMats.length;i++)tabletGlowMats[i].emissiveIntensity=gp;
+}
+
+if(state.phase==="STAGE1"){
+if(state.invulnerableTimer>0){state.invulnerableTimer-=dt;mosesGroup.visible=Math.floor(state.invulnerableTimer*14)%2===0}
+else mosesGroup.visible=true;
+if(state.knockbackTimer>0){
+state.knockbackTimer-=dt;
+const nx=mosesGroup.position.x+state.knockbackVel.x*dt,nz=mosesGroup.position.z+state.knockbackVel.y*dt;
+if(Math.hypot(nx,nz)<=mountainRadius-1.2){mosesGroup.position.x=nx;mosesGroup.position.z=nz;mosesGroup.position.y=getMountainHeight(nx,nz)+0.06}
+mosesGroup.rotation.x=-0.25*(state.knockbackTimer/0.35);
+}else mosesGroup.rotation.x=0;
+
+let mx=0,mz=0;
+if(state.knockbackTimer<=0){
+if(state.keys.up)mz-=1;if(state.keys.down)mz+=1;if(state.keys.left)mx-=1;if(state.keys.right)mx+=1;
+}
+const speed=7.2,ml=Math.hypot(mx,mz);
+if(state.knockbackTimer<=0&&ml>0){
+mx/=ml;mz/=ml;const si=Math.sin(state.cameraYaw),co=Math.cos(state.cameraYaw);
+const wx=mx*co+mz*si,wz=-mx*si+mz*co;
+const nx=mosesGroup.position.x+wx*speed*dt,nz=mosesGroup.position.z+wz*speed*dt;
+if(Math.hypot(nx,nz)<=mountainRadius-1.2){
+mosesGroup.position.x=nx;mosesGroup.position.z=nz;mosesGroup.position.y=getMountainHeight(nx,nz)+0.06;
+mosesGroup.rotation.y=Math.atan2(wx,wz);
+}
+}else if(state.knockbackTimer<=0&&state.targetPos){
+const dx=state.targetPos.x-mosesGroup.position.x,dz=state.targetPos.z-mosesGroup.position.z,dtg=Math.hypot(dx,dz);
+if(dtg>0.25){
+const nx=dx/dtg,nz=dz/dtg,st=Math.min(dtg,speed*dt);
+mosesGroup.position.x+=nx*st;mosesGroup.position.z+=nz*st;
+mosesGroup.position.y=getMountainHeight(mosesGroup.position.x,mosesGroup.position.z)+0.06;
+mosesGroup.rotation.y=Math.atan2(nx,nz);
+}else{state.targetPos=null;clickMarker.visible=false}
+}
+if(ml>0||state.targetPos){
+mosesGroup.position.y+=Math.abs(Math.sin(elapsed*11))*0.1;
+clickMarker.scale.setScalar(1+Math.sin(elapsed*6)*0.15);
+}
+for(let i=0;i<thunderZones.length;i++){
+const tz=thunderZones[i];tz.mesh.material.opacity=0.28+Math.abs(Math.sin(elapsed*2.5+tz.phase))*0.45;
+if(Math.hypot(mosesGroup.position.x-tz.x,mosesGroup.position.z-tz.z)<tz.radius*0.85)takeDamage("Trúng vùng sấm sét trên sườn núi! Hãy tránh các vòng đỏ.");
+}
+for(let i=0;i<rollingBoulders.length;i++){
+const rb=rollingBoulders[i];rb.dist+=rb.speed*dt;
+if(rb.dist>mountainRadius-1.5){rb.dist=plateauRadius+0.8;rb.angle+=0.85}
+const bx=Math.cos(rb.angle)*rb.dist,bz=Math.sin(rb.angle)*rb.dist;
+rb.mesh.position.set(bx,getMountainHeight(bx,bz)+0.85,bz);rb.mesh.rotation.x+=dt*4;rb.mesh.rotation.z+=dt*3;
+if(Math.hypot(mosesGroup.position.x-bx,mosesGroup.position.z-bz)<1.25){
+takeDamage("Va phải tảng đá lăn! Mô-se bị đẩy lùi xuống sườn núi!",5.2,new THREE.Vector2(Math.cos(rb.angle),Math.sin(rb.angle)),true);
+rb.dist=plateauRadius+0.8;rb.angle+=1.1;
+}
+}
+const dfc=Math.hypot(mosesGroup.position.x,mosesGroup.position.z),span=mountainRadius-plateauRadius-2.5;
+ui.hudValue.textContent=`${Math.min(100,Math.max(0,Math.round((1-(dfc-plateauRadius)/span)*100)))}%`;
+if(dfc<=plateauRadius-0.5)completeStage1();
+const hd=Math.cos(state.cameraPitch)*state.cameraZoom,vd=Math.sin(state.cameraPitch)*state.cameraZoom;
+desiredCamPos.set(mosesGroup.position.x+Math.sin(state.cameraYaw)*hd,mosesGroup.position.y+vd+1.2,mosesGroup.position.z+Math.cos(state.cameraYaw)*hd);
+camera.position.lerp(desiredCamPos,damp);
+lookAtTarget.set(mosesGroup.position.x,mosesGroup.position.y+1.55,mosesGroup.position.z);
+camera.lookAt(lookAtTarget);
+}else if(["STAGE2","TRANSITION","VICTORY","INSPECT"].includes(state.phase)){
+mosesGroup.visible=true;
+if(state.phase==="STAGE2"){
+const ft=`"${COMMANDMENTS[state.currentCmdIndex].text}"`;
+if(state.typewriterChars<ft.length){
+state.typewriterChars=Math.min(ft.length,state.typewriterChars+dt*34);
+document.getElementById("story-cmd-text").textContent=ft.slice(0,Math.floor(state.typewriterChars));
+}else if(state.voiceFinishedForCmd){state.storyTimer+=dt;if(state.storyTimer>=1.2)advanceStory()}
+}
+tabletsGroup.position.y=mountainHeight+2.6+Math.sin(elapsed*2)*0.1;
+const hd=Math.cos(state.cameraPitch*0.55)*state.stage2Zoom,vd=Math.sin(state.cameraPitch*0.55)*state.stage2Zoom;
+desiredCamPos.set(Math.sin(state.cameraYaw)*hd,mountainHeight+2.35+vd,Math.cos(state.cameraYaw)*hd);
+camera.position.lerp(desiredCamPos,damp);lookAtTarget.set(0,mountainHeight+2.2,0);camera.lookAt(lookAtTarget);
+}else{
+const a=elapsed*0.16;camera.position.set(Math.sin(a)*68,28,Math.cos(a)*68);
+lookAtTarget.set(0,mountainHeight*0.45,0);camera.lookAt(lookAtTarget);
+}
+renderer.render(scene,camera);
+}
+window.onload=function(){animate()};
+</script>
+</body>
+</html>

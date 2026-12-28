@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Bữa Tiệc Ly - Phòng Cao (3D Interactive Narrative)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+<style>
+body,html{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#080604;font-family:'Be Vietnam Pro','Segoe UI',Roboto,system-ui,-apple-system,sans-serif;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-feature-settings:"kern" 1,"liga" 1;user-select:none;-webkit-user-select:none;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+#canvas-container{position:absolute;inset:0;z-index:1}
+canvas{display:block;touch-action:none}
+button,a,input,select,textarea,[role="button"]{touch-action:manipulation}
+.font-cinzel{font-family:'Playfair Display',Georgia,'Times New Roman',serif;line-height:1.28;letter-spacing:0.01em}
+#psychological-vignette{position:absolute;inset:0;pointer-events:none;z-index:5;transition:box-shadow 1.2s ease,background-color 1.2s ease;box-shadow:inset 0 0 125px rgba(0,0,0,0.82)}
+.stress-effect{box-shadow:inset 0 0 175px rgba(130,22,22,0.68)!important;animation:heartbeatPulse 1.3s infinite}
+.peace-effect{box-shadow:inset 0 0 145px rgba(255,202,115,0.34)!important}
+.night-effect{box-shadow:inset 0 0 195px rgba(8,18,42,0.88)!important}
+.moon-effect{box-shadow:inset 0 0 165px rgba(115,170,240,0.34)!important}
+@keyframes heartbeatPulse{0%,100%{transform:scale(1)}15%{transform:scale(1.012)}30%{transform:scale(1)}45%{transform:scale(1.008)}}
+.game-btn{background:linear-gradient(135deg,rgba(48,34,21,0.9),rgba(23,16,10,0.96));border:1px solid rgba(217,169,98,0.45);box-shadow:0 4px 18px rgba(0,0,0,0.58),inset 0 1px 0 rgba(255,225,175,0.16);backdrop-filter:blur(8px);transition:all 0.22s cubic-bezier(0.4,0,0.2,1);line-height:1.35}
+.game-btn:hover{border-color:rgba(245,196,118,0.92);background:linear-gradient(135deg,rgba(72,50,29,0.94),rgba(38,27,17,0.98));transform:translateY(-1px);box-shadow:0 6px 24px rgba(217,169,98,0.28)}
+.game-btn:active{transform:translateY(0)}
+.hold-bar-fill{transition:width 0.04s linear}
+#reticle{position:absolute;top:50%;left:50%;width:7px;height:7px;background:rgba(255,235,200,0.55);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:6;transition:all 0.3s ease}
+#reticle.focusing{width:24px;height:24px;background:transparent;border:2px solid rgba(245,196,118,0.92);box-shadow:0 0 15px rgba(245,196,118,0.6)}
+#dialogue-text{line-height:1.48;padding-top:1px;padding-bottom:2px}
+#chapter-title,#speaker-name,#trans-quote{padding-top:2px;padding-bottom:2px}
+@media (max-width:900px),(hover:none) and (pointer:coarse){*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+@media (max-width:640px){.modal-card,.modal-content,.game-modal,[role="dialog"]{max-width:calc(100vw - 16px)!important;max-height:90dvh!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}}
+</style>
+<script id="mobile-webgl-perf">
+window.__IS_MOBILE_PERF__=window.innerWidth<=900||(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches);
+</script>
+</head>
+<body class="text-amber-50">
+<div id="canvas-container"></div>
+<div id="psychological-vignette"></div>
+<div id="reticle"></div>
+
+<div id="start-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/82 backdrop-blur-md p-6 text-center transition-opacity duration-1000">
+<a href="giaoduc.html" class="fixed top-5 left-5 game-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-amber-200 flex items-center gap-2 no-underline">
+<span>←</span><span>Về Giáo Dục</span>
+</a>
+<div class="max-w-lg space-y-4">
+<p class="text-[11px] uppercase tracking-[0.26em] text-amber-400/90 leading-relaxed">Tự Sự 3D • Giọng Đọc Dẫn Chuyện</p>
+<h1 class="font-cinzel text-3xl sm:text-5xl font-bold text-amber-100 drop-shadow-lg">Phòng Cao Giê-ru-sa-lem</h1>
+<p class="text-amber-200/85 text-xs sm:text-sm leading-relaxed font-light">
+Trải nghiệm Bữa Tiệc Ly qua 4 góc nhìn: Chúa Giê-su, Giu-đa, Giăng và Thô-ma.
+</p>
+<div class="bg-amber-950/48 border border-amber-500/25 rounded-2xl px-4 py-3 text-xs text-amber-200/90 space-y-1.5 text-left max-w-md mx-auto leading-relaxed">
+<p><strong class="text-amber-300">• Di chuyển (Cảnh 1):</strong> WASD / Mũi tên / Chạm đất, nhấn <em>E</em> để rửa chân.</p>
+<p><strong class="text-amber-300">• Xoay góc nhìn:</strong> Kéo chuột hoặc vuốt màn hình.</p>
+<p><strong class="text-amber-300">• Nội tâm:</strong> Giữ nút <em>Nội Tâm</em> hoặc Chuột phải.</p>
+</div>
+<div class="pt-2 flex flex-wrap items-center justify-center gap-3">
+<button id="btn-play-intro-voice" class="game-btn px-4 py-2.5 rounded-full text-xs sm:text-sm text-amber-200 font-medium cursor-pointer flex items-center gap-2">
+<span>🎙️</span><span>Nghe Mở Đầu</span>
+</button>
+<button id="btn-start-game" class="game-btn px-7 py-2.5 rounded-full font-cinzel text-base sm:text-lg text-amber-100 font-semibold cursor-pointer">
+Bước Vào Phòng Cao
+</button>
+</div>
+</div>
+</div>
+
+<div id="game-hud" class="fixed inset-0 z-10 pointer-events-none flex flex-col justify-between p-2 sm:p-3 opacity-0 transition-opacity duration-700">
+<div class="flex flex-wrap justify-between items-center gap-1.5">
+<div class="flex items-center gap-1.5 pointer-events-auto">
+<a href="giaoduc.html" class="game-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-amber-200 flex items-center gap-1 no-underline" title="Quay về trang Giáo Dục">
+<span>←</span><span class="hidden sm:inline">Giáo Dục</span>
+</a>
+<div class="bg-black/55 backdrop-blur-md border border-amber-500/20 rounded-lg px-2.5 py-1 flex items-center gap-2">
+<span id="chapter-badge" class="text-[10px] uppercase tracking-wider text-amber-400 font-semibold">1/4</span>
+<h2 id="chapter-title" class="font-cinzel text-xs sm:text-sm text-amber-100 font-bold">Rửa Chân</h2>
+<span id="scripture-ref" class="text-[10px] text-amber-200/65 italic hidden lg:inline">Giăng 13:1–17</span>
+<span id="pov-name" class="text-[10px] text-amber-300/85 hidden md:inline">• Chúa Giê-su</span>
+</div>
+<div id="wash-progress-hud" class="hidden bg-black/60 backdrop-blur-md border border-amber-400/35 rounded-lg px-2.5 py-1 pointer-events-auto">
+<p id="wash-progress-text" class="text-[11px] text-amber-100 whitespace-nowrap leading-normal">Rửa chân: <strong class="text-amber-300">0/12</strong></p>
+</div>
+</div>
+<div class="flex items-center gap-1 pointer-events-auto">
+<div class="flex gap-0.5 bg-black/50 backdrop-blur-md p-0.5 rounded-lg border border-amber-500/15">
+<button onclick="jumpToChapter(0)" id="nav-ch-0" class="px-2 py-1 rounded-md text-[10px] sm:text-[11px] font-medium transition bg-amber-600/40 text-amber-100 border border-amber-400/40 cursor-pointer leading-normal">1. Rửa chân</button>
+<button onclick="jumpToChapter(1)" id="nav-ch-1" class="px-2 py-1 rounded-md text-[10px] sm:text-[11px] font-medium transition text-amber-200/65 hover:text-amber-100 cursor-pointer leading-normal">2. Giu-đa</button>
+<button onclick="jumpToChapter(2)" id="nav-ch-2" class="px-2 py-1 rounded-md text-[10px] sm:text-[11px] font-medium transition text-amber-200/65 hover:text-amber-100 cursor-pointer leading-normal">3. Giăng</button>
+<button onclick="jumpToChapter(3)" id="nav-ch-3" class="px-2 py-1 rounded-md text-[10px] sm:text-[11px] font-medium transition text-amber-200/65 hover:text-amber-100 cursor-pointer leading-normal">4. Thô-ma</button>
+</div>
+<button id="btn-toggle-audio" class="game-btn px-2 py-1 rounded-lg text-xs font-medium text-amber-200 cursor-pointer flex items-center gap-1" title="Bật / Tắt Giọng Đọc &amp; Nhạc">
+<span id="audio-icon">🔊</span><span class="hidden md:inline text-[11px]" id="audio-label">Bật</span>
+</button>
+</div>
+</div>
+
+<div class="flex flex-col items-center justify-center my-auto pointer-events-none">
+<div id="inner-thought-box" class="max-w-sm bg-amber-950/84 border border-amber-400/35 rounded-xl px-4 py-2.5 text-center backdrop-blur-md opacity-0 transform translate-y-2 transition-all duration-300 shadow-2xl">
+<p class="text-[9px] uppercase tracking-widest text-amber-400 mb-1 leading-normal">Nội Tâm</p>
+<p id="inner-thought-text" class="text-xs italic text-amber-100/95 leading-relaxed">
+"Ta nêu gương hạ mình phục vụ cho các con."
+</p>
+</div>
+</div>
+
+<div class="flex flex-col items-center gap-1.5 w-full max-w-xl mx-auto">
+<button id="btn-interact-wash" class="hidden pointer-events-auto game-btn px-4 py-1.5 rounded-full text-xs font-semibold text-amber-100 flex items-center gap-1.5 cursor-pointer">
+<span class="px-1.5 py-0.5 rounded bg-amber-500/30 border border-amber-400/50 text-[10px] font-mono">E</span>
+<span id="interact-wash-label">Rửa chân</span>
+</button>
+<div id="mobile-move-controls" class="hidden pointer-events-auto flex items-center gap-1 bg-black/50 backdrop-blur-md px-2 py-1 rounded-lg border border-amber-500/20">
+<button id="move-left" class="game-btn w-7 h-7 rounded-md flex items-center justify-center text-amber-100 text-xs font-bold cursor-pointer">←</button>
+<div class="flex flex-col gap-0.5">
+<button id="move-up" class="game-btn w-7 h-6 rounded-md flex items-center justify-center text-amber-100 text-[11px] font-bold cursor-pointer">↑</button>
+<button id="move-down" class="game-btn w-7 h-6 rounded-md flex items-center justify-center text-amber-100 text-[11px] font-bold cursor-pointer">↓</button>
+</div>
+<button id="move-right" class="game-btn w-7 h-7 rounded-md flex items-center justify-center text-amber-100 text-xs font-bold cursor-pointer">→</button>
+</div>
+<div id="dialogue-box" class="w-full bg-black/64 border border-amber-500/25 rounded-xl px-3 py-2 backdrop-blur-md shadow-xl pointer-events-auto transition-all duration-300">
+<div class="flex flex-wrap justify-between items-center gap-1.5 mb-1">
+<div class="flex items-center gap-1.5">
+<span id="speaker-name" class="font-cinzel text-xs font-bold text-amber-400">Dẫn Chuyện</span>
+<span id="voice-playing-badge" class="hidden text-[9px] px-1.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/35 text-amber-200 animate-pulse leading-normal">🎙️ Đang đọc</span>
+</div>
+<div class="flex items-center gap-1">
+<button id="btn-replay-voice" class="px-1.5 py-0.5 rounded-full bg-stone-800/75 hover:bg-stone-700/85 border border-amber-500/25 text-[10px] text-amber-200/90 transition cursor-pointer" title="Nghe lại lời dẫn">↻</button>
+<button id="btn-focus" class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 hover:bg-amber-500/30 border border-amber-400/30 text-[10px] text-amber-200 transition cursor-pointer leading-normal"><span>Nội Tâm</span></button>
+<button id="btn-toggle-dialogue" class="px-2 py-0.5 rounded-full bg-stone-800/75 hover:bg-stone-700/85 border border-amber-500/25 text-[10px] text-amber-200/85 transition cursor-pointer leading-normal" title="Thu gọn / Mở rộng hộp thoại">▾ Ẩn</button>
+</div>
+</div>
+<div id="dialogue-body">
+<p id="dialogue-text" class="text-xs text-amber-50/95 max-h-16 overflow-y-auto pr-1">Phòng Cao tĩnh lặng...</p>
+<div id="choices-container" class="mt-2 flex flex-wrap gap-1.5"></div>
+<div id="hold-action-container" class="mt-2 hidden">
+<button id="btn-hold-action" class="w-full relative overflow-hidden rounded-lg border border-amber-400/50 bg-amber-950/65 py-1.5 px-3 text-center font-medium text-amber-100 text-xs cursor-pointer leading-normal">
+<div id="hold-bar-fill" class="hold-bar-fill absolute top-0 left-0 bottom-0 bg-amber-500/45 w-0 pointer-events-none"></div>
+<span id="hold-action-label" class="relative z-10">Nhấn giữ để thực hiện</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<div id="chapter-transition-screen" class="fixed inset-0 z-40 hidden flex-col items-center justify-center bg-black/94 p-6 text-center opacity-0 transition-opacity duration-700">
+<div class="max-w-xl space-y-6">
+<p id="trans-subtitle" class="text-xs uppercase tracking-[0.26em] text-amber-400/90 leading-relaxed">Thông Điệp</p>
+<blockquote id="trans-quote" class="font-cinzel text-2xl sm:text-3xl text-amber-100 italic">"Người lớn nhất trong các ngươi phải trở nên như kẻ phục vụ."</blockquote>
+<p id="trans-desc" class="text-sm text-amber-200/80 leading-relaxed">Sự kiêu ngạo trong căn phòng tan biến khi Đấng Chủ Tể quỳ xuống rửa sạch bụi đường cho từng môn đồ.</p>
+<div class="pt-4 flex flex-wrap items-center justify-center gap-3">
+<a href="giaoduc.html" class="game-btn px-6 py-3 rounded-full font-cinzel text-sm text-amber-200 no-underline">← Về Giáo Dục</a>
+<button id="btn-next-chapter" class="game-btn px-7 py-3 rounded-full font-cinzel text-base text-amber-100 cursor-pointer">Tiếp Tục Chương Sau</button>
+</div>
+</div>
+</div>
+
+<script>
+const IS_MOB = !!window.__IS_MOBILE_PERF__;
+const TEX_SZ = IS_MOB ? 256 : 512;
+
+class VoiceManager{
+constructor(){this.currentAudio=null;this.enabled=true;this.lastKey=null;}
+play(key){
+this.lastKey=key;this.stop();
+if(!this.enabled||!key)return;
+const audio=new Audio(`Voise/tiecly/${key}.mp3`);
+audio.volume=0.95;this.currentAudio=audio;
+const b=document.getElementById('voice-playing-badge');
+if(b)b.classList.remove('hidden');
+audio.onended=()=>{if(this.currentAudio===audio){this.currentAudio=null;if(b)b.classList.add('hidden');}};
+audio.onerror=()=>{if(b)b.classList.add('hidden');};
+audio.play().catch(()=>{if(b)b.classList.add('hidden');});
+}
+replay(){if(this.lastKey)this.play(this.lastKey);}
+stop(){
+if(this.currentAudio){this.currentAudio.pause();this.currentAudio.currentTime=0;this.currentAudio=null;}
+const b=document.getElementById('voice-playing-badge');if(b)b.classList.add('hidden');
+}
+setEnabled(v){this.enabled=v;if(!v)this.stop();}
+}
+const voice=new VoiceManager();
+
+class SoundEngine{
+constructor(){this.initialized=false;this.muted=false;this.ambientSynth=null;this.harpSynth=null;this.bellSynth=null;this.choirSynth=null;this.harpLoop=null;this.masterGain=null;}
+async init(){
+if(this.initialized)return;
+await Tone.start();
+this.masterGain=new Tone.Gain(1).toDestination();
+const reverb=new Tone.Reverb({decay:5.5,wet:0.55}).connect(this.masterGain);
+const lp=new Tone.Filter(1400,"lowpass").connect(reverb);
+this.ambientSynth=new Tone.PolySynth(Tone.Synth,{oscillator:{type:"triangle"},envelope:{attack:2.8,decay:1.2,sustain:0.75,release:3.5}}).connect(lp);
+this.ambientSynth.volume.value=-24;
+this.harpSynth=new Tone.PluckSynth({attackNoise:0.6,dampening:2600,resonance:0.92}).connect(reverb);
+this.harpSynth.volume.value=-22;
+this.bellSynth=new Tone.MetalSynth({frequency:360,envelope:{attack:0.002,decay:0.5,release:0.25},harmonicity:5.1,modulationIndex:28,resonance:3800,octaves:1.5}).connect(reverb);
+this.bellSynth.volume.value=-19;
+const cc=new Tone.Chorus(1.8,2.5,0.5).connect(reverb).start();
+this.choirSynth=new Tone.PolySynth(Tone.AMSynth,{harmonicity:2,envelope:{attack:1.4,decay:0.6,sustain:0.85,release:2.8}}).connect(cc);
+this.choirSynth.volume.value=-15;
+this.initialized=true;
+}
+setMuted(m){this.muted=m;if(this.masterGain)this.masterGain.gain.rampTo(m?0:1,0.2);}
+playChapterMood(idx){
+if(!this.initialized)return;
+this.ambientSynth.releaseAll();
+if(this.harpLoop){clearInterval(this.harpLoop);this.harpLoop=null;}
+const moods=[
+{pad:["D3","A3","F4"],arp:["D4","F4","A4","E4","D4","A3"],interval:2200},
+{pad:["C3","G3","Eb4"],arp:["C4","Eb4","G4","D4","C4","G3"],interval:2600},
+{pad:["F3","C4","A4"],arp:["F4","A4","C5","G4","F4","C4"],interval:2100},
+{pad:["D3","F#3","A3","D4"],arp:["D4","F#4","A4","B4","A4","F#4"],interval:2400}
+];
+const m=moods[idx]||moods[0];
+this.ambientSynth.triggerAttack(m.pad);
+let step=0;
+this.harpLoop=setInterval(()=>{if(!this.muted&&this.initialized){this.harpSynth.triggerAttack(m.arp[step%m.arp.length]);step++;}},m.interval);
+}
+playSilverSound(){
+if(!this.initialized||this.muted)return;
+this.bellSynth.triggerAttackRelease("D6","16n");
+setTimeout(()=>this.bellSynth.triggerAttackRelease("F#6","16n"),95);
+setTimeout(()=>this.bellSynth.triggerAttackRelease("A6","32n"),185);
+}
+playSacredChime(){
+if(!this.initialized||this.muted)return;
+["F4","A4","C5","F5"].forEach((n,i)=>setTimeout(()=>this.harpSynth.triggerAttack(n),i*180));
+}
+playWaterSound(){
+if(!this.initialized||this.muted)return;
+const noise=new Tone.Noise("pink").start();
+const f=new Tone.Filter({frequency:950,type:"bandpass",Q:2.2}).connect(this.masterGain);
+noise.connect(f);noise.volume.value=-17;f.frequency.rampTo(520,0.85);
+setTimeout(()=>{noise.stop();noise.dispose();f.dispose();},900);
+}
+playDoorWindSound(){
+if(!this.initialized||this.muted)return;
+const noise=new Tone.Noise("brown").start();
+const f=new Tone.Filter({frequency:320,type:"lowpass"}).connect(this.masterGain);
+noise.connect(f);noise.volume.value=-16;f.frequency.rampTo(750,1.2);
+setTimeout(()=>{f.frequency.rampTo(240,1);},1200);
+setTimeout(()=>{noise.stop();noise.dispose();f.dispose();},2300);
+}
+playChoirHymn(){
+if(!this.initialized||this.muted)return;
+[["D3","F#3","A3","D4"],["G3","B3","D4","G4"],["A3","C#4","E4","A4"],["D3","F#3","A3","D4"]].forEach((c,i)=>setTimeout(()=>{if(!this.muted)this.choirSynth.triggerAttackRelease(c,"2n");},i*1700));
+}
+}
+const sound=new SoundEngine();
+
+const CHAPTERS=[
+{id:0,badge:"1/4",scripture:"Giăng 13:1–17; Lu-ca 22:24",title:"Chiếc Khăn & Chậu Nước",pov:"Chúa Giê-su",cameraPos:{x:0,y:2.35,z:2.3},lookAt:{x:0,y:0.85,z:-0.4},themeColor:0xffa947,innerThought:"Ta nêu gương hạ mình phục vụ cho các con noi theo.",completeVoice:"ch1_complete",steps:[
+{speaker:"Dẫn Chuyện",voice:"ch1_step0",text:"Chạm đất hoặc dùng WASD đến vòng sáng, nhấn [E] rửa chân cho 12 môn đồ.",vignette:"",action:"start_free_wash",choices:[]},
+{speaker:"Phi-e-rơ",voice:"ch1_step1",text:"Phi-e-rơ rụt chân: \"Chúa lại rửa chân cho con sao?\"",vignette:"stress-effect",innerThought:"Cần giúp Phi-e-rơ hiểu ý nghĩa sự thanh tẩy.",choices:[{text:"\"Sau này con sẽ hiểu.\"",nextStep:2}]},
+{speaker:"Chúa Giê-su",voice:"ch1_step2",text:"Phi-e-rơ vẫn từ chối. Bạn đáp:",vignette:"stress-effect",choices:[{text:"\"Không rửa, con chẳng có phần với Ta.\"",nextStep:3}]},
+{speaker:"Phi-e-rơ",voice:"ch1_step3",text:"Phi-e-rơ hạ mình: \"Xin rửa cả tay và đầu con nữa!\"",vignette:"peace-effect",action:"finish_peter_wash",choices:[{text:"Rửa chân Phi-e-rơ & tiếp tục",nextStep:0}]},
+{speaker:"Chúa Giê-su",voice:"ch1_step4",text:"Đã rửa xong 12 môn đồ. Căn phòng lắng đọng.",vignette:"peace-effect",action:"all_washed_done",holdAction:{label:"Giữ để dạy về sự phục vụ",duration:1800,onComplete:()=>completeChapter(0)}}
+],transition:{subtitle:"Thông Điệp Chương 1",quote:"\"Nếu Ta là Chúa và Thầy đã rửa chân cho các con, các con cũng nên rửa chân cho nhau.\"",desc:"Quyền lãnh đạo thật bắt đầu từ sự hạ mình phục vụ."}},
+{id:1,badge:"2/4",scripture:"Ma-thi-ơ 26:20–25; Giăng 13:21–30",title:"30 Miếng Bạc",pov:"Giu-đa",cameraPos:{x:1.08,y:0.98,z:-1.38},lookAt:{x:0.12,y:0.74,z:-1.35},themeColor:0x88a2be,innerThought:"Túi 30 miếng bạc đang đè nặng lòng ta.",completeVoice:"ch2_complete",steps:[
+{speaker:"Chúa Giê-su",voice:"ch2_jesus_intro",text:"\"Quả thật, một người trong các ngươi sẽ phản Ta.\"",vignette:"stress-effect",action:"judas_silver",choices:[{text:"Bóp chặt túi 30 miếng bạc",nextStep:1}]},
+{speaker:"Dẫn Chuyện",voice:"ch2_step0",text:"Ngồi bên trái Chúa cạnh túi bạc, lòng bạn nặng trĩu.",vignette:"stress-effect",action:"judas_silver",choices:[{text:"Nhìn sang Chúa & các môn đồ",nextStep:2}]},
+{speaker:"Dẫn Chuyện",voice:"ch2_step1",text:"Chúa chấm bánh trao tận tay bạn — lời mời quay đầu lần cuối.",vignette:"stress-effect",action:"dip_bread",innerThought:"Ngài biết hết... sao vẫn trao miếng bánh này?",choices:[{text:"\"Có phải con chăng?\"",nextStep:3},{text:"Run rẩy đón lấy bánh",nextStep:3}]},
+{speaker:"Chúa Giê-su",voice:"ch2_step2",text:"\"Việc ngươi làm, hãy làm mau đi.\"",vignette:"night-effect",choices:[{text:"Bước ra phía cửa gỗ",nextStep:4}]},
+{speaker:"Dẫn Chuyện",voice:"ch2_step3",text:"Gió đêm thổi qua khe cửa. Bấy giờ là ban đêm.",vignette:"night-effect",action:"judas_leave",holdAction:{label:"Giữ để mở cửa bước ra",duration:2000,onComplete:()=>completeChapter(1)}}
+],transition:{subtitle:"Thông Điệp Chương 2",quote:"\"Anh nhận miếng bánh rồi liền đi ra. Bấy giờ là ban đêm.\" (Giăng 13:30)",desc:"Ân điển luôn mở rộng đến phút cuối, lựa chọn thuộc về mỗi người."}},
+{id:2,badge:"3/4",scripture:"Lu-ca 22:14–20; 1 Cô-rinh-tô 11:23–26",title:"Giao Ước Mới",pov:"Giăng",cameraPos:{x:-0.92,y:1.04,z:-1.5},lookAt:{x:0,y:0.74,z:-1.25},themeColor:0xffc663,innerThought:"Chúa sắp lập Giao Ước Mới bằng chính thân thể và huyết Ngài.",completeVoice:"ch3_complete",steps:[
+{speaker:"Dẫn Chuyện",voice:"ch3_step0",text:"Giu-đa đã đi. Chúa cầm ổ bánh không men tạ ơn.",vignette:"peace-effect",action:"prepare_bread",choices:[{text:"Nhìn Chúa nâng ổ bánh",nextStep:1}]},
+{speaker:"Chúa Giê-su",voice:"ch3_step1",text:"Chúa nâng ổ bánh tỏa sáng dịu nhẹ.",vignette:"peace-effect",action:"lift_bread",holdAction:{label:"Giữ để bẻ đôi ổ bánh",duration:1800,onComplete:()=>{currentStepIdx=2;renderStep();}}},
+{speaker:"Chúa Giê-su",voice:"ch3_step2",text:"\"Này là thân thể Ta, hãy làm điều này để nhớ đến Ta.\"",vignette:"peace-effect",action:"break_bread_anim",choices:[{text:"Đón bánh & nhìn chén nho",nextStep:3}]},
+{speaker:"Chúa Giê-su",voice:"ch3_step3",text:"Chúa cầm lấy chén rượu nho Giao Ước Mới.",vignette:"peace-effect",action:"prepare_cup",holdAction:{label:"Giữ để nâng chén Giao Ước Mới",duration:2000,onComplete:()=>{currentStepIdx=4;renderStep();}}},
+{speaker:"Chúa Giê-su",voice:"ch3_step4",text:"\"Chén này là giao ước mới trong huyết Ta, đổ ra để tha tội.\"",vignette:"peace-effect",action:"lift_cup_high",choices:[{text:"Hoàn thành nghi thức Tiệc Thánh",nextStep:-1}]}
+],transition:{subtitle:"Thông Điệp Chương 3",quote:"\"Mỗi lần ăn bánh, uống chén này, thì rao sự chết của Chúa cho tới lúc Ngài đến.\"",desc:"Tiệc Thánh là Giao Ước Mới trong thân thể và huyết Đấng Christ."}},
+{id:3,badge:"4/4",scripture:"Giăng 14–17; Ma-thi-ơ 6:9–13",title:"Bài Cầu Nguyện Chung",pov:"Thô-ma",cameraPos:{x:1.95,y:1.05,z:1.15},lookAt:{x:0,y:0.78,z:-1.15},themeColor:0xffb252,innerThought:"Thầy sắp ra đi... làm sao chúng con biết đường?",completeVoice:"ch4_complete",steps:[
+{speaker:"Chúa Giê-su",voice:"ch4_step0",text:"\"Lòng các con chớ bối rối; nơi Ta đi, các con biết đường rồi.\"",vignette:"moon-effect",action:"moonlight_glow",choices:[{text:"\"Làm sao chúng con biết đường?\"",nextStep:1}]},
+{speaker:"Chúa Giê-su",voice:"ch4_step1",text:"\"Ta là đường đi, lẽ thật, và sự sống.\"",vignette:"moon-effect",innerThought:"Con đường chính là Ngài.",choices:[{text:"Cùng đọc Bài Cầu Nguyện Chung",nextStep:2}]},
+{speaker:"Chúa & Môn Đồ",voice:"ch4_step2",text:"\"Lạy Cha chúng con ở trên trời... Vương quốc, quyền năng, vinh quang đều thuộc về Cha đời đời. A-men.\"",vignette:"moon-effect",action:"sing_hymn",holdAction:{label:"Giữ để cầu nguyện chung (A-men)",duration:2800,onComplete:()=>completeChapter(3)}}
+],transition:{subtitle:"Kết Thúc Phòng Cao",quote:"\"Vì vương quốc, quyền năng, vinh quang đều thuộc về Cha đời đời. A-men.\"",desc:"Chúa Giê-su và các môn đồ cùng bước ra hướng về núi Ô-li-ve."}}
+];
+
+/* ========== PROCEDURAL PBR TEXTURE & ENV FACTORY ========== */
+let fabricMapsCache=null,hairBumpTex=null,skinBumpTex=null,metalPBR=null;
+function cfgTex(c,rx=1,ry=1,srgb=false){
+const t=new THREE.CanvasTexture(c);
+t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);
+if(srgb&&THREE.sRGBEncoding)t.encoding=THREE.sRGBEncoding;
+t.anisotropy=IS_MOB?2:4;
+return t;
+}
+function hexRGB(h){const n=typeof h==='string'?parseInt(h.slice(1),16):h;return[(n>>16)&255,(n>>8)&255,n&255];}
+function clampC(v){return v<0?0:v>255?255:v|0;}
+
+function createRoomEnv(r){
+const c=document.createElement('canvas');c.width=256;c.height=128;
+const x=c.getContext('2d');
+const g=x.createLinearGradient(0,0,0,128);
+g.addColorStop(0,'#2b2118');g.addColorStop(0.5,'#3d2b1c');g.addColorStop(1,'#140e09');
+x.fillStyle=g;x.fillRect(0,0,256,128);
+// Soft moon window reflection panel
+const mg=x.createRadialGradient(196,46,2,196,46,34);
+mg.addColorStop(0,'rgba(175,210,255,0.95)');mg.addColorStop(0.45,'rgba(85,130,200,0.45)');mg.addColorStop(1,'rgba(0,0,0,0)');
+x.fillStyle=mg;x.fillRect(150,8,92,80);
+// Warm candle reflection highlights
+[[65,78,30],[128,74,34],[42,58,20]].forEach(([px,py,pr])=>{
+const cg=x.createRadialGradient(px,py,1,px,py,pr);
+cg.addColorStop(0,'rgba(255,215,140,0.95)');cg.addColorStop(0.4,'rgba(255,145,55,0.4)');cg.addColorStop(1,'rgba(0,0,0,0)');
+x.fillStyle=cg;x.fillRect(px-pr,py-pr,pr*2,pr*2);
+});
+const eq=new THREE.CanvasTexture(c);
+eq.mapping=THREE.EquirectangularReflectionMapping;
+if(THREE.sRGBEncoding)eq.encoding=THREE.sRGBEncoding;
+const pm=new THREE.PMREMGenerator(r);pm.compileEquirectangularShader();
+const env=pm.fromEquirectangular(eq).texture;
+eq.dispose();pm.dispose();
+return env;
+}
+
+function makeStonePBR(baseHex,mortarHex,rx=4,ry=2,isFloor=false){
+const S=TEX_SZ,[br,bg,bb]=hexRGB(baseHex),[mr,mg,mb]=hexRGB(mortarHex);
+const cA=document.createElement('canvas'),cB=document.createElement('canvas'),cR=document.createElement('canvas');
+cA.width=cB.width=cR.width=S;cA.height=cB.height=cR.height=S;
+const xa=cA.getContext('2d'),xb=cB.getContext('2d'),xr=cR.getContext('2d');
+xa.fillStyle=mortarHex;xa.fillRect(0,0,S,S);
+xb.fillStyle='#282828';xb.fillRect(0,0,S,S);
+xr.fillStyle='#f0f0f0';xr.fillRect(0,0,S,S);
+const rows=isFloor?4:5,cols=isFloor?4:3,rh=S/rows,cw=S/cols,pad=Math.max(2,S*0.01);
+for(let r=0;r<rows;r++){
+const off=(r%2)*(cw*0.5);
+for(let c=-1;c<=cols;c++){
+const bx=c*cw+off+pad,by=r*rh+pad,bw=cw-pad*2,bh=rh-pad*2;
+const d=(Math.random()-0.5)*28;
+const r1=clampC(br+d+(Math.random()-0.5)*8),g1=clampC(bg+d),b1=clampC(bb+d*0.85);
+const lg=xa.createLinearGradient(bx,by,bx+bw,by+bh);
+lg.addColorStop(0,`rgb(${clampC(r1+12)},${clampC(g1+10)},${clampC(b1+7)})`);
+lg.addColorStop(1,`rgb(${clampC(r1-14)},${clampC(g1-12)},${clampC(b1-10)})`);
+xa.fillStyle=lg;xa.fillRect(bx,by,bw,bh);
+xa.strokeStyle=`rgba(${clampC(br+26)},${clampC(bg+20)},${clampC(bb+14)},0.25)`;
+xa.lineWidth=1.5;xa.strokeRect(bx+1,by+1,bw-2,bh-2);
+const bv=155+Math.random()*55;
+xb.fillStyle=`rgb(${bv|0},${bv|0},${bv|0})`;xb.fillRect(bx,by,bw,bh);
+const rv=isFloor?(135+Math.random()*65):(185+Math.random()*45);
+xr.fillStyle=`rgb(${rv|0},${rv|0},${rv|0})`;xr.fillRect(bx,by,bw,bh);
+}
+}
+const nCount=IS_MOB?1800:4600;
+for(let i=0;i<nCount;i++){
+const px=Math.random()*S,py=Math.random()*S,sz=1+Math.random()*3.2;
+const light=Math.random()>0.48;
+xa.fillStyle=light?`rgba(255,240,210,${Math.random()*0.1})`:`rgba(22,15,9,${Math.random()*0.14})`;
+xa.fillRect(px,py,sz,sz);
+xb.fillStyle=light?'rgba(255,255,255,0.12)':'rgba(0,0,0,0.16)';
+xb.fillRect(px,py,sz,sz);
+if(isFloor&&Math.random()>0.75){xr.fillStyle='rgba(85,85,85,0.18)';xr.fillRect(px,py,sz*2,sz*2);}
+}
+// Subtle weathering veins
+if(!isFloor){
+const wg=xa.createLinearGradient(0,0,0,S);
+wg.addColorStop(0,'rgba(18,12,8,0.22)');wg.addColorStop(0.18,'rgba(0,0,0,0)');wg.addColorStop(0.84,'rgba(0,0,0,0)');wg.addColorStop(1,'rgba(20,16,10,0.28)');
+xa.fillStyle=wg;xa.fillRect(0,0,S,S);
+}
+return{map:cfgTex(cA,rx,ry,true),bumpMap:cfgTex(cB,rx,ry,false),roughnessMap:cfgTex(cR,rx,ry,false)};
+}
+
+function makeWoodPBR(baseHex,grainHex,rx=2,ry=1){
+const S=TEX_SZ;
+const cA=document.createElement('canvas'),cB=document.createElement('canvas'),cR=document.createElement('canvas');
+cA.width=cB.width=cR.width=S;cA.height=cB.height=cR.height=S;
+const xa=cA.getContext('2d'),xb=cB.getContext('2d'),xr=cR.getContext('2d');
+xa.fillStyle=baseHex;xa.fillRect(0,0,S,S);
+xb.fillStyle='#808080';xb.fillRect(0,0,S,S);
+xr.fillStyle='#a8a8a8';xr.fillRect(0,0,S,S);
+for(let p=0;p<4;p++){
+const py=p*(S/4),shade=(Math.random()-0.5)*22;
+xa.fillStyle=shade>0?`rgba(255,215,165,${shade/280})`:`rgba(15,8,4,${-shade/220})`;
+xa.fillRect(0,py,S,S/4);
+}
+const lines=IS_MOB?120:220;
+for(let i=0;i<lines;i++){
+const y=Math.random()*S,lw=0.8+Math.random()*2.8,al=0.07+Math.random()*0.17;
+xa.strokeStyle=grainHex;xa.globalAlpha=al;xa.lineWidth=lw;
+xb.strokeStyle=Math.random()>0.5?'#555':'#a8a8a8';xb.globalAlpha=al*1.4;xb.lineWidth=lw;
+xr.strokeStyle=Math.random()>0.5?'#858585':'#d8d8d8';xr.globalAlpha=0.22;xr.lineWidth=lw;
+[xa,xb,xr].forEach(cx=>{
+cx.beginPath();cx.moveTo(0,y);
+cx.bezierCurveTo(S*0.33,y+(Math.random()-0.5)*14,S*0.66,y+(Math.random()-0.5)*14,S,y);
+cx.stroke();
+});
+}
+xa.globalAlpha=xb.globalAlpha=xr.globalAlpha=1;
+// Wood knots
+for(let k=0;k<3;k++){
+const kx=Math.random()*S,ky=Math.random()*S,kr=4+Math.random()*8;
+const kg=xa.createRadialGradient(kx,ky,1,kx,ky,kr);
+kg.addColorStop(0,'rgba(20,10,4,0.55)');kg.addColorStop(1,'rgba(20,10,4,0)');
+xa.fillStyle=kg;xa.fillRect(kx-kr,ky-kr,kr*2,kr*2);
+}
+// Plank seams
+xa.strokeStyle='rgba(12,6,3,0.62)';xa.lineWidth=Math.max(2,S*0.008);
+xb.strokeStyle='#151515';xb.lineWidth=Math.max(2,S*0.009);
+for(let y=S/4;y<S;y+=S/4){
+xa.beginPath();xa.moveTo(0,y);xa.lineTo(S,y);xa.stroke();
+xb.beginPath();xb.moveTo(0,y);xb.lineTo(S,y);xb.stroke();
+}
+return{map:cfgTex(cA,rx,ry,true),bumpMap:cfgTex(cB,rx,ry,false),roughnessMap:cfgTex(cR,rx,ry,false)};
+}
+
+function getFabricMaps(){
+if(fabricMapsCache)return fabricMapsCache;
+const S=128,cB=document.createElement('canvas'),cR=document.createElement('canvas');
+cB.width=cR.width=S;cB.height=cR.height=S;
+const xb=cB.getContext('2d'),xr=cR.getContext('2d');
+xb.fillStyle='#808080';xb.fillRect(0,0,S,S);
+xr.fillStyle='#d6d6d6';xr.fillRect(0,0,S,S);
+for(let y=0;y<S;y+=4){
+xb.fillStyle=(y%8===0)?'rgba(220,220,220,0.45)':'rgba(60,60,60,0.35)';
+xb.fillRect(0,y,S,2);
+xr.fillStyle=(y%8===0)?'rgba(200,200,200,0.3)':'rgba(245,245,245,0.3)';
+xr.fillRect(0,y,S,2);
+}
+for(let x=0;x<S;x+=4){
+xb.fillStyle=(x%8===0)?'rgba(210,210,210,0.38)':'rgba(55,55,55,0.32)';
+xb.fillRect(x,0,2,S);
+}
+fabricMapsCache={bumpMap:cfgTex(cB,5,5,false),roughnessMap:cfgTex(cR,5,5,false)};
+return fabricMapsCache;
+}
+
+function getHairBump(){
+if(hairBumpTex)return hairBumpTex;
+const S=128,c=document.createElement('canvas');c.width=c.height=S;
+const x=c.getContext('2d');x.fillStyle='#666';x.fillRect(0,0,S,S);
+for(let i=0;i<160;i++){
+const px=Math.random()*S;x.strokeStyle=Math.random()>0.5?'#bbb':'#333';
+x.lineWidth=1+Math.random()*1.5;x.beginPath();x.moveTo(px,0);
+x.quadraticCurveTo(px+(Math.random()-0.5)*14,S*0.5,px+(Math.random()-0.5)*8,S);x.stroke();
+}
+hairBumpTex=cfgTex(c,2,2,false);return hairBumpTex;
+}
+
+function getSkinBump(){
+if(skinBumpTex)return skinBumpTex;
+const S=128,c=document.createElement('canvas');c.width=c.height=S;
+const x=c.getContext('2d');x.fillStyle='#808080';x.fillRect(0,0,S,S);
+for(let i=0;i<1400;i++){
+x.fillStyle=Math.random()>0.5?'rgba(255,255,255,0.08)':'rgba(0,0,0,0.08)';
+x.fillRect(Math.random()*S,Math.random()*S,1.5,1.5);
+}
+skinBumpTex=cfgTex(c,2,2,false);return skinBumpTex;
+}
+
+function getMetalPBR(){
+if(metalPBR)return metalPBR;
+const S=256,cB=document.createElement('canvas'),cR=document.createElement('canvas');
+cB.width=cR.width=S;cB.height=cR.height=S;
+const xb=cB.getContext('2d'),xr=cR.getContext('2d');
+xb.fillStyle='#808080';xb.fillRect(0,0,S,S);
+xr.fillStyle='#484848';xr.fillRect(0,0,S,S);
+// Hammered bronze/gold dimples
+for(let i=0;i<360;i++){
+const px=Math.random()*S,py=Math.random()*S,r=3+Math.random()*9;
+const bg=xb.createRadialGradient(px,py,0.5,px,py,r);
+bg.addColorStop(0,'rgba(45,45,45,0.45)');bg.addColorStop(1,'rgba(128,128,128,0)');
+xb.fillStyle=bg;xb.fillRect(px-r,py-r,r*2,r*2);
+const rv=55+Math.random()*55;
+xr.fillStyle=`rgba(${rv|0},${rv|0},${rv|0},0.28)`;xr.beginPath();xr.arc(px,py,r*0.7,0,Math.PI*2);xr.fill();
+}
+metalPBR={bumpMap:cfgTex(cB,2,2,false),roughnessMap:cfgTex(cR,2,2,false)};
+return metalPBR;
+}
+
+function makeRugPBR(){
+const S=TEX_SZ,c=document.createElement('canvas'),cb=document.createElement('canvas');
+c.width=cb.width=S;c.height=cb.height=S;
+const x=c.getContext('2d'),xb=cb.getContext('2d');
+x.fillStyle='#5c1b15';x.fillRect(0,0,S,S);
+// Layered Middle-Eastern ornamental borders
+const b=(m,col,lw)=>{x.strokeStyle=col;x.lineWidth=S*lw;x.strokeRect(S*m,S*m,S*(1-m*2),S*(1-m*2));};
+b(0.035,'#1d2a3d',0.028);b(0.068,'#c99c4e',0.022);b(0.098,'#3b120e',0.02);b(0.125,'#c99c4e',0.01);
+// Inner geometric lattice
+x.fillStyle='#3d120f';x.fillRect(S*0.14,S*0.14,S*0.72,S*0.72);
+const step=S*0.12;
+for(let gx=S*0.16;gx<S*0.82;gx+=step){
+for(let gy=S*0.16;gy<S*0.82;gy+=step){
+x.fillStyle='rgba(205,158,76,0.24)';
+x.beginPath();x.moveTo(gx+step*0.5,gy+4);x.lineTo(gx+step-4,gy+step*0.5);x.lineTo(gx+step*0.5,gy+step-4);x.lineTo(gx+4,gy+step*0.5);x.closePath();x.fill();
+x.fillStyle='rgba(29,42,61,0.4)';
+x.beginPath();x.arc(gx+step*0.5,gy+step*0.5,step*0.14,0,Math.PI*2);x.fill();
+}
+}
+// Central medallion
+x.save();x.translate(S*0.5,S*0.5);
+x.fillStyle='#1d2a3d';x.beginPath();x.moveTo(0,-S*0.2);x.lineTo(S*0.15,0);x.lineTo(0,S*0.2);x.lineTo(-S*0.15,0);x.closePath();x.fill();
+x.strokeStyle='#d4a85a';x.lineWidth=S*0.012;x.stroke();
+x.fillStyle='#8c2920';x.beginPath();x.moveTo(0,-S*0.11);x.lineTo(S*0.08,0);x.lineTo(0,S*0.11);x.lineTo(-S*0.08,0);x.closePath();x.fill();
+x.fillStyle='#dfb86d';x.beginPath();x.arc(0,0,S*0.032,0,Math.PI*2);x.fill();
+x.restore();
+// Subtle weave + worn sheen
+xb.fillStyle='#808080';xb.fillRect(0,0,S,S);
+for(let i=0;i<(IS_MOB?1800:4200);i++){
+const px=Math.random()*S,py=Math.random()*S;
+x.fillStyle='rgba(255,235,195,0.055)';x.fillRect(px,py,2,1);
+xb.fillStyle=Math.random()>0.5?'rgba(220,220,220,0.22)':'rgba(40,40,40,0.22)';xb.fillRect(px,py,2,1);
+}
+return{map:cfgTex(c,1,1,true),bumpMap:cfgTex(cb,1,1,false)};
+}
+
+function makeBreadPBR(){
+const S=256,c=document.createElement('canvas'),cb=document.createElement('canvas');
+c.width=cb.width=S;c.height=cb.height=S;
+const x=c.getContext('2d'),xb=cb.getContext('2d');
+x.fillStyle='#c98e52';x.fillRect(0,0,S,S);xb.fillStyle='#909090';xb.fillRect(0,0,S,S);
+for(let i=0;i<500;i++){
+const px=Math.random()*S,py=Math.random()*S,r=2+Math.random()*10;
+x.fillStyle=Math.random()>0.5?'rgba(95,48,18,0.16)':'rgba(245,212,162,0.14)';
+x.beginPath();x.arc(px,py,r,0,Math.PI*2);x.fill();
+xb.fillStyle=Math.random()>0.5?'rgba(20,20,20,0.18)':'rgba(240,240,240,0.16)';
+xb.beginPath();xb.arc(px,py,r*0.6,0,Math.PI*2);xb.fill();
+}
+return{map:cfgTex(c,1,1,true),bumpMap:cfgTex(cb,1,1,false)};
+}
+
+function makeNightSkyTex(){
+const c=document.createElement('canvas');c.width=256;c.height=384;
+const x=c.getContext('2d');
+const g=x.createLinearGradient(0,0,0,384);
+g.addColorStop(0,'#060e20');g.addColorStop(0.55,'#0e2042');g.addColorStop(0.82,'#192d4f');g.addColorStop(1,'#0d1424');
+x.fillStyle=g;x.fillRect(0,0,256,384);
+// Twinkling stars
+for(let i=0;i<90;i++){
+const sx=Math.random()*256,sy=Math.random()*240,r=0.5+Math.random()*1.4;
+x.fillStyle=`rgba(235,245,255,${0.4+Math.random()*0.6})`;
+x.beginPath();x.arc(sx,sy,r,0,Math.PI*2);x.fill();
+}
+// Glowing moon with atmospheric halo
+const mx=118,my=110,mg=x.createRadialGradient(mx,my,8,mx,my,75);
+mg.addColorStop(0,'rgba(245,250,255,0.98)');mg.addColorStop(0.26,'rgba(210,230,255,0.65)');mg.addColorStop(0.55,'rgba(120,165,235,0.18)');mg.addColorStop(1,'rgba(0,0,0,0)');
+x.fillStyle=mg;x.fillRect(mx-80,my-80,160,160);
+x.fillStyle='#eef6ff';x.beginPath();x.arc(mx,my,20,0,Math.PI*2);x.fill();
+// Distant Jerusalem hills & rooftops silhouette
+x.fillStyle='#080f1c';
+x.beginPath();x.moveTo(0,384);x.lineTo(0,290);x.quadraticCurveTo(64,258,136,282);x.quadraticCurveTo(200,260,256,286);x.lineTo(256,384);x.closePath();x.fill();
+// Subtle dome & cypress silhouettes
+x.beginPath();x.arc(82,272,18,Math.PI,0);x.fill();
+x.fillRect(62,272,40,30);
+x.fillRect(160,262,26,38);
+x.beginPath();x.ellipse(208,266,8,28,0,0,Math.PI*2);x.fill();
+x.beginPath();x.ellipse(34,274,7,24,0,0,Math.PI*2);x.fill();
+return cfgTex(c,1,1,true);
+}
+
+function makeGlowTex(c0,c1){
+const c=document.createElement('canvas');c.width=c.height=128;
+const x=c.getContext('2d'),g=x.createRadialGradient(64,64,2,64,64,64);
+g.addColorStop(0,c0);g.addColorStop(0.32,c1);g.addColorStop(1,'rgba(0,0,0,0)');
+x.fillStyle=g;x.fillRect(0,0,128,128);
+return new THREE.CanvasTexture(c);
+}
+
+/* ========== GLOBAL STATE ========== */
+let scene,camera,renderer,oilLamps=[],discipleMeshes=[];
+let jesusMesh,jesusSeatedMesh,basinMesh,waterRippleMesh,breadGroup,breadLeftMesh,breadRightMesh,cupMesh,silverBagMesh,doorMesh;
+let frontWallMesh,frontCornerCols=[],tricliniumGroup,foodGroup,dustPoints,moonBeamMesh;
+let moonlight,roomAmbientLight,sacredGlowLight,keySpotLight;
+let waterParticles=[];
+let isDragging=false,prevMouse={x:0,y:0},pointerDownPos={x:0,y:0};
+let targetYaw=0,targetPitch=0,currentYaw=0,currentPitch=0;
+let baseCameraPos=new THREE.Vector3(0,2.35,2.3),baseLookAt=new THREE.Vector3(0,0.85,-0.4);
+let isFreeRoam=false,keysPressed={up:false,down:false,left:false,right:false};
+let clickMoveTarget=null,clickDiscipleTarget=null;
+const clickFloorPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),raycaster=new THREE.Raycaster();
+const _tmpLook=new THREE.Vector3(),_tmpNdc=new THREE.Vector2(),_tmpHit=new THREE.Vector3();
+let nearbyDisciple=null,washedCount=0;
+let breadBreakProgress=0,targetBreadBreak=0;
+let targetBreadPos=new THREE.Vector3(0,0.34,-1.22),targetCupPos=new THREE.Vector3(-0.34,0.38,-1.22);
+let targetJesusRotY=0,targetJesusHeadRotY=0,targetLeftArmX=0,targetRightArmX=0,targetLeftArmZ=0,targetRightArmZ=0;
+let currentChapterIdx=0,currentStepIdx=0,isFocusing=false,holdTimer=null,holdProgress=0;
+
+function init3D(){
+const container=document.getElementById('canvas-container');
+scene=new THREE.Scene();
+scene.background=new THREE.Color(0x090705);
+scene.fog=new THREE.FogExp2(0x090705,0.062);
+
+camera=new THREE.PerspectiveCamera(54,window.innerWidth/window.innerHeight,0.1,60);
+camera.position.copy(baseCameraPos);
+
+renderer=new THREE.WebGLRenderer({antialias:!IS_MOB,powerPreference:'high-performance'});
+renderer.setSize(window.innerWidth,window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOB?1.25:2));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=IS_MOB?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.22;
+if(THREE.sRGBEncoding)renderer.outputEncoding=THREE.sRGBEncoding;
+container.appendChild(renderer.domElement);
+
+scene.environment=createRoomEnv(renderer);
+
+buildRoom();
+buildTricliniumTable();
+buildCharacters();
+buildInteractiveProps();
+buildDustMotes();
+setupLights();
+setupControls();
+window.addEventListener('resize',onWindowResize);
+animate();
+}
+
+function buildRoom(){
+const wallPBR=makeStonePBR('#5c4a3a','#2c2219',5,2,false);
+const floorPBR=makeStonePBR('#45372b','#221a14',6,6,true);
+const woodPBR=makeWoodPBR('#4d2f19','#231207',2,1);
+const rugPBR=makeRugPBR();
+const mp=getMetalPBR();
+
+const wallMat=new THREE.MeshStandardMaterial({map:wallPBR.map,bumpMap:wallPBR.bumpMap,bumpScale:0.035,roughnessMap:wallPBR.roughnessMap,roughness:0.92,metalness:0.03});
+const floorMat=new THREE.MeshStandardMaterial({map:floorPBR.map,bumpMap:floorPBR.bumpMap,bumpScale:0.028,roughnessMap:floorPBR.roughnessMap,roughness:0.82,metalness:0.04});
+const woodMat=new THREE.MeshStandardMaterial({map:woodPBR.map,bumpMap:woodPBR.bumpMap,bumpScale:0.022,roughnessMap:woodPBR.roughnessMap,roughness:0.72,metalness:0.04});
+const darkWoodMat=new THREE.MeshStandardMaterial({map:woodPBR.map,color:0x7a573d,bumpMap:woodPBR.bumpMap,bumpScale:0.025,roughness:0.78});
+const ironMat=new THREE.MeshStandardMaterial({color:0x2b2927,metalness:0.86,roughness:0.42,bumpMap:mp.bumpMap,bumpScale:0.01});
+const stoneTrimMat=new THREE.MeshStandardMaterial({color:0x6b5643,bumpMap:wallPBR.bumpMap,bumpScale:0.02,roughness:0.88});
+
+// Flagstone floor
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(12.2,11.2),floorMat);
+floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+
+// Ornate woven rug with delicate fringe strips
+const rugMat=new THREE.MeshStandardMaterial({map:rugPBR.map,bumpMap:rugPBR.bumpMap,bumpScale:0.016,roughness:0.94,metalness:0});
+const rug=new THREE.Mesh(new THREE.PlaneGeometry(6.6,5.8),rugMat);
+rug.rotation.x=-Math.PI/2;rug.position.set(0,0.012,0.12);rug.receiveShadow=true;scene.add(rug);
+const fringeMat=new THREE.MeshStandardMaterial({color:0xc9b48d,roughness:0.95});
+[-2.94,3.18].forEach(fz=>{
+const fr=new THREE.Mesh(new THREE.PlaneGeometry(6.55,0.14),fringeMat);
+fr.rotation.x=-Math.PI/2;fr.position.set(0,0.011,fz);scene.add(fr);
+});
+
+// Timber plank ceiling & heavy cedar beams with stone corbels
+const ceiling=new THREE.Mesh(new THREE.PlaneGeometry(12.2,11.2),darkWoodMat);
+ceiling.rotation.x=Math.PI/2;ceiling.position.y=4.35;scene.add(ceiling);
+for(let z=-3.5;z<=3.5;z+=1.75){
+const beam=new THREE.Mesh(new THREE.BoxGeometry(11.4,0.28,0.3),darkWoodMat);
+beam.position.set(0,4.2,z);beam.castShadow=!IS_MOB;scene.add(beam);
+[-5.18,5.18].forEach(cx=>{
+const corbel=new THREE.Mesh(new THREE.BoxGeometry(0.28,0.26,0.34),stoneTrimMat);
+corbel.position.set(cx,3.96,z);scene.add(corbel);
+});
+}
+
+// 4 Limestone walls
+const backWall=new THREE.Mesh(new THREE.BoxGeometry(12,4.35,0.35),wallMat);
+backWall.position.set(0,2.175,-4.6);backWall.receiveShadow=true;scene.add(backWall);
+const frontWall=new THREE.Mesh(new THREE.BoxGeometry(12,4.35,0.35),wallMat);
+frontWall.position.set(0,2.175,4.6);scene.add(frontWall);frontWallMesh=frontWall;
+const leftWall=new THREE.Mesh(new THREE.BoxGeometry(0.35,4.35,9.5),wallMat);
+leftWall.position.set(-5.4,2.175,0);leftWall.receiveShadow=true;scene.add(leftWall);
+const rightWall=new THREE.Mesh(new THREE.BoxGeometry(0.35,4.35,9.5),wallMat);
+rightWall.position.set(5.4,2.175,0);rightWall.receiveShadow=true;scene.add(rightWall);
+
+// Baseboard plinth along walls
+const plinthBack=new THREE.Mesh(new THREE.BoxGeometry(11.1,0.22,0.42),stoneTrimMat);
+plinthBack.position.set(0,0.11,-4.45);scene.add(plinthBack);
+const plinthL=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.22,9.1),stoneTrimMat);
+plinthL.position.set(-5.25,0.11,0);scene.add(plinthL);
+const plinthR=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.22,9.1),stoneTrimMat);
+plinthR.position.set(5.25,0.11,0);scene.add(plinthR);
+
+// Corner & mid-wall stone pilasters with stepped capitals
+[[-5.08,-4.28],[5.08,-4.28],[-5.08,4.28],[5.08,4.28],[0,-4.34],[-2.65,-4.34],[2.65,-4.34]].forEach(([x,z])=>{
+const isFront=z>0;
+const g=new THREE.Group();g.position.set(x,0,z);
+const col=new THREE.Mesh(new THREE.BoxGeometry(0.46,4.25,0.46),wallMat);
+col.position.y=2.125;col.receiveShadow=true;g.add(col);
+const base=new THREE.Mesh(new THREE.BoxGeometry(0.56,0.24,0.56),stoneTrimMat);
+base.position.y=0.12;g.add(base);
+const cap=new THREE.Mesh(new THREE.BoxGeometry(0.58,0.2,0.58),stoneTrimMat);
+cap.position.y=4.05;g.add(cap);
+scene.add(g);
+if(isFront)frontCornerCols.push(g);
+});
+
+// Recessed Arched Wall Niches on back wall with clay amphorae
+const clayMat=new THREE.MeshStandardMaterial({color:0x9e633f,bumpMap:wallPBR.bumpMap,bumpScale:0.012,roughness:0.68,metalness:0.04});
+const amphoraPts=[new THREE.Vector2(0,0),new THREE.Vector2(0.11,0),new THREE.Vector2(0.19,0.18),new THREE.Vector2(0.18,0.34),new THREE.Vector2(0.08,0.46),new THREE.Vector2(0.07,0.56),new THREE.Vector2(0.1,0.59)];
+const amphoraGeo=new THREE.LatheGeometry(amphoraPts,IS_MOB?12:18);
+[-1.35,1.35].forEach(nx=>{
+const nicheBg=new THREE.Mesh(new THREE.PlaneGeometry(0.76,1.15),new THREE.MeshStandardMaterial({color:0x2b2017,roughness:0.98}));
+nicheBg.position.set(nx,2.15,-4.41);scene.add(nicheBg);
+const shelf=new THREE.Mesh(new THREE.BoxGeometry(0.84,0.08,0.28),stoneTrimMat);
+shelf.position.set(nx,1.56,-4.34);scene.add(shelf);
+const arch=new THREE.Mesh(new THREE.TorusGeometry(0.38,0.06,8,16,Math.PI),stoneTrimMat);
+arch.position.set(nx,2.68,-4.39);scene.add(arch);
+const jar=new THREE.Mesh(amphoraGeo,clayMat);
+jar.position.set(nx+(nx<0?-0.12:0.12),1.6,-4.32);jar.scale.setScalar(0.88);scene.add(jar);
+const smallJar=new THREE.Mesh(amphoraGeo,new THREE.MeshStandardMaterial({color:0x82553a,roughness:0.72}));
+smallJar.position.set(nx+(nx<0?0.18:-0.18),1.6,-4.3);smallJar.scale.setScalar(0.55);scene.add(smallJar);
+});
+
+// Corner floor amphorae & olive branch vase
+[[4.55,0,-3.85],[4.22,0,-3.55],[-4.6,0,2.2]].forEach(([x,y,z],i)=>{
+const jar=new THREE.Mesh(amphoraGeo,clayMat);
+jar.position.set(x,y,z);jar.scale.setScalar(i===0?1.35:(i===1?0.9:1.15));jar.castShadow=!IS_MOB;scene.add(jar);
+});
+
+// Arched East Window looking out to starry Jerusalem night sky & moon
+const winG=new THREE.Group();winG.position.set(5.2,2.35,-0.8);winG.rotation.y=-Math.PI/2;
+const skyMesh=new THREE.Mesh(new THREE.PlaneGeometry(1.65,2.25),new THREE.MeshBasicMaterial({map:makeNightSkyTex()}));
+winG.add(skyMesh);
+// Stone window frame & central mullion
+const sill=new THREE.Mesh(new THREE.BoxGeometry(1.92,0.14,0.34),stoneTrimMat);sill.position.set(0,-1.14,0.08);winG.add(sill);
+const topFrame=new THREE.Mesh(new THREE.TorusGeometry(0.84,0.12,8,18,Math.PI),stoneTrimMat);topFrame.position.set(0,0.42,0.06);winG.add(topFrame);
+[-0.86,0.86].forEach(sx=>{const p=new THREE.Mesh(new THREE.BoxGeometry(0.16,2.1,0.22),stoneTrimMat);p.position.set(sx,-0.1,0.05);winG.add(p);});
+const mullion=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.05,2.2,10),stoneTrimMat);mullion.position.set(0,-0.02,0.06);winG.add(mullion);
+scene.add(winG);
+
+// Soft Volumetric Moonlight Shaft pouring across the Upper Room
+const beamGeo=new THREE.ConeGeometry(1.95,6.8,16,1,true);
+const beamMat=new THREE.MeshBasicMaterial({map:makeGlowTex('rgba(165,205,255,0.16)','rgba(110,160,235,0.05)'),transparent:true,opacity:0.42,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});
+moonBeamMesh=new THREE.Mesh(beamGeo,beamMat);
+moonBeamMesh.position.set(2.45,1.65,-0.8);
+moonBeamMesh.rotation.z=-1.05;
+scene.add(moonBeamMesh);
+
+// Heavy Oak Door with stone architrave, iron hinges, studs & dark corridor behind
+const hallDepth=new THREE.Mesh(new THREE.PlaneGeometry(1.25,2.5),new THREE.MeshBasicMaterial({color:0x04070f}));
+hallDepth.position.set(-3.45,1.25,-4.55);scene.add(hallDepth);
+const doorFrameL=new THREE.Mesh(new THREE.BoxGeometry(0.18,2.65,0.28),stoneTrimMat);doorFrameL.position.set(-4.1,1.32,-4.4);scene.add(doorFrameL);
+const doorFrameR=new THREE.Mesh(new THREE.BoxGeometry(0.18,2.65,0.28),stoneTrimMat);doorFrameR.position.set(-2.8,1.32,-4.4);scene.add(doorFrameR);
+const doorLintel=new THREE.Mesh(new THREE.BoxGeometry(1.56,0.22,0.3),stoneTrimMat);doorLintel.position.set(-3.45,2.68,-4.39);scene.add(doorLintel);
+
+const doorPivot=new THREE.Group();doorPivot.position.set(-4.01,0,-4.34);
+const doorPanel=new THREE.Mesh(new THREE.BoxGeometry(1.12,2.44,0.1),woodMat);
+doorPanel.position.set(0.56,1.22,0);doorPanel.castShadow=true;doorPivot.add(doorPanel);
+// Wrought-iron strap hinges & decorative studs
+[0.45,1.9].forEach(hy=>{
+const strap=new THREE.Mesh(new THREE.BoxGeometry(0.75,0.065,0.12),ironMat);
+strap.position.set(0.38,hy,0);doorPivot.add(strap);
+});
+for(let sy=0.28;sy<=2.2;sy+=0.48){
+const s=new THREE.Mesh(new THREE.SphereGeometry(0.018,6,6),ironMat);
+s.position.set(0.95,sy,0.055);doorPivot.add(s);
+}
+const lockPlate=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,0.02,12),ironMat);
+lockPlate.rotation.x=Math.PI/2;lockPlate.position.set(0.92,1.06,0.056);doorPivot.add(lockPlate);
+const handleRing=new THREE.Mesh(new THREE.TorusGeometry(0.06,0.014,8,16),new THREE.MeshStandardMaterial({color:0xb8924f,metalness:0.88,roughness:0.32,bumpMap:mp.bumpMap,bumpScale:0.01}));
+handleRing.position.set(0.92,1.01,0.075);doorPivot.add(handleRing);
+scene.add(doorPivot);doorMesh=doorPivot;
+}
+
+function buildTricliniumTable(){
+tricliniumGroup=new THREE.Group();foodGroup=new THREE.Group();
+const woodPBR=makeWoodPBR('#54341c','#261408',2,1);
+const fm=getFabricMaps(),mp=getMetalPBR();
+const woodMat=new THREE.MeshStandardMaterial({map:woodPBR.map,bumpMap:woodPBR.bumpMap,bumpScale:0.02,roughnessMap:woodPBR.roughnessMap,roughness:0.7});
+const clothMat=new THREE.MeshStandardMaterial({color:0xc9ba9e,bumpMap:fm.bumpMap,bumpScale:0.014,roughnessMap:fm.roughnessMap,roughness:0.9});
+const trimMat=new THREE.MeshStandardMaterial({color:0xb8934a,roughness:0.75,metalness:0.25});
+
+const addTableSec=(w,d,x,z)=>{
+const top=new THREE.Mesh(new THREE.BoxGeometry(w,0.065,d),woodMat);
+top.position.set(x,0.25,z);top.castShadow=true;top.receiveShadow=true;tricliniumGroup.add(top);
+const base=new THREE.Mesh(new THREE.BoxGeometry(w-0.16,0.18,d-0.16),woodMat);
+base.position.set(x,0.13,z);base.castShadow=true;base.receiveShadow=true;tricliniumGroup.add(base);
+const cloth=new THREE.Mesh(new THREE.BoxGeometry(w-0.16,0.022,d-0.14),clothMat);
+cloth.position.set(x,0.292,z);cloth.receiveShadow=true;tricliniumGroup.add(cloth);
+const border=new THREE.Mesh(new THREE.BoxGeometry(w-0.14,0.012,d-0.12),trimMat);
+border.position.set(x,0.285,z);tricliniumGroup.add(border);
+};
+addTableSec(3.52,1.02,0,-1.2);
+addTableSec(0.88,2.52,-1.35,0.5);
+addTableSec(0.88,2.52,1.35,0.5);
+
+// Passover feast dishes, bitter herbs, olives & earthen pitcher
+const bowlMat=new THREE.MeshStandardMaterial({color:0x9e633e,roughness:0.56,metalness:0.05});
+const herbMat=new THREE.MeshStandardMaterial({color:0x365c3a,roughness:0.88});
+const sauceMat=new THREE.MeshStandardMaterial({color:0x632615,roughness:0.26,metalness:0.08});
+const bronzeMat=new THREE.MeshStandardMaterial({color:0xb57c42,metalness:0.82,roughnessMap:mp.roughnessMap,roughness:0.36});
+const dishPts=[new THREE.Vector2(0,0),new THREE.Vector2(0.1,0),new THREE.Vector2(0.16,0.045),new THREE.Vector2(0.145,0.048),new THREE.Vector2(0.095,0.016),new THREE.Vector2(0,0.016)];
+const dishGeo=new THREE.LatheGeometry(dishPts,IS_MOB?12:18);
+
+[[-0.75,-1.15],[0.75,-1.15],[-1.35,0.15],[1.35,0.15],[-1.35,1.15],[1.35,1.15]].forEach(([x,z],i)=>{
+const dish=new THREE.Mesh(dishGeo,i%2?bronzeMat:bowlMat);
+dish.position.set(x,0.3,z);foodGroup.add(dish);
+const herbs=new THREE.Mesh(new THREE.DodecahedronGeometry(0.068,0),herbMat);
+herbs.scale.set(1.3,0.45,1.2);herbs.position.set(x,0.335,z);foodGroup.add(herbs);
+});
+
+// Dipping bowl in front of Jesus & Judas
+const dipBowl=new THREE.Mesh(dishGeo,bowlMat);dipBowl.position.set(0.22,0.3,-1.32);dipBowl.scale.setScalar(0.9);
+const dipSauce=new THREE.Mesh(new THREE.CircleGeometry(0.11,16),sauceMat);
+dipSauce.rotation.x=-Math.PI/2;dipSauce.position.set(0.22,0.338,-1.32);
+foodGroup.add(dipBowl,dipSauce);
+
+// Clay wine pitcher
+const pitPts=[new THREE.Vector2(0,0),new THREE.Vector2(0.065,0),new THREE.Vector2(0.1,0.11),new THREE.Vector2(0.045,0.22),new THREE.Vector2(0.055,0.27),new THREE.Vector2(0.072,0.3)];
+const pitcher=new THREE.Mesh(new THREE.LatheGeometry(pitPts,16),bowlMat);
+pitcher.position.set(-0.98,0.3,-1.28);pitcher.castShadow=!IS_MOB;
+const pHandle=new THREE.Mesh(new THREE.TorusGeometry(0.055,0.012,6,12,Math.PI),bowlMat);
+pHandle.rotation.z=-Math.PI/2;pHandle.position.set(-0.9,0.45,-1.28);
+foodGroup.add(pitcher,pHandle);
+
+tricliniumGroup.add(foodGroup);scene.add(tricliniumGroup);
+}
+
+/* ========== REALISTIC SCULPTED CHARACTERS ========== */
+function buildSculptedHeadGeo(seg){
+const geo=new THREE.SphereGeometry(0.168,seg,Math.max(12,seg-4));
+const pos=geo.attributes.position;
+for(let i=0;i<pos.count;i++){
+let vx=pos.getX(i),vy=pos.getY(i),vz=pos.getZ(i);
+// Natural anatomical skull, jawline & cheekbone taper
+vy*=1.1;
+if(vy<0){const t=Math.min(1,-vy/0.18);vx*=1-t*0.2;if(vz>0)vz*=1+t*0.04;}
+if(vy>0.03&&vy<0.11&&vz>0.04)vz*=1.04;// Subtle brow ridge
+if(vy>-0.03&&vy<0.025&&Math.abs(vx)>0.06&&vz>0.05)vx*=1.03;// Subtle cheekbones
+pos.setXYZ(i,vx,vy,vz*0.95);
+}
+geo.computeVertexNormals();
+return geo;
+}
+
+function buildDrapedLathe(profile,seg){
+const geo=new THREE.LatheGeometry(profile,seg);
+const pos=geo.attributes.position;
+for(let i=0;i<pos.count;i++){
+const vx=pos.getX(i),vy=pos.getY(i),vz=pos.getZ(i);
+const r=Math.hypot(vx,vz);
+if(r>0.08&&vy>0.02){
+const ang=Math.atan2(vz,vx);
+const fold=1+Math.sin(ang*9+vy*2.2)*0.032+Math.cos(ang*5)*0.018;
+pos.setX(i,vx*fold);pos.setZ(i,vz*fold);
+}
+}
+geo.computeVertexNormals();
+return geo;
+}
+
+let sharedHeadGeo=null;
+function createPersonMesh(cfg){
+const group=new THREE.Group();
+const fm=getFabricMaps(),hb=getHairBump(),sb=getSkinBump();
+const robeMat=new THREE.MeshStandardMaterial({color:cfg.robeColor,bumpMap:fm.bumpMap,bumpScale:0.015,roughnessMap:fm.roughnessMap,roughness:0.86,metalness:0.02});
+const shawlMat=new THREE.MeshStandardMaterial({color:cfg.shawlColor,bumpMap:fm.bumpMap,bumpScale:0.018,roughnessMap:fm.roughnessMap,roughness:0.88,metalness:0.02});
+const beltMat=new THREE.MeshStandardMaterial({color:cfg.beltColor||0xc59b57,bumpMap:fm.bumpMap,bumpScale:0.012,roughness:0.74,metalness:0.1});
+const skinMat=new THREE.MeshStandardMaterial({color:cfg.skinHex,bumpMap:sb,bumpScale:0.004,roughness:0.54,metalness:0.03});
+const hairMat=new THREE.MeshStandardMaterial({color:cfg.hairColor,bumpMap:hb,bumpScale:0.016,roughness:0.82,metalness:0.06});
+const sandalMat=new THREE.MeshStandardMaterial({color:0x4a2c18,roughness:0.85});
+
+const seated=cfg.seated!==false;
+const yBase=seated?0.1:0.055;
+const seg=IS_MOB?14:22;
+
+if(seated){
+const cushionMat=new THREE.MeshStandardMaterial({color:0x6e261d,bumpMap:fm.bumpMap,bumpScale:0.018,roughness:0.9});
+const cushion=new THREE.Mesh(new THREE.CylinderGeometry(0.36,0.4,0.115,seg),cushionMat);
+cushion.position.y=0.057;cushion.receiveShadow=true;cushion.castShadow=true;group.add(cushion);
+const trim=new THREE.Mesh(new THREE.TorusGeometry(0.362,0.013,6,seg),beltMat);
+trim.rotation.x=Math.PI/2;trim.position.y=0.106;group.add(trim);
+// Cross-legged draped thighs & realistic bare feet for washing scene
+[-1,1].forEach(side=>{
+const thigh=new THREE.Mesh(new THREE.SphereGeometry(0.118,12,10),robeMat);
+thigh.scale.set(0.95,0.75,1.82);thigh.position.set(side*0.15,0.15,0.2);thigh.rotation.y=side*-0.22;thigh.castShadow=true;group.add(thigh);
+const fg=new THREE.Group();fg.position.set(side*0.11,0.048,0.38);
+const ankle=new THREE.Mesh(new THREE.CylinderGeometry(0.034,0.038,0.075,8),skinMat);
+ankle.position.set(0,0.028,-0.045);ankle.rotation.x=0.35;fg.add(ankle);
+const foot=new THREE.Mesh(new THREE.SphereGeometry(0.056,10,8),skinMat);
+foot.scale.set(0.86,0.52,1.58);foot.castShadow=true;fg.add(foot);
+group.add(fg);
+});
+}else{
+// Standing Jesus with leather strap sandals
+[-1,1].forEach(side=>{
+const sole=new THREE.Mesh(new THREE.BoxGeometry(0.095,0.022,0.19),sandalMat);
+sole.position.set(side*0.1,0.012,0.08);group.add(sole);
+const foot=new THREE.Mesh(new THREE.SphereGeometry(0.05,10,8),skinMat);
+foot.scale.set(0.85,0.5,1.52);foot.position.set(side*0.1,0.035,0.08);group.add(foot);
+const strap=new THREE.Mesh(new THREE.TorusGeometry(0.042,0.008,6,12,Math.PI),sandalMat);
+strap.position.set(side*0.1,0.022,0.11);group.add(strap);
+});
+}
+
+// Draped tunic torso with sculpted vertical fabric folds
+const torsoH=seated?0.62:0.98;
+const profile=seated?[
+new THREE.Vector2(0,0),new THREE.Vector2(0.32,0),new THREE.Vector2(0.29,0.14),
+new THREE.Vector2(0.215,0.31),new THREE.Vector2(0.235,0.49),new THREE.Vector2(0.2,0.59),
+new THREE.Vector2(0.115,0.62),new THREE.Vector2(0,0.62)
+]:[
+new THREE.Vector2(0,0),new THREE.Vector2(0.35,0),new THREE.Vector2(0.305,0.22),
+new THREE.Vector2(0.245,0.45),new THREE.Vector2(0.195,0.6),new THREE.Vector2(0.235,0.82),
+new THREE.Vector2(0.2,0.95),new THREE.Vector2(0.115,0.98),new THREE.Vector2(0,0.98)
+];
+const torso=new THREE.Mesh(buildDrapedLathe(profile,seg),robeMat);
+torso.position.y=yBase;torso.castShadow=true;torso.receiveShadow=true;group.add(torso);
+
+// Woven belt sash with draped fringed end
+const waistY=yBase+(seated?0.3:0.58);
+const belt=new THREE.Mesh(new THREE.TorusGeometry(0.202,0.025,8,seg),beltMat);
+belt.rotation.x=Math.PI/2;belt.position.y=waistY;group.add(belt);
+const sash=new THREE.Mesh(new THREE.BoxGeometry(0.058,seated?0.17:0.3,0.022),beltMat);
+sash.position.set(0.075,waistY-(seated?0.095:0.16),0.205);sash.rotation.z=-0.12;group.add(sash);
+
+// Draped Himation mantle swept organically across shoulder using CatmullRomCurve3
+const mCurve=new THREE.CatmullRomCurve3([
+new THREE.Vector3(-0.24,yBase+torsoH-0.13,0.02),
+new THREE.Vector3(-0.14,yBase+torsoH-0.05,0.16),
+new THREE.Vector3(0.14,yBase+torsoH-0.16,0.19),
+new THREE.Vector3(0.25,yBase+torsoH-0.24,0.02),
+new THREE.Vector3(0.12,yBase+torsoH-0.12,-0.19),
+new THREE.Vector3(-0.2,yBase+torsoH-0.08,-0.14),
+new THREE.Vector3(-0.24,yBase+torsoH-0.13,0.02)
+]);
+const mantle=new THREE.Mesh(new THREE.TubeGeometry(mCurve,IS_MOB?18:28,0.058,8,true),shawlMat);
+mantle.castShadow=true;group.add(mantle);
+const collar=new THREE.Mesh(new THREE.TorusGeometry(0.124,0.02,8,18),beltMat);
+collar.rotation.x=Math.PI/2;collar.position.y=yBase+torsoH-0.005;group.add(collar);
+
+// Articulated sleeves & sculpted hands (palm + fingers silhouette + thumb)
+const arms={};
+[-1,1].forEach(side=>{
+const ag=new THREE.Group();ag.position.set(side*0.23,yBase+torsoH-0.09,0.02);
+ag.add(new THREE.Mesh(new THREE.SphereGeometry(0.074,10,8),robeMat));
+const sleeve=new THREE.Mesh(new THREE.CylinderGeometry(0.058,0.09,0.34,12),robeMat);
+sleeve.position.set(side*0.02,-0.16,0.06);sleeve.rotation.z=side*0.15;sleeve.rotation.x=-0.34;sleeve.castShadow=true;ag.add(sleeve);
+const cuff=new THREE.Mesh(new THREE.TorusGeometry(0.077,0.012,6,14),beltMat);
+cuff.position.set(side*0.04,-0.31,0.12);cuff.rotation.x=Math.PI/2-0.34;ag.add(cuff);
+// Sculpted hand
+const hand=new THREE.Group();hand.position.set(side*0.045,-0.345,0.165);
+const palm=new THREE.Mesh(new THREE.SphereGeometry(0.04,8,8),skinMat);palm.scale.set(0.9,1.0,0.58);hand.add(palm);
+const fingers=new THREE.Mesh(new THREE.BoxGeometry(0.055,0.048,0.024),skinMat);fingers.position.set(0,-0.032,0.012);fingers.rotation.x=0.35;hand.add(fingers);
+const thumb=new THREE.Mesh(new THREE.SphereGeometry(0.016,6,6),skinMat);thumb.scale.set(0.85,1.45,0.8);thumb.position.set(-side*0.034,-0.008,0.012);thumb.rotation.z=side*0.45;hand.add(thumb);
+ag.add(hand);group.add(ag);
+if(side===-1)arms.left=ag;else arms.right=ag;
+});
+
+// Neck
+const neck=new THREE.Mesh(new THREE.CylinderGeometry(0.064,0.078,0.12,12),skinMat);
+neck.position.y=yBase+torsoH+0.04;group.add(neck);
+
+// Realistic sculpted head
+const headGroup=new THREE.Group();
+const baseHeadY=yBase+torsoH+0.235;
+headGroup.position.y=baseHeadY;
+if(!sharedHeadGeo)sharedHeadGeo=buildSculptedHeadGeo(IS_MOB?18:26);
+const head=new THREE.Mesh(sharedHeadGeo,skinMat);head.castShadow=true;headGroup.add(head);
+
+// Eyes: recessed socket, sclera, distinct iris, pupil, catchlight, eyelid crease & arched brow
+const irisColor=cfg.eyeColor||(cfg.youthful?0x5c3a21:0x3d2415);
+const scleraMat=new THREE.MeshBasicMaterial({color:0xf4efe7});
+const irisMat=new THREE.MeshBasicMaterial({color:irisColor});
+const pupilMat=new THREE.MeshBasicMaterial({color:0x0f0805});
+const glintMat=new THREE.MeshBasicMaterial({color:0xffffff});
+const lidMat=new THREE.MeshStandardMaterial({color:cfg.skinHex,roughness:0.6});
+const mood=cfg.mood||'calm';
+const eyeSY=mood==='troubled'?0.68:(mood==='serene'?0.78:(mood==='earnest'?0.86:0.8));
+
+[-1,1].forEach(side=>{
+const eye=new THREE.Mesh(new THREE.SphereGeometry(0.023,10,8),scleraMat);
+eye.scale.set(1.06,eyeSY,0.45);eye.position.set(side*0.055,0.022,0.144);headGroup.add(eye);
+const iris=new THREE.Mesh(new THREE.CircleGeometry(0.013,10),irisMat);
+iris.position.set(side*0.055,0.021,0.155);headGroup.add(iris);
+const pupil=new THREE.Mesh(new THREE.CircleGeometry(0.0068,8),pupilMat);
+pupil.position.set(side*0.055,0.021,0.156);headGroup.add(pupil);
+const glint=new THREE.Mesh(new THREE.CircleGeometry(0.0032,6),glintMat);
+glint.position.set(side*0.051,0.025,0.157);headGroup.add(glint);
+// Upper eyelid rim
+const lid=new THREE.Mesh(new THREE.TorusGeometry(0.021,0.0045,6,10,Math.PI),lidMat);
+lid.position.set(side*0.055,0.024,0.146);lid.scale.set(1.1,eyeSY,1);headGroup.add(lid);
+// Sculpted eyebrow
+const brow=new THREE.Mesh(new THREE.BoxGeometry(0.052,mood==='troubled'||mood==='earnest'?0.012:0.0095,0.014),hairMat);
+let bt=0,by=0.056;
+if(mood==='troubled'){bt=side*0.21;by=0.051;}
+else if(mood==='earnest'){bt=side*0.09;by=0.054;}
+else if(mood==='thoughtful'){bt=side===1?-0.14:0.08;by=side===1?0.062:0.054;}
+else if(mood==='humble'){bt=side*-0.1;by=0.057;}
+else if(mood==='serene'){bt=side*-0.04;by=0.058;}
+brow.position.set(side*0.055,by,0.147);brow.rotation.z=bt;headGroup.add(brow);
+if(cfg.youthful){
+const blush=new THREE.Mesh(new THREE.CircleGeometry(0.022,8),new THREE.MeshBasicMaterial({color:0xd9806c,transparent:true,opacity:0.18}));
+blush.position.set(side*0.086,-0.024,0.139);blush.rotation.y=side*0.45;headGroup.add(blush);
+}
+});
+
+// Sculpted nose bridge + tip
+const nBridge=new THREE.Mesh(new THREE.CylinderGeometry(0.011,0.016,0.062,8),skinMat);
+nBridge.position.set(0,0.005,0.155);nBridge.rotation.x=-0.16;headGroup.add(nBridge);
+const nTip=new THREE.Mesh(new THREE.SphereGeometry(0.02,10,8),skinMat);
+nTip.scale.set(0.95,0.78,1.1);nTip.position.set(0,-0.02,0.163);headGroup.add(nTip);
+
+// Contoured lips
+const lipMat=new THREE.MeshStandardMaterial({color:mood==='troubled'?0x753c32:0x8e4a3d,roughness:0.62});
+const mouth=new THREE.Mesh(new THREE.TorusGeometry(0.026,0.0058,6,12,Math.PI),lipMat);
+if(mood==='troubled'){mouth.position.set(0,-0.072,0.147);}
+else if(mood==='serene'||mood==='humble'){mouth.rotation.z=Math.PI;mouth.position.set(0,-0.056,0.147);}
+else{mouth.scale.set(1,0.35,1);mouth.position.set(0,-0.062,0.148);}
+headGroup.add(mouth);
+
+// Ears
+[-1,1].forEach(side=>{
+const ear=new THREE.Mesh(new THREE.SphereGeometry(0.031,8,8),skinMat);
+ear.scale.set(0.42,1.14,0.7);ear.position.set(side*0.158,-0.005,-0.005);ear.rotation.y=side*-0.18;headGroup.add(ear);
+});
+
+// Layered 3D Hair
+const hairTop=new THREE.Mesh(new THREE.SphereGeometry(0.176,IS_MOB?14:20,12,0,Math.PI*2,0,Math.PI*0.52),hairMat);
+hairTop.position.set(0,0.034,-0.015);hairTop.rotation.x=-0.34;headGroup.add(hairTop);
+if(cfg.longHair){
+const backHair=new THREE.Mesh(new THREE.CylinderGeometry(0.148,0.176,0.29,14,1,true,Math.PI*0.55,Math.PI*0.9),hairMat);
+backHair.material=hairMat.clone();backHair.material.side=THREE.DoubleSide;
+backHair.position.set(0,-0.092,-0.024);headGroup.add(backHair);
+[-1,1].forEach(side=>{
+const lock=new THREE.Mesh(new THREE.SphereGeometry(0.048,8,8),hairMat);
+lock.scale.set(0.66,2.1,0.82);lock.position.set(side*0.145,-0.052,-0.014);headGroup.add(lock);
+});
+}
+
+// Multi-part sculpted beard & mustache
+if(cfg.fullBeard!==false){
+const bh=cfg.beardStyle==='full'?0.72:0.54;
+const beard=new THREE.Mesh(new THREE.SphereGeometry(0.094,12,10),hairMat);
+beard.scale.set(1.06,bh,0.68);beard.position.set(0,-0.138,0.064);headGroup.add(beard);
+[-1,1].forEach(side=>{
+const jaw=new THREE.Mesh(new THREE.SphereGeometry(0.048,8,8),hairMat);
+jaw.scale.set(0.7,1.45,0.68);jaw.position.set(side*0.088,-0.092,0.048);jaw.rotation.z=side*0.26;headGroup.add(jaw);
+});
+if(cfg.beardStyle!=='chin'){
+[-1,1].forEach(side=>{
+const st=new THREE.Mesh(new THREE.BoxGeometry(0.036,0.012,0.016),hairMat);
+st.position.set(side*0.022,-0.042,0.151);st.rotation.z=side*-0.14;headGroup.add(st);
+});
+}
+}
+
+if(cfg.headband){
+const band=new THREE.Mesh(new THREE.TorusGeometry(0.173,0.016,8,20),beltMat);
+band.rotation.x=Math.PI/2-0.28;band.position.set(0,0.088,-0.008);headGroup.add(band);
+}
+
+group.add(headGroup);
+group.userData={headGroup,leftArm:arms.left,rightArm:arms.right,torso,baseHeadY,phase:Math.random()*Math.PI*2};
+return group;
+}
+
+function buildCharacters(){
+const jesusCfg={robeColor:0xe8dfd0,shawlColor:0x8c2319,beltColor:0xd4a95a,skinHex:'#c68d62',hairColor:0x3b2314,eyeColor:0x4a2c17,fullBeard:true,longHair:true,mood:'serene',beardStyle:'full'};
+jesusMesh=createPersonMesh({...jesusCfg,seated:false});
+jesusMesh.position.set(0,0,0.2);scene.add(jesusMesh);
+
+jesusSeatedMesh=createPersonMesh({...jesusCfg,seated:true});
+jesusSeatedMesh.position.set(0,0,-2.05);jesusSeatedMesh.visible=false;scene.add(jesusSeatedMesh);
+
+const disciplesData=[
+{name:"Phi-e-rơ",pos:[-2.15,0,1.45],rot:1.8,robeColor:0x345270,shawlColor:0xa87c3a,beltColor:0xc8a463,skinHex:'#c9936a',hairColor:0x736c63,isPeter:true,headband:true,mood:'earnest',beardStyle:'full'},
+{name:"An-drê",pos:[-2.35,0,0.65],rot:1.6,robeColor:0x6b4c35,shawlColor:0x8c6d4f,beltColor:0x453528,skinHex:'#c48f66',hairColor:0x473223,mood:'humble',beardStyle:'trimmed'},
+{name:"Gia-cơ",pos:[-2.35,0,-0.2],rot:1.45,robeColor:0x56392e,shawlColor:0x8a5b40,beltColor:0xb89660,skinHex:'#bf875d',hairColor:0x2c1b12,headband:true,mood:'earnest',beardStyle:'full'},
+{name:"Phi-líp",pos:[-2.1,0,-1.05],rot:1.15,robeColor:0x59613b,shawlColor:0x7c744c,beltColor:0x3d3b27,skinHex:'#c8946c',hairColor:0x4f3a27,mood:'calm',beardStyle:'trimmed'},
+{name:"Ba-thê-lê-my",pos:[-1.55,0,-1.75],rot:0.75,robeColor:0x6e353d,shawlColor:0x91544e,beltColor:0xd1b07b,skinHex:'#ba8259',hairColor:0x261810,mood:'humble',beardStyle:'chin'},
+{name:"Giăng",pos:[-0.85,0,-2.05],rot:0.25,robeColor:0x3e6b8a,shawlColor:0xc4ac85,beltColor:0x6e5339,skinHex:'#d8a87e',hairColor:0x4d311f,fullBeard:false,youthful:true,longHair:true,mood:'serene'},
+{name:"Giu-đa",pos:[0.85,0,-2.05],rot:-0.25,robeColor:0x384538,shawlColor:0x4d333b,beltColor:0x241d19,skinHex:'#be8960',hairColor:0x1e140e,isJudas:true,mood:'troubled',beardStyle:'trimmed'},
+{name:"Ma-thi-ơ",pos:[1.55,0,-1.75],rot:-0.75,robeColor:0x806540,shawlColor:0xb08b55,beltColor:0x4d3d29,skinHex:'#c69068',hairColor:0x38261a,headband:true,mood:'calm',beardStyle:'trimmed'},
+{name:"Thô-ma",pos:[2.1,0,-1.05],rot:-1.15,robeColor:0x7a4636,shawlColor:0x52312a,beltColor:0xc29e65,skinHex:'#c08a62',hairColor:0x2b1b12,mood:'thoughtful',beardStyle:'trimmed'},
+{name:"Gia-cơ (A-phê)",pos:[2.35,0,-0.2],rot:-1.45,robeColor:0x485e43,shawlColor:0x6d7d59,beltColor:0x323d2e,skinHex:'#bf885f',hairColor:0x5c5046,mood:'humble',beardStyle:'full'},
+{name:"Ta-đê",pos:[2.35,0,0.65],rot:-1.6,robeColor:0x61445f,shawlColor:0x85667e,beltColor:0xd1b37c,skinHex:'#c7936b',hairColor:0x3d281a,headband:true,mood:'calm',beardStyle:'chin'},
+{name:"Si-môn",pos:[2.15,0,1.45],rot:-1.8,robeColor:0x3c435c,shawlColor:0x616980,beltColor:0x292b3b,skinHex:'#bb845b',hairColor:0x241710,mood:'earnest',beardStyle:'full'}
+];
+
+const ringGeo=new THREE.RingGeometry(0.35,0.45,24);
+disciplesData.forEach(p=>{
+const disc=createPersonMesh({...p,seated:true});
+disc.position.set(...p.pos);disc.rotation.y=p.rot;scene.add(disc);
+const indicator=new THREE.Mesh(ringGeo,new THREE.MeshBasicMaterial({color:0xffcc55,side:THREE.DoubleSide,transparent:true,opacity:0.86}));
+indicator.rotation.x=-Math.PI/2;
+indicator.position.set(p.pos[0]+Math.sin(p.rot)*0.55,0.028,p.pos[2]+Math.cos(p.rot)*0.55);
+scene.add(indicator);
+discipleMeshes.push({name:p.name,mesh:disc,isPeter:!!p.isPeter,isJudas:!!p.isJudas,washed:false,indicator});
+});
+}
+
+function buildInteractiveProps(){
+const mp=getMetalPBR(),fm=getFabricMaps(),bp=makeBreadPBR();
+
+// Hammered bronze washing basin & linen towel
+basinMesh=new THREE.Group();
+const basinMat=new THREE.MeshStandardMaterial({color:0xc47e39,metalness:0.84,roughness:0.32,bumpMap:mp.bumpMap,bumpScale:0.012,roughnessMap:mp.roughnessMap});
+const basinPts=[new THREE.Vector2(0,0),new THREE.Vector2(0.12,0),new THREE.Vector2(0.19,0.05),new THREE.Vector2(0.24,0.12),new THREE.Vector2(0.265,0.135),new THREE.Vector2(0.225,0.13),new THREE.Vector2(0.175,0.06),new THREE.Vector2(0.11,0.02),new THREE.Vector2(0,0.02)];
+const bowl=new THREE.Mesh(new THREE.LatheGeometry(basinPts,IS_MOB?16:24),basinMat);
+bowl.position.y=-0.06;basinMesh.add(bowl);
+[-1,1].forEach(s=>{const h=new THREE.Mesh(new THREE.TorusGeometry(0.032,0.008,6,12),basinMat);h.position.set(s*0.245,0.03,0);basinMesh.add(h);});
+const water=new THREE.Mesh(new THREE.CircleGeometry(0.21,20),new THREE.MeshStandardMaterial({color:0x5ea8eb,roughness:0.12,metalness:0.38,transparent:true,opacity:0.82}));
+water.rotation.x=-Math.PI/2;water.position.y=0.045;basinMesh.add(water);
+waterRippleMesh=new THREE.Mesh(new THREE.RingGeometry(0.06,0.08,20),new THREE.MeshBasicMaterial({color:0xd8eeff,transparent:true,opacity:0.35,side:THREE.DoubleSide}));
+waterRippleMesh.rotation.x=-Math.PI/2;waterRippleMesh.position.y=0.048;basinMesh.add(waterRippleMesh);
+const towel=new THREE.Mesh(new THREE.BoxGeometry(0.15,0.028,0.29),new THREE.MeshStandardMaterial({color:0xf2eee6,bumpMap:fm.bumpMap,bumpScale:0.014,roughness:0.92}));
+towel.position.set(0.2,0.06,0);towel.rotation.z=-0.22;basinMesh.add(towel);
+basinMesh.position.set(0,0.55,0.44);jesusMesh.add(basinMesh);
+
+// Leather pouch with gleaming 30 pieces of silver
+silverBagMesh=new THREE.Group();
+const leatherMat=new THREE.MeshStandardMaterial({color:0x422814,bumpMap:fm.bumpMap,bumpScale:0.018,roughness:0.84});
+const pouchPts=[new THREE.Vector2(0,0),new THREE.Vector2(0.065,0),new THREE.Vector2(0.095,0.065),new THREE.Vector2(0.042,0.14),new THREE.Vector2(0.062,0.175)];
+const pouch=new THREE.Mesh(new THREE.LatheGeometry(pouchPts,14),leatherMat);
+pouch.position.y=-0.06;silverBagMesh.add(pouch);
+const tie=new THREE.Mesh(new THREE.TorusGeometry(0.043,0.008,6,12),new THREE.MeshStandardMaterial({color:0xc49c54,roughness:0.75}));
+tie.rotation.x=Math.PI/2;tie.position.y=0.075;silverBagMesh.add(tie);
+const coinMat=new THREE.MeshStandardMaterial({color:0xe2e8f0,metalness:0.96,roughness:0.18,bumpMap:mp.bumpMap,bumpScale:0.006});
+[[-0.08,-0.05,0.07],[-0.11,-0.05,0.02],[-0.07,-0.042,0.055],[0.07,-0.05,0.08]].forEach(([cx,cy,cz])=>{
+const coin=new THREE.Mesh(new THREE.CylinderGeometry(0.022,0.022,0.006,12),coinMat);
+coin.position.set(cx,cy,cz);silverBagMesh.add(coin);
+});
+silverBagMesh.position.set(0.75,0.36,-1.35);scene.add(silverBagMesh);
+
+// Unleavened bread (2 solid textured halves)
+breadGroup=new THREE.Group();
+const breadMat=new THREE.MeshStandardMaterial({map:bp.map,bumpMap:bp.bumpMap,bumpScale:0.022,roughness:0.88});
+breadLeftMesh=new THREE.Mesh(new THREE.SphereGeometry(0.13,14,10),breadMat);
+breadLeftMesh.scale.set(0.95,0.34,1.35);breadLeftMesh.position.x=-0.055;
+breadRightMesh=new THREE.Mesh(new THREE.SphereGeometry(0.13,14,10),breadMat);
+breadRightMesh.scale.set(0.95,0.34,1.35);breadRightMesh.position.x=0.055;
+breadGroup.add(breadLeftMesh,breadRightMesh);
+breadGroup.position.set(0,0.34,-1.22);scene.add(breadGroup);
+
+// Ornate golden Chalice of the New Covenant with crimson wine inside
+const cupG=new THREE.Group();
+const goldMat=new THREE.MeshStandardMaterial({color:0xe0b548,metalness:0.94,roughness:0.2,bumpMap:mp.bumpMap,bumpScale:0.008,roughnessMap:mp.roughnessMap});
+const cupPts=[new THREE.Vector2(0,0),new THREE.Vector2(0.062,0),new THREE.Vector2(0.052,0.015),new THREE.Vector2(0.016,0.03),new THREE.Vector2(0.022,0.065),new THREE.Vector2(0.015,0.09),new THREE.Vector2(0.065,0.125),new THREE.Vector2(0.078,0.175),new THREE.Vector2(0.07,0.178),new THREE.Vector2(0.058,0.125),new THREE.Vector2(0,0.105)];
+const cupBody=new THREE.Mesh(new THREE.LatheGeometry(cupPts,IS_MOB?16:22),goldMat);
+cupBody.position.y=-0.08;cupG.add(cupBody);
+const wine=new THREE.Mesh(new THREE.CircleGeometry(0.068,16),new THREE.MeshStandardMaterial({color:0x520a14,roughness:0.12,metalness:0.18}));
+wine.rotation.x=-Math.PI/2;wine.position.y=0.078;cupG.add(wine);
+cupG.position.set(-0.34,0.38,-1.22);scene.add(cupG);cupMesh=cupG;
+
+sacredGlowLight=new THREE.PointLight(0xffd27d,0,5.5);
+sacredGlowLight.position.set(0,0.85,-1.2);scene.add(sacredGlowLight);
+
+// Oil lamps on table & wrought-iron wall sconces
+const lampPositions=[[-1.15,0.33,-1.1],[1.15,0.33,-1.1],[-1.35,0.33,0.85],[1.35,0.33,0.85],[-5.08,2.2,-1.5],[-5.08,2.2,1.5]];
+const glowTex=makeGlowTex('rgba(255,215,120,1)','rgba(255,145,50,0.4)');
+const lampMat=new THREE.MeshStandardMaterial({color:0x945b2b,roughness:0.58,metalness:0.15});
+const ironMat=new THREE.MeshStandardMaterial({color:0x292624,metalness:0.82,roughness:0.45});
+const lampPts=[new THREE.Vector2(0,0),new THREE.Vector2(0.055,0),new THREE.Vector2(0.078,0.032),new THREE.Vector2(0.058,0.058),new THREE.Vector2(0.02,0.062)];
+const lampGeo=new THREE.LatheGeometry(lampPts,12);
+
+lampPositions.forEach(([x,y,z],idx)=>{
+const isWall=idx>=4;
+const base=new THREE.Mesh(lampGeo,lampMat);base.position.set(x,y,z);scene.add(base);
+if(isWall){
+const bracket=new THREE.Mesh(new THREE.BoxGeometry(0.32,0.035,0.05),ironMat);
+bracket.position.set(x-0.16,y-0.015,z);scene.add(bracket);
+}
+const flame=new THREE.Mesh(new THREE.SphereGeometry(0.026,8,8),new THREE.MeshBasicMaterial({color:0xffdf7a}));
+flame.scale.set(0.85,1.5,0.85);flame.position.set(x,y+0.078,z);scene.add(flame);
+const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,opacity:0.56,blending:THREE.AdditiveBlending,depthWrite:false}));
+sprite.scale.set(0.75,0.75,1);sprite.position.set(x,y+0.088,z);scene.add(sprite);
+// No expensive 6-pass point shadows — single key SpotLight casts crisp shadows efficiently
+const pointLight=new THREE.PointLight(0xff9b38,isWall?0.78:0.95,7.2,1.6);
+pointLight.position.set(x,y+0.26,z);scene.add(pointLight);
+oilLamps.push({light:pointLight,flame,sprite,base,isTableLamp:!isWall,baseIntensity:isWall?0.78:0.95,offset:Math.random()*10});
+});
+}
+
+function buildDustMotes(){
+const count=IS_MOB?65:135;
+const pos=new Float32Array(count*3);
+for(let i=0;i<count;i++){
+pos[i*3]=(Math.random()-0.5)*8.5;
+pos[i*3+1]=0.35+Math.random()*3.4;
+pos[i*3+2]=(Math.random()-0.5)*7.2;
+}
+const geo=new THREE.BufferGeometry();
+geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+const mat=new THREE.PointsMaterial({map:makeGlowTex('rgba(255,228,175,0.9)','rgba(255,195,110,0.3)'),size:IS_MOB?0.06:0.052,transparent:true,opacity:0.55,depthWrite:false,blending:THREE.AdditiveBlending});
+dustPoints=new THREE.Points(geo,mat);scene.add(dustPoints);
+}
+
+function setupLights(){
+// Warm ceiling bounce vs cool stone floor bounce
+roomAmbientLight=new THREE.HemisphereLight(0xa37c52,0x2e231a,0.72);
+scene.add(roomAmbientLight);
+
+// Single shadow-casting key light for crisp, mobile-friendly shadows
+if(IS_MOB){
+keySpotLight=new THREE.DirectionalLight(0xffcf91,0.92);
+keySpotLight.position.set(1.2,4.1,2.6);
+keySpotLight.castShadow=true;
+keySpotLight.shadow.mapSize.set(512,512);
+keySpotLight.shadow.camera.near=0.5;keySpotLight.shadow.camera.far=14;
+keySpotLight.shadow.camera.left=-4.5;keySpotLight.shadow.camera.right=4.5;
+keySpotLight.shadow.camera.top=4.5;keySpotLight.shadow.camera.bottom=-4.5;
+keySpotLight.shadow.bias=-0.0012;
+scene.add(keySpotLight);
+}else{
+keySpotLight=new THREE.SpotLight(0xffcb8a,1.25,14,Math.PI*0.44,0.6,1.2);
+keySpotLight.position.set(0.5,4.15,1.8);
+keySpotLight.castShadow=true;
+keySpotLight.shadow.mapSize.set(1024,1024);
+keySpotLight.shadow.bias=-0.0008;
+scene.add(keySpotLight);
+}
+
+const faceFillLight=new THREE.DirectionalLight(0xffe6c7,0.36);
+faceFillLight.position.set(0,2.7,3.8);scene.add(faceFillLight);
+
+moonlight=new THREE.DirectionalLight(0x82b8f5,0.52);
+moonlight.position.set(6,4.2,-1.0);scene.add(moonlight);
+}
+
+function setupControls(){
+const canvas=renderer.domElement;
+canvas.addEventListener('mousedown',e=>{
+if(e.button===0){isDragging=true;prevMouse={x:e.clientX,y:e.clientY};pointerDownPos={x:e.clientX,y:e.clientY};}
+else if(e.button===2)setFocusState(true);
+});
+window.addEventListener('mousemove',e=>{
+if(!isDragging)return;
+targetYaw=Math.max(-1.15,Math.min(1.15,targetYaw-(e.clientX-prevMouse.x)*0.004));
+targetPitch=Math.max(-0.5,Math.min(0.45,targetPitch-(e.clientY-prevMouse.y)*0.003));
+prevMouse={x:e.clientX,y:e.clientY};
+});
+window.addEventListener('mouseup',e=>{
+if(e.button===0){
+if(isDragging&&Math.hypot(e.clientX-pointerDownPos.x,e.clientY-pointerDownPos.y)<6&&isFreeRoam&&currentChapterIdx===0&&e.target===canvas){
+handleChapter1Click(e.clientX,e.clientY);
+}
+isDragging=false;
+}
+if(e.button===2)setFocusState(false);
+});
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+canvas.addEventListener('touchstart',e=>{
+if(e.touches.length===1){isDragging=true;prevMouse={x:e.touches[0].clientX,y:e.touches[0].clientY};pointerDownPos={x:e.touches[0].clientX,y:e.touches[0].clientY};}
+},{passive:true});
+canvas.addEventListener('touchmove',e=>{
+if(!isDragging||e.touches.length!==1)return;
+targetYaw=Math.max(-1.15,Math.min(1.15,targetYaw-(e.touches[0].clientX-prevMouse.x)*0.005));
+targetPitch=Math.max(-0.5,Math.min(0.45,targetPitch-(e.touches[0].clientY-prevMouse.y)*0.004));
+prevMouse={x:e.touches[0].clientX,y:e.touches[0].clientY};
+},{passive:true});
+canvas.addEventListener('touchend',e=>{
+if(isDragging&&e.changedTouches.length===1&&Math.hypot(e.changedTouches[0].clientX-pointerDownPos.x,e.changedTouches[0].clientY-pointerDownPos.y)<10&&isFreeRoam&&currentChapterIdx===0){
+handleChapter1Click(e.changedTouches[0].clientX,e.changedTouches[0].clientY);
+}
+isDragging=false;
+});
+
+const bf=document.getElementById('btn-focus');
+bf.addEventListener('mousedown',()=>setFocusState(true));
+bf.addEventListener('mouseup',()=>setFocusState(false));
+bf.addEventListener('mouseleave',()=>setFocusState(false));
+bf.addEventListener('touchstart',e=>{e.preventDefault();setFocusState(true);});
+bf.addEventListener('touchend',e=>{e.preventDefault();setFocusState(false);});
+
+window.addEventListener('keydown',e=>{
+if(!isFreeRoam)return;
+const k=e.key.toLowerCase();
+if(k==='w'||e.key==='ArrowUp')keysPressed.up=true;
+if(k==='s'||e.key==='ArrowDown')keysPressed.down=true;
+if(k==='a'||e.key==='ArrowLeft')keysPressed.left=true;
+if(k==='d'||e.key==='ArrowRight')keysPressed.right=true;
+if(k==='e'&&nearbyDisciple)performWashDisciple(nearbyDisciple);
+});
+window.addEventListener('keyup',e=>{
+const k=e.key.toLowerCase();
+if(k==='w'||e.key==='ArrowUp')keysPressed.up=false;
+if(k==='s'||e.key==='ArrowDown')keysPressed.down=false;
+if(k==='a'||e.key==='ArrowLeft')keysPressed.left=false;
+if(k==='d'||e.key==='ArrowRight')keysPressed.right=false;
+});
+document.getElementById('btn-interact-wash').addEventListener('click',()=>{if(nearbyDisciple)performWashDisciple(nearbyDisciple);});
+[['move-up','up'],['move-down','down'],['move-left','left'],['move-right','right']].forEach(([id,dir])=>{
+const el=document.getElementById(id);
+const st=e=>{e.preventDefault();keysPressed[dir]=true;},sp=e=>{e.preventDefault();keysPressed[dir]=false;};
+el.addEventListener('mousedown',st);el.addEventListener('mouseup',sp);el.addEventListener('mouseleave',sp);
+el.addEventListener('touchstart',st);el.addEventListener('touchend',sp);
+});
+}
+
+function handleChapter1Click(cx,cy){
+_tmpNdc.set((cx/window.innerWidth)*2-1,-(cy/window.innerHeight)*2+1);
+raycaster.setFromCamera(_tmpNdc,camera);
+const clickables=[];
+discipleMeshes.forEach((d,idx)=>{
+if(d.washed)return;
+d.mesh.traverse(o=>{if(o.isMesh){o.userData._discIdx=idx;clickables.push(o);}});
+if(d.indicator){d.indicator.userData._discIdx=idx;clickables.push(d.indicator);}
+});
+const hits=raycaster.intersectObjects(clickables,false);
+if(hits.length>0){
+const disc=discipleMeshes[hits[0].object.userData._discIdx];
+if(disc){
+clickDiscipleTarget=disc;
+const tp=disc.indicator?disc.indicator.position:disc.mesh.position;
+clickMoveTarget=new THREE.Vector3(tp.x,0,tp.z);
+return;
+}
+}
+if(raycaster.ray.intersectPlane(clickFloorPlane,_tmpHit)){
+clickDiscipleTarget=null;
+clickMoveTarget=new THREE.Vector3(Math.max(-3.6,Math.min(3.6,_tmpHit.x)),0,Math.max(-2.6,Math.min(2.6,_tmpHit.z)));
+}
+}
+
+const dropGeo=new THREE.SphereGeometry(0.022,6,6);
+function spawnWaterSplash(pos){
+const dropMat=new THREE.MeshBasicMaterial({color:0x88ccff,transparent:true,opacity:0.9});
+const cnt=IS_MOB?10:16;
+for(let i=0;i<cnt;i++){
+const d=new THREE.Mesh(dropGeo,dropMat);
+d.position.set(pos.x,0.25,pos.z);scene.add(d);
+waterParticles.push({mesh:d,vel:new THREE.Vector3((Math.random()-0.5)*0.045,0.04+Math.random()*0.04,(Math.random()-0.5)*0.045),life:1});
+}
+}
+
+function performWashDisciple(disc){
+if(disc.washed)return;
+if(disc.isPeter&&currentStepIdx===0){
+isFreeRoam=false;keysPressed={up:false,down:false,left:false,right:false};
+document.getElementById('btn-interact-wash').classList.add('hidden');
+currentStepIdx=1;renderStep();return;
+}
+disc.washed=true;washedCount++;
+sound.playWaterSound();spawnWaterSplash(disc.mesh.position);
+if(disc.indicator){disc.indicator.material.color.setHex(0x4ade80);disc.indicator.material.opacity=0.25;}
+const total=discipleMeshes.length;
+document.getElementById('wash-progress-text').innerHTML=`✓ ${disc.name} • <strong class="text-amber-300">${washedCount}/${total}</strong>`;
+document.getElementById('dialogue-text').textContent=`Đã rửa chân sạch sẽ cho ${disc.name}.`;
+document.getElementById('btn-interact-wash').classList.add('hidden');
+nearbyDisciple=null;
+if(washedCount>=total){
+isFreeRoam=false;document.getElementById('mobile-move-controls').classList.add('hidden');
+setTimeout(()=>{currentStepIdx=4;renderStep();},850);
+}
+}
+
+function setFocusState(active){
+isFocusing=active;
+const r=document.getElementById('reticle'),tb=document.getElementById('inner-thought-box');
+r.classList.toggle('focusing',active);
+tb.classList.toggle('opacity-0',!active);tb.classList.toggle('translate-y-2',!active);
+tb.classList.toggle('opacity-100',active);tb.classList.toggle('translate-y-0',active);
+}
+
+function loadChapter(index){
+currentChapterIdx=index;currentStepIdx=0;
+const ch=CHAPTERS[index];
+document.getElementById('chapter-badge').textContent=ch.badge;
+document.getElementById('scripture-ref').textContent=ch.scripture;
+document.getElementById('chapter-title').textContent=ch.title;
+document.getElementById('pov-name').textContent=ch.pov;
+document.getElementById('inner-thought-text').textContent=`"${ch.innerThought}"`;
+CHAPTERS.forEach((_,i)=>{
+const b=document.getElementById(`nav-ch-${i}`);if(!b)return;
+b.className=i===index
+?"px-2 py-1 rounded-md text-[10px] sm:text-[11px] font-medium transition bg-amber-600/40 text-amber-100 border border-amber-400/40 cursor-pointer leading-normal"
+:"px-2 py-1 rounded-md text-[10px] sm:text-[11px] font-medium transition text-amber-200/65 hover:text-amber-100 cursor-pointer leading-normal";
+});
+baseCameraPos.set(ch.cameraPos.x,ch.cameraPos.y,ch.cameraPos.z);
+baseLookAt.set(ch.lookAt.x,ch.lookAt.y,ch.lookAt.z);
+targetYaw=0;targetPitch=0;isFreeRoam=(index===0);
+keysPressed={up:false,down:false,left:false,right:false};
+clickMoveTarget=null;clickDiscipleTarget=null;nearbyDisciple=null;
+document.getElementById('btn-interact-wash').classList.add('hidden');
+document.getElementById('wash-progress-hud').classList.toggle('hidden',index!==0);
+document.getElementById('mobile-move-controls').classList.toggle('hidden',index!==0);
+
+const showFrontWall=(index!==0);
+if(frontWallMesh)frontWallMesh.visible=showFrontWall;
+frontCornerCols.forEach(c=>c.visible=showFrontWall);
+
+const showTable=(index!==0);
+tricliniumGroup.visible=showTable;foodGroup.visible=showTable;
+breadGroup.visible=showTable;cupMesh.visible=showTable;
+silverBagMesh.visible=(index===1);
+if(moonBeamMesh)moonBeamMesh.material.opacity=index===3?0.68:(index===1?0.32:0.42);
+
+oilLamps.forEach(l=>{
+if(l.isTableLamp){l.base.visible=showTable;l.flame.visible=showTable;l.sprite.visible=showTable;l.light.visible=showTable;}
+l.light.color.setHex(ch.themeColor);l.baseIntensity=index===1?0.68:0.95;
+});
+
+if(index===0){
+washedCount=0;
+document.getElementById('wash-progress-text').innerHTML=`Rửa chân: <strong class="text-amber-300">0/${discipleMeshes.length}</strong>`;
+jesusMesh.position.set(0,0,0.35);jesusMesh.rotation.y=Math.PI;jesusMesh.visible=true;
+jesusSeatedMesh.visible=false;basinMesh.visible=true;
+discipleMeshes.forEach(d=>{
+d.washed=false;d.mesh.visible=true;
+if(d.indicator){d.indicator.visible=true;d.indicator.material.color.setHex(0xffcc55);d.indicator.material.opacity=0.86;}
+});
+}else{
+jesusMesh.visible=false;basinMesh.visible=false;jesusSeatedMesh.visible=true;
+jesusSeatedMesh.position.set(0,0,-2.05);
+targetJesusRotY=(index===1)?0.55:0;targetJesusHeadRotY=(index===1)?0.32:0;
+jesusSeatedMesh.rotation.y=targetJesusRotY;
+if(jesusSeatedMesh.userData.headGroup)jesusSeatedMesh.userData.headGroup.rotation.y=targetJesusHeadRotY;
+discipleMeshes.forEach(d=>{if(d.indicator)d.indicator.visible=false;d.mesh.visible=!(d.isJudas&&index>=2);});
+}
+
+targetLeftArmX=targetRightArmX=targetLeftArmZ=targetRightArmZ=0;
+targetBreadPos.set(0,0.34,-1.22);breadGroup.position.copy(targetBreadPos);
+targetBreadBreak=0;breadBreakProgress=0;
+breadLeftMesh.position.x=-0.055;breadRightMesh.position.x=0.055;
+breadLeftMesh.rotation.z=0;breadRightMesh.rotation.z=0;
+targetCupPos.set(-0.34,0.38,-1.22);cupMesh.position.copy(targetCupPos);
+sacredGlowLight.intensity=0;doorMesh.rotation.y=0;
+moonlight.intensity=index===3?0.72:0.48;
+sound.playChapterMood(index);renderStep();
+}
+
+function renderStep(){
+const step=CHAPTERS[currentChapterIdx].steps[currentStepIdx];
+document.getElementById('speaker-name').textContent=step.speaker;
+document.getElementById('dialogue-text').textContent=step.text;
+if(step.innerThought)document.getElementById('inner-thought-text').textContent=`"${step.innerThought}"`;
+if(step.voice)voice.play(step.voice);
+document.getElementById('psychological-vignette').className=step.vignette||"";
+triggerSceneAction(step.action);
+const cc=document.getElementById('choices-container'),hc=document.getElementById('hold-action-container');
+cc.innerHTML='';
+if(step.choices&&step.choices.length>0){
+hc.classList.add('hidden');
+step.choices.forEach(ch=>{
+const b=document.createElement('button');
+b.className="game-btn px-3 py-1.5 rounded-lg text-left text-xs text-amber-100 cursor-pointer flex-1 min-w-[140px]";
+b.textContent=ch.text;
+b.onclick=()=>{if(ch.nextStep===-1)completeChapter(currentChapterIdx);else{currentStepIdx=ch.nextStep;renderStep();}};
+cc.appendChild(b);
+});
+}else if(step.holdAction){hc.classList.remove('hidden');setupHoldButton(step.holdAction);}
+else hc.classList.add('hidden');
+}
+
+function triggerSceneAction(action){
+if(!action)return;
+switch(action){
+case "start_free_wash":isFreeRoam=true;break;
+case "finish_peter_wash":{
+const peter=discipleMeshes.find(d=>d.isPeter);
+if(peter&&!peter.washed){
+peter.washed=true;washedCount++;sound.playWaterSound();spawnWaterSplash(peter.mesh.position);
+if(peter.indicator){peter.indicator.material.color.setHex(0x4ade80);peter.indicator.material.opacity=0.25;}
+document.getElementById('wash-progress-text').innerHTML=`✓ Phi-e-rơ • <strong class="text-amber-300">${washedCount}/${discipleMeshes.length}</strong>`;
+if(washedCount>=discipleMeshes.length){setTimeout(()=>{currentStepIdx=4;renderStep();},600);return;}
+}
+isFreeRoam=true;break;
+}
+case "all_washed_done":
+isFreeRoam=false;jesusMesh.visible=false;basinMesh.visible=false;jesusSeatedMesh.visible=true;
+jesusSeatedMesh.position.set(0,0,-2.05);targetJesusRotY=0;targetJesusHeadRotY=0;
+baseCameraPos.set(0,1.35,0.9);baseLookAt.set(0,0.78,-1.6);break;
+case "judas_silver":
+sound.playSilverSound();silverBagMesh.scale.set(1.22,1.3,1.15);
+targetJesusRotY=0.62;targetJesusHeadRotY=0.35;targetRightArmX=-0.35;break;
+case "dip_bread":
+targetJesusRotY=0.72;targetJesusHeadRotY=0.38;targetRightArmX=-0.85;
+targetBreadPos.set(0.45,0.44,-1.38);break;
+case "judas_leave":
+sound.playDoorWindSound();baseCameraPos.set(-2.3,1.5,-2.6);baseLookAt.set(-3.45,1.3,-4.4);
+doorMesh.rotation.y=0.78;break;
+case "prepare_bread":
+targetBreadPos.set(0,0.34,-1.22);targetCupPos.set(-0.36,0.38,-1.22);
+targetLeftArmX=targetRightArmX=targetLeftArmZ=targetRightArmZ=0;sacredGlowLight.intensity=0.38;break;
+case "lift_bread":
+targetLeftArmX=-0.95;targetRightArmX=-0.95;targetLeftArmZ=0.12;targetRightArmZ=-0.12;
+targetBreadPos.set(0,0.66,-1.58);sacredGlowLight.intensity=0.82;baseLookAt.set(0,0.72,-1.48);break;
+case "break_bread_anim":
+targetBreadBreak=1;targetLeftArmZ=-0.22;targetRightArmZ=0.22;sacredGlowLight.intensity=1.05;sound.playSacredChime();break;
+case "prepare_cup":
+targetBreadPos.set(0.28,0.34,-1.22);targetLeftArmX=0;targetLeftArmZ=0;
+targetRightArmX=-0.55;targetRightArmZ=0;sacredGlowLight.intensity=0.6;break;
+case "lift_cup_high":
+targetBreadPos.set(0.28,0.34,-1.22);targetLeftArmX=0;targetLeftArmZ=0;
+targetRightArmX=-1.1;targetRightArmZ=-0.1;targetCupPos.set(-0.06,0.74,-1.55);
+sacredGlowLight.intensity=1.2;baseLookAt.set(-0.05,0.78,-1.5);sound.playSacredChime();break;
+case "moonlight_glow":moonlight.intensity=0.78;break;
+case "sing_hymn":sound.playChoirHymn();break;
+}
+}
+
+function setupHoldButton(cfg){
+const btn=document.getElementById('btn-hold-action'),fill=document.getElementById('hold-bar-fill');
+document.getElementById('hold-action-label').textContent=cfg.label;
+fill.style.width='0%';holdProgress=0;
+const start=e=>{
+e.preventDefault();if(holdTimer)clearInterval(holdTimer);
+holdTimer=setInterval(()=>{
+holdProgress+=(30/cfg.duration)*100;
+fill.style.width=`${Math.min(100,holdProgress)}%`;
+if(holdProgress>=100){clearInterval(holdTimer);holdTimer=null;cfg.onComplete();}
+},30);
+};
+const stop=()=>{if(holdTimer){clearInterval(holdTimer);holdTimer=null;}holdProgress=0;fill.style.width='0%';};
+btn.onmousedown=start;btn.onmouseup=stop;btn.onmouseleave=stop;btn.ontouchstart=start;btn.ontouchend=stop;
+}
+
+function completeChapter(idx){
+const ch=CHAPTERS[idx];
+if(ch.completeVoice)voice.play(ch.completeVoice);
+const sc=document.getElementById('chapter-transition-screen');
+document.getElementById('trans-subtitle').textContent=ch.transition.subtitle;
+document.getElementById('trans-quote').textContent=ch.transition.quote;
+document.getElementById('trans-desc').textContent=ch.transition.desc;
+const nb=document.getElementById('btn-next-chapter');
+nb.textContent=idx<CHAPTERS.length-1?`Tiếp Tục Chương ${idx+2}`:"Trải Nghiệm Lại Từ Đầu";
+nb.onclick=()=>{sc.classList.add('opacity-0');setTimeout(()=>{sc.classList.add('hidden');sc.classList.remove('flex');loadChapter(idx<CHAPTERS.length-1?idx+1:0);},600);};
+sc.classList.remove('hidden');sc.classList.add('flex');
+setTimeout(()=>sc.classList.remove('opacity-0'),50);
+}
+function jumpToChapter(idx){loadChapter(idx);}
+function onWindowResize(){
+camera.aspect=window.innerWidth/window.innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(window.innerWidth,window.innerHeight);
+}
+
+const clock=new THREE.Clock();
+function animate(){
+requestAnimationFrame(animate);
+const dt=Math.min(clock.getDelta(),0.05);
+const elapsed=clock.elapsedTime;
+const k60=dt*60;
+
+// Flickering oil lamps
+for(let i=0;i<oilLamps.length;i++){
+const l=oilLamps[i],fl=Math.sin(elapsed*8.5+l.offset)*0.11+Math.cos(elapsed*16+l.offset)*0.05;
+l.light.intensity=l.baseIntensity+fl;
+l.flame.scale.set(0.85+fl*0.2,1.5+fl*0.5,0.85+fl*0.2);
+l.sprite.material.opacity=0.5+fl*0.6;
+}
+
+// Gentle water ripple in bronze basin
+if(waterRippleMesh&&basinMesh.visible){
+const rs=0.85+(Math.sin(elapsed*2.4)*0.5+0.5)*1.4;
+waterRippleMesh.scale.set(rs,rs,1);
+waterRippleMesh.material.opacity=0.36*(1-(rs-0.85)/1.45);
+}
+
+// Floating golden dust motes
+if(dustPoints){
+dustPoints.rotation.y=elapsed*0.012;
+dustPoints.position.y=Math.sin(elapsed*0.4)*0.08;
+}
+
+// Subtle breathing & alive idle motion for seated disciples
+for(let i=0;i<discipleMeshes.length;i++){
+const dm=discipleMeshes[i].mesh;
+if(!dm.visible)continue;
+const ud=dm.userData,br=Math.sin(elapsed*1.5+ud.phase);
+if(ud.headGroup)ud.headGroup.rotation.x=br*0.025;
+if(ud.torso)ud.torso.scale.set(1+br*0.008,1,1+br*0.01);
+}
+
+// Water splash particles
+for(let i=waterParticles.length-1;i>=0;i--){
+const p=waterParticles[i];
+p.mesh.position.addScaledVector(p.vel,k60);
+p.vel.y-=0.0025*k60;p.life-=0.025*k60;
+p.mesh.material.opacity=Math.max(0,p.life);
+if(p.life<=0){scene.remove(p.mesh);waterParticles.splice(i,1);}
+}
+
+// Chapter 1 free-roam walking
+if(isFreeRoam&&currentChapterIdx===0){
+const sp=0.054*k60;let dx=0,dz=0;
+if(keysPressed.up)dz-=sp;if(keysPressed.down)dz+=sp;
+if(keysPressed.left)dx-=sp;if(keysPressed.right)dx+=sp;
+if(dx!==0||dz!==0){clickMoveTarget=null;clickDiscipleTarget=null;}
+else if(clickMoveTarget){
+const tx=clickMoveTarget.x-jesusMesh.position.x,tz=clickMoveTarget.z-jesusMesh.position.z,dist=Math.hypot(tx,tz);
+if(dist>0.14){dx=(tx/dist)*sp;dz=(tz/dist)*sp;}
+else{
+clickMoveTarget=null;
+if(clickDiscipleTarget&&!clickDiscipleTarget.washed){const td=clickDiscipleTarget;clickDiscipleTarget=null;performWashDisciple(td);}
+}
+}
+if(dx!==0||dz!==0){
+jesusMesh.position.x=Math.max(-3.6,Math.min(3.6,jesusMesh.position.x+dx));
+jesusMesh.position.z=Math.max(-2.6,Math.min(2.6,jesusMesh.position.z+dz));
+jesusMesh.rotation.y=Math.atan2(dx,dz);
+jesusMesh.position.y=Math.abs(Math.sin(elapsed*9.5))*0.042;
+}else{jesusMesh.position.y*=Math.pow(0.85,k60);}
+
+baseCameraPos.set(jesusMesh.position.x*0.68,2.35,jesusMesh.position.z+2.45);
+baseLookAt.set(jesusMesh.position.x,0.72,jesusMesh.position.z-0.35);
+
+let closest=null,minDist=1.48;
+for(let i=0;i<discipleMeshes.length;i++){
+const d=discipleMeshes[i];if(d.washed)continue;
+if(d.indicator)d.indicator.scale.setScalar(1+Math.sin(elapsed*4)*0.08);
+const dist=jesusMesh.position.distanceTo(d.mesh.position);
+if(dist<minDist){minDist=dist;closest=d;}
+}
+const bw=document.getElementById('btn-interact-wash');
+if(closest){nearbyDisciple=closest;document.getElementById('interact-wash-label').textContent=`Rửa chân cho ${closest.name}`;bw.classList.remove('hidden');}
+else{nearbyDisciple=null;bw.classList.add('hidden');}
+}else if(jesusSeatedMesh&&jesusSeatedMesh.visible){
+const br=Math.sin(elapsed*1.7);
+jesusSeatedMesh.position.y=br*0.005;
+jesusSeatedMesh.rotation.y+=(targetJesusRotY-jesusSeatedMesh.rotation.y)*0.06*k60;
+const ud=jesusSeatedMesh.userData;
+if(ud.headGroup)ud.headGroup.rotation.y+=(targetJesusHeadRotY-ud.headGroup.rotation.y)*0.06*k60;
+if(ud.leftArm){ud.leftArm.rotation.x+=(targetLeftArmX-ud.leftArm.rotation.x)*0.08*k60;ud.leftArm.rotation.z+=(targetLeftArmZ-ud.leftArm.rotation.z)*0.08*k60;}
+if(ud.rightArm){ud.rightArm.rotation.x+=(targetRightArmX-ud.rightArm.rotation.x)*0.08*k60;ud.rightArm.rotation.z+=(targetRightArmZ-ud.rightArm.rotation.z)*0.08*k60;}
+}
+
+if(breadGroup)breadGroup.position.lerp(targetBreadPos,0.08*k60);
+if(breadLeftMesh&&breadRightMesh){
+breadBreakProgress+=(targetBreadBreak-breadBreakProgress)*0.07*k60;
+breadLeftMesh.position.x=-0.055-0.13*breadBreakProgress;
+breadRightMesh.position.x=0.055+0.13*breadBreakProgress;
+breadLeftMesh.rotation.z=0.22*breadBreakProgress;
+breadRightMesh.rotation.z=-0.22*breadBreakProgress;
+}
+if(cupMesh)cupMesh.position.lerp(targetCupPos,0.08*k60);
+
+camera.position.lerp(baseCameraPos,0.06*k60);
+currentYaw+=(targetYaw-currentYaw)*0.08*k60;
+currentPitch+=(targetPitch-currentPitch)*0.08*k60;
+const targetFov=isFocusing?43:54;
+camera.fov+=(targetFov-camera.fov)*0.1*k60;
+camera.updateProjectionMatrix();
+_tmpLook.copy(baseLookAt);
+_tmpLook.x+=Math.sin(currentYaw)*2.5;
+_tmpLook.y+=Math.sin(currentPitch)*1.8;
+camera.lookAt(_tmpLook);
+renderer.render(scene,camera);
+}
+
+window.onload=function(){
+init3D();
+document.getElementById('btn-play-intro-voice').addEventListener('click',()=>voice.play('intro'));
+document.getElementById('btn-replay-voice').addEventListener('click',()=>voice.replay());
+let audioOn=true;
+document.getElementById('btn-toggle-audio').addEventListener('click',()=>{
+audioOn=!audioOn;voice.setEnabled(audioOn);sound.setMuted(!audioOn);
+document.getElementById('audio-icon').textContent=audioOn?'🔊':'🔇';
+document.getElementById('audio-label').textContent=audioOn?'Bật':'Tắt';
+});
+let collapsed=false;
+document.getElementById('btn-toggle-dialogue').addEventListener('click',()=>{
+collapsed=!collapsed;
+document.getElementById('dialogue-body').classList.toggle('hidden',collapsed);
+document.getElementById('btn-toggle-dialogue').textContent=collapsed?'▴ Mở':'▾ Ẩn';
+});
+document.getElementById('btn-start-game').addEventListener('click',async()=>{
+await sound.init();
+const ss=document.getElementById('start-screen');ss.classList.add('opacity-0');
+setTimeout(()=>{ss.style.display='none';document.getElementById('game-hud').classList.remove('opacity-0');loadChapter(0);},800);
+});
+};
+</script>
+</body>
+</html>

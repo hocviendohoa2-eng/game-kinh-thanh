@@ -1,0 +1,2107 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Vườn Địa Đàng 3D - Sáng-thế Ký 2–3</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+            background: #081713;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+            cursor: grab;
+        }
+        #canvas-container:active { cursor: grabbing; }
+        canvas { display: block; width: 100%; height: 100%; }
+        .bible-serif { font-family: 'Merriweather', serif; }
+        .glass {
+            background: linear-gradient(155deg, rgba(11, 24, 22, 0.78), rgba(8, 15, 22, 0.72));
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 245, 220, 0.16);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+        .glass-btn {
+            background: rgba(12, 26, 24, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 245, 220, 0.16);
+            transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .glass-btn:hover {
+            background: rgba(251, 191, 36, 0.2);
+            border-color: rgba(251, 191, 36, 0.5);
+            transform: translateY(-1px);
+        }
+        .glass-btn:active { transform: scale(0.98); }
+        .scene-tab {
+            transition: all 0.25s ease;
+            position: relative;
+        }
+        .scene-tab.active {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.35), rgba(217, 119, 6, 0.25));
+            border-color: rgba(251, 191, 36, 0.75);
+            color: #fef08a;
+            box-shadow: 0 4px 16px rgba(245, 158, 11, 0.3);
+        }
+        .action-btn {
+            transition: all 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .action-btn:hover {
+            transform: translateY(-1.5px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+        }
+        .action-btn:active { transform: scale(0.97); }
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.85; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.05); }
+        }
+        .pulse-glow { animation: pulseGlow 2.4s infinite ease-in-out; }
+    </style>
+  <style id="mobile-perf-patch">
+    html, body {
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, a, input, select, textarea, [role="button"] {
+      touch-action: manipulation;
+    }
+    canvas {
+      touch-action: none;
+    }
+    @media (max-width: 900px), (hover: none) and (pointer: coarse) {
+      * {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+    }
+    @media (max-width: 640px) {
+      .modal-card, .modal-content, .game-modal, [role="dialog"] {
+        max-width: calc(100vw - 16px) !important;
+        max-height: 90dvh !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
+  </style>
+  <script id="mobile-webgl-perf">
+    window.__IS_MOBILE_PERF__ = window.innerWidth <= 900 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  </script>
+</head>
+<body class="text-slate-100">
+    <div id="canvas-container"></div>
+
+    <!-- THANH ĐIỀU KHIỂN & CHỌN PHÂN CẢNH TRÊN CÙNG -->
+    <header class="fixed top-0 left-0 right-0 z-20 p-2.5 sm:p-4 flex flex-col gap-2 pointer-events-none">
+        <div class="flex items-center justify-between gap-2 pointer-events-auto">
+            <div class="flex items-center gap-2">
+                <a href="giaoduc.html" class="glass-btn px-3 py-2 rounded-xl text-xs font-semibold text-amber-200 flex items-center gap-1.5 no-underline" title="Quay về Thư mục Game Giáo Dục">
+                    <span>←</span><span class="hidden xs:inline">Quay về</span>
+                </a>
+                <div class="glass px-3.5 py-1.5 rounded-xl flex items-center gap-2">
+                    <span class="text-base leading-none">🌿</span>
+                    <div>
+                        <h1 class="text-xs font-bold tracking-wide text-amber-300 uppercase leading-tight">Vườn Ê-đen 3D</h1>
+                        <p class="text-[10px] text-slate-300 leading-tight">Sáng-thế Ký 2 – 3</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Các nút tiện ích bên phải -->
+            <div class="flex items-center gap-1.5 pointer-events-auto">
+                <button id="btn-guide" class="glass-btn px-3 py-2 rounded-xl text-xs font-medium text-amber-200 flex items-center gap-1.5" title="Xem hướng dẫn các phân cảnh">
+                    <span>🧭</span>
+                    <span class="hidden md:inline">Hướng dẫn</span>
+                </button>
+                <button id="btn-voice" class="glass-btn px-3 py-2 rounded-xl text-xs font-medium text-amber-200 flex items-center gap-1.5" title="Bật/Tắt giọng đọc">
+                    <span id="voice-icon">🎙️</span>
+                    <span class="hidden md:inline">Giọng đọc</span>
+                </button>
+                <button id="btn-audio" class="glass-btn px-3 py-2 rounded-xl text-xs font-medium text-emerald-200 flex items-center gap-1.5" title="Bật/Tắt âm thanh">
+                    <span id="audio-icon">🎵</span>
+                    <span id="audio-label" class="hidden md:inline">Âm thanh</span>
+                </button>
+                <button id="btn-fullscreen" class="glass-btn px-3 py-2 rounded-xl text-xs font-medium text-slate-200 flex items-center gap-1.5" title="Toàn màn hình">
+                    <span>⛶</span>
+                    <span class="hidden md:inline">Toàn màn hình</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- THANH ĐIỀU HƯỚNG 4 PHÂN CẢNH -->
+        <div class="flex justify-center pointer-events-auto">
+            <nav class="glass p-1 rounded-2xl flex flex-wrap items-center justify-center gap-1 max-w-full overflow-x-auto border-amber-300/30">
+                <button class="scene-tab px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-200 flex items-center gap-1.5 active" data-scene="1">
+                    <span>🌿</span><span>Cảnh 1: Đi Dạo Vườn</span>
+                </button>
+                <button class="scene-tab px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-200 flex items-center gap-1.5" data-scene="2">
+                    <span>🐍</span><span>Cảnh 2: Ê-va & Con Rắn</span>
+                </button>
+                <button class="scene-tab px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-200 flex items-center gap-1.5" data-scene="3">
+                    <span>🍎</span><span>Cảnh 3: Hái & Ăn Trái Cấm</span>
+                </button>
+                <button class="scene-tab px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-200 flex items-center gap-1.5" data-scene="4">
+                    <span>⚔️</span><span>Cảnh 4: Phán Xét & Rời Vườn</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- THÔNG BÁO TƯƠNG TÁC POPUP -->
+    <div id="toast-banner" class="hidden fixed top-28 left-1/2 -translate-x-1/2 z-20 pointer-events-none transition-all duration-300">
+        <div id="toast-text" class="glass px-4 py-2 rounded-full border-amber-400/50 bg-black/80 text-amber-200 text-xs font-medium shadow-2xl flex items-center gap-2"></div>
+    </div>
+
+    <!-- HUD BẢNG ĐIỀU KHIỂN RIÊNG CHO TỪNG PHÂN CẢNH (GỌN GÀNG, KHÔNG CHE KHUẤT) -->
+    <main class="fixed bottom-3 sm:bottom-4 left-0 right-0 z-20 px-3 flex justify-center pointer-events-none">
+        
+        <!-- =================== CẢNH 1: ĐI DẠO TỰ DO =================== -->
+        <div id="hud-scene-1" class="glass w-full max-w-xl rounded-2xl p-3 sm:p-3.5 pointer-events-auto border-emerald-400/30 flex flex-col sm:flex-row items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 text-left">
+                <span class="text-2xl shrink-0 p-2 rounded-xl bg-emerald-500/20 border border-emerald-400/30">👣</span>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded-md bg-emerald-500/25 text-emerald-300 text-[10px] font-bold uppercase">Cảnh 1</span>
+                        <h2 class="text-xs sm:text-sm font-bold text-amber-300">A-đam & Ê-va Tự Do Đi Dạo Trong Vườn</h2>
+                    </div>
+                    <p class="text-[11px] sm:text-xs text-slate-200/90 leading-tight mt-0.5">
+                        <span class="text-emerald-300 font-semibold">🖱️ Click chuột vào bất kỳ đâu trên bãi cỏ</span> để A-đam và Ê-va cùng bước đến. Chạm muông thú để tương tác!
+                    </p>
+                </div>
+            </div>
+            <button id="btn-goto-scene-2" class="action-btn shrink-0 w-full sm:w-auto px-4 py-2 rounded-xl bg-amber-500/30 border border-amber-400/60 hover:bg-amber-500/40 text-xs font-bold text-amber-200 flex items-center justify-center gap-1.5 shadow">
+                <span>Cảnh 2: Gặp Con Rắn</span><span>➜</span>
+            </button>
+        </div>
+
+        <!-- =================== CẢNH 2: Ê-VA & CON RẮN NÓI CHUYỆN =================== -->
+        <div id="hud-scene-2" class="hidden glass w-full max-w-2xl rounded-2xl p-3.5 sm:p-4 pointer-events-auto border-amber-400/40">
+            <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-white/10">
+                <div class="flex items-center gap-2">
+                    <span id="s2-speaker-avatar" class="text-xl">🐍</span>
+                    <div>
+                        <span id="s2-speaker-name" class="text-xs font-bold text-amber-300">Con Rắn</span>
+                        <span id="s2-speaker-role" class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-slate-300">Dụ dỗ</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="s2-dialogue-count" class="text-[11px] text-amber-200/80 font-semibold">1 / 4</span>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30">Sáng-thế Ký 3:1-5</span>
+                </div>
+            </div>
+
+            <p id="s2-dialogue-text" class="bible-serif text-xs sm:text-sm text-slate-100 leading-relaxed min-h-[48px] flex items-center">
+                “Đức Chúa Trời há có thật phán rằng: Hai ngươi không được ăn trái các cây trong vườn sao?”
+            </p>
+
+            <div class="mt-3 pt-2 border-t border-white/10 flex items-center justify-between gap-2">
+                <button id="btn-s2-prev" class="glass-btn px-3 py-1.5 rounded-xl text-xs font-medium text-slate-300 flex items-center gap-1 disabled:opacity-40">
+                    <span>←</span><span>Lời trước</span>
+                </button>
+                <div class="flex items-center gap-2">
+                    <button id="btn-s2-next" class="action-btn px-3.5 py-1.5 rounded-xl bg-amber-500/25 border border-amber-400/50 hover:bg-amber-500/35 text-xs font-bold text-amber-200 flex items-center gap-1">
+                        <span>Lời tiếp theo</span><span>➜</span>
+                    </button>
+                    <button id="btn-goto-scene-3" class="action-btn px-3.5 py-1.5 rounded-xl bg-rose-500/25 border border-rose-400/50 hover:bg-rose-500/35 text-xs font-bold text-rose-200 flex items-center gap-1">
+                        <span>Sang Cảnh 3</span><span>🍎</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- =================== CẢNH 3: HÁI TRÁI CẤM & ĐƯA ADAM =================== -->
+        <div id="hud-scene-3" class="hidden glass w-full max-w-2xl rounded-2xl p-3.5 sm:p-4 pointer-events-auto border-rose-400/40">
+            <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-white/10">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">🍎</span>
+                    <div>
+                        <h2 class="text-xs sm:text-sm font-bold text-rose-300">Cảnh 3: Ê-va Hái Trái Cấm Ăn Rồi Đưa Cho A-đam</h2>
+                    </div>
+                </div>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-200 border border-rose-400/30">Sáng-thế Ký 3:6-7</span>
+            </div>
+
+            <p id="s3-desc-text" class="bible-serif text-xs sm:text-sm text-slate-100 leading-relaxed mb-3">
+                Ê-va nhìn trái cây cấm thấy vừa đẹp mắt, vừa ngon lành và quý để mở trí khôn. Hãy chạm vào quả táo phát sáng hoặc bấm nút bên dưới để thực hiện từng bước!
+            </p>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button id="btn-s3-pick" class="action-btn px-3 py-1.5 rounded-xl bg-rose-500/30 border border-rose-400/60 hover:bg-rose-500/40 text-xs font-bold text-rose-200 flex items-center gap-1.5 shadow">
+                        <span>1. Ê-va Hái Trái</span><span>🍎</span>
+                    </button>
+                    <button id="btn-s3-eat" class="action-btn px-3 py-1.5 rounded-xl bg-amber-500/25 border border-amber-400/50 hover:bg-amber-500/35 text-xs font-bold text-amber-200 flex items-center gap-1.5 disabled:opacity-40" disabled>
+                        <span>2. Ê-va Ăn</span><span>😋</span>
+                    </button>
+                    <button id="btn-s3-give" class="action-btn px-3 py-1.5 rounded-xl bg-emerald-500/25 border border-emerald-400/50 hover:bg-emerald-500/35 text-xs font-bold text-emerald-200 flex items-center gap-1.5 disabled:opacity-40" disabled>
+                        <span>3. Đưa Cho A-đam Ăn</span><span>🤝</span>
+                    </button>
+                </div>
+                <button id="btn-goto-scene-4" class="action-btn px-3.5 py-1.5 rounded-xl bg-orange-500/30 border border-orange-400/60 hover:bg-orange-500/40 text-xs font-bold text-orange-200 flex items-center gap-1 shadow">
+                    <span>Sang Cảnh 4</span><span>➜</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- =================== CẢNH 4: PHÁN XÉT & RỜI KHỎI VƯỜN =================== -->
+        <div id="hud-scene-4" class="hidden glass w-full max-w-2xl rounded-2xl p-3.5 sm:p-4 pointer-events-auto border-orange-400/40">
+            <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-white/10">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">⚔️</span>
+                    <div>
+                        <h2 class="text-xs sm:text-sm font-bold text-orange-300">Cảnh 4: Con Rắn Bị Quở Trách & Đuổi Khỏi Vườn Ê-đen</h2>
+                    </div>
+                </div>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-200 border border-orange-400/30">Sáng-thế Ký 3:14-24</span>
+            </div>
+
+            <p class="bible-serif text-xs sm:text-[13px] text-slate-100 leading-relaxed mb-3">
+                <strong class="text-amber-200">Đức Chúa Trời phán phạt con rắn:</strong> “Mầy sẽ bò bằng bụng và ăn bụi đất trọn cả đời mầy! Dòng dõi người nữ sẽ giày đạp đầu mầy.” Ngài lấy áo da thú mặc cho A-đam & Ê-va, đuổi họ ra khỏi vườn và sai Chê-ru-bin cầm gươm lửa chói lòa canh giữ cây sự sống.
+            </p>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
+                <button id="btn-bible-lesson" class="action-btn px-4 py-2 rounded-xl bg-amber-500/25 border border-amber-400/50 hover:bg-amber-500/35 text-xs font-bold text-amber-200 flex items-center gap-1.5 shadow">
+                    <span>📜</span><span>Ý Nghĩa & Lời Tiên Tri Cứu Chuộc</span>
+                </button>
+                <button id="btn-replay-all" class="action-btn px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-slate-200 flex items-center gap-1.5">
+                    <span>🔄</span><span>Chơi lại từ Cảnh 1</span>
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- HỘP THOẠI Ý NGHĨA KINH THÁNH -->
+    <div id="bible-modal" class="hidden fixed inset-0 z-30 bg-black/75 backdrop-blur-sm items-center justify-center p-4">
+        <div class="glass max-w-lg w-full rounded-3xl p-6 border-amber-400/40">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-white/10">
+                <h2 class="text-base sm:text-lg font-bold text-amber-300">📜 Ý Nghĩa Thuộc Linh (Sáng-thế Ký 3)</h2>
+                <button id="close-modal" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm transition">✕</button>
+            </div>
+            <div class="bible-serif text-xs sm:text-sm text-slate-200 space-y-3 leading-relaxed max-h-[60vh] overflow-y-auto pr-1">
+                <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
+                    <p class="font-bold text-amber-200 mb-1">1. Sự cám dỗ và bản chất tội lỗi</p>
+                    <p>Con rắn bắt đầu bằng cách gieo nghi ngờ vào Lời Đức Chúa Trời (<em>“Đức Chúa Trời há có phán dặn...”</em>) và phủ nhận hậu quả (<em>“Hai ngươi chẳng chết đâu”</em>). Tội lỗi bước vào thế gian qua sự bất tuân.</p>
+                </div>
+                <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
+                    <p class="font-bold text-amber-200 mb-1">2. Hình phạt và sự công bình</p>
+                    <p>Con rắn bị rủa sả bò bằng bụng dưới đất; loài người đánh mất sự thông công trọn vẹn thuở ban đầu, phải chịu sự nhọc nhằn và rời khỏi vườn Ê-đen.</p>
+                </div>
+                <div class="p-3 rounded-2xl bg-emerald-950/40 border border-emerald-400/30">
+                    <p class="font-bold text-emerald-300 mb-1">3. Lời Tiên Tri Về Đấng Cứu Thế (Sáng-thế Ký 3:15)</p>
+                    <p>Ngay giữa sự phán xét, Đức Chúa Trời đã mở ra hy vọng đầu tiên: <em>“Dòng dõi người nữ sẽ giày đạp đầu con rắn”</em> — báo trước Chúa Cứu Thế Giê-xu đắc thắng tội lỗi và ma quỷ trên cây thập tự giá!</p>
+                </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-white/10 flex justify-end gap-2">
+                <button id="btn-modal-close" class="px-4 py-2 rounded-xl bg-amber-500/25 border border-amber-400/50 text-xs font-semibold text-amber-200 hover:bg-amber-500/35 transition">
+                    ✓ Đã hiểu
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- HỘP THOẠI HƯỚNG DẪN 4 PHÂN CẢNH -->
+    <div id="guide-modal" class="hidden fixed inset-0 z-30 bg-black/75 backdrop-blur-sm items-center justify-center p-4">
+        <div class="glass max-w-lg w-full rounded-3xl p-6 border-amber-400/40">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-white/10">
+                <h2 class="text-base sm:text-lg font-bold text-amber-300">🧭 Hướng Dẫn Các Phân Cảnh Vườn Ê-đen</h2>
+                <button id="close-guide-modal" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm transition">✕</button>
+            </div>
+            <div class="text-xs sm:text-sm text-slate-200 space-y-2.5 leading-relaxed max-h-[60vh] overflow-y-auto pr-1">
+                <div class="p-3 rounded-xl bg-white/5 border border-emerald-400/30">
+                    <strong class="text-emerald-300">🌿 Cảnh 1: A-đam & Ê-va di chuyển tự do:</strong><br>
+                    Click chuột bất kỳ đâu trên thảm cỏ để A-đam & Ê-va bước đến. Kéo chuột để xoay 360°, cuộn chuột phóng to/thu nhỏ, chạm muông thú để nghe phản ứng.
+                </div>
+                <div class="p-3 rounded-xl bg-white/5 border border-amber-400/30">
+                    <strong class="text-amber-300">🐍 Cảnh 2: Ê-va gặp và nói chuyện với Con Rắn:</strong><br>
+                    Góc nhìn tập trung vào cây biết điều thiện & điều ác. Đọc từng câu đối thoại giữa Con Rắn và Ê-va.
+                </div>
+                <div class="p-3 rounded-xl bg-white/5 border border-rose-400/30">
+                    <strong class="text-rose-300">🍎 Cảnh 3: Ê-va hái trái cấm rồi đưa cho A-đam:</strong><br>
+                    Trải nghiệm tương tác 3 bước: Ê-va hái trái trên cành, ăn trái, trao cho A-đam cùng ăn và nhận biết mình trần truồng.
+                </div>
+                <div class="p-3 rounded-xl bg-white/5 border border-orange-400/30">
+                    <strong class="text-orange-300">⚔️ Cảnh 4: Phán xét & Rời Vườn Ê-đen:</strong><br>
+                    Con rắn bị phạt bò sát mặt đất; Chê-ru-bin cầm gươm lửa chói lòa; A-đam và Ê-va mặc áo da thú rời vườn.
+                </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-white/10 flex justify-end">
+                <button id="btn-start-play" class="px-4 py-2 rounded-xl bg-emerald-500/25 border border-emerald-400/50 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/35 transition">
+                    ✓ Bắt đầu khám phá
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =====================================================================
+         * 1. HỆ THỐNG ÂM THANH (TONE.JS)
+         * ===================================================================== */
+        class SoundSystem {
+            constructor() {
+                this.enabled = true;
+                this.ready = false;
+                this.synth = null;
+            }
+            async init() {
+                if (this.ready || typeof Tone === 'undefined') return;
+                try {
+                    await Tone.start();
+                    const reverb = new Tone.Reverb({ decay: 3.2, wet: 0.42 }).toDestination();
+                    this.synth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: "sine" },
+                        envelope: { attack: 0.08, decay: 0.35, sustain: 0.28, release: 1.6 }
+                    }).connect(reverb);
+                    this.synth.volume.value = -11;
+                    this.ready = true;
+                } catch (e) {}
+            }
+            toggle() {
+                this.enabled = !this.enabled;
+                document.getElementById('audio-icon').textContent = this.enabled ? "🎵" : "🔇";
+                document.getElementById('audio-label').textContent = this.enabled ? "Âm thanh: Bật" : "Âm thanh: Tắt";
+                if (this.enabled) this.init();
+            }
+            playEffect(type) {
+                if (!this.enabled || !this.ready || !this.synth) return;
+                const now = Tone.now();
+                const chords = {
+                    holy: [["C4", "E4", "G4", "B4"], "2n"],
+                    serpent: [["D3", "F3", "G#3", "B3"], "2n"],
+                    fall: [["C3", "Eb3", "G3", "Bb3"], "1n"],
+                    solemn: [["D3", "F3", "A3", "C4"], "2n"],
+                    judgment: [["A2", "E3", "A3", "C4"], "1n"],
+                    animal: [["E5", "G5", "B5"], "16n"],
+                    step: [["C5"], "32n"],
+                    neutral: [["G4", "B4", "D5"], "4n"]
+                };
+                const [notes, dur] = chords[type] || chords.neutral;
+                this.synth.triggerAttackRelease(notes, dur, now);
+            }
+        }
+        const sound = new SoundSystem();
+
+        /* =====================================================================
+         * 2. TEXTURES PROCEDURAL PBR (TỰ NHIÊN, KHÔNG CẦN TẢI NGOÀI)
+         * ===================================================================== */
+        function makeCanvasTex(size, drawFn, repeatX = 1, repeatY = 1) {
+            const c = document.createElement('canvas');
+            c.width = c.height = size;
+            drawFn(c.getContext('2d'), size);
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(repeatX, repeatY);
+            tex.encoding = THREE.sRGBEncoding;
+            return tex;
+        }
+
+        function createTextures() {
+            const grassMap = makeCanvasTex(256, (ctx, s) => {
+                ctx.fillStyle = '#2d6a3e';
+                ctx.fillRect(0, 0, s, s);
+                for (let i = 0; i < 1600; i++) {
+                    const x = Math.random() * s, y = Math.random() * s;
+                    ctx.fillStyle = i % 3 === 0 ? 'rgba(84,158,76,0.32)' : (i % 3 === 1 ? 'rgba(26,74,42,0.35)' : 'rgba(134,190,94,0.2)');
+                    ctx.fillRect(x, y, 2 + Math.random() * 4, 3 + Math.random() * 6);
+                }
+            }, 9, 9);
+
+            const barkMap = makeCanvasTex(256, (ctx, s) => {
+                ctx.fillStyle = '#5c3c24';
+                ctx.fillRect(0, 0, s, s);
+                for (let i = 0; i < 240; i++) {
+                    const x = Math.random() * s, w = 2 + Math.random() * 5;
+                    ctx.fillStyle = i % 2 === 0 ? 'rgba(42,24,13,0.45)' : 'rgba(124,84,52,0.35)';
+                    ctx.fillRect(x, 0, w, s);
+                }
+                for (let i = 0; i < 120; i++) {
+                    ctx.fillStyle = 'rgba(28,16,8,0.35)';
+                    ctx.fillRect(Math.random() * s, Math.random() * s, 2, 18 + Math.random() * 30);
+                }
+            }, 2, 3);
+
+            const snakeMap = makeCanvasTex(128, (ctx, s) => {
+                ctx.fillStyle = '#33691e';
+                ctx.fillRect(0, 0, s, s);
+                const step = 16;
+                for (let y = 0; y < s; y += step / 2) {
+                    const off = ((y / (step / 2)) % 2) * (step / 2);
+                    for (let x = -step; x < s + step; x += step) {
+                        ctx.beginPath();
+                        ctx.moveTo(x + off, y);
+                        ctx.lineTo(x + off + step / 2, y + step / 2);
+                        ctx.lineTo(x + off, y + step);
+                        ctx.lineTo(x + off - step / 2, y + step / 2);
+                        ctx.closePath();
+                        ctx.fillStyle = ((x + y) % 32 === 0) ? '#558b2f' : '#2e5c1b';
+                        ctx.fill();
+                        ctx.strokeStyle = 'rgba(212, 235, 130, 0.28)';
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+                    }
+                }
+            }, 14, 2);
+
+            const waterMap = makeCanvasTex(256, (ctx, s) => {
+                const g = ctx.createLinearGradient(0, 0, s, s);
+                g.addColorStop(0, '#0ea5e9');
+                g.addColorStop(0.5, '#38bdf8');
+                g.addColorStop(1, '#0284c7');
+                ctx.fillStyle = g;
+                ctx.fillRect(0, 0, s, s);
+                for (let i = 0; i < 160; i++) {
+                    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+                    ctx.fillRect(Math.random() * s, Math.random() * s, 12 + Math.random() * 24, 2);
+                }
+            }, 6, 1);
+
+            const glowMap = makeCanvasTex(64, (ctx, s) => {
+                const g = ctx.createRadialGradient(s / 2, s / 2, 2, s / 2, s / 2, s / 2);
+                g.addColorStop(0, 'rgba(255, 248, 210, 1)');
+                g.addColorStop(0.4, 'rgba(253, 224, 130, 0.5)');
+                g.addColorStop(1, 'rgba(253, 224, 130, 0)');
+                ctx.fillStyle = g;
+                ctx.fillRect(0, 0, s, s);
+            }, 1, 1);
+
+            return { grassMap, barkMap, snakeMap, waterMap, glowMap };
+        }
+
+        function createSkyTexture(topHex, midHex, botHex) {
+            const c = document.createElement('canvas');
+            c.width = 32;
+            c.height = 256;
+            const ctx = c.getContext('2d');
+            const g = ctx.createLinearGradient(0, 0, 0, 256);
+            g.addColorStop(0, topHex);
+            g.addColorStop(0.52, midHex);
+            g.addColorStop(1, botHex);
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, 32, 256);
+            const t = new THREE.CanvasTexture(c);
+            t.encoding = THREE.sRGBEncoding;
+            return t;
+        }
+
+        /* =====================================================================
+         * 3. KHỞI TẠO KHÔNG GIAN 3D
+         * ===================================================================== */
+        let scene, camera, renderer, textures;
+        let groundMesh, skyDome, sunMesh, pollenPoints, streamTex;
+        let treeGroup, serpentGroup, serpentTongue, groundSerpentGroup, groundSerpentTongue;
+        let forbiddenFruit, fruitHalo, heldFruitMesh, dustPatch, clickRippleMesh;
+        let animals = [], adamModel, eveModel, cherubimGroup, flamingSword;
+        let dirLight, fillLight, hemiLight, pointLight;
+        let raycaster, mouse;
+
+        let currentSceneIndex = 1;
+        let currentScene3Step = 0;
+        let currentDialogueIndex = 0;
+
+        // Vị trí mục tiêu và trạng thái di chuyển tự do trong Cảnh 1
+        const adamTarget = new THREE.Vector3(-1.2, 0, 1.45);
+        const eveTarget = new THREE.Vector3(1.2, 0, 1.45);
+        let isAdamMoving = false, isEveMoving = false;
+        let adamWalkDist = 0, eveWalkDist = 0;
+        let clickRippleTimer = 0;
+
+        // Điều khiển Camera
+        let isDragging = false, downPointer = { x: 0, y: 0 }, prevPointer = { x: 0, y: 0 };
+        let orbitAngle = { theta: 0, phi: 0.35 }, zoomScale = 1.0;
+        let targetCamPos = new THREE.Vector3(0, 6.5, 14.2);
+        let targetCamLook = new THREE.Vector3(0, 1.4, 0);
+        let currentCamLook = new THREE.Vector3(0, 1.4, 0);
+        const _desiredCam = new THREE.Vector3();
+
+        let isWalkingOut = false, toastTimer = null;
+        const SKY_MOODS = {};
+
+        function init3D() {
+            const container = document.getElementById('canvas-container');
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x13382c);
+            scene.fog = new THREE.FogExp2(0x173e30, 0.019);
+
+            camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 140);
+            camera.position.copy(targetCamPos);
+
+            renderer = new THREE.WebGLRenderer({ antialias:!window.__IS_MOBILE_PERF__, powerPreference: "high-performance" });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,window.__IS_MOBILE_PERF__?1.25:2));
+            renderer.outputEncoding = THREE.sRGBEncoding;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.12;
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = (window.__IS_MOBILE_PERF__?THREE.PCFShadowMap:THREE.PCFSoftShadowMap);
+            container.appendChild(renderer.domElement);
+
+            textures = createTextures();
+            streamTex = textures.waterMap;
+
+            SKY_MOODS.eden = createSkyTexture('#1e4f68', '#5fa89b', '#d9e7b8');
+            SKY_MOODS.temptation = createSkyTexture('#14353c', '#2d6359', '#9ab88f');
+            SKY_MOODS.eve_eating = createSkyTexture('#212e3d', '#5c4d49', '#c48f65');
+            SKY_MOODS.exile = createSkyTexture('#1b1019', '#5a232b', '#c25734');
+
+            skyDome = new THREE.Mesh(
+                new THREE.SphereGeometry(68, 32, 20),
+                new THREE.MeshBasicMaterial({ map: SKY_MOODS.eden, side: THREE.BackSide, fog: false })
+            );
+            scene.add(skyDome);
+
+            sunMesh = new THREE.Mesh(
+                new THREE.SphereGeometry(2.8, 20, 20),
+                new THREE.MeshBasicMaterial({ color: 0xfff3c4, fog: false })
+            );
+            sunMesh.position.set(22, 24, -36);
+            scene.add(sunMesh);
+
+            hemiLight = new THREE.HemisphereLight(0xfff6db, 0x244a32, 0.85);
+            scene.add(hemiLight);
+
+            dirLight = new THREE.DirectionalLight(0xffe9bd, 1.35);
+            dirLight.position.set(10, 17, 11);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.set(window.__IS_MOBILE_PERF__?1024:2048,window.__IS_MOBILE_PERF__?1024:2048);
+            dirLight.shadow.camera.near = 2;
+            dirLight.shadow.camera.far = 48;
+            const d = 16;
+            dirLight.shadow.camera.left = -d;
+            dirLight.shadow.camera.right = d;
+            dirLight.shadow.camera.top = d;
+            dirLight.shadow.camera.bottom = -d;
+            dirLight.shadow.bias = -0.0005;
+            dirLight.shadow.normalBias = 0.02;
+            scene.add(dirLight);
+
+            fillLight = new THREE.DirectionalLight(0xa7d8de, 0.38);
+            fillLight.position.set(-10, 8, -8);
+            scene.add(fillLight);
+
+            pointLight = new THREE.PointLight(0xffb84d, 0.9, 10, 1.8);
+            pointLight.position.set(1.25, 2.55, 1.15);
+            scene.add(pointLight);
+
+            buildTerrain();
+            buildTreeOfKnowledge();
+            buildEdenFlora();
+            buildPollenParticles();
+            buildEdenAnimals();
+            buildCoiledSerpent();
+            buildGroundSerpent();
+
+            adamModel = buildHumanModel(0xd99e75, true);
+            eveModel = buildHumanModel(0xe7b28d, false);
+            scene.add(adamModel.root, eveModel.root);
+
+            buildCherubim();
+            buildClickRipple();
+
+            raycaster = new THREE.Raycaster();
+            mouse = new THREE.Vector2();
+
+            setupControls();
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        function buildTerrain() {
+            groundMesh = new THREE.Mesh(
+                new THREE.CircleGeometry(36, 64),
+                new THREE.MeshStandardMaterial({ map: textures.grassMap, roughness: 0.92, metalness: 0.0 })
+            );
+            groundMesh.rotation.x = -Math.PI / 2;
+            groundMesh.receiveShadow = true;
+            groundMesh.name = "ground";
+            scene.add(groundMesh);
+
+            const hillMat = new THREE.MeshStandardMaterial({ color: 0x265c38, roughness: 0.95 });
+            [
+                [-16, -15, 11, 4.2], [15, -16, 12, 4.8], [0, -21, 14, 5.2],
+                [-21, 2, 10, 3.4], [21, 3, 10.5, 3.6], [-13, 17, 10, 2.8], [14, 17, 11, 3.0]
+            ].forEach(([x, z, r, h]) => {
+                const hill = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14, 0, Math.PI * 2, 0, Math.PI / 2), hillMat);
+                hill.scale.set(1, h / r, 1);
+                hill.position.set(x, -0.2, z);
+                hill.receiveShadow = true;
+                scene.add(hill);
+            });
+
+            dustPatch = new THREE.Mesh(
+                new THREE.CircleGeometry(2.1, 32),
+                new THREE.MeshStandardMaterial({ color: 0x7a5c3e, roughness: 0.98 })
+            );
+            dustPatch.rotation.x = -Math.PI / 2;
+            dustPatch.position.set(0.1, 0.012, 2.25);
+            dustPatch.receiveShadow = true;
+            dustPatch.visible = false;
+            scene.add(dustPatch);
+        }
+
+        function buildClickRipple() {
+            const geo = new THREE.RingGeometry(0.1, 0.45, 32);
+            const mat = new THREE.MeshBasicMaterial({
+                color: 0x34d399,
+                transparent: true,
+                opacity: 0,
+                side: THREE.DoubleSide,
+                depthWrite: false
+            });
+            clickRippleMesh = new THREE.Mesh(geo, mat);
+            clickRippleMesh.rotation.x = -Math.PI / 2;
+            clickRippleMesh.position.y = 0.035;
+            clickRippleMesh.visible = false;
+            scene.add(clickRippleMesh);
+        }
+
+        function triggerClickRipple(x, z) {
+            if (!clickRippleMesh) return;
+            clickRippleMesh.position.x = x;
+            clickRippleMesh.position.z = z;
+            clickRippleMesh.scale.set(0.3, 0.3, 0.3);
+            clickRippleMesh.material.opacity = 0.9;
+            clickRippleMesh.visible = true;
+            clickRippleTimer = 1.0;
+        }
+
+        function buildTreeOfKnowledge() {
+            treeGroup = new THREE.Group();
+            const trunkMat = new THREE.MeshStandardMaterial({
+                map: textures.barkMap,
+                bumpMap: textures.barkMap,
+                bumpScale: 0.04,
+                roughness: 0.92
+            });
+
+            const trunkPts = [
+                new THREE.Vector2(0.72, 0),
+                new THREE.Vector2(0.52, 0.55),
+                new THREE.Vector2(0.42, 2.1),
+                new THREE.Vector2(0.34, 3.6),
+                new THREE.Vector2(0.28, 4.6)
+            ];
+            const trunk = new THREE.Mesh(new THREE.LatheGeometry(trunkPts, 20), trunkMat);
+            trunk.castShadow = true;
+            trunk.receiveShadow = true;
+            treeGroup.add(trunk);
+
+            for (let i = 0; i < 5; i++) {
+                const a = (i / 5) * Math.PI * 2 + 0.3;
+                const root = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.19, 1.05, 8), trunkMat);
+                root.position.set(Math.cos(a) * 0.55, 0.22, Math.sin(a) * 0.55);
+                root.rotation.z = -Math.cos(a) * 0.95;
+                root.rotation.x = Math.sin(a) * 0.95;
+                root.castShadow = true;
+                treeGroup.add(root);
+            }
+
+            const branchCurve = new THREE.CatmullRomCurve3([
+                new THREE.Vector3(0.25, 3.15, 0.2),
+                new THREE.Vector3(0.85, 3.05, 0.72),
+                new THREE.Vector3(1.32, 2.86, 1.2)
+            ]);
+            const lowBranch = new THREE.Mesh(new THREE.TubeGeometry(branchCurve, 16, 0.095, 10, false), trunkMat);
+            lowBranch.castShadow = true;
+            treeGroup.add(lowBranch);
+
+            [[-1.1, 4.2, 0.5], [1.0, 4.2, -0.6], [-0.3, 4.3, -1.0]].forEach(([bx, by, bz]) => {
+                const b = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.16, 1.7, 8), trunkMat);
+                b.position.set(bx * 0.5, 3.9, bz * 0.5);
+                b.lookAt(bx, by, bz);
+                b.rotateX(Math.PI / 2);
+                b.castShadow = true;
+                treeGroup.add(b);
+            });
+
+            const leafMats = [
+                new THREE.MeshStandardMaterial({ color: 0x1e6b3f, roughness: 0.78 }),
+                new THREE.MeshStandardMaterial({ color: 0x2b8248, roughness: 0.74 }),
+                new THREE.MeshStandardMaterial({ color: 0x175734, roughness: 0.82 })
+            ];
+            [
+                [0, 5.45, 0, 1.85, 0], [-1.25, 4.85, 0.7, 1.35, 1], [1.2, 4.9, 0.65, 1.32, 1],
+                [0.25, 4.95, -1.2, 1.42, 2], [-0.75, 5.85, -0.5, 1.25, 0], [0.85, 5.7, -0.3, 1.18, 1]
+            ].forEach(([x, y, z, r, m]) => {
+                const dome = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 2), leafMats[m]);
+                dome.scale.set(1.08, 0.82, 1.05);
+                dome.position.set(x, y, z);
+                dome.castShadow = true;
+                dome.receiveShadow = true;
+                treeGroup.add(dome);
+            });
+
+            // Trái Cấm phát sáng trên cây
+            const fruitGroup = new THREE.Group();
+            fruitGroup.position.set(1.28, 2.52, 1.18);
+
+            const applePts = [
+                new THREE.Vector2(0.001, -0.18), new THREE.Vector2(0.11, -0.2),
+                new THREE.Vector2(0.22, -0.08), new THREE.Vector2(0.24, 0.06),
+                new THREE.Vector2(0.16, 0.19), new THREE.Vector2(0.05, 0.17),
+                new THREE.Vector2(0.001, 0.14)
+            ];
+            const fruitMat = new THREE.MeshStandardMaterial({
+                color: 0xd92626,
+                emissive: 0x8f1414,
+                emissiveIntensity: 0.5,
+                roughness: 0.18,
+                metalness: 0.06
+            });
+            forbiddenFruit = new THREE.Mesh(new THREE.LatheGeometry(applePts, 24), fruitMat);
+            forbiddenFruit.castShadow = true;
+            forbiddenFruit.name = "forbiddenFruit";
+            fruitGroup.add(forbiddenFruit);
+
+            const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.022, 0.24, 8), trunkMat);
+            stem.position.y = 0.24;
+            fruitGroup.add(stem);
+
+            const leaf = new THREE.Mesh(
+                new THREE.SphereGeometry(0.075, 10, 10),
+                new THREE.MeshStandardMaterial({ color: 0x34a853, roughness: 0.45 })
+            );
+            leaf.scale.set(1.5, 0.28, 0.72);
+            leaf.position.set(0.08, 0.24, 0);
+            leaf.rotation.z = 0.38;
+            fruitGroup.add(leaf);
+
+            fruitHalo = new THREE.Mesh(
+                new THREE.SphereGeometry(0.36, 20, 20),
+                new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.25, depthWrite: false })
+            );
+            fruitHalo.name = "fruitHalo";
+            fruitGroup.add(fruitHalo);
+            treeGroup.add(fruitGroup);
+
+            // Trái cấm khi được cầm trên tay (kích thước vừa vặn bàn tay, có cuống lá)
+            heldFruitMesh = new THREE.Group();
+            const appleMesh = new THREE.Mesh(new THREE.LatheGeometry(applePts, 18), fruitMat.clone());
+            appleMesh.castShadow = true;
+            const heldStem = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.022, 0.24, 8), trunkMat);
+            heldStem.position.y = 0.22;
+            const heldLeaf = new THREE.Mesh(
+                new THREE.SphereGeometry(0.075, 10, 10),
+                new THREE.MeshStandardMaterial({ color: 0x34a853, roughness: 0.45 })
+            );
+            heldLeaf.scale.set(1.5, 0.28, 0.72);
+            heldLeaf.position.set(0.08, 0.22, 0);
+            heldLeaf.rotation.z = 0.38;
+            heldFruitMesh.add(appleMesh, heldStem, heldLeaf);
+            heldFruitMesh.scale.setScalar(0.42);
+            heldFruitMesh.visible = false;
+            scene.add(heldFruitMesh);
+
+            scene.add(treeGroup);
+        }
+
+        function buildEdenFlora() {
+            const props = new THREE.Group();
+            const trunkMat = new THREE.MeshStandardMaterial({ map: textures.barkMap, roughness: 0.92 });
+            const leafShades = [0x1b6e3a, 0x227c40, 0x2c8a47, 0x185c34];
+
+            [
+                [-6.8, -5.6, 1.15], [7.0, -5.2, 1.2], [-8.6, 1.4, 1.05], [8.8, 2.0, 1.1],
+                [-5.0, -9.6, 1.3], [4.8, -9.8, 1.25], [-10.2, -4.2, 1.15], [10.4, -3.6, 1.1],
+                [-7.8, 7.6, 0.95], [8.0, 7.8, 0.95]
+            ].forEach(([x, z, sc], idx) => {
+                const g = new THREE.Group();
+                const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.34, 3.2, 10), trunkMat);
+                tr.position.y = 1.6;
+                tr.castShadow = true;
+                g.add(tr);
+
+                const lMat = new THREE.MeshStandardMaterial({ color: leafShades[idx % leafShades.length], roughness: 0.8 });
+                const c1 = new THREE.Mesh(new THREE.IcosahedronGeometry(1.42, 2), lMat);
+                c1.scale.set(1.05, 0.84, 1.05);
+                c1.position.y = 3.55;
+                c1.castShadow = true;
+                const c2 = new THREE.Mesh(new THREE.IcosahedronGeometry(1.0, 2), lMat);
+                c2.position.set(0.65, 3.1, 0.45);
+                c2.castShadow = true;
+                g.add(c1, c2);
+
+                const fMat = new THREE.MeshStandardMaterial({ color: idx % 2 === 0 ? 0xf59e0b : 0xfb7185, roughness: 0.3 });
+                [[-0.7, 2.95, 0.65], [0.78, 2.85, -0.45], [0.1, 2.7, 0.85]].forEach(([fx, fy, fz]) => {
+                    const f = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 8), fMat);
+                    f.position.set(fx, fy, fz);
+                    g.add(f);
+                });
+
+                g.position.set(x, 0, z);
+                g.scale.setScalar(sc);
+                props.add(g);
+            });
+
+            // Dòng suối lượn nhẹ nhàng
+            const streamMat = new THREE.MeshStandardMaterial({
+                map: streamTex,
+                color: 0x7dd3fc,
+                emissive: 0x0369a1,
+                emissiveIntensity: 0.18,
+                roughness: 0.14,
+                metalness: 0.25,
+                transparent: true,
+                opacity: 0.88
+            });
+            const stream = new THREE.Mesh(
+                new THREE.RingGeometry(11.4, 13.1, 56, 1, Math.PI * 0.08, Math.PI * 0.84),
+                streamMat
+            );
+            stream.rotation.x = -Math.PI / 2;
+            stream.position.y = 0.025;
+            props.add(stream);
+
+            // Bờ đá và bụi hoa
+            const rockMat = new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 0.88 });
+            for (let i = 0; i < 18; i++) {
+                const a = Math.PI * (0.1 + (i / 17) * 0.8);
+                const r = (i % 2 === 0) ? 11.25 : 13.25;
+                const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24 + (i % 3) * 0.08, 1), rockMat);
+                rock.scale.set(1.2, 0.65, 1.0);
+                rock.position.set(Math.cos(a) * r, 0.1, -Math.sin(a) * r);
+                rock.receiveShadow = true;
+                props.add(rock);
+            }
+
+            const bushMat = new THREE.MeshStandardMaterial({ color: 0x1e6b3a, roughness: 0.85 });
+            const flowerCols = [0xfef08a, 0xf9a8d4, 0xffffff, 0xd8b4fe];
+            for (let i = 0; i < 28; i++) {
+                const a = (i / 28) * Math.PI * 2 + 0.15;
+                const dist = 4.2 + (i % 4) * 1.65;
+                const bx = Math.cos(a) * dist, bz = Math.sin(a) * dist;
+                const bush = new THREE.Mesh(new THREE.IcosahedronGeometry(0.28 + (i % 3) * 0.08, 1), bushMat);
+                bush.scale.set(1.15, 0.72, 1.15);
+                bush.position.set(bx, 0.16, bz);
+                bush.receiveShadow = true;
+                props.add(bush);
+
+                const flower = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.065, 8, 8),
+                    new THREE.MeshStandardMaterial({ color: flowerCols[i % 4], roughness: 0.5 })
+                );
+                flower.position.set(bx + 0.12, 0.34, bz + 0.08);
+                props.add(flower);
+            }
+
+            scene.add(props);
+        }
+
+        function buildPollenParticles() {
+            const count = 90;
+            const pos = new Float32Array(count * 3);
+            for (let i = 0; i < count; i++) {
+                pos[i * 3] = (Math.random() - 0.5) * 24;
+                pos[i * 3 + 1] = 0.6 + Math.random() * 6.5;
+                pos[i * 3 + 2] = (Math.random() - 0.5) * 24;
+            }
+            const geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+            const mat = new THREE.PointsMaterial({
+                map: textures.glowMap,
+                size: 0.24,
+                transparent: true,
+                opacity: 0.65,
+                depthWrite: false,
+                blending: THREE.AdditiveBlending
+            });
+            pollenPoints = new THREE.Points(geo, mat);
+            scene.add(pollenPoints);
+        }
+
+        function buildEdenAnimals() {
+            animals = [
+                createSheep(-3.8, 2.9, "Chiên Trắng Hiền Hòa: “Đức Giê-hô-va là Đấng chăn giữ tôi...” (Thi-thiên 23:1)"),
+                createSheep(4.6, -2.5, "Chiên Con Vườn Ê-đen: Mọi loài vật đều sống hòa thuận bình an!"),
+                createDeer(-5.0, -2.9, "Hươu Sao Vườn Ê-đen: “Như con hươu cái thèm khe nước chảy...” (Thi-thiên 42:1)"),
+                createRabbit(3.6, 3.4, "Thỏ Trắng Nhỏ Nhắn: Nhảy nhót tung tăng trên thảm cỏ xanh Vườn Ê-đen!"),
+                createDove(0, 4.5, 0, "Chim Bồ Câu Trắng: Biểu tượng của sự bình an nơi Vườn Địa Đàng.")
+            ];
+        }
+
+        function createSheep(x, z, message) {
+            const g = new THREE.Group();
+            const wool = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.92 });
+            const face = new THREE.MeshStandardMaterial({ color: 0x3f4756, roughness: 0.72 });
+
+            [[0, 0.55, 0, 0.36], [0, 0.58, 0.24, 0.31], [0, 0.56, -0.24, 0.32], [0.16, 0.54, 0, 0.28], [-0.16, 0.54, 0, 0.28]].forEach(([px, py, pz, r]) => {
+                const puff = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 12), wool);
+                puff.position.set(px, py, pz);
+                puff.castShadow = true;
+                g.add(puff);
+            });
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.19, 14, 14), face);
+            head.scale.set(0.9, 0.92, 1.15);
+            head.position.set(0, 0.68, 0.52);
+            head.castShadow = true;
+            g.add(head);
+
+            [-0.16, 0.16].forEach(ex => {
+                const ear = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 8), face);
+                ear.scale.set(1.5, 0.5, 0.7);
+                ear.position.set(ex, 0.72, 0.46);
+                g.add(ear);
+            });
+            [[-0.17, 0.26], [0.17, 0.26], [-0.17, -0.26], [0.17, -0.26]].forEach(([lx, lz]) => {
+                const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.038, 0.4, 8), face);
+                leg.position.set(lx, 0.2, lz);
+                leg.castShadow = true;
+                g.add(leg);
+            });
+
+            g.position.set(x, 0, z);
+            scene.add(g);
+            return { type: "sheep", mesh: g, basePos: new THREE.Vector3(x, 0, z), angle: Math.random() * 6.28, speed: 0.32, radius: 1.4, jumpTimer: 0, message };
+        }
+
+        function createDeer(x, z, message) {
+            const g = new THREE.Group();
+            const fur = new THREE.MeshStandardMaterial({ color: 0xb87333, roughness: 0.72 });
+            const belly = new THREE.MeshStandardMaterial({ color: 0xf5e6cc, roughness: 0.8 });
+            const antlerMat = new THREE.MeshStandardMaterial({ color: 0xe7d3a8, roughness: 0.6 });
+
+            const body = new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 14), fur);
+            body.scale.set(0.82, 0.85, 1.65);
+            body.position.y = 0.84;
+            body.castShadow = true;
+            g.add(body);
+
+            [[-0.14, 0.99, 0.14], [0.15, 0.97, -0.14], [0, 1.03, 0], [-0.1, 0.96, -0.24]].forEach(([sx, sy, sz]) => {
+                const sp = new THREE.Mesh(new THREE.SphereGeometry(0.042, 8, 8), belly);
+                sp.position.set(sx, sy, sz);
+                g.add(sp);
+            });
+
+            const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.14, 0.56, 10), fur);
+            neck.position.set(0, 1.16, 0.4);
+            neck.rotation.x = -0.28;
+            neck.castShadow = true;
+            g.add(neck);
+
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 14), fur);
+            head.scale.set(0.82, 0.86, 1.32);
+            head.position.set(0, 1.43, 0.54);
+            g.add(head);
+
+            [-0.075, 0.075].forEach(ax => {
+                const main = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.022, 0.34, 6), antlerMat);
+                main.position.set(ax, 1.62, 0.48);
+                main.rotation.z = ax > 0 ? -0.26 : 0.26;
+                const fork = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.014, 0.14, 6), antlerMat);
+                fork.position.set(ax * 1.45, 1.68, 0.52);
+                fork.rotation.z = ax > 0 ? -0.65 : 0.65;
+                g.add(main, fork);
+            });
+
+            [[-0.15, 0.34], [0.15, 0.34], [-0.15, -0.34], [0.15, -0.34]].forEach(([lx, lz]) => {
+                const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.03, 0.74, 8), fur);
+                leg.position.set(lx, 0.37, lz);
+                leg.castShadow = true;
+                g.add(leg);
+            });
+
+            g.position.set(x, 0, z);
+            scene.add(g);
+            return { type: "deer", mesh: g, basePos: new THREE.Vector3(x, 0, z), angle: Math.random() * 6.28, speed: 0.38, radius: 1.8, jumpTimer: 0, message };
+        }
+
+        function createRabbit(x, z, message) {
+            const g = new THREE.Group();
+            const white = new THREE.MeshStandardMaterial({ color: 0xfefefe, roughness: 0.68 });
+            const pink = new THREE.MeshStandardMaterial({ color: 0xf9a8d4, roughness: 0.5 });
+
+            const body = new THREE.Mesh(new THREE.SphereGeometry(0.21, 14, 14), white);
+            body.scale.set(0.88, 0.85, 1.25);
+            body.position.y = 0.2;
+            body.castShadow = true;
+            g.add(body);
+
+            const tail = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 10), white);
+            tail.position.set(0, 0.2, -0.24);
+            g.add(tail);
+
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 14), white);
+            head.position.set(0, 0.34, 0.21);
+            g.add(head);
+
+            [-0.055, 0.055].forEach(ex => {
+                const ear = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.032, 0.25, 8), white);
+                ear.position.set(ex, 0.53, 0.17);
+                ear.rotation.x = -0.14;
+                g.add(ear);
+            });
+
+            const nose = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), pink);
+            nose.position.set(0, 0.34, 0.34);
+            g.add(nose);
+
+            g.position.set(x, 0, z);
+            scene.add(g);
+            return { type: "rabbit", mesh: g, basePos: new THREE.Vector3(x, 0, z), angle: Math.random() * 6.28, speed: 0.7, radius: 1.3, jumpTimer: 0, message };
+        }
+
+        function createDove(cx, cy, cz, message) {
+            const g = new THREE.Group();
+            const feather = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xe2e8f0, emissiveIntensity: 0.2, roughness: 0.45 });
+
+            const body = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 12), feather);
+            body.scale.set(0.78, 0.78, 1.55);
+            g.add(body);
+
+            const mkWing = side => {
+                const pivot = new THREE.Group();
+                const w = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), feather);
+                w.scale.set(1.35, 0.08, 0.52);
+                w.position.x = side * 0.2;
+                pivot.add(w);
+                return pivot;
+            };
+            const leftWing = mkWing(-1), rightWing = mkWing(1);
+            g.add(leftWing, rightWing);
+
+            g.position.set(cx + 3.6, cy, cz);
+            scene.add(g);
+            return { type: "dove", mesh: g, leftWing, rightWing, basePos: new THREE.Vector3(cx, cy, cz), angle: 0, speed: 0.6, radius: 3.9, jumpTimer: 0, message };
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast-banner');
+            document.getElementById('toast-text').innerHTML = msg;
+            toast.classList.remove('hidden');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('hidden'), 3500);
+        }
+
+        function buildSerpentHead(mat) {
+            const head = new THREE.Group();
+            const skull = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 14), mat);
+            skull.scale.set(1.08, 0.65, 1.55);
+            head.add(skull);
+
+            const eyeMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+            const pupilMat = new THREE.MeshBasicMaterial({ color: 0x090d16 });
+            [-0.085, 0.085].forEach(ox => {
+                const eye = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 10), eyeMat);
+                eye.position.set(ox, 0.042, 0.08);
+                const pupil = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.046, 0.016), pupilMat);
+                pupil.position.set(ox * 1.05, 0.042, 0.108);
+                head.add(eye, pupil);
+            });
+
+            const tongue = new THREE.Group();
+            const tMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+            const base = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.006, 0.17), tMat);
+            base.position.z = 0.25;
+            const fL = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.006, 0.065), tMat);
+            fL.position.set(-0.016, 0, 0.35); fL.rotation.y = -0.35;
+            const fR = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.006, 0.065), tMat);
+            fR.position.set(0.016, 0, 0.35); fR.rotation.y = 0.35;
+            tongue.add(base, fL, fR);
+            head.add(tongue);
+            return { head, tongue };
+        }
+
+        function buildCoiledSerpent() {
+            serpentGroup = new THREE.Group();
+            serpentGroup.name = "serpentGroup";
+            const mat = new THREE.MeshStandardMaterial({
+                map: textures.snakeMap,
+                roughness: 0.32,
+                metalness: 0.12
+            });
+            const curve = new THREE.CatmullRomCurve3([
+                new THREE.Vector3(-0.34, 3.2, -0.26),
+                new THREE.Vector3(0.45, 2.85, -0.24),
+                new THREE.Vector3(0.38, 2.45, 0.42),
+                new THREE.Vector3(-0.45, 2.1, 0.36),
+                new THREE.Vector3(-0.42, 1.75, -0.38),
+                new THREE.Vector3(0.45, 1.52, -0.22),
+                new THREE.Vector3(0.58, 1.43, 0.34),
+                new THREE.Vector3(0.8, 1.4, 0.7)
+            ]);
+            const body = new THREE.Mesh(new THREE.TubeGeometry(curve, 72, 0.092, 14, false), mat);
+            body.castShadow = true;
+            serpentGroup.add(body);
+
+            const { head, tongue } = buildSerpentHead(mat);
+            head.position.set(0.84, 1.4, 0.74);
+            head.lookAt(1.55, 1.55, 1.48);
+            serpentTongue = tongue;
+            serpentGroup.add(head);
+
+            serpentGroup.visible = false;
+            scene.add(serpentGroup);
+        }
+
+        function buildGroundSerpent() {
+            groundSerpentGroup = new THREE.Group();
+            groundSerpentGroup.name = "groundSerpentGroup";
+            const mat = new THREE.MeshStandardMaterial({
+                map: textures.snakeMap,
+                color: 0xb7d49a,
+                roughness: 0.42,
+                metalness: 0.08
+            });
+            const curve = new THREE.CatmullRomCurve3([
+                new THREE.Vector3(-1.35, 0.06, 1.95),
+                new THREE.Vector3(-0.75, 0.075, 2.38),
+                new THREE.Vector3(-0.15, 0.08, 2.02),
+                new THREE.Vector3(0.45, 0.08, 2.48),
+                new THREE.Vector3(0.95, 0.085, 2.2),
+                new THREE.Vector3(1.38, 0.1, 2.52)
+            ]);
+            const body = new THREE.Mesh(new THREE.TubeGeometry(curve, 64, 0.085, 14, false), mat);
+            body.castShadow = true;
+            body.receiveShadow = true;
+            groundSerpentGroup.add(body);
+
+            const { head, tongue } = buildSerpentHead(mat);
+            head.position.set(1.42, 0.11, 2.55);
+            head.lookAt(2.15, 0.03, 2.9);
+            groundSerpentTongue = tongue;
+            groundSerpentGroup.add(head);
+
+            groundSerpentGroup.visible = false;
+            scene.add(groundSerpentGroup);
+        }
+
+        function buildHumanModel(skinColor, isAdam) {
+            const root = new THREE.Group();
+            root.name = isAdam ? "adam" : "eve";
+            const skin = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.62 });
+            const hairMat = new THREE.MeshStandardMaterial({ color: isAdam ? 0x3b2417 : 0x2b1810, roughness: 0.75 });
+            const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1e293b });
+
+            const torso = new THREE.Mesh(new THREE.CylinderGeometry(isAdam ? 0.21 : 0.185, isAdam ? 0.19 : 0.21, 0.78, 16), skin);
+            torso.position.y = 1.18;
+            torso.castShadow = true;
+            root.add(torso);
+
+            const shoulders = new THREE.Mesh(new THREE.SphereGeometry(isAdam ? 0.22 : 0.19, 14, 12), skin);
+            shoulders.scale.set(1.25, 0.5, 0.75);
+            shoulders.position.y = 1.54;
+            shoulders.castShadow = true;
+            root.add(shoulders);
+
+            const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.072, 0.16, 12), skin);
+            neck.position.y = 1.63;
+            root.add(neck);
+
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.19, 20, 18), skin);
+            head.scale.set(0.95, 1.06, 0.98);
+            head.position.y = 1.84;
+            head.castShadow = true;
+            root.add(head);
+
+            [-0.062, 0.062].forEach(ex => {
+                const eye = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 8), eyeMat);
+                eye.position.set(ex, 1.85, 0.172);
+                root.add(eye);
+            });
+
+            const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 14, 0, Math.PI * 2, 0, Math.PI * 0.62), hairMat);
+            hairCap.position.set(0, 1.87, -0.015);
+            hairCap.rotation.x = -0.18;
+            hairCap.castShadow = true;
+            root.add(hairCap);
+
+            if (!isAdam) {
+                const longHair = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.21, 0.55, 14), hairMat);
+                longHair.scale.set(1.05, 1, 0.55);
+                longHair.position.set(0, 1.56, -0.12);
+                longHair.castShadow = true;
+                root.add(longHair);
+            }
+
+            const mkArm = side => {
+                const pivot = new THREE.Group();
+                pivot.position.set(side * (isAdam ? 0.27 : 0.23), 1.52, 0);
+                const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.045, 0.66, 12), skin);
+                arm.position.y = -0.31;
+                arm.castShadow = true;
+                const hand = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 10), skin);
+                hand.position.y = -0.65;
+                pivot.add(arm, hand);
+                root.add(pivot);
+                return { pivot, hand };
+            };
+            const leftArm = mkArm(-1), rightArm = mkArm(1);
+            const leftArmPivot = leftArm.pivot, rightArmPivot = rightArm.pivot;
+            const leftHand = leftArm.hand, rightHand = rightArm.hand;
+
+            const mkLeg = side => {
+                const pivot = new THREE.Group();
+                pivot.position.set(side * 0.11, 0.8, 0);
+                const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.056, 0.76, 12), skin);
+                leg.position.y = -0.38;
+                leg.castShadow = true;
+                const foot = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 8), skin);
+                foot.scale.set(0.85, 0.45, 1.55);
+                foot.position.set(0, -0.77, 0.04);
+                pivot.add(leg, foot);
+                root.add(pivot);
+                return pivot;
+            };
+            const leftLegPivot = mkLeg(-1), rightLegPivot = mkLeg(1);
+
+            const clothMat = new THREE.MeshStandardMaterial({ color: 0x2e7d32, roughness: 0.78 });
+            const leafBelt = new THREE.Mesh(
+                new THREE.CylinderGeometry(isAdam ? 0.21 : 0.22, isAdam ? 0.26 : 0.31, isAdam ? 0.42 : 0.56, 18),
+                clothMat
+            );
+            leafBelt.position.y = isAdam ? 0.78 : 0.72;
+            leafBelt.castShadow = true;
+            leafBelt.visible = false;
+            root.add(leafBelt);
+
+            let upperGarment = null;
+            if (!isAdam) {
+                upperGarment = new THREE.Group();
+                const bodice = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.52, 18), clothMat);
+                bodice.position.y = 1.23;
+                upperGarment.add(bodice);
+                [-0.12, 0.12].forEach(sx => {
+                    const strap = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.2, 0.24), clothMat);
+                    strap.position.set(sx, 1.5, 0);
+                    upperGarment.add(strap);
+                });
+                upperGarment.visible = false;
+                root.add(upperGarment);
+            }
+
+            return { root, isAdam, clothMat, leafBelt, upperGarment, leftArmPivot, rightArmPivot, leftHand, rightHand, leftLegPivot, rightLegPivot };
+        }
+
+        function setHumanClothing(model, visible, isLeather = false) {
+            model.clothMat.color.setHex(isLeather ? 0x8d5b3c : 0x2e7d32);
+            model.leafBelt.visible = visible;
+            if (model.upperGarment) model.upperGarment.visible = visible;
+        }
+
+        function resetHumanPose(model) {
+            model.root.position.y = 0;
+            model.leftArmPivot.rotation.set(0, 0, -0.1);
+            model.rightArmPivot.rotation.set(0, 0, 0.1);
+            model.leftLegPivot.rotation.set(0, 0, 0);
+            model.rightLegPivot.rotation.set(0, 0, 0);
+        }
+
+        function buildCherubim() {
+            cherubimGroup = new THREE.Group();
+            const angelMat = new THREE.MeshStandardMaterial({
+                color: 0xfffbeb,
+                emissive: 0xfde68a,
+                emissiveIntensity: 0.75,
+                roughness: 0.3
+            });
+
+            const robe = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.52, 1.85, 18), angelMat);
+            robe.position.y = 1.35;
+            cherubimGroup.add(robe);
+
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 16), angelMat);
+            head.position.y = 2.48;
+            cherubimGroup.add(head);
+
+            const halo = new THREE.Mesh(
+                new THREE.TorusGeometry(0.28, 0.024, 10, 28),
+                new THREE.MeshBasicMaterial({ color: 0xfef08a })
+            );
+            halo.rotation.x = Math.PI / 2;
+            halo.position.y = 2.82;
+            cherubimGroup.add(halo);
+
+            [-1, 1].forEach(side => {
+                const wing = new THREE.Group();
+                for (let i = 0; i < 4; i++) {
+                    const feather = new THREE.Mesh(new THREE.SphereGeometry(0.28 - i * 0.03, 12, 10), angelMat);
+                    feather.scale.set(2.4 - i * 0.22, 0.45, 0.12);
+                    feather.position.set(side * (0.62 + i * 0.14), 2.1 - i * 0.22, -0.12);
+                    feather.rotation.z = side * (-0.32 + i * 0.16);
+                    wing.add(feather);
+                }
+                cherubimGroup.add(wing);
+            });
+
+            flamingSword = new THREE.Group();
+            flamingSword.position.set(0, 1.82, 0.9);
+            const blade = new THREE.Mesh(
+                new THREE.BoxGeometry(0.09, 1.8, 0.035),
+                new THREE.MeshBasicMaterial({ color: 0xfff7ed })
+            );
+            const fireAura = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.12, 0.05, 1.9, 10),
+                new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.45, depthWrite: false })
+            );
+            const swordLight = new THREE.PointLight(0xf97316, 2.4, 10);
+            flamingSword.add(blade, fireAura, swordLight);
+            cherubimGroup.add(flamingSword);
+
+            cherubimGroup.position.set(0, 0.15, 2.6);
+            cherubimGroup.visible = false;
+            scene.add(cherubimGroup);
+        }
+
+        /* =====================================================================
+         * 4. DỮ LIỆU ĐỐI THOẠI CẢNH 2 (Ê-VA & CON RẮN)
+         * ===================================================================== */
+        const SCENE2_DIALOGUES = [
+            {
+                speaker: "Con Rắn",
+                role: "Dụ dỗ",
+                avatar: "🐍",
+                verse: "Sáng-thế Ký 3:1",
+                text: "“Đức Chúa Trời há có thật phán rằng: Hai ngươi không được ăn trái các cây trong vườn sao?”",
+                sound: "serpent"
+            },
+            {
+                speaker: "Ê-va",
+                role: "Đáp lời",
+                avatar: "👩",
+                verse: "Sáng-thế Ký 3:2-3",
+                text: "“Chúng tôi được ăn trái các cây trong vườn; nhưng về trái của cây ở giữa vườn, Đức Chúa Trời phán: Hai ngươi chẳng nên ăn đến và cũng chẳng nên đá động đến, e khi phải chết!”",
+                sound: "holy"
+            },
+            {
+                speaker: "Con Rắn",
+                role: "Nói dối",
+                avatar: "🐍",
+                verse: "Sáng-thế Ký 3:4-5",
+                text: "“Hai ngươi chẳng chết đâu! Vì Đức Chúa Trời biết rằng hễ ngày nào hai ngươi ăn trái ấy, mắt sẽ mở ra, và hai ngươi sẽ trở nên như Đức Chúa Trời, biết điều thiện và điều ác!”",
+                sound: "serpent"
+            },
+            {
+                speaker: "Kinh Thánh",
+                role: "Ghi nhận",
+                avatar: "📜",
+                verse: "Sáng-thế Ký 3:6",
+                text: "Ê-va thấy trái cây đó ăn ngon, đẹp mắt và quý để mở trí khôn... Lòng nghi ngờ Lời Chúa bắt đầu hình thành, dẫn đến quyết định bội mạng.",
+                sound: "solemn"
+            }
+        ];
+
+        /* =====================================================================
+         * 5. QUẢN LÝ 4 PHÂN CẢNH
+         * ===================================================================== */
+        function switchScene(sceneNumber) {
+            currentSceneIndex = sceneNumber;
+            isWalkingOut = false;
+            isAdamMoving = false;
+            isEveMoving = false;
+            resetHumanPose(adamModel);
+            resetHumanPose(eveModel);
+            if (heldFruitMesh) {
+                scene.add(heldFruitMesh);
+                heldFruitMesh.visible = false;
+            }
+            groundSerpentGroup.visible = false;
+            dustPatch.visible = false;
+
+            // Cập nhật tab active
+            document.querySelectorAll('.scene-tab').forEach(tab => {
+                tab.classList.toggle('active', parseInt(tab.dataset.scene) === sceneNumber);
+            });
+
+            // Ẩn tất cả HUD cảnh và chỉ hiện cảnh tương ứng
+            document.getElementById('hud-scene-1').classList.add('hidden');
+            document.getElementById('hud-scene-2').classList.add('hidden');
+            document.getElementById('hud-scene-3').classList.add('hidden');
+            document.getElementById('hud-scene-4').classList.add('hidden');
+
+            const setSky = (key, fogHex, sunColor, sunInt, hemiSky, hemiGnd) => {
+                skyDome.material.map = SKY_MOODS[key] || SKY_MOODS.eden;
+                skyDome.material.needsUpdate = true;
+                scene.background.setHex(fogHex);
+                scene.fog.color.setHex(fogHex);
+                dirLight.color.setHex(sunColor);
+                dirLight.intensity = sunInt;
+                hemiLight.color.setHex(hemiSky);
+                hemiLight.groundColor.setHex(hemiGnd);
+            };
+
+            if (sceneNumber === 1) {
+                // CẢNH 1: Đi dạo tự do
+                document.getElementById('hud-scene-1').classList.remove('hidden');
+                setSky("eden", 0x173e30, 0xfff0c7, 1.4, 0xfff8e1, 0x245235);
+                
+                serpentGroup.visible = false;
+                cherubimGroup.visible = false;
+                forbiddenFruit.visible = true;
+                fruitHalo.visible = true;
+
+                adamModel.root.visible = true;
+                adamModel.root.position.set(-1.4, 0, 1.45);
+                adamModel.root.rotation.set(0, 0.35, 0);
+                adamTarget.set(-1.4, 0, 1.45);
+                setHumanClothing(adamModel, false);
+
+                eveModel.root.visible = true;
+                eveModel.root.position.set(1.4, 0, 1.45);
+                eveModel.root.rotation.set(0, -0.35, 0);
+                eveTarget.set(1.4, 0, 1.45);
+                setHumanClothing(eveModel, false);
+
+                orbitAngle = { theta: 0, phi: 0.35 };
+                zoomScale = 1.0;
+                targetCamPos.set(0, 6.2, 14.0);
+                targetCamLook.set(0, 1.2, 0);
+
+                showToast("🌿 Cảnh 1: Click chuột vào thảm cỏ để A-đam & Ê-va bước đến!");
+                sound.playEffect("holy");
+                playVoice('intro');
+
+            } else if (sceneNumber === 2) {
+                // CẢNH 2: Ê-va gặp và nói chuyện với con rắn
+                document.getElementById('hud-scene-2').classList.remove('hidden');
+                setSky("temptation", 0x153028, 0xfde68a, 1.25, 0xe8f5e9, 0x1f402c);
+
+                serpentGroup.visible = true;
+                cherubimGroup.visible = false;
+                forbiddenFruit.visible = true;
+                fruitHalo.visible = true;
+
+                adamModel.root.visible = true;
+                adamModel.root.position.set(-2.8, 0, 2.2);
+                adamModel.root.lookAt(1.2, 0, 1.2);
+                setHumanClothing(adamModel, false);
+
+                eveModel.root.visible = true;
+                eveModel.root.position.set(1.5, 0, 1.55);
+                eveModel.root.lookAt(0.84, 0, 0.74);
+                setHumanClothing(eveModel, false);
+
+                currentDialogueIndex = 0;
+                renderScene2Dialogue();
+
+                orbitAngle = { theta: 0, phi: 0.35 };
+                zoomScale = 1.0;
+                targetCamPos.set(2.6, 2.1, 4.0);
+                targetCamLook.set(1.1, 1.5, 1.05);
+
+                sound.playEffect("serpent");
+                playVoice('scene2', () => {
+                    if (currentSceneIndex === 2 && currentDialogueIndex === 0) playVoice('s2_1');
+                });
+
+            } else if (sceneNumber === 3) {
+                // CẢNH 3: Ê-va hái trái cấm rồi đưa cho A-đam
+                document.getElementById('hud-scene-3').classList.remove('hidden');
+                setSky("eve_eating", 0x222325, 0xfdba74, 1.2, 0xffe4c4, 0x2a241e);
+
+                serpentGroup.visible = true;
+                cherubimGroup.visible = false;
+                forbiddenFruit.visible = true;
+                fruitHalo.visible = true;
+
+                adamModel.root.visible = true;
+                adamModel.root.position.set(2.5, 0, 1.8);
+                adamModel.root.lookAt(1.35, 0, 1.45);
+                setHumanClothing(adamModel, false);
+
+                eveModel.root.visible = true;
+                eveModel.root.position.set(1.35, 0, 1.45);
+                eveModel.root.lookAt(1.28, 0, 1.18);
+                setHumanClothing(eveModel, false);
+
+                currentScene3Step = 0;
+                updateScene3UI();
+
+                orbitAngle = { theta: 0, phi: 0.35 };
+                zoomScale = 1.0;
+                targetCamPos.set(2.9, 2.3, 4.8);
+                targetCamLook.set(1.3, 1.6, 1.2);
+
+                sound.playEffect("neutral");
+                playVoice('scene3');
+
+            } else if (sceneNumber === 4) {
+                // CẢNH 4: Con rắn bị quở trách, A-đam & Ê-va bị đuổi khỏi vườn
+                document.getElementById('hud-scene-4').classList.remove('hidden');
+                setSky("exile", 0x221216, 0xf87171, 1.15, 0xfecaca, 0x291518);
+
+                serpentGroup.visible = false;
+                groundSerpentGroup.visible = true;
+                dustPatch.visible = true;
+                forbiddenFruit.visible = false;
+                fruitHalo.visible = false;
+                cherubimGroup.visible = true;
+
+                isWalkingOut = true;
+                adamModel.root.visible = true;
+                adamModel.root.position.set(-0.55, 0, 4.2);
+                adamModel.root.rotation.set(0, 0, 0);
+                setHumanClothing(adamModel, true, true);
+
+                eveModel.root.visible = true;
+                eveModel.root.position.set(0.55, 0, 4.2);
+                eveModel.root.rotation.set(0, 0, 0);
+                setHumanClothing(eveModel, true, true);
+
+                orbitAngle = { theta: 0, phi: 0.35 };
+                zoomScale = 1.0;
+                targetCamPos.set(2.7, 3.2, 10.8);
+                targetCamLook.set(0, 1.4, 2.5);
+
+                sound.playEffect("judgment");
+                showToast("⚔️ Cảnh 4: Con rắn bò dưới đất • A-đam & Ê-va rời vườn Ê-đen");
+                playVoice('scene4');
+            }
+        }
+
+        /* =====================================================================
+         * 6. CẢNH 2: LOGIC ĐỐI THOẠI
+         * ===================================================================== */
+        function renderScene2Dialogue() {
+            const d = SCENE2_DIALOGUES[currentDialogueIndex];
+            document.getElementById('s2-speaker-avatar').textContent = d.avatar;
+            document.getElementById('s2-speaker-name').textContent = d.speaker;
+            document.getElementById('s2-speaker-role').textContent = d.role;
+            document.getElementById('s2-dialogue-count').textContent = `${currentDialogueIndex + 1} / ${SCENE2_DIALOGUES.length}`;
+            document.getElementById('s2-dialogue-text').textContent = d.text;
+
+            document.getElementById('btn-s2-prev').disabled = currentDialogueIndex === 0;
+            document.getElementById('btn-s2-next').classList.toggle('hidden', currentDialogueIndex >= SCENE2_DIALOGUES.length - 1);
+
+            sound.playEffect(d.sound);
+        }
+
+        document.getElementById('btn-s2-prev').addEventListener('click', () => {
+            if (currentDialogueIndex > 0) {
+                currentDialogueIndex--;
+                renderScene2Dialogue();
+                playVoice('s2_' + (currentDialogueIndex + 1));
+            }
+        });
+
+        document.getElementById('btn-s2-next').addEventListener('click', () => {
+            if (currentDialogueIndex < SCENE2_DIALOGUES.length - 1) {
+                currentDialogueIndex++;
+                renderScene2Dialogue();
+                playVoice('s2_' + (currentDialogueIndex + 1));
+            }
+        });
+
+        /* =====================================================================
+         * 7. CẢNH 3: LOGIC HÁI TRÁI CẤM & ĐƯA ADAM
+         * ===================================================================== */
+        function updateScene3UI() {
+            const pickBtn = document.getElementById('btn-s3-pick');
+            const eatBtn = document.getElementById('btn-s3-eat');
+            const giveBtn = document.getElementById('btn-s3-give');
+            const descEl = document.getElementById('s3-desc-text');
+
+            if (currentScene3Step === 0) {
+                pickBtn.disabled = false;
+                eatBtn.disabled = true;
+                giveBtn.disabled = true;
+                descEl.innerHTML = "Bước 1: Trái cấm đang phát sáng trên cành cây. Hãy nhấn <strong class='text-rose-300'>“1. Ê-va Hái Trái”</strong> (hoặc chạm trực tiếp vào quả táo trên cành).";
+            } else if (currentScene3Step === 1) {
+                pickBtn.disabled = true;
+                eatBtn.disabled = false;
+                giveBtn.disabled = true;
+                descEl.innerHTML = "Bước 2: Ê-va đã hái quả táo xuống tay. Hãy nhấn <strong class='text-amber-300'>“2. Ê-va Ăn”</strong> để Ê-va nếm thử trái cấm.";
+            } else if (currentScene3Step === 2) {
+                pickBtn.disabled = true;
+                eatBtn.disabled = true;
+                giveBtn.disabled = false;
+                descEl.innerHTML = "Bước 3: Ê-va đã ăn trái cấm. Hãy nhấn <strong class='text-emerald-300'>“3. Đưa Cho A-đam Ăn”</strong> để hoàn thành việc trao quả cho chồng cùng ăn.";
+            } else if (currentScene3Step === 3) {
+                pickBtn.disabled = true;
+                eatBtn.disabled = true;
+                giveBtn.disabled = true;
+                descEl.innerHTML = "<span class='text-amber-300 font-bold'>Hậu quả:</span> Mắt hai người liền mở ra, nhận biết mình trần truồng nên lấy lá vả kết lại làm khố che thân! Nhấn <strong class='text-orange-300'>“Sang Cảnh 4”</strong> để xem sự phán xét.";
+            }
+        }
+
+        function executeStepPick() {
+            if (currentScene3Step !== 0) return;
+            currentScene3Step = 1;
+            updateScene3UI();
+
+            // Ê-va vươn tay lên cành hái quả
+            eveModel.rightArmPivot.rotation.set(-2.0, 0.25, -0.15);
+
+            setTimeout(() => {
+                // Quả trên cây biến mất, quả chuyển vào bàn tay Ê-va (không dính vào mặt)
+                forbiddenFruit.visible = false;
+                fruitHalo.visible = false;
+
+                eveModel.rightHand.add(heldFruitMesh);
+                heldFruitMesh.position.set(0, -0.06, 0.05);
+                heldFruitMesh.rotation.set(0, 0, 0);
+                heldFruitMesh.visible = true;
+
+                sound.playEffect("animal");
+                showToast("🍎 Ê-va đã hái trái cấm xuống khỏi cành cây!");
+                playVoice('s3_pick');
+
+                // Ê-va hạ tay cầm quả xuống ngang ngực ngắm nhìn
+                setTimeout(() => {
+                    eveModel.rightArmPivot.rotation.set(-0.85, 0.25, -0.15);
+                }, 350);
+            }, 300);
+        }
+
+        function executeStepEat() {
+            if (currentScene3Step !== 1) return;
+            currentScene3Step = 2;
+            updateScene3UI();
+
+            // Đưa tay cầm quả lên trước ngực / gần miệng để nếm (cầm trên tay, không dính vào mặt)
+            eveModel.rightHand.add(heldFruitMesh);
+            heldFruitMesh.position.set(0, -0.06, 0.05);
+            heldFruitMesh.visible = true;
+            eveModel.rightArmPivot.rotation.set(-1.6, -0.35, -0.2);
+
+            sound.playEffect("neutral");
+            showToast("😋 Ê-va ăn trái cấm... Trái ăn ngon nhưng lòng đầy bối rối!");
+            playVoice('s3_eat');
+        }
+
+        function executeStepGive() {
+            if (currentScene3Step !== 2) return;
+            currentScene3Step = 3;
+            updateScene3UI();
+
+            // A-đam bước lại gần và nhận quả
+            adamModel.root.position.set(1.85, 0, 1.55);
+            adamModel.root.lookAt(1.35, 0, 1.45);
+
+            // Ê-va đưa tay cầm quả về phía A-đam
+            eveModel.rightArmPivot.rotation.set(-0.9, 0.45, 0.25);
+            // A-đam đưa tay ra đón nhận
+            adamModel.rightArmPivot.rotation.set(-0.85, -0.4, -0.2);
+
+            setTimeout(() => {
+                // Chuyển quả vào tay A-đam
+                adamModel.rightHand.add(heldFruitMesh);
+                heldFruitMesh.position.set(0, -0.06, 0.05);
+
+                // Ê-va hạ tay về
+                eveModel.rightArmPivot.rotation.set(-0.2, 0, 0.1);
+
+                // A-đam đưa tay lên ăn (cầm trên tay, không dính vào mặt)
+                adamModel.rightArmPivot.rotation.set(-1.6, 0.35, 0.2);
+
+                sound.playEffect("fall");
+                showToast("⚠️ A-đam cũng đã ăn trái cấm! Mắt hai người liền mở ra...");
+                playVoice('s3_give');
+
+                setTimeout(() => {
+                    // Áo lá vả xuất hiện
+                    setHumanClothing(adamModel, true);
+                    setHumanClothing(eveModel, true);
+
+                    adamModel.leftArmPivot.rotation.set(-0.6, 0, 0.3);
+                    adamModel.rightArmPivot.rotation.set(-0.6, 0, -0.3);
+                    eveModel.leftArmPivot.rotation.set(-0.6, 0, 0.3);
+                    eveModel.rightArmPivot.rotation.set(-0.6, 0, -0.3);
+                    heldFruitMesh.visible = false;
+                }, 1000);
+            }, 700);
+        }
+
+        document.getElementById('btn-s3-pick').addEventListener('click', executeStepPick);
+        document.getElementById('btn-s3-eat').addEventListener('click', executeStepEat);
+        document.getElementById('btn-s3-give').addEventListener('click', executeStepGive);
+
+        /* =====================================================================
+         * 8. SỰ KIỆN CHUYỂN CẢNH QUA CÁC NÚT BẤM
+         * ===================================================================== */
+        document.querySelectorAll('.scene-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                switchScene(parseInt(tab.dataset.scene));
+            });
+        });
+
+        document.getElementById('btn-goto-scene-2').addEventListener('click', () => switchScene(2));
+        document.getElementById('btn-goto-scene-3').addEventListener('click', () => switchScene(3));
+        document.getElementById('btn-goto-scene-4').addEventListener('click', () => switchScene(4));
+        document.getElementById('btn-replay-all').addEventListener('click', () => switchScene(1));
+
+        /* =====================================================================
+         * 9. ĐIỀU KHIỂN CHUỘT, CẢM ỨNG & CLICK DI CHUYỂN (CẢNH 1)
+         * ===================================================================== */
+        function setupControls() {
+            const dom = renderer.domElement;
+            const onDown = (x, y) => { isDragging = true; downPointer = { x, y }; prevPointer = { x, y }; };
+            const onMove = (x, y) => {
+                if (!isDragging) return;
+                orbitAngle.theta -= (x - prevPointer.x) * 0.0065;
+                orbitAngle.phi = Math.max(0.08, Math.min(1.05, orbitAngle.phi + (y - prevPointer.y) * 0.0055));
+                prevPointer = { x, y };
+            };
+            const onUp = (x, y) => {
+                if (!isDragging) return;
+                isDragging = false;
+                if (Math.hypot(x - downPointer.x, y - downPointer.y) > 8) return; // Là thao tác kéo xoay
+
+                mouse.x = (x / window.innerWidth) * 2 - 1;
+                mouse.y = -(y / window.innerHeight) * 2 + 1;
+                raycaster.setFromCamera(mouse, camera);
+
+                // 1. Tương tác đặc biệt ở Cảnh 3: Chạm vào trái cấm
+                if (currentSceneIndex === 3 && forbiddenFruit && forbiddenFruit.visible) {
+                    if (raycaster.intersectObjects([forbiddenFruit, fruitHalo]).length > 0) {
+                        executeStepPick();
+                        return;
+                    }
+                }
+
+                // 2. Chạm vào động vật
+                for (let i = 0; i < animals.length; i++) {
+                    const a = animals[i];
+                    if (raycaster.intersectObjects(a.mesh.children, true).length > 0) {
+                        a.jumpTimer = 1.0;
+                        sound.playEffect("animal");
+                        showToast(`🐾 ${a.message}`);
+                        return;
+                    }
+                }
+
+                // 3. Chạm vào con rắn quấn trên cây
+                if (serpentGroup && serpentGroup.visible && raycaster.intersectObjects(serpentGroup.children, true).length > 0) {
+                    sound.playEffect("serpent");
+                    showToast("🐍 Con Rắn: Đang quấn trên cây giữa vườn để dụ dỗ Ê-va.");
+                    return;
+                }
+
+                // 4. Chạm vào con rắn bị phạt dưới đất
+                if (groundSerpentGroup && groundSerpentGroup.visible && raycaster.intersectObjects(groundSerpentGroup.children, true).length > 0) {
+                    sound.playEffect("serpent");
+                    showToast("🐍 Con Rắn Bị Phạt: Bò bằng bụng và ăn bụi đất trọn đời!");
+                    return;
+                }
+
+                // 5. CẢNH 1: Click chuột vào mặt đất để A-đam và Ê-va di chuyển tự do
+                if (currentSceneIndex === 1 && groundMesh) {
+                    const hits = raycaster.intersectObject(groundMesh);
+                    if (hits.length > 0) {
+                        const pt = hits[0].point;
+                        const dist = Math.hypot(pt.x, pt.z);
+                        const maxR = 19;
+                        let tx = pt.x, tz = pt.z;
+                        if (dist > maxR) {
+                            tx = (pt.x / dist) * maxR;
+                            tz = (pt.z / dist) * maxR;
+                        }
+
+                        triggerClickRipple(tx, tz);
+
+                        adamTarget.set(tx - 0.55, 0, tz);
+                        eveTarget.set(tx + 0.55, 0, tz);
+                        isAdamMoving = true;
+                        isEveMoving = true;
+
+                        sound.playEffect("step");
+                        return;
+                    }
+                }
+
+                // 6. Chạm vào nhân vật
+                if (adamModel && adamModel.root.visible && raycaster.intersectObjects(adamModel.root.children, true).length > 0) {
+                    sound.playEffect("neutral");
+                    showToast("👨 A-đam: Người đầu tiên được Chúa dựng nên để chăm nom vườn Ê-đen.");
+                    return;
+                }
+                if (eveModel && eveModel.root.visible && raycaster.intersectObjects(eveModel.root.children, true).length > 0) {
+                    sound.playEffect("neutral");
+                    showToast("👩 Ê-va: Người bạn đời Chúa dựng nên từ xương sườn A-đam.");
+                    return;
+                }
+            };
+
+            dom.addEventListener('mousedown', e => onDown(e.clientX, e.clientY));
+            window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+            window.addEventListener('mouseup', e => onUp(e.clientX, e.clientY));
+            dom.addEventListener('wheel', e => {
+                zoomScale = Math.max(0.65, Math.min(1.45, zoomScale + e.deltaY * 0.0008));
+            }, { passive: true });
+
+            dom.addEventListener('touchstart', e => {
+                if (e.touches.length === 1) onDown(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            window.addEventListener('touchmove', e => {
+                if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            window.addEventListener('touchend', e => {
+                if (e.changedTouches.length === 1) onUp(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+            });
+        }
+
+        function onWindowResize() {
+            if (!camera || !renderer) return;
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        /* =====================================================================
+         * 10. VÒNG LẶP RENDER & CẬP NHẬT HOẠT HỌA (ANIMATE)
+         * ===================================================================== */
+        let lastTime = performance.now();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const now = performance.now();
+            const delta = Math.min((now - lastTime) * 0.001, 0.1);
+            lastTime = now;
+            const t = now * 0.001;
+
+            if (streamTex) streamTex.offset.x = t * 0.08;
+            if (pollenPoints) pollenPoints.rotation.y = t * 0.025;
+
+            // Hiệu ứng vòng tròn click trên mặt đất
+            if (clickRippleTimer > 0) {
+                clickRippleTimer -= delta * 2.2;
+                const p = 1 - Math.max(0, clickRippleTimer);
+                clickRippleMesh.scale.setScalar(0.35 + p * 1.4);
+                clickRippleMesh.material.opacity = Math.max(0, clickRippleTimer);
+                if (clickRippleTimer <= 0) clickRippleMesh.visible = false;
+            }
+
+            // Trái cấm lấp lánh
+            if (forbiddenFruit && forbiddenFruit.visible) {
+                const p = 1 + Math.sin(t * 3.2) * 0.08;
+                fruitHalo.scale.setScalar(p);
+                forbiddenFruit.material.emissiveIntensity = 0.4 + Math.sin(t * 3.5) * 0.2;
+            }
+
+            // Rắn trên cây rung lưỡi
+            if (serpentGroup && serpentGroup.visible && serpentTongue) {
+                serpentTongue.scale.z = 0.2 + Math.max(0, Math.sin(t * 7)) * 0.9;
+            }
+
+            // Rắn dưới đất bò trườn & rung lưỡi
+            if (groundSerpentGroup && groundSerpentGroup.visible) {
+                groundSerpentGroup.position.x = Math.sin(t * 2.0) * 0.28;
+                groundSerpentGroup.position.z = Math.cos(t * 1.3) * 0.14;
+                groundSerpentGroup.rotation.y = Math.sin(t * 2.0) * 0.09;
+                if (groundSerpentTongue) {
+                    groundSerpentTongue.scale.z = 0.2 + Math.max(0, Math.sin(t * 6)) * 0.85;
+                }
+            }
+
+            // Chê-ru-bin với gươm lửa chói lòa
+            if (cherubimGroup && cherubimGroup.visible && flamingSword) {
+                flamingSword.rotation.z = t * 5.2;
+                flamingSword.rotation.y = Math.sin(t * 2.2) * 0.45;
+            }
+
+            // Hoạt họa muông thú vườn Ê-đen
+            animals.forEach((a, idx) => {
+                a.angle += 0.0055 * a.speed;
+                const nx = a.basePos.x + Math.cos(a.angle) * a.radius;
+                const nz = a.basePos.z + Math.sin(a.angle) * a.radius;
+                const tx = a.basePos.x + Math.cos(a.angle + 0.06) * a.radius;
+                const tz = a.basePos.z + Math.sin(a.angle + 0.06) * a.radius;
+
+                if (a.type === "dove") {
+                    const ny = a.basePos.y + Math.sin(t * 2.1) * 0.42;
+                    a.mesh.position.set(nx, ny, nz);
+                    a.mesh.lookAt(tx, ny, tz);
+                    const flap = Math.sin(t * 10) * 0.52;
+                    a.leftWing.rotation.z = flap;
+                    a.rightWing.rotation.z = -flap;
+                } else {
+                    let y = a.type === "rabbit" ? Math.abs(Math.sin(t * 5 + idx)) * 0.15 : Math.abs(Math.sin(t * 3 + idx)) * 0.025;
+                    if (a.jumpTimer > 0) {
+                        y += Math.sin(a.jumpTimer * Math.PI) * 0.6;
+                        a.mesh.rotation.y += 0.24;
+                        a.jumpTimer = Math.max(0, a.jumpTimer - 0.032);
+                    } else {
+                        a.mesh.lookAt(tx, y, tz);
+                    }
+                    a.mesh.position.set(nx, y, nz);
+                }
+            });
+
+            // CẢNH 1: Hoạt họa di chuyển tự do khi người chơi click chuột
+            if (currentSceneIndex === 1) {
+                // Di chuyển A-đam
+                if (isAdamMoving) {
+                    const dx = adamTarget.x - adamModel.root.position.x;
+                    const dz = adamTarget.z - adamModel.root.position.z;
+                    const dist = Math.hypot(dx, dz);
+                    if (dist > 0.12) {
+                        const angle = Math.atan2(dx, dz);
+                        let diff = angle - adamModel.root.rotation.y;
+                        while (diff < -Math.PI) diff += Math.PI * 2;
+                        while (diff > Math.PI) diff -= Math.PI * 2;
+                        adamModel.root.rotation.y += diff * 0.18;
+
+                        const step = Math.min(dist, 2.9 * delta);
+                        adamModel.root.position.x += Math.sin(angle) * step;
+                        adamModel.root.position.z += Math.cos(angle) * step;
+                        adamWalkDist += step;
+
+                        const swing = Math.sin(adamWalkDist * 7.5) * 0.45;
+                        adamModel.leftLegPivot.rotation.x = swing;
+                        adamModel.rightLegPivot.rotation.x = -swing;
+                        adamModel.leftArmPivot.rotation.x = -swing * 0.45;
+                        adamModel.rightArmPivot.rotation.x = swing * 0.45;
+                        adamModel.root.position.y = Math.abs(Math.sin(adamWalkDist * 7.5)) * 0.04;
+                    } else {
+                        isAdamMoving = false;
+                        adamModel.leftLegPivot.rotation.x = 0;
+                        adamModel.rightLegPivot.rotation.x = 0;
+                        adamModel.leftArmPivot.rotation.x = 0;
+                        adamModel.rightArmPivot.rotation.x = 0;
+                        adamModel.root.position.y = 0;
+                    }
+                }
+
+                // Di chuyển Ê-va
+                if (isEveMoving) {
+                    const dx = eveTarget.x - eveModel.root.position.x;
+                    const dz = eveTarget.z - eveModel.root.position.z;
+                    const dist = Math.hypot(dx, dz);
+                    if (dist > 0.12) {
+                        const angle = Math.atan2(dx, dz);
+                        let diff = angle - eveModel.root.rotation.y;
+                        while (diff < -Math.PI) diff += Math.PI * 2;
+                        while (diff > Math.PI) diff -= Math.PI * 2;
+                        eveModel.root.rotation.y += diff * 0.18;
+
+                        const step = Math.min(dist, 2.9 * delta);
+                        eveModel.root.position.x += Math.sin(angle) * step;
+                        eveModel.root.position.z += Math.cos(angle) * step;
+                        eveWalkDist += step;
+
+                        const swing = Math.sin(eveWalkDist * 7.5) * 0.45;
+                        eveModel.leftLegPivot.rotation.x = swing;
+                        eveModel.rightLegPivot.rotation.x = -swing;
+                        eveModel.leftArmPivot.rotation.x = -swing * 0.45;
+                        eveModel.rightArmPivot.rotation.x = swing * 0.45;
+                        eveModel.root.position.y = Math.abs(Math.sin(eveWalkDist * 7.5)) * 0.04;
+                    } else {
+                        isEveMoving = false;
+                        eveModel.leftLegPivot.rotation.x = 0;
+                        eveModel.rightLegPivot.rotation.x = 0;
+                        eveModel.leftArmPivot.rotation.x = 0;
+                        eveModel.rightArmPivot.rotation.x = 0;
+                        eveModel.root.position.y = 0;
+                    }
+                }
+            }
+
+            // CẢNH 4: A-đam và Ê-va bước đi đau buồn rời vườn Ê-đen
+            if (isWalkingOut && adamModel && eveModel) {
+                const swing = Math.sin(t * 4.2) * 0.4;
+                adamModel.leftLegPivot.rotation.x = swing;
+                adamModel.rightLegPivot.rotation.x = -swing;
+                adamModel.leftArmPivot.rotation.x = -swing * 0.55;
+                adamModel.rightArmPivot.rotation.x = swing * 0.55;
+
+                eveModel.leftLegPivot.rotation.x = -swing;
+                eveModel.rightLegPivot.rotation.x = swing;
+                eveModel.leftArmPivot.rotation.x = swing * 0.55;
+                eveModel.rightArmPivot.rotation.x = -swing * 0.55;
+
+                if (adamModel.root.position.z < 8.2) {
+                    adamModel.root.position.z += 0.012;
+                    eveModel.root.position.z += 0.012;
+                }
+            }
+
+            // Camera lerp mượt mà
+            const radius = Math.hypot(targetCamPos.x, targetCamPos.z) * zoomScale;
+            const theta = Math.atan2(targetCamPos.x, targetCamPos.z) + orbitAngle.theta;
+            _desiredCam.set(
+                Math.sin(theta) * radius,
+                Math.max(1.1, targetCamPos.y + (orbitAngle.phi - 0.35) * 4),
+                Math.cos(theta) * radius
+            );
+            camera.position.lerp(_desiredCam, 0.055);
+            currentCamLook.lerp(targetCamLook, 0.065);
+            camera.lookAt(currentCamLook);
+
+            renderer.render(scene, camera);
+        }
+
+        /* =====================================================================
+         * 11. HỘP THOẠI HƯỚNG DẪN & Ý NGHĨA KINH THÁNH
+         * ===================================================================== */
+        const openGuideModal = () => {
+            const m = document.getElementById('guide-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        };
+        const closeGuideModal = () => {
+            const m = document.getElementById('guide-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        };
+        document.getElementById('btn-guide').addEventListener('click', openGuideModal);
+        document.getElementById('close-guide-modal').addEventListener('click', closeGuideModal);
+        document.getElementById('btn-start-play').addEventListener('click', closeGuideModal);
+
+        const openBibleModal = () => {
+            const m = document.getElementById('bible-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        };
+        const closeBibleModal = () => {
+            const m = document.getElementById('bible-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        };
+        document.getElementById('btn-bible-lesson').addEventListener('click', openBibleModal);
+        document.getElementById('close-modal').addEventListener('click', closeBibleModal);
+        document.getElementById('btn-modal-close').addEventListener('click', closeBibleModal);
+
+        document.getElementById('btn-audio').addEventListener('click', () => sound.toggle());
+        document.getElementById('btn-fullscreen').addEventListener('click', () => {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+            else document.exitFullscreen().catch(() => {});
+        });
+
+        // --- GIỌNG ĐỌC DẪN CHUYỆN (EDGE TTS, Voise/vuon) ---
+        let voiceEnabled = true, voiceAudio = null, voiceToken = 0, pendingVoice = null, lastVoiceTrack = 'intro';
+        function stopVoice() {
+            voiceToken++;
+            if (voiceAudio) { try { voiceAudio.pause(); voiceAudio.src = ''; } catch (e) {} voiceAudio = null; }
+        }
+        function playVoice(track, onEnd) {
+            lastVoiceTrack = track;
+            if (!voiceEnabled) { if (onEnd) onEnd(); return; }
+            stopVoice(); pendingVoice = null;
+            const tk = voiceToken, a = new Audio('Voise/vuon/' + track + '.mp3');
+            voiceAudio = a;
+            const done = () => { if (tk !== voiceToken) return; voiceAudio = null; if (onEnd) onEnd(); };
+            a.onended = done; a.onerror = done;
+            a.play().catch(() => { if (tk === voiceToken) { voiceAudio = null; pendingVoice = { track, onEnd }; } });
+        }
+        ['pointerdown', 'keydown', 'touchstart'].forEach(ev => window.addEventListener(ev, () => {
+            if (pendingVoice) { const p = pendingVoice; pendingVoice = null; playVoice(p.track, p.onEnd); }
+        }, { capture: true }));
+        document.getElementById('btn-voice').addEventListener('click', () => {
+            voiceEnabled = !voiceEnabled;
+            document.getElementById('voice-icon').textContent = voiceEnabled ? '🎙️' : '🔇';
+            if (voiceEnabled) playVoice(lastVoiceTrack);
+            else { stopVoice(); pendingVoice = null; }
+        });
+
+        window.addEventListener('load', () => {
+            init3D();
+            animate();
+            switchScene(1);
+        });
+    </script>
+</body>
+</html>

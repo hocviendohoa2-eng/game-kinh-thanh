@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Vượt Biển Đỏ: Con Đường Giữa Đại Dương — Xuất Ê-díp-tô Ký 14:13–31</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Lora:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', '"Segoe UI"', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['"Lora"', 'Georgia', '"Times New Roman"', 'serif'],
+          },
+          colors: {
+            gold: { 300: '#fcd34d', 400: '#f59e0b', 500: '#d97706', 600: '#b45309' },
+            ocean: { 800: '#0b4a6e', 900: '#08334e', 950: '#041f31' }
+          }
+        }
+      }
+    };
+  </script>
+
+<style>*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background-color:#061524;font-family:'Be Vietnam Pro','Segoe UI',system-ui,-apple-system,sans-serif;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;font-feature-settings:"kern" 1,"liga" 1}.font-serif{font-family:'Lora',Georgia,'Times New Roman',serif;line-height:1.32}button,a,input,select,textarea,[role="button"]{touch-action:manipulation}canvas{touch-action:none;display:block}#canvas-container{position:fixed;inset:0;z-index:1;width:100%;height:100%}#ui-layer{position:fixed;inset:0;z-index:10;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between}.interactive{pointer-events:auto}.glass-panel{background:rgba(8,22,36,0.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(217,160,74,0.30);box-shadow:0 10px 26px rgba(0,0,0,0.48),inset 0 1px 0 rgba(255,255,255,0.09)}.gold-btn{background:linear-gradient(135deg,#d99b38 0%,#b8741e 55%,#8f5314 100%);border:1px solid #f7d996;box-shadow:0 6px 18px rgba(180,110,24,0.42),inset 0 1px 1px rgba(255,245,220,0.45);transition:transform 0.14s ease,box-shadow 0.14s ease,filter 0.14s ease}.gold-btn:hover{filter:brightness(1.07)}.gold-btn:active{transform:scale(0.95)}.control-pad-btn{background:rgba(10,30,50,0.80);backdrop-filter:blur(8px);border:1.5px solid rgba(217,160,74,0.45);box-shadow:0 6px 16px rgba(0,0,0,0.42);transition:transform 0.1s ease,background-color 0.15s ease}.control-pad-btn:active,.control-pad-btn.active-key{transform:scale(0.92);background:rgba(217,140,38,0.35);border-color:#f7d996}@keyframes pulseGlow{0%,100%{box-shadow:0 0 14px rgba(217,155,56,0.40)}50%{box-shadow:0 0 24px rgba(245,185,76,0.72)}}.pulse-gold{animation:pulseGlow 2.4s infinite ease-in-out}@keyframes fadeSlideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}.animate-fade-up{animation:fadeSlideUp 0.4s cubic-bezier(0.16,1,0.3,1) forwards}.custom-scroll::-webkit-scrollbar{width:5px}.custom-scroll::-webkit-scrollbar-track{background:rgba(255,255,255,0.05);border-radius:999px}.custom-scroll::-webkit-scrollbar-thumb{background:rgba(217,160,74,0.45);border-radius:999px}@media (max-width:900px),(hover:none) and (pointer:coarse){*{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}.glass-panel{background:rgba(8,22,36,0.88)}.control-pad-btn{background:rgba(10,30,50,0.90)}}@media (max-width:640px){.modal-card,.modal-content,.game-modal,[role="dialog"]{max-width:calc(100vw - 16px) !important;max-height:90dvh !important;overflow-y:auto !important;-webkit-overflow-scrolling:touch}}</style>
+
+<script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+<script id="mobile-webgl-perf">
+    window.__IS_MOBILE_PERF__ = window.innerWidth <= 900 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  </script>
+</head>
+<body class="text-slate-100 antialiased selection:bg-amber-600 selection:text-slate-950">
+<div id="canvas-container"></div>
+<div id="ui-layer" class="p-2.5 sm:p-4">
+<header class="w-full max-w-5xl mx-auto flex flex-col gap-1.5 sm:gap-2">
+<div class="flex items-center justify-between gap-2 flex-wrap sm:flex-nowrap">
+<div class="flex items-center gap-2 shrink-0">
+<a href="giaoduc.html" class="interactive glass-panel rounded-2xl px-3 py-2 text-sky-200 hover:text-amber-300 hover:border-amber-400/60 transition flex items-center gap-1.5 text-xs sm:text-sm font-bold cursor-pointer shrink-0" title="Quay về danh sách Game Giáo Dục">
+<svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+<span>Quay Lại</span>
+</a>
+<div class="glass-panel rounded-2xl px-3 py-1.5 flex items-center gap-2 shrink-0">
+<div class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-300 via-amber-500 to-amber-700 flex items-center justify-center text-slate-950 font-bold shadow shrink-0">
+<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+<path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18M8 7c2-2 6-2 8 0M5 17c3-2 4-2 7 0s4 2 7 0" />
+</svg>
+</div>
+<div class="whitespace-nowrap">
+<h1 class="font-serif font-bold text-xs sm:text-sm text-amber-200 leading-snug tracking-wide">Vượt Biển Đỏ</h1>
+<p class="text-[10px] sm:text-xs text-sky-200/85 font-medium leading-tight">Xuất Ê-díp-tô Ký 14:13–31</p>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-auto">
+<button id="btn-camera-view" type="button" aria-label="Đổi góc nhìn 3D"
+class="interactive glass-panel rounded-2xl px-2.5 sm:px-3 py-2 text-sky-100 hover:text-amber-200 hover:border-amber-400/60 transition flex items-center gap-1.5 text-xs font-semibold cursor-pointer shrink-0">
+<span>🎥</span>
+<span id="camera-view-label" class="whitespace-nowrap">Cận Mặt</span>
+</button>
+<div id="faith-badge" class="glass-panel rounded-2xl px-2.5 sm:px-3 py-2 flex items-center gap-1.5 shrink-0">
+<span class="text-amber-400 text-sm">✦</span>
+<div class="text-xs sm:text-sm font-semibold whitespace-nowrap">
+<span class="text-slate-300 hidden sm:inline">Đức Tin: </span>
+<span id="faith-score" class="text-amber-300 font-bold text-sm">0</span>
+</div>
+</div>
+<button id="btn-voice" type="button" aria-label="Bật hoặc tắt giọng đọc"
+class="interactive glass-panel rounded-2xl p-2 sm:p-2.5 text-amber-300 hover:text-amber-200 hover:border-amber-400/60 transition flex items-center justify-center cursor-pointer shrink-0 text-sm">
+<span id="voice-icon">🎙️</span>
+</button>
+<button id="btn-audio" type="button" aria-label="Bật hoặc tắt âm thanh"
+class="interactive glass-panel rounded-2xl p-2 sm:p-2.5 text-amber-300 hover:text-amber-200 hover:border-amber-400/60 transition flex items-center justify-center cursor-pointer shrink-0">
+<svg id="icon-sound-on" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+<path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z" />
+<path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+</svg>
+<svg id="icon-sound-off" class="w-4 h-4 sm:w-5 sm:h-5 hidden text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+<path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
+</svg>
+</button>
+</div>
+</div>
+<div id="scripture-ribbon" class="hidden w-full glass-panel rounded-2xl px-3.5 py-2 border-amber-400/40 animate-fade-up">
+<div class="flex items-start sm:items-center gap-2">
+<span class="text-amber-400 text-sm sm:text-base shrink-0 mt-0.5 sm:mt-0">📜</span>
+<p class="text-xs sm:text-sm text-slate-100 leading-relaxed font-normal">
+<strong id="scripture-ref" class="text-amber-300 font-bold mr-1.5">Xuất Ê-díp-tô Ký 14:13–14:</strong>
+<span id="scripture-text" class="italic text-slate-100">“Đừng sợ chi, hãy đứng vững, và xem sự giải cứu mà Đức Giê-hô-va sẽ làm cho các ngươi ngày nay...”</span>
+</p>
+</div>
+</div>
+<div id="progress-wrapper" class="hidden glass-panel rounded-2xl px-3.5 py-2 transition-all duration-300">
+<div class="flex items-center justify-between text-xs mb-1.5">
+<span class="text-sky-200 font-semibold flex items-center gap-2">
+<span class="inline-block w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+<span>Hành trình vượt đáy biển khô</span>
+</span>
+<div class="flex items-center gap-3">
+<span id="chariot-warning" class="text-amber-300/90 font-medium hidden sm:inline">🐎 Chiến xa Ai Cập đuổi theo phía sau</span>
+<span id="progress-percent" class="font-bold text-amber-300">0%</span>
+</div>
+</div>
+<div class="w-full h-2 bg-slate-900/90 rounded-full overflow-hidden border border-sky-400/30">
+<div id="progress-fill" class="h-full rounded-full bg-gradient-to-r from-sky-400 via-amber-300 to-amber-500 transition-all duration-150" style="width: 0%;"></div>
+</div>
+</div>
+</header>
+<div id="crossing-touch-zones" class="hidden fixed inset-0 z-20 pointer-events-none flex justify-between items-center px-2 sm:px-6">
+<button id="touch-pad-left" type="button" aria-label="Nhấp để sang Trái"
+class="interactive pointer-events-auto glass-panel rounded-2xl px-3.5 py-4 sm:px-5 sm:py-6 flex flex-col items-center gap-1.5 text-amber-300 hover:text-white hover:border-amber-400 hover:scale-105 active:scale-95 transition-all duration-150 cursor-pointer shadow-2xl opacity-80 hover:opacity-100">
+<span class="text-2xl sm:text-3xl font-black">◀</span>
+<span class="text-xs sm:text-sm font-bold tracking-wide">Trái</span>
+<span class="text-[9px] text-sky-200/75 hidden sm:inline">hoặc phím A / ⬅</span>
+</button>
+<div id="crossing-hint-bubble" class="glass-panel rounded-full px-4 py-1.5 text-center text-[11px] sm:text-xs font-semibold text-amber-200 border-amber-400/30 hidden md:block">
+💡 Nhấp <strong>Trái / Phải</strong> để di chuyển • Nhấp vào <strong>Vách Biển &amp; Cuộn Lời Chúa</strong> để tương tác!
+</div>
+<button id="touch-pad-right" type="button" aria-label="Nhấp để sang Phải"
+class="interactive pointer-events-auto glass-panel rounded-2xl px-3.5 py-4 sm:px-5 sm:py-6 flex flex-col items-center gap-1.5 text-amber-300 hover:text-white hover:border-amber-400 hover:scale-105 active:scale-95 transition-all duration-150 cursor-pointer shadow-2xl opacity-80 hover:opacity-100">
+<span class="text-2xl sm:text-3xl font-black">▶</span>
+<span class="text-xs sm:text-sm font-bold tracking-wide">Phải</span>
+<span class="text-[9px] text-sky-200/75 hidden sm:inline">hoặc phím D / ➡</span>
+</button>
+</div>
+<main class="flex-1 flex items-center justify-center my-1 pointer-events-none">
+<div id="intro-modal" class="hidden interactive glass-panel modal-card rounded-3xl p-5 sm:p-7 max-w-md w-full text-center animate-fade-up">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-semibold mb-2.5">
+<span>✦ Kinh Thánh Tương Tác 3D ✦</span>
+</div>
+<h2 class="font-serif text-2xl sm:text-3xl font-bold text-amber-200 mb-1.5 leading-snug">Con Đường Giữa Đại Dương</h2>
+<p class="text-xs sm:text-sm text-sky-200/90 font-medium mb-3.5">Trích dẫn: Xuất Ê-díp-tô Ký 14:13–31</p>
+<div class="bg-slate-950/65 rounded-2xl p-3.5 border border-sky-400/20 text-left mb-4">
+<p class="text-xs sm:text-sm text-slate-200 italic leading-relaxed">“Môi-se bèn đáp cùng dân sự rằng: Đừng sợ chi, hãy đứng vững, và xem sự giải cứu mà Đức Giê-hô-va sẽ làm cho các ngươi ngày nay... Đức Giê-hô-va sẽ chiến đấu cho các ngươi, còn các ngươi chỉ yên lặng mà thôi.”</p>
+<p class="text-[11px] text-amber-400 font-semibold mt-1.5 text-right">— Xuất Ê-díp-tô Ký 14:13–14</p>
+</div>
+<div class="grid grid-cols-3 gap-2 text-[11px] text-slate-300 mb-5">
+<div class="bg-slate-900/65 rounded-xl p-2 border border-white/10"><div class="text-amber-400 text-base mb-0.5">🪄</div><div class="font-semibold text-white">Giơ Gậy</div><div class="text-slate-400 text-[10px]">Rẽ đôi Biển Đỏ</div></div>
+<div class="bg-slate-900/65 rounded-xl p-2 border border-white/10"><div class="text-sky-400 text-base mb-0.5">🏃</div><div class="font-semibold text-white">Vượt Biển</div><div class="text-slate-400 text-[10px]">Xuống đáy biển khô</div></div>
+<div class="bg-slate-900/65 rounded-xl p-2 border border-white/10"><div class="text-amber-300 text-base mb-0.5">📜</div><div class="font-semibold text-white">Khép Biển</div><div class="text-slate-400 text-[10px]">Lên bờ an toàn</div></div>
+</div>
+<div class="flex flex-col sm:flex-row gap-2">
+<button id="btn-start-game" type="button" class="gold-btn pulse-gold flex-1 py-3 px-6 rounded-2xl font-bold text-slate-950 text-base cursor-pointer">Bắt Đầu Hành Trình</button>
+<a href="giaoduc.html" class="interactive glass-panel py-3 px-4 rounded-2xl font-semibold text-slate-200 hover:text-white hover:border-amber-400/50 transition flex items-center justify-center gap-1.5 text-sm cursor-pointer">Quay Về</a>
+</div>
+</div>
+<div id="victory-modal" class="hidden interactive glass-panel modal-card rounded-3xl p-5 sm:p-7 max-w-xl w-full text-center animate-fade-up">
+<div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-300 text-xs font-bold mb-2">
+<span>✦ ĐÃ VƯỢT BIỂN ĐỎ AN TOÀN ✦</span>
+</div>
+<h2 class="font-serif text-2xl sm:text-3xl font-bold text-amber-200 mb-1 leading-snug">Sự Giải Cứu Của Đức Giê-hô-va</h2>
+<p class="text-xs sm:text-sm text-sky-200 mb-3.5">Điểm Đức Tin đạt được: <span id="final-faith-score" class="font-bold text-amber-300 text-base">0</span> ✦</p>
+<div class="bg-slate-950/75 rounded-2xl p-4 border border-amber-400/25 text-left max-h-52 sm:max-h-60 overflow-y-auto custom-scroll space-y-2.5 mb-4 text-xs sm:text-sm leading-relaxed text-slate-200">
+<p><strong class="text-amber-300">14:13–14:</strong> Môi-se bèn đáp cùng dân sự rằng: Đừng sợ chi, hãy đứng vững, và xem sự giải cứu mà Đức Giê-hô-va sẽ làm cho các ngươi ngày nay; vì người Ê-díp-tô mà các ngươi thấy ngày nay, sẽ không bao giờ thấy lại nữa. Đức Giê-hô-va sẽ chiến đấu cho các ngươi, còn các ngươi chỉ yên lặng mà thôi.</p>
+<p><strong class="text-amber-300">14:21–22:</strong> Môi-se giơ tay ra trên biển; Đức Giê-hô-va dùng một cơn gió đông thổi mạnh suốt đêm làm cho biển rẽ ra, và đáy biển bày ra khô cạn. Dân Y-sơ-ra-ên đi xuống giữa biển trên đất khô; nước ở bên hữu và bên tả họ dựng đứng như vách tường.</p>
+<p><strong class="text-amber-300">14:24–25:</strong> Đến canh tư, Đức Giê-hô-va từ trụ lửa và trụ mây ngó xuống đạo quân Ê-díp-tô, làm cho chúng rối loạn, khiến bánh xe của chúng bị sút ra và chạy cách nặng nề.</p>
+<p><strong class="text-amber-300">14:27–31:</strong> Môi-se giơ tay ra trên biển; rạng đông, nước biển trở lại chỗ cũ... Ngày đó, Đức Giê-hô-va giải cứu Y-sơ-ra-ên khỏi tay người Ê-díp-tô. Dân Y-sơ-ra-ên thấy quyền năng lớn lao mà Đức Giê-hô-va đã dùng trên người Ê-díp-tô, thì kính sợ Đức Giê-hô-va, tin Đức Giê-hô-va và Môi-se, tôi tớ Ngài.</p>
+</div>
+<div class="flex flex-col sm:flex-row gap-2.5">
+<button id="btn-replay" type="button" class="gold-btn flex-1 py-3 px-6 rounded-2xl font-bold text-slate-950 text-base cursor-pointer">Trải Nghiệm Lại Hành Trình</button>
+<a href="giaoduc.html" class="interactive glass-panel py-3 px-5 rounded-2xl font-semibold text-amber-200 hover:text-white hover:border-amber-400 transition flex items-center justify-center gap-2 text-sm cursor-pointer">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+Về Giáo Dục
+</a>
+</div>
+</div>
+</main>
+<footer class="w-full max-w-xl mx-auto pb-1">
+<div id="staff-action-box" class="hidden interactive flex flex-col items-center gap-1 animate-fade-up">
+<button id="btn-raise-staff" type="button" class="gold-btn pulse-gold px-6 py-3 rounded-2xl font-bold text-slate-950 text-sm sm:text-base flex items-center gap-2 cursor-pointer">
+<span class="text-lg">🪄</span>
+<span id="btn-raise-staff-label">Giơ Gậy Của Đức Chúa Trời</span>
+</button>
+<span class="text-[10px] text-sky-200/85 bg-slate-950/70 px-2.5 py-0.5 rounded-full">
+Kéo màn hình để xoay 360° • Nhấn nút, vuốt lên hoặc phím <kbd class="px-1 bg-slate-800 rounded text-amber-300">Space</kbd>
+</span>
+</div>
+<div id="crossing-controls" class="hidden">
+<div class="flex items-center justify-between gap-2.5">
+<button id="btn-left" type="button" aria-label="Di chuyển sang trái"
+class="interactive control-pad-btn flex-1 py-3 rounded-2xl flex items-center justify-center gap-1.5 text-amber-300 font-bold text-sm cursor-pointer">
+<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+<span>Trái</span>
+</button>
+<button id="btn-boost" type="button" aria-label="Cầu nguyện vững bước"
+class="interactive control-pad-btn px-4 sm:px-5 py-3 rounded-2xl flex items-center justify-center gap-1.5 text-sky-200 cursor-pointer">
+<span class="text-sm leading-none">🙏</span>
+<span class="text-xs font-semibold text-amber-300">Vững Bước</span>
+</button>
+<button id="btn-right" type="button" aria-label="Di chuyển sang phải"
+class="interactive control-pad-btn flex-1 py-3 rounded-2xl flex items-center justify-center gap-1.5 text-amber-300 font-bold text-sm cursor-pointer">
+<span>Phải</span>
+<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+</button>
+</div>
+</div>
+</footer>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const IS_MOBILE = Boolean(window.__IS_MOBILE_PERF__);
+const TEX_RES = IS_MOBILE ? 256 : 512;
+class SoundEngine {
+constructor() { this.ctx = null; this.enabled = true; this.windGain = null; }
+init() {
+if (!this.ctx) {
+const AC = window.AudioContext || window.webkitAudioContext;
+this.ctx = new AC();
+this.setupAmbientWind();
+}
+if (this.ctx.state === 'suspended') this.ctx.resume();
+}
+setupAmbientWind() {
+const len = this.ctx.sampleRate * 3;
+const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+const d = buf.getChannelData(0);
+let last = 0;
+for (let i = 0; i < len; i++) {
+last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02;
+d[i] = last * 2.8;
+}
+const src = this.ctx.createBufferSource();
+src.buffer = buf; src.loop = true;
+const flt = this.ctx.createBiquadFilter();
+flt.type = 'bandpass'; flt.frequency.value = 340; flt.Q.value = 1.4;
+this.windGain = this.ctx.createGain();
+this.windGain.gain.value = this.enabled ? 0.06 : 0;
+src.connect(flt); flt.connect(this.windGain); this.windGain.connect(this.ctx.destination);
+src.start();
+}
+setWindIntensity(lvl) {
+if (!this.ctx || !this.windGain) return;
+this.windGain.gain.setTargetAtTime(this.enabled ? Math.min(0.28, 0.05 + lvl * 0.22) : 0, this.ctx.currentTime, 0.35);
+}
+_tone(type, f0, f1, dur, vol, delay = 0) {
+if (!this.enabled || !this.ctx) return;
+const t = this.ctx.currentTime + delay;
+const osc = this.ctx.createOscillator(), g = this.ctx.createGain();
+osc.type = type;
+osc.frequency.setValueAtTime(f0, t);
+if (f1 !== f0) osc.frequency.exponentialRampToValueAtTime(f1, t + dur);
+g.gain.setValueAtTime(0.001, t);
+g.gain.linearRampToValueAtTime(vol, t + Math.min(0.08, dur * 0.2));
+g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+osc.connect(g); g.connect(this.ctx.destination);
+osc.start(t); osc.stop(t + dur + 0.04);
+}
+playSeaParting() {
+this._tone('sine', 110, 42, 2.5, 0.3);
+[261.63, 329.63, 392, 523.25, 659.25].forEach((f, i) => this._tone('triangle', f, f, 1.6, 0.1, i * 0.14));
+}
+playSplash() {
+this._tone('sine', 420, 160, 0.23, 0.12);
+this._tone('triangle', 880, 1320, 0.35, 0.08);
+}
+playScrollCollect() {
+[523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this._tone('sine', f, f, 0.55, 0.09, i * 0.06));
+}
+playStumble() { this._tone('sawtooth', 135, 55, 0.28, 0.14); }
+playStep() { this._tone('sine', 95 + Math.random() * 20, 38, 0.075, 0.04); }
+playVictoryFanfare() {
+[261.63, 329.63, 392, 523.25, 659.25, 783.99].forEach((f, i) => this._tone('triangle', f, f, 2.4, 0.12, i * 0.12));
+}
+toggle() {
+this.enabled = !this.enabled;
+if (this.windGain && this.ctx) this.windGain.gain.setTargetAtTime(this.enabled ? 0.07 : 0, this.ctx.currentTime, 0.2);
+return this.enabled;
+}
+}
+const sound = new SoundEngine();
+function makeCanvas(w, h) {
+const c = document.createElement('canvas');
+c.width = w; c.height = h;
+return [c, c.getContext('2d')];
+}
+function cfgTex(canvas, rx = 1, ry = 1, isColor = true) {
+const t = new THREE.CanvasTexture(canvas);
+t.wrapS = t.wrapT = THREE.RepeatWrapping;
+t.repeat.set(rx, ry);
+t.anisotropy = IS_MOBILE ? 2 : 4;
+if (isColor) t.colorSpace = THREE.SRGBColorSpace;
+return t;
+}
+function addNoise(ctx, w, h, amp, tint = 0) {
+const img = ctx.getImageData(0, 0, w, h), d = img.data;
+for (let i = 0; i < d.length; i += 4) {
+const n = (Math.random() - 0.5) * amp;
+d[i] = Math.min(255, Math.max(0, d[i] + n + tint));
+d[i + 1] = Math.min(255, Math.max(0, d[i + 1] + n));
+d[i + 2] = Math.min(255, Math.max(0, d[i + 2] + n - tint * 0.5));
+}
+ctx.putImageData(img, 0, 0);
+}
+function createSandPBR() {
+const S = TEX_RES;
+const [cCol, g] = makeCanvas(S, S);
+const [cBmp, b] = makeCanvas(S, S);
+const [cRgh, r] = makeCanvas(S, S);
+g.fillStyle = '#a87d4b'; g.fillRect(0, 0, S, S);
+b.fillStyle = '#808080'; b.fillRect(0, 0, S, S);
+r.fillStyle = '#dcdcdc'; r.fillRect(0, 0, S, S);
+const edgeL = g.createLinearGradient(0, 0, S, 0);
+edgeL.addColorStop(0.0, 'rgba(66,46,24,0.48)');
+edgeL.addColorStop(0.14, 'rgba(66,46,24,0)');
+edgeL.addColorStop(0.86, 'rgba(66,46,24,0)');
+edgeL.addColorStop(1.0, 'rgba(66,46,24,0.48)');
+g.fillStyle = edgeL; g.fillRect(0, 0, S, S);
+const eRgh = r.createLinearGradient(0, 0, S, 0);
+eRgh.addColorStop(0.0, 'rgba(85,85,85,0.65)');
+eRgh.addColorStop(0.16, 'rgba(85,85,85,0)');
+eRgh.addColorStop(0.84, 'rgba(85,85,85,0)');
+eRgh.addColorStop(1.0, 'rgba(85,85,85,0.65)');
+r.fillStyle = eRgh; r.fillRect(0, 0, S, S);
+const rows = 26;
+for (let i = 0; i < rows; i++) {
+const y0 = (i / rows) * S;
+g.beginPath(); b.beginPath();
+for (let x = 0; x <= S; x += 8) {
+const yy = y0 + Math.sin((x / S) * Math.PI * 4 + i * 0.9) * (S * 0.012);
+if (x === 0) { g.moveTo(x, yy); b.moveTo(x, yy); }
+else { g.lineTo(x, yy); b.lineTo(x, yy); }
+}
+g.lineWidth = S * 0.016; g.strokeStyle = 'rgba(220,185,130,0.22)'; g.stroke();
+b.lineWidth = S * 0.016; b.strokeStyle = 'rgba(235,235,235,0.34)'; b.stroke();
+g.beginPath(); b.beginPath();
+for (let x = 0; x <= S; x += 8) {
+const yy = y0 + S * 0.014 + Math.sin((x / S) * Math.PI * 4 + i * 0.9) * (S * 0.012);
+if (x === 0) { g.moveTo(x, yy); b.moveTo(x, yy); }
+else { g.lineTo(x, yy); b.lineTo(x, yy); }
+}
+g.lineWidth = S * 0.012; g.strokeStyle = 'rgba(88,58,28,0.26)'; g.stroke();
+b.lineWidth = S * 0.012; b.strokeStyle = 'rgba(55,55,55,0.32)'; b.stroke();
+}
+for (let i = 0; i < (IS_MOBILE ? 90 : 180); i++) {
+const px = Math.random() * S, py = Math.random() * S;
+const rad = 0.8 + Math.random() * (S * 0.008);
+const light = Math.random() > 0.65;
+g.fillStyle = light ? 'rgba(224,206,174,0.5)' : 'rgba(82,62,42,0.48)';
+g.beginPath(); g.arc(px, py, rad, 0, Math.PI * 2); g.fill();
+b.fillStyle = 'rgba(240,240,240,0.45)';
+b.beginPath(); b.arc(px, py, rad, 0, Math.PI * 2); b.fill();
+}
+addNoise(g, S, S, 24, 4);
+addNoise(b, S, S, 28, 0);
+return {
+map: cfgTex(cCol, 2, 28, true),
+bumpMap: cfgTex(cBmp, 2, 28, false),
+roughnessMap: cfgTex(cRgh, 2, 28, false)
+};
+}
+function createWaterWallPBR() {
+const S = TEX_RES;
+const [cCol, g] = makeCanvas(S, S);
+const [cBmp, b] = makeCanvas(S, S);
+const grad = g.createLinearGradient(0, 0, 0, S);
+grad.addColorStop(0.0, '#cfe8f5');
+grad.addColorStop(0.06, '#3ea3cc');
+grad.addColorStop(0.22, '#0e6993');
+grad.addColorStop(0.58, '#094366');
+grad.addColorStop(0.88, '#062b44');
+grad.addColorStop(1.0, '#041d2e');
+g.fillStyle = grad; g.fillRect(0, 0, S, S);
+b.fillStyle = '#7c7c7c'; b.fillRect(0, 0, S, S);
+for (let i = 0; i < 24; i++) {
+const x = Math.random() * S;
+const w = 6 + Math.random() * 18;
+const cg = g.createLinearGradient(x, 0, x + 28, S * 0.78);
+cg.addColorStop(0, 'rgba(186,232,250,0.22)');
+cg.addColorStop(1, 'rgba(120,200,235,0)');
+g.fillStyle = cg;
+g.beginPath();
+g.moveTo(x, 0); g.lineTo(x + w, 0);
+g.lineTo(x + w + 38, S * 0.85); g.lineTo(x + 20, S * 0.85);
+g.closePath(); g.fill();
+}
+for (let x = 0; x < S; x += 6) {
+const a = 0.04 + Math.random() * 0.12;
+g.fillStyle = `rgba(185,228,248,${a})`;
+g.fillRect(x, 0, 2 + Math.random() * 3, S);
+b.fillStyle = Math.random() > 0.5 ? `rgba(220,220,220,${a * 2.2})` : `rgba(35,35,35,${a * 2})`;
+b.fillRect(x, 0, 3 + Math.random() * 4, S);
+}
+for (let i = 0; i < (IS_MOBILE ? 140 : 280); i++) {
+const bx = Math.random() * S;
+const by = Math.pow(Math.random(), 1.35) * S;
+const br = 0.8 + Math.random() * (by < S * 0.14 ? 4.2 : 2.6);
+g.fillStyle = by < S * 0.12 ? 'rgba(235,246,252,0.52)' : 'rgba(195,232,248,0.24)';
+g.beginPath(); g.arc(bx, by, br, 0, Math.PI * 2); g.fill();
+b.fillStyle = 'rgba(245,245,245,0.45)';
+b.beginPath(); b.arc(bx, by, br, 0, Math.PI * 2); b.fill();
+}
+return {
+map: cfgTex(cCol, 12, 1, true),
+bumpMap: cfgTex(cBmp, 12, 1, false)
+};
+}
+function createFabricPBR(baseHex, stripeHex = null, repeatX = 2, repeatY = 2) {
+const S = 128;
+const [cCol, g] = makeCanvas(S, S);
+const [cBmp, b] = makeCanvas(S, S);
+g.fillStyle = baseHex; g.fillRect(0, 0, S, S);
+b.fillStyle = '#808080'; b.fillRect(0, 0, S, S);
+for (let y = 0; y < S; y += 4) {
+g.fillStyle = y % 8 === 0 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.08)';
+g.fillRect(0, y, S, 2);
+b.fillStyle = y % 8 === 0 ? 'rgba(215,215,215,0.28)' : 'rgba(55,55,55,0.28)';
+b.fillRect(0, y, S, 2);
+}
+for (let x = 0; x < S; x += 4) {
+const fold = Math.sin((x / S) * Math.PI * 8) * 14;
+g.fillStyle = fold > 0 ? `rgba(255,250,240,${fold / 255})` : `rgba(0,0,0,${-fold / 190})`;
+g.fillRect(x, 0, 3, S);
+b.fillStyle = x % 8 === 0 ? 'rgba(205,205,205,0.2)' : 'rgba(65,65,65,0.2)';
+b.fillRect(x, 0, 2, S);
+}
+if (stripeHex) {
+g.fillStyle = stripeHex;
+g.fillRect(0, S * 0.80, S, S * 0.08);
+g.fillRect(0, S * 0.91, S, S * 0.03);
+}
+addNoise(g, S, S, 12, 0);
+return { map: cfgTex(cCol, repeatX, repeatY, true), bumpMap: cfgTex(cBmp, repeatX, repeatY, false) };
+}
+function createWoodPBR(baseHex = '#613c1f', rx = 1, ry = 3) {
+const S = 128;
+const [cCol, g] = makeCanvas(S, S);
+const [cBmp, b] = makeCanvas(S, S);
+g.fillStyle = baseHex; g.fillRect(0, 0, S, S);
+b.fillStyle = '#808080'; b.fillRect(0, 0, S, S);
+for (let x = 0; x < S; x += 3) {
+const shade = Math.sin(x * 0.35 + Math.random() * 0.6);
+g.fillStyle = shade > 0 ? 'rgba(155,105,60,0.16)' : 'rgba(32,16,6,0.22)';
+g.fillRect(x, 0, 2 + Math.random() * 2, S);
+b.fillStyle = shade > 0 ? 'rgba(200,200,200,0.28)' : 'rgba(40,40,40,0.28)';
+b.fillRect(x, 0, 2, S);
+}
+addNoise(g, S, S, 14, 2);
+return { map: cfgTex(cCol, rx, ry, true), bumpMap: cfgTex(cBmp, rx, ry, false) };
+}
+function createRockPBR(baseHex = '#63594f', strata = true) {
+const S = 128;
+const [cCol, g] = makeCanvas(S, S);
+const [cBmp, b] = makeCanvas(S, S);
+g.fillStyle = baseHex; g.fillRect(0, 0, S, S);
+b.fillStyle = '#808080'; b.fillRect(0, 0, S, S);
+if (strata) {
+for (let y = 0; y < S; y += 6) {
+g.fillStyle = Math.random() > 0.5 ? 'rgba(195,172,140,0.14)' : 'rgba(30,24,18,0.22)';
+g.fillRect(0, y, S, 2 + Math.random() * 5);
+b.fillStyle = Math.random() > 0.5 ? 'rgba(220,220,220,0.28)' : 'rgba(35,35,35,0.3)';
+b.fillRect(0, y, S, 3);
+}
+}
+for (let i = 0; i < 65; i++) {
+const px = Math.random() * S, py = Math.random() * S, rad = 2 + Math.random() * 8;
+g.fillStyle = Math.random() > 0.5 ? 'rgba(210,195,175,0.12)' : 'rgba(25,20,16,0.18)';
+g.beginPath(); g.arc(px, py, rad, 0, Math.PI * 2); g.fill();
+b.fillStyle = Math.random() > 0.5 ? 'rgba(240,240,240,0.24)' : 'rgba(25,25,25,0.26)';
+b.beginPath(); b.arc(px, py, rad, 0, Math.PI * 2); b.fill();
+}
+addNoise(g, S, S, 22, 2);
+return { map: cfgTex(cCol, 2, 2, true), bumpMap: cfgTex(cBmp, 2, 2, false) };
+}
+function createBronzePBR() {
+const S = 128;
+const [cCol, g] = makeCanvas(S, S);
+const [cBmp, b] = makeCanvas(S, S);
+const [cRgh, r] = makeCanvas(S, S);
+g.fillStyle = '#a87634'; g.fillRect(0, 0, S, S);
+b.fillStyle = '#808080'; b.fillRect(0, 0, S, S);
+r.fillStyle = '#5a5a5a'; r.fillRect(0, 0, S, S);
+for (let i = 0; i < 120; i++) {
+const x = Math.random() * S, y = Math.random() * S, rad = 2 + Math.random() * 7;
+g.fillStyle = Math.random() > 0.72 ? 'rgba(72,112,92,0.18)' : 'rgba(235,190,115,0.12)';
+g.beginPath(); g.arc(x, y, rad, 0, Math.PI * 2); g.fill();
+b.fillStyle = 'rgba(175,175,175,0.2)';
+b.beginPath(); b.arc(x, y, rad * 0.7, 0, Math.PI * 2); b.fill();
+r.fillStyle = Math.random() > 0.6 ? 'rgba(150,150,150,0.25)' : 'rgba(60,60,60,0.2)';
+r.beginPath(); r.arc(x, y, rad, 0, Math.PI * 2); r.fill();
+}
+g.fillStyle = 'rgba(235,195,120,0.38)';
+g.fillRect(0, 12, S, 5); g.fillRect(0, S - 17, S, 5);
+addNoise(g, S, S, 10, 2);
+return {
+map: cfgTex(cCol, 2, 1, true),
+bumpMap: cfgTex(cBmp, 2, 1, false),
+roughnessMap: cfgTex(cRgh, 2, 1, false)
+};
+}
+function createFaceTexture({ skinHex = '#bd8358', eyeColor = '#3a2416', browColor = '#2b1d14', ageLines = false, kohl = false, beardShadow = false }) {
+const W = 256, H = 128;
+const [c, g] = makeCanvas(W, H);
+g.fillStyle = skinHex; g.fillRect(0, 0, W, H);
+addNoise(g, W, H, 10, 3);
+const blushL = g.createRadialGradient(108, 69, 2, 108, 69, 14);
+blushL.addColorStop(0, 'rgba(175,85,68,0.22)'); blushL.addColorStop(1, 'rgba(175,85,68,0)');
+g.fillStyle = blushL; g.fillRect(92, 54, 34, 30);
+const blushR = g.createRadialGradient(148, 69, 2, 148, 69, 14);
+blushR.addColorStop(0, 'rgba(175,85,68,0.22)'); blushR.addColorStop(1, 'rgba(175,85,68,0)');
+g.fillStyle = blushR; g.fillRect(130, 54, 34, 30);
+const sock = (cx) => {
+const sg = g.createRadialGradient(cx, 56, 2, cx, 56, 13);
+sg.addColorStop(0, 'rgba(65,35,20,0.34)'); sg.addColorStop(1, 'rgba(65,35,20,0)');
+g.fillStyle = sg; g.fillRect(cx - 14, 42, 28, 28);
+};
+sock(114); sock(142);
+if (ageLines) {
+g.strokeStyle = 'rgba(72,42,24,0.35)'; g.lineWidth = 1.2;
+[37, 42].forEach(y => {
+g.beginPath(); g.moveTo(108, y); g.quadraticCurveTo(128, y - 2, 148, y); g.stroke();
+});
+g.beginPath(); g.moveTo(118, 69); g.quadraticCurveTo(112, 78, 114, 85); g.stroke();
+g.beginPath(); g.moveTo(138, 69); g.quadraticCurveTo(144, 78, 142, 85); g.stroke();
+}
+g.strokeStyle = browColor; g.lineWidth = ageLines ? 3.2 : 2.6; g.lineCap = 'round';
+g.beginPath(); g.moveTo(104, 49); g.quadraticCurveTo(114, 44, 122, 48); g.stroke();
+g.beginPath(); g.moveTo(152, 49); g.quadraticCurveTo(142, 44, 134, 48); g.stroke();
+const drawEye = (cx) => {
+g.fillStyle = kohl ? '#161111' : 'rgba(42,24,16,0.72)';
+g.beginPath(); g.ellipse(cx, 56, kohl ? 9.2 : 7.8, kohl ? 4.8 : 4.2, 0, 0, Math.PI * 2); g.fill();
+g.fillStyle = '#e8dfd5';
+g.beginPath(); g.ellipse(cx, 56, 6.8, 3.3, 0, 0, Math.PI * 2); g.fill();
+g.fillStyle = eyeColor;
+g.beginPath(); g.arc(cx, 56, 2.7, 0, Math.PI * 2); g.fill();
+g.fillStyle = '#0d0907';
+g.beginPath(); g.arc(cx, 56, 1.4, 0, Math.PI * 2); g.fill();
+g.fillStyle = 'rgba(255,250,240,0.88)';
+g.beginPath(); g.arc(cx + 0.9, 55.1, 0.8, 0, Math.PI * 2); g.fill();
+if (kohl) {
+g.strokeStyle = '#141010'; g.lineWidth = 1.6;
+g.beginPath(); g.moveTo(cx + (cx < 128 ? -8 : 8), 55); g.lineTo(cx + (cx < 128 ? -12 : 12), 54); g.stroke();
+}
+};
+drawEye(114); drawEye(142);
+const ns = g.createLinearGradient(123, 52, 133, 52);
+ns.addColorStop(0, 'rgba(62,34,18,0.28)');
+ns.addColorStop(0.5, 'rgba(255,220,185,0.18)');
+ns.addColorStop(1, 'rgba(62,34,18,0.28)');
+g.fillStyle = ns; g.fillRect(123, 51, 10, 22);
+g.fillStyle = 'rgba(58,30,16,0.55)';
+g.beginPath(); g.ellipse(125.5, 72.5, 1.8, 1.2, 0.3, 0, Math.PI * 2); g.fill();
+g.beginPath(); g.ellipse(130.5, 72.5, 1.8, 1.2, -0.3, 0, Math.PI * 2); g.fill();
+if (beardShadow) {
+const bs = g.createRadialGradient(128, 88, 6, 128, 88, 28);
+bs.addColorStop(0, 'rgba(42,32,26,0.45)'); bs.addColorStop(1, 'rgba(42,32,26,0)');
+g.fillStyle = bs; g.fillRect(98, 68, 60, 42);
+}
+g.fillStyle = '#8e4d3f';
+g.beginPath();
+g.moveTo(118, 82); g.quadraticCurveTo(128, 79.5, 138, 82);
+g.quadraticCurveTo(128, 87.5, 118, 82); g.fill();
+g.strokeStyle = 'rgba(52,24,18,0.75)'; g.lineWidth = 1.2;
+g.beginPath(); g.moveTo(119, 82); g.quadraticCurveTo(128, 83.2, 137, 82); g.stroke();
+const t = new THREE.CanvasTexture(c);
+t.colorSpace = THREE.SRGBColorSpace;
+t.anisotropy = IS_MOBILE ? 2 : 4;
+return t;
+}
+function createPalmLeafTex() {
+const [c, g] = makeCanvas(128, 256);
+g.clearRect(0, 0, 128, 256);
+g.strokeStyle = '#3f5a28'; g.lineWidth = 4;
+g.beginPath(); g.moveTo(64, 256); g.lineTo(64, 6); g.stroke();
+for (let i = 0; i < 22; i++) {
+const t = i / 21;
+const y = 248 - t * 234;
+const span = Math.sin(t * Math.PI * 0.96) * 56 + 6;
+g.fillStyle = i % 2 === 0 ? '#2f5d2b' : '#264c23';
+g.beginPath();
+g.moveTo(64, y);
+g.quadraticCurveTo(64 - span * 0.55, y - 6, 64 - span, y + 6);
+g.quadraticCurveTo(64 - span * 0.5, y + 2, 64, y + 5);
+g.fill();
+g.beginPath();
+g.moveTo(64, y);
+g.quadraticCurveTo(64 + span * 0.55, y - 6, 64 + span, y + 6);
+g.quadraticCurveTo(64 + span * 0.5, y + 2, 64, y + 5);
+g.fill();
+}
+const tex = new THREE.CanvasTexture(c);
+tex.colorSpace = THREE.SRGBColorSpace;
+return tex;
+}
+function createParchmentTex() {
+const [c, g] = makeCanvas(128, 128);
+g.fillStyle = '#d9be86'; g.fillRect(0, 0, 128, 128);
+addNoise(g, 128, 128, 22, 4);
+g.fillStyle = 'rgba(130,86,32,0.55)';
+g.fillRect(0, 0, 128, 6); g.fillRect(0, 122, 128, 6);
+g.fillStyle = 'rgba(72,46,20,0.48)';
+for (let y = 20; y < 108; y += 10) {
+g.fillRect(14, y, 65 + Math.random() * 35, 2.5);
+}
+return cfgTex(c, 1, 1, true);
+}
+const container = document.getElementById('canvas-container');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#0c2033');
+scene.fog = new THREE.FogExp2('#10263c', 0.0068);
+const camera = new THREE.PerspectiveCamera(
+window.innerWidth < 768 ? 58 : 48,
+window.innerWidth / window.innerHeight,
+0.1,
+520
+);
+const renderer = new THREE.WebGLRenderer({
+antialias: !IS_MOBILE,
+powerPreference: 'high-performance'
+});
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.25 : 1.75));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.92;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = IS_MOBILE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+container.appendChild(renderer.domElement);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.075;
+controls.enablePan = false;
+controls.minDistance = 2.6;
+controls.maxDistance = 32;
+controls.maxPolarAngle = Math.PI * 0.49;
+controls.minPolarAngle = 0.14;
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.34;
+const skyGeo = new THREE.SphereGeometry(420, 24, 16);
+const skyMat = new THREE.ShaderMaterial({
+side: THREE.BackSide,
+depthWrite: false,
+uniforms: {
+uSunDir: { value: new THREE.Vector3(0.08, 0.14, -1).normalize() },
+uZenith: { value: new THREE.Color('#09192b') },
+uMid: { value: new THREE.Color('#1a3d5c') },
+uHorizon: { value: new THREE.Color('#8c5132') },
+uSunCol: { value: new THREE.Color('#e3a25f') }
+},
+vertexShader: `
+varying vec3 vWorldDir;
+void main() {
+vec4 wp = modelMatrix * vec4(position, 1.0);
+vWorldDir = normalize(position);
+gl_Position = projectionMatrix * viewMatrix * wp;
+}`,
+fragmentShader: `
+uniform vec3 uSunDir, uZenith, uMid, uHorizon, uSunCol;
+varying vec3 vWorldDir;
+void main() {
+vec3 d = normalize(vWorldDir);
+float h = clamp(d.y, 0.0, 1.0);
+vec3 col = mix(uHorizon, uMid, smoothstep(0.0, 0.26, h));
+col = mix(col, uZenith, smoothstep(0.22, 0.85, h));
+float sunDot = max(dot(d, uSunDir), 0.0);
+col += uSunCol * pow(sunDot, 10.0) * 0.38 * (1.0 - h * 0.65);
+col += vec3(1.0, 0.88, 0.68) * pow(sunDot, 140.0) * 0.72;
+gl_FragColor = vec4(col, 1.0);
+}`
+});
+scene.add(new THREE.Mesh(skyGeo, skyMat));
+const cloudMat = new THREE.MeshBasicMaterial({
+color: '#b88362',
+transparent: true,
+opacity: 0.16,
+depthWrite: false
+});
+const clouds = [];
+for (let i = 0; i < (IS_MOBILE ? 8 : 14); i++) {
+const c = new THREE.Mesh(new THREE.SphereGeometry(12 + Math.random() * 14, 10, 8), cloudMat);
+c.scale.set(2.4 + Math.random() * 1.4, 0.28 + Math.random() * 0.14, 1.1);
+c.position.set((Math.random() - 0.5) * 280, 34 + Math.random() * 26, -60 - Math.random() * 230);
+scene.add(c);
+clouds.push({ mesh: c, speed: 0.6 + Math.random() * 1.1 });
+}
+const starCount = IS_MOBILE ? 280 : 520;
+const starPos = new Float32Array(starCount * 3);
+for (let i = 0; i < starCount; i++) {
+starPos[i * 3] = (Math.random() - 0.5) * 340;
+starPos[i * 3 + 1] = 36 + Math.random() * 120;
+starPos[i * 3 + 2] = -280 + Math.random() * 340;
+}
+const starGeo = new THREE.BufferGeometry();
+starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: '#d8e8f5', size: 0.6, transparent: true, opacity: 0.62 })));
+const hemiLight = new THREE.HemisphereLight('#6b9ec9', '#4d3118', 0.58);
+scene.add(hemiLight);
+const dawnSunLight = new THREE.DirectionalLight('#ffd199', 1.85);
+dawnSunLight.position.set(18, 34, -155);
+dawnSunLight.castShadow = true;
+dawnSunLight.shadow.mapSize.set(IS_MOBILE ? 1024 : 2048, IS_MOBILE ? 1024 : 2048);
+dawnSunLight.shadow.camera.near = 1;
+dawnSunLight.shadow.camera.far = 260;
+dawnSunLight.shadow.camera.left = -28;
+dawnSunLight.shadow.camera.right = 28;
+dawnSunLight.shadow.camera.top = 28;
+dawnSunLight.shadow.camera.bottom = -28;
+dawnSunLight.shadow.bias = -0.0006;
+dawnSunLight.shadow.normalBias = 0.03;
+scene.add(dawnSunLight);
+const heroFaceLight = new THREE.DirectionalLight('#f2cfa0', 0.62);
+heroFaceLight.position.set(6, 7, -10);
+scene.add(heroFaceLight);
+const pillarLight = new THREE.PointLight('#e87a24', 2.6, 28, 1.6);
+pillarLight.position.set(0, 5.2, 11.5);
+scene.add(pillarLight);
+const seaGlowLight = new THREE.PointLight('#2b82b5', 1.35, 52, 1.3);
+seaGlowLight.position.set(0, 3.8, -55);
+scene.add(seaGlowLight);
+const PATH_WIDTH = 13.0;
+const SEABED_Y = -4.5;
+const WATER_SURFACE_Y = -0.45;
+const START_Z = 4.0;
+const DESCEND_START_Z = -4.0;
+const DESCEND_END_Z = -22.0;
+const ASCEND_START_Z = -242.0;
+const ASCEND_END_Z = -260.0;
+const FINISH_Z = -268.0;
+function getGroundY(z) {
+if (z >= DESCEND_START_Z) return 0;
+if (z > DESCEND_END_Z) {
+const t = (DESCEND_START_Z - z) / (DESCEND_START_Z - DESCEND_END_Z);
+return SEABED_Y * (t * t * (3 - 2 * t));
+}
+if (z >= ASCEND_START_Z) return SEABED_Y;
+if (z > ASCEND_END_Z) {
+const t = (ASCEND_START_Z - z) / (ASCEND_START_Z - ASCEND_END_Z);
+return SEABED_Y * (1 - t * t * (3 - 2 * t));
+}
+return 0;
+}
+const sandPBR = createSandPBR();
+const sandMat = new THREE.MeshStandardMaterial({
+map: sandPBR.map,
+bumpMap: sandPBR.bumpMap,
+bumpScale: 0.12,
+roughnessMap: sandPBR.roughnessMap,
+roughness: 0.9,
+metalness: 0.03
+});
+const TERRAIN_Z_START = 36, TERRAIN_Z_END = -326;
+const TERRAIN_LEN = TERRAIN_Z_START - TERRAIN_Z_END;
+const TERRAIN_Z_CENTER = (TERRAIN_Z_START + TERRAIN_Z_END) / 2;
+const terrainGeo = new THREE.PlaneGeometry(PATH_WIDTH + 1.4, TERRAIN_LEN, IS_MOBILE ? 18 : 26, IS_MOBILE ? 180 : 280);
+terrainGeo.rotateX(-Math.PI / 2);
+const tPos = terrainGeo.attributes.position;
+for (let i = 0; i < tPos.count; i++) {
+const vx = tPos.getX(i), vz = tPos.getZ(i) + TERRAIN_Z_CENTER;
+const crown = Math.cos((vx / (PATH_WIDTH * 0.56)) * (Math.PI / 2)) * 0.16;
+const rip = Math.sin(vz * 0.48) * 0.04;
+tPos.setY(i, getGroundY(vz) + crown + rip);
+}
+terrainGeo.computeVertexNormals();
+const terrainMesh = new THREE.Mesh(terrainGeo, sandMat);
+terrainMesh.position.z = TERRAIN_Z_CENTER;
+terrainMesh.receiveShadow = true;
+scene.add(terrainMesh);
+function makeBeach(zCenter, len, seed) {
+const g = new THREE.PlaneGeometry(180, len, IS_MOBILE ? 28 : 42, 14);
+g.rotateX(-Math.PI / 2);
+const p = g.attributes.position;
+for (let i = 0; i < p.count; i++) {
+const vx = p.getX(i), vz = p.getZ(i) + zCenter;
+if (Math.abs(vx) > PATH_WIDTH * 0.52) {
+const d = Math.sin(vx * 0.1 + seed) * Math.cos(vz * 0.13) * 1.15 + 0.45;
+p.setY(i, Math.max(0, d));
+}
+}
+g.computeVertexNormals();
+const m = new THREE.Mesh(g, sandMat);
+m.position.set(0, -0.02, zCenter);
+m.receiveShadow = true;
+scene.add(m);
+}
+makeBeach(17, 42, 0.2);
+makeBeach(-293, 66, 1.4);
+const rockPBR = createRockPBR('#61584f', true);
+const shoreRockMat = new THREE.MeshStandardMaterial({
+map: rockPBR.map, bumpMap: rockPBR.bumpMap, bumpScale: 0.18, roughness: 0.92, metalness: 0.02
+});
+const mtnMat = new THREE.MeshStandardMaterial({
+color: '#4f3c31', map: rockPBR.map, roughness: 0.95, metalness: 0.02
+});
+const woodPBR = createWoodPBR('#5c391e', 1, 3);
+const trunkMat = new THREE.MeshStandardMaterial({
+map: woodPBR.map, bumpMap: woodPBR.bumpMap, bumpScale: 0.14, roughness: 0.88
+});
+const palmLeafMat = new THREE.MeshStandardMaterial({
+map: createPalmLeafTex(), alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.72
+});
+const bronzePBR = createBronzePBR();
+const sharedBronzeMat = new THREE.MeshStandardMaterial({
+map: bronzePBR.map, bumpMap: bronzePBR.bumpMap, bumpScale: 0.08,
+roughnessMap: bronzePBR.roughnessMap, metalness: 0.76, roughness: 0.34
+});
+function addMountain(x, z, r, h, sy = 1) {
+const g = new THREE.ConeGeometry(r, h, 7, 2);
+const p = g.attributes.position;
+for (let i = 0; i < p.count; i++) {
+if (p.getY(i) < h * 0.45) {
+p.setX(i, p.getX(i) * (0.82 + Math.random() * 0.38));
+p.setZ(i, p.getZ(i) * (0.82 + Math.random() * 0.38));
+}
+}
+g.computeVertexNormals();
+const m = new THREE.Mesh(g, mtnMat);
+m.position.set(x, h * 0.42 * sy - 2, z);
+m.scale.set(1.4, sy, 1.0);
+scene.add(m);
+}
+[
+[-72, -310, 48, 36], [-28, -328, 56, 44], [32, -325, 52, 42], [78, -312, 46, 34],
+[-86, 42, 44, 30], [82, 44, 48, 32], [-108, -140, 52, 28], [108, -155, 54, 30]
+].forEach(a => addMountain(...a));
+const frondGeo = new THREE.PlaneGeometry(1.15, 2.9, 1, 5);
+const fp = frondGeo.attributes.position;
+for (let i = 0; i < fp.count; i++) {
+const py = fp.getY(i) + 1.45;
+const droop = Math.pow(py / 2.9, 2.0) * 0.92;
+fp.setZ(i, -droop);
+}
+frondGeo.translate(0, 1.45, 0);
+frondGeo.computeVertexNormals();
+const coconutMat = new THREE.MeshStandardMaterial({ color: '#4a2e16', roughness: 0.85 });
+function addPalmTree(x, z, scale = 1) {
+const grp = new THREE.Group();
+grp.position.set(x, getGroundY(z), z);
+const lean = (x > 0 ? -1 : 1) * (0.14 + Math.random() * 0.12);
+const segs = 5;
+let cy = 0, cx = 0;
+for (let s = 0; s < segs; s++) {
+const h = 1.05;
+const r0 = 0.28 - s * 0.032, r1 = 0.25 - s * 0.032;
+const seg = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, h + 0.1, 8), trunkMat);
+seg.position.set(cx, cy + h * 0.5, 0);
+seg.rotation.z = lean * (s * 0.45);
+seg.castShadow = true;
+grp.add(seg);
+cy += h * 0.96;
+cx -= Math.sin(seg.rotation.z) * h * 0.72;
+}
+const crown = new THREE.Group();
+crown.position.set(cx, cy, 0);
+for (let c = 0; c < 3; c++) {
+const nut = new THREE.Mesh(new THREE.SphereGeometry(0.14, 7, 6), coconutMat);
+const a = (c / 3) * Math.PI * 2;
+nut.position.set(Math.cos(a) * 0.2, -0.14, Math.sin(a) * 0.2);
+crown.add(nut);
+}
+for (let f = 0; f < 8; f++) {
+const fr = new THREE.Mesh(frondGeo, palmLeafMat);
+fr.rotation.order = 'YXZ';
+fr.rotation.y = (f / 8) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
+fr.rotation.x = 0.92 + (f % 2) * 0.28;
+fr.castShadow = true;
+crown.add(fr);
+}
+grp.add(crown);
+grp.scale.setScalar(scale);
+scene.add(grp);
+}
+[[-10.5, 1.5, 1.05], [11.2, 0.2, 0.96], [-17.5, -1.8, 1.1], [16.8, 2.2, 0.92],
+[-10.8, -269, 1.02], [11.5, -271, 1.12], [-18.5, -276, 0.95], [17.2, -279, 1.06]].forEach(a => addPalmTree(...a));
+const reedMat = new THREE.MeshStandardMaterial({ color: '#5c6e3b', roughness: 0.88, side: THREE.DoubleSide });
+for (let r = 0; r < (IS_MOBILE ? 14 : 22); r++) {
+const side = r % 2 === 0 ? -1 : 1;
+const rx = side * (PATH_WIDTH * 0.62 + Math.random() * 14);
+const rz = r < 11 ? (8 - Math.random() * 11) : (-266 - Math.random() * 22);
+const b = new THREE.Mesh(new THREE.DodecahedronGeometry(0.65 + Math.random() * 1.1, 1), shoreRockMat);
+b.position.set(rx, 0.25, rz);
+b.scale.set(1.25, 0.68 + Math.random() * 0.25, 1.0);
+b.rotation.y = Math.random() * 6;
+b.castShadow = true; b.receiveShadow = true;
+scene.add(b);
+if (r % 2 === 0) {
+const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.18, 1.1, 5), reedMat);
+tuft.position.set(rx - side * 0.9, 0.45, rz + 0.4);
+tuft.rotation.z = side * 0.12;
+scene.add(tuft);
+}
+}
+const borderStoneMat = new THREE.MeshStandardMaterial({
+color: '#c48f3d', emissive: '#8f5916', emissiveIntensity: 0.18, roughness: 0.65
+});
+const borderGeo = new THREE.DodecahedronGeometry(0.28, 0);
+for (let z = DESCEND_START_Z - 3; z >= ASCEND_START_Z + 3; z -= 8) {
+const gy = getGroundY(z);
+const l = new THREE.Mesh(borderGeo, borderStoneMat);
+l.position.set(-PATH_WIDTH / 2 + 0.25, gy + 0.14, z);
+const r = new THREE.Mesh(borderGeo, borderStoneMat);
+r.position.set(PATH_WIDTH / 2 - 0.25, gy + 0.14, z);
+scene.add(l, r);
+}
+const waterPBR = createWaterWallPBR();
+const WALL_THICKNESS = 48;
+const WALL_HEIGHT = 17.5;
+const WALL_BOTTOM_Y = SEABED_Y - 0.2;
+const WALL_TOP_Y = WALL_BOTTOM_Y + WALL_HEIGHT;
+const SEA_Z_START = -3.5;
+const SEA_Z_END = -260.5;
+const SEA_DEPTH_Z = SEA_Z_START - SEA_Z_END;
+const SEA_Z_CENTER = (SEA_Z_START + SEA_Z_END) / 2;
+const wallGeo = new THREE.BoxGeometry(WALL_THICKNESS, WALL_HEIGHT, SEA_DEPTH_Z, IS_MOBILE ? 4 : 6, IS_MOBILE ? 14 : 18, IS_MOBILE ? 60 : 86);
+const wallPosAttr = wallGeo.attributes.position;
+const wallBaseX = new Float32Array(wallPosAttr.count);
+const wallBaseY = new Float32Array(wallPosAttr.count);
+const wallBaseZ = new Float32Array(wallPosAttr.count);
+for (let i = 0; i < wallPosAttr.count; i++) {
+wallBaseX[i] = wallPosAttr.getX(i);
+wallBaseY[i] = wallPosAttr.getY(i);
+wallBaseZ[i] = wallPosAttr.getZ(i);
+}
+const waterWallMat = new THREE.MeshPhysicalMaterial({
+map: waterPBR.map,
+bumpMap: waterPBR.bumpMap,
+bumpScale: 0.22,
+color: '#177da8',
+emissive: '#073652',
+emissiveIntensity: 0.22,
+roughness: 0.16,
+metalness: 0.08,
+transparent: true,
+opacity: 0.78,
+depthWrite: false
+});
+const leftWaterWall = new THREE.Mesh(wallGeo, waterWallMat);
+const rightWaterWall = new THREE.Mesh(wallGeo, waterWallMat);
+leftWaterWall.renderOrder = 2;
+rightWaterWall.renderOrder = 2;
+const CLOSED_OFFSET = WALL_THICKNESS / 2;
+const OPEN_OFFSET = (PATH_WIDTH / 2) + (WALL_THICKNESS / 2);
+leftWaterWall.position.set(-CLOSED_OFFSET, WALL_BOTTOM_Y + WALL_HEIGHT / 2, SEA_Z_CENTER);
+rightWaterWall.position.set(CLOSED_OFFSET, WALL_BOTTOM_Y + WALL_HEIGHT / 2, SEA_Z_CENTER);
+scene.add(leftWaterWall, rightWaterWall);
+const baseFoamMat = new THREE.MeshBasicMaterial({ color: '#cce4f2', transparent: true, opacity: 0.0, depthWrite: false });
+const baseFoamGeo = new THREE.PlaneGeometry(1.15, SEA_DEPTH_Z);
+baseFoamGeo.rotateX(-Math.PI / 2);
+const leftBaseFoam = new THREE.Mesh(baseFoamGeo, baseFoamMat);
+const rightBaseFoam = new THREE.Mesh(baseFoamGeo, baseFoamMat);
+leftBaseFoam.position.set(-PATH_WIDTH / 2 + 0.45, SEABED_Y + 0.08, SEA_Z_CENTER);
+rightBaseFoam.position.set(PATH_WIDTH / 2 - 0.45, SEABED_Y + 0.08, SEA_Z_CENTER);
+scene.add(leftBaseFoam, rightBaseFoam);
+const seaFishList = [];
+const fishColors = ['#4db6e6', '#e0a943', '#d97a73', '#49b58d', '#cfdbe5', '#de8142'];
+const fishBodyGeo = new THREE.SphereGeometry(0.28, 10, 8);
+fishBodyGeo.scale(0.55, 0.85, 2.2);
+const fishFinMat = new THREE.MeshStandardMaterial({ color: '#dcecf7', emissive: '#62a9cf', emissiveIntensity: 0.14, roughness: 0.45, side: THREE.DoubleSide });
+const fishDorsalGeo = new THREE.ConeGeometry(0.14, 0.32, 4); fishDorsalGeo.scale(0.2, 1, 1.4);
+const fishTailGeo = new THREE.ConeGeometry(0.24, 0.38, 4); fishTailGeo.rotateX(-Math.PI / 2); fishTailGeo.scale(0.25, 1, 1);
+const fishCount = IS_MOBILE ? 36 : 56;
+for (let i = 0; i < fishCount; i++) {
+const fish = new THREE.Group();
+const col = fishColors[i % fishColors.length];
+const body = new THREE.Mesh(fishBodyGeo, new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.16, roughness: 0.32, metalness: 0.35 }));
+fish.add(body);
+const dorsal = new THREE.Mesh(fishDorsalGeo, fishFinMat);
+dorsal.position.set(0, 0.25, -0.05); dorsal.rotation.x = -0.35; fish.add(dorsal);
+const tailPivot = new THREE.Group(); tailPivot.position.set(0, 0, -0.56);
+const tail = new THREE.Mesh(fishTailGeo, fishFinMat); tail.position.set(0, 0, -0.15);
+tailPivot.add(tail); fish.add(tailPivot);
+fish.scale.setScalar(0.75 + Math.random() * 0.9);
+fish.userData.tailPivot = tailPivot;
+const side = i % 2 === 0 ? -1 : 1;
+const dir = Math.random() > 0.3 ? -1 : 1;
+fish.rotation.y = dir === -1 ? 0 : Math.PI;
+fish.visible = false;
+scene.add(fish);
+seaFishList.push({
+mesh: fish, side,
+depthInsideWall: 1.5 + Math.random() * 4.2,
+baseY: WALL_BOTTOM_Y + 1.4 + Math.random() * (WALL_HEIGHT - 2.8),
+z: SEA_Z_START - 5 - Math.random() * (SEA_DEPTH_Z - 12),
+dir, speed: 2.2 + Math.random() * 3.2, phase: Math.random() * Math.PI * 2
+});
+}
+const foamCount = IS_MOBILE ? 240 : 420;
+const foamGeo = new THREE.BufferGeometry();
+const foamPos = new Float32Array(foamCount * 3);
+const foamVel = new Float32Array(foamCount);
+for (let i = 0; i < foamCount; i++) {
+const side = i % 2 === 0 ? -1 : 1;
+foamPos[i * 3] = side * (PATH_WIDTH / 2 + (Math.random() - 0.5) * 0.9);
+foamPos[i * 3 + 1] = WALL_BOTTOM_Y + Math.random() * WALL_HEIGHT;
+foamPos[i * 3 + 2] = SEA_Z_START - Math.random() * SEA_DEPTH_Z;
+foamVel[i] = 0.6 + Math.random() * 1.3;
+}
+foamGeo.setAttribute('position', new THREE.BufferAttribute(foamPos, 3));
+const foamMat = new THREE.PointsMaterial({ color: '#d7eaf7', size: 0.34, transparent: true, opacity: 0 });
+scene.add(new THREE.Points(foamGeo, foamMat));
+const SHARED_ROBE_TEX = createFabricPBR('#e6d9c2', '#b88b43', 2, 2);
+const SHARED_SKIN_BUMP = createFabricPBR('#888888', null, 3, 3).bumpMap;
+const headGeo = new THREE.SphereGeometry(0.205, 18, 16, Math.PI / 2, Math.PI * 2);
+headGeo.scale(0.92, 1.07, 1.02);
+const earGeo = new THREE.SphereGeometry(0.042, 8, 6); earGeo.scale(0.45, 1.0, 0.72);
+const noseGeo = new THREE.ConeGeometry(0.036, 0.088, 7); noseGeo.rotateX(-Math.PI * 0.48);
+const legGeo = new THREE.CapsuleGeometry(0.064, 0.38, 4, 8); legGeo.translate(0, -0.2, 0);
+const armGeo = new THREE.CapsuleGeometry(0.056, 0.41, 4, 8); armGeo.translate(0, -0.2, 0);
+const handGeo = new THREE.SphereGeometry(0.058, 9, 8); handGeo.scale(0.85, 1.05, 0.95);
+const sandalGeo = new THREE.BoxGeometry(0.11, 0.04, 0.22);
+const sandalMat = new THREE.MeshStandardMaterial({ color: '#4c321b', roughness: 0.85 });
+const leatherMat = new THREE.MeshStandardMaterial({ color: '#5b391e', roughness: 0.72 });
+function createPersonMesh({
+robeColor, cloakColor, sashColor = '#9b6e2e',
+skinHex = '#c2885c', hairHex = '#2a1f18',
+isMoses = false, isBearded = false, isWoman = false, scale = 1.0
+}) {
+const group = new THREE.Group();
+const skinMat = new THREE.MeshStandardMaterial({ color: skinHex, roughness: 0.56, metalness: 0.02 });
+const robeMat = new THREE.MeshStandardMaterial({
+color: robeColor, map: SHARED_ROBE_TEX.map, bumpMap: SHARED_ROBE_TEX.bumpMap, bumpScale: 0.045, roughness: 0.86
+});
+const cloakMat = new THREE.MeshStandardMaterial({
+color: cloakColor, bumpMap: SHARED_ROBE_TEX.bumpMap, bumpScale: 0.055, roughness: 0.84, side: THREE.DoubleSide
+});
+const sashMat = new THREE.MeshStandardMaterial({ color: sashColor, roughness: 0.72 });
+const leftLeg = new THREE.Mesh(legGeo, skinMat);
+leftLeg.position.set(-0.11, 0.48, 0);
+const lSandal = new THREE.Mesh(sandalGeo, sandalMat); lSandal.position.set(0, -0.44, -0.04); leftLeg.add(lSandal);
+const rightLeg = new THREE.Mesh(legGeo, skinMat);
+rightLeg.position.set(0.11, 0.48, 0);
+const rSandal = new THREE.Mesh(sandalGeo, sandalMat); rSandal.position.set(0, -0.44, -0.04); rightLeg.add(rSandal);
+group.add(leftLeg, rightLeg);
+const tunic = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.34, 1.15, 16), robeMat);
+tunic.position.y = 0.79; tunic.castShadow = true; group.add(tunic);
+const sash = new THREE.Mesh(new THREE.CylinderGeometry(0.255, 0.27, 0.13, 16), sashMat);
+sash.position.y = 0.88; group.add(sash);
+if (isMoses) {
+const sashTail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.42, 0.03), sashMat);
+sashTail.position.set(-0.08, 0.64, -0.25); sashTail.rotation.x = -0.14; group.add(sashTail);
+}
+const cloak = new THREE.Mesh(
+new THREE.CylinderGeometry(0.255, 0.38, 1.04, 16, 1, true, -Math.PI * 0.72, Math.PI * 1.44),
+cloakMat
+);
+cloak.position.y = 0.83; cloak.castShadow = true; group.add(cloak);
+const mantle = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.065, 8, 16), cloakMat);
+mantle.rotation.x = Math.PI / 2; mantle.position.set(0, 1.33, 0); mantle.scale.set(1.18, 0.96, 1); group.add(mantle);
+const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.088, 0.16, 10), skinMat);
+neck.position.set(0, 1.38, 0); group.add(neck);
+const faceTex = createFaceTexture({
+skinHex,
+eyeColor: isMoses ? '#3b4a52' : '#3a2416',
+browColor: isMoses ? '#d5d8dc' : hairHex,
+ageLines: isMoses,
+beardShadow: isMoses || isBearded
+});
+const headMat = new THREE.MeshStandardMaterial({
+map: faceTex,
+bumpMap: SHARED_SKIN_BUMP,
+bumpScale: 0.008,
+roughness: 0.54,
+metalness: 0.02
+});
+const head = new THREE.Mesh(headGeo, headMat);
+head.position.set(0, 1.59, 0);
+head.castShadow = true;
+group.add(head);
+const earL = new THREE.Mesh(earGeo, skinMat); earL.position.set(-0.19, 1.58, 0.01);
+const earR = new THREE.Mesh(earGeo, skinMat); earR.position.set(0.19, 1.58, 0.01);
+group.add(earL, earR);
+const nose = new THREE.Mesh(noseGeo, skinMat);
+nose.position.set(0, 1.565, -0.205);
+group.add(nose);
+const hairMat = new THREE.MeshStandardMaterial({ color: hairHex, roughness: 0.88 });
+if (isMoses) {
+const turbanMat = new THREE.MeshStandardMaterial({ color: '#d8cbb4', bumpMap: SHARED_ROBE_TEX.bumpMap, bumpScale: 0.05, roughness: 0.86 });
+const cap = new THREE.Mesh(new THREE.SphereGeometry(0.222, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.48), turbanMat);
+cap.position.set(0, 1.635, 0.025); cap.rotation.x = 0.24; group.add(cap);
+const wrap1 = new THREE.Mesh(new THREE.TorusGeometry(0.206, 0.044, 8, 18), turbanMat);
+wrap1.rotation.x = Math.PI / 2 + 0.22; wrap1.position.set(0, 1.715, 0.01); group.add(wrap1);
+const agal = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.022, 8, 18), leatherMat);
+agal.rotation.x = Math.PI / 2 + 0.22; agal.position.set(0, 1.735, 0.01); group.add(agal);
+const lockMat = new THREE.MeshStandardMaterial({ color: '#cfd6dc', roughness: 0.88 });
+[-0.17, 0.17].forEach(sx => {
+const lock = new THREE.Mesh(new THREE.CapsuleGeometry(0.036, 0.16, 4, 6), lockMat);
+lock.position.set(sx, 1.50, -0.02); group.add(lock);
+});
+const veil = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.28, 0.42, 12, 1, true, -Math.PI * 0.6, Math.PI * 1.2), turbanMat);
+veil.position.set(0, 1.46, 0.04); veil.rotation.x = 0.12; group.add(veil);
+const bMat = new THREE.MeshStandardMaterial({ color: '#d7dde3', roughness: 0.86 });
+const beardMain = new THREE.Mesh(new THREE.SphereGeometry(0.145, 12, 10), bMat);
+beardMain.scale.set(0.95, 1.32, 0.65); beardMain.position.set(0, 1.41, -0.145); group.add(beardMain);
+const beardTip = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.24, 10), bMat);
+beardTip.position.set(0, 1.29, -0.155); beardTip.rotation.x = 0.16; group.add(beardTip);
+const mustache = new THREE.Mesh(new THREE.CapsuleGeometry(0.024, 0.1, 4, 6), bMat);
+mustache.rotation.z = Math.PI / 2; mustache.position.set(0, 1.515, -0.195); group.add(mustache);
+} else if (isWoman) {
+const scarf = new THREE.Mesh(new THREE.SphereGeometry(0.222, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.56), cloakMat);
+scarf.position.set(0, 1.62, 0.035); scarf.rotation.x = 0.28; group.add(scarf);
+const drape = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.28, 0.36, 12, 1, true, -Math.PI * 0.58, Math.PI * 1.16), cloakMat);
+drape.position.set(0, 1.44, 0.04); group.add(drape);
+} else {
+const cap = new THREE.Mesh(new THREE.SphereGeometry(0.214, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.48), hairMat);
+cap.position.set(0, 1.635, 0.02); cap.rotation.x = 0.22; group.add(cap);
+const band = new THREE.Mesh(new THREE.TorusGeometry(0.205, 0.022, 6, 16), sashMat);
+band.rotation.x = Math.PI / 2 + 0.2; band.position.set(0, 1.71, 0.01); group.add(band);
+if (isBearded) {
+const b = new THREE.Mesh(new THREE.SphereGeometry(0.125, 10, 8), hairMat);
+b.scale.set(0.92, 0.92, 0.58); b.position.set(0, 1.45, -0.14); group.add(b);
+}
+}
+const leftArm = new THREE.Group(); leftArm.position.set(-0.29, 1.30, 0);
+const lArmM = new THREE.Mesh(armGeo, cloakMat); lArmM.castShadow = true;
+const lHand = new THREE.Mesh(handGeo, skinMat); lHand.position.set(0, -0.44, 0);
+leftArm.add(lArmM, lHand); group.add(leftArm);
+const rightArm = new THREE.Group(); rightArm.position.set(0.29, 1.30, 0);
+const rArmM = new THREE.Mesh(armGeo, cloakMat); rArmM.castShadow = true;
+const rHand = new THREE.Mesh(handGeo, skinMat); rHand.position.set(0, -0.44, 0);
+rightArm.add(rArmM, rHand); group.add(rightArm);
+if (isMoses) {
+const staffGrp = new THREE.Group();
+staffGrp.position.set(0.03, -0.34, -0.09);
+const wood = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 2.32, 10), trunkMat);
+wood.position.y = 0.45; wood.castShadow = true;
+const ferrule = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.038, 0.14, 10), sharedBronzeMat);
+ferrule.position.y = 1.50;
+const orb = new THREE.Mesh(
+new THREE.SphereGeometry(0.078, 12, 12),
+new THREE.MeshStandardMaterial({ color: '#f7d996', emissive: '#e08b22', emissiveIntensity: 0.72, roughness: 0.25, metalness: 0.3 })
+);
+orb.position.y = 1.63;
+staffGrp.add(wood, ferrule, orb);
+rightArm.add(staffGrp);
+group.userData.staffOrb = orb;
+}
+group.scale.setScalar(scale);
+group.userData.leftLeg = leftLeg;
+group.userData.rightLeg = rightLeg;
+group.userData.leftArm = leftArm;
+group.userData.rightArm = rightArm;
+return group;
+}
+const moses = createPersonMesh({
+robeColor: '#d9ceb9', cloakColor: '#7d2222', sashColor: '#a67930',
+skinHex: '#bc8155', hairHex: '#d5dbe0', isMoses: true, scale: 1.09
+});
+moses.position.set(0, getGroundY(START_Z), START_Z);
+scene.add(moses);
+const crowdStyles = [
+{ robe: '#d8ccb2', cloak: '#1b4f78', sash: '#9a6b2f', skin: '#c48a5f', hair: '#2b1e16', isBearded: true },
+{ robe: '#c9d4da', cloak: '#8f5222', sash: '#3e5e32', skin: '#b57b50', hair: '#221712', isWoman: true },
+{ robe: '#d6d4cc', cloak: '#2c5e3a', sash: '#a87d39', skin: '#c99066', hair: '#30221a', isBearded: false },
+{ robe: '#dec9a4', cloak: '#56396b', sash: '#b58438', skin: '#ba7f54', hair: '#1e1510', isWoman: true },
+{ robe: '#d8c5b4', cloak: '#455466', sash: '#9c682b', skin: '#af744a', hair: '#2c2019', isBearded: true }
+];
+const crowdOffsets = [
+{ x: -1.5, z: 1.55, s: 0.97 }, { x: 1.5, z: 1.55, s: 0.98 },
+{ x: -2.7, z: 2.85, s: 0.93 }, { x: 0.0, z: 2.75, s: 0.95 }, { x: 2.7, z: 2.85, s: 0.94 },
+{ x: -1.85, z: 4.15, s: 0.89 }, { x: 1.85, z: 4.15, s: 0.91 },
+{ x: -3.25, z: 4.45, s: 0.87 }, { x: 3.25, z: 4.45, s: 0.90 }
+];
+const israelites = crowdOffsets.map((off, i) => {
+const st = crowdStyles[i % crowdStyles.length];
+const p = createPersonMesh({
+robeColor: st.robe, cloakColor: st.cloak, sashColor: st.sash,
+skinHex: st.skin, hairHex: st.hair, isBearded: !!st.isBearded, isWoman: !!st.isWoman, scale: off.s
+});
+p.position.set(off.x, getGroundY(START_Z + off.z), START_Z + off.z);
+scene.add(p);
+return { mesh: p, offsetX: off.x, offsetZ: off.z, phase: i * 0.9 };
+});
+const pillarGroup = new THREE.Group();
+pillarGroup.position.set(0, getGroundY(11.5), 11.5);
+const brazierBowl = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.44, 0.65, 16), sharedBronzeMat);
+brazierBowl.position.y = 0.32; pillarGroup.add(brazierBowl);
+const fireCore = new THREE.Mesh(new THREE.ConeGeometry(0.68, 2.7, 14), new THREE.MeshBasicMaterial({ color: '#de6a1d', transparent: true, opacity: 0.68 }));
+fireCore.position.y = 1.9; pillarGroup.add(fireCore);
+const innerFlame = new THREE.Mesh(new THREE.ConeGeometry(0.36, 1.95, 12), new THREE.MeshBasicMaterial({ color: '#f5cb6e', transparent: true, opacity: 0.85 }));
+innerFlame.position.y = 1.6; pillarGroup.add(innerFlame);
+const smokePuff = new THREE.Mesh(new THREE.SphereGeometry(0.95, 10, 8), new THREE.MeshBasicMaterial({ color: '#2b211c', transparent: true, opacity: 0.25, depthWrite: false }));
+smokePuff.position.y = 3.9; smokePuff.scale.set(1.2, 1.8, 1.2); pillarGroup.add(smokePuff);
+scene.add(pillarGroup);
+const chariotsGroup = new THREE.Group();
+chariotsGroup.position.set(0, getGroundY(19), 19);
+const chariotUnits = [], egyptianSoldiers = [];
+const egyptFaceMat = new THREE.MeshStandardMaterial({
+map: createFaceTexture({ skinHex: '#a86b42', eyeColor: '#241710', browColor: '#1a120d', kohl: true, beardShadow: false }),
+roughness: 0.56
+});
+const egyptSkinMat = new THREE.MeshStandardMaterial({ color: '#a86b42', roughness: 0.58 });
+const egyptKiltMat = new THREE.MeshStandardMaterial({ color: '#ddd4c3', bumpMap: SHARED_ROBE_TEX.bumpMap, bumpScale: 0.04, roughness: 0.85 });
+const egyptHelmetMat = new THREE.MeshStandardMaterial({ color: '#1b3668', metalness: 0.48, roughness: 0.36 });
+const goldTipMat = new THREE.MeshStandardMaterial({ color: '#d4a34a', metalness: 0.85, roughness: 0.24 });
+function createHorseMesh(coatHex) {
+const horse = new THREE.Group();
+const coatMat = new THREE.MeshStandardMaterial({ color: coatHex, roughness: 0.62 });
+const maneMat = new THREE.MeshStandardMaterial({ color: '#1d1916', roughness: 0.88 });
+const hoofMat = new THREE.MeshStandardMaterial({ color: '#141210', roughness: 0.9 });
+const torsoGeo = new THREE.CapsuleGeometry(0.32, 0.95, 6, 10); torsoGeo.rotateX(Math.PI / 2);
+const torso = new THREE.Mesh(torsoGeo, coatMat); torso.position.set(0, 1.15, 0); torso.castShadow = true; horse.add(torso);
+const neckPivot = new THREE.Group(); neckPivot.position.set(0, 1.32, -0.58); neckPivot.rotation.x = 0.45;
+const neck = new THREE.Mesh(new THREE.CapsuleGeometry(0.18, 0.58, 6, 8), coatMat); neck.position.y = 0.28; neck.castShadow = true; neckPivot.add(neck);
+const mane = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.62, 0.16), maneMat); mane.position.set(0, 0.30, 0.16); neckPivot.add(mane);
+const head = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.24, 0.48), coatMat); head.position.set(0, 0.58, -0.16); head.rotation.x = 0.35; neckPivot.add(head);
+horse.add(neckPivot);
+const tail = new THREE.Mesh(new THREE.ConeGeometry(0.10, 0.65, 6), maneMat); tail.position.set(0, 1.05, 0.72); tail.rotation.x = -0.35; horse.add(tail);
+const hLegGeo = new THREE.CapsuleGeometry(0.065, 0.72, 4, 6); hLegGeo.translate(0, -0.36, 0);
+const legs = [[-0.18, -0.46, 0], [0.18, -0.46, 0.65], [-0.18, 0.46, Math.PI], [0.18, 0.46, Math.PI + 0.65]].map(([x, z, ph]) => {
+const pv = new THREE.Group(); pv.position.set(x, 0.92, z);
+const lm = new THREE.Mesh(hLegGeo, coatMat); lm.castShadow = true;
+const hf = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.1, 6), hoofMat); hf.position.y = -0.74;
+pv.add(lm, hf); horse.add(pv); return { pivot: pv, phase: ph };
+});
+horse.userData = { legs, neckPivot, tail };
+return horse;
+}
+function createEgyptianSoldier(isCharioteer = false) {
+const s = new THREE.Group();
+const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.2, 0.68, 10), egyptSkinMat); torso.position.y = 1.05; torso.castShadow = true; s.add(torso);
+const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.26, 0.16, 12), sharedBronzeMat); collar.position.y = 1.32; s.add(collar);
+const kilt = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.26, 0.44, 12), egyptKiltMat); kilt.position.y = 0.56; kilt.castShadow = true; s.add(kilt);
+const head = new THREE.Mesh(headGeo, egyptFaceMat); head.position.y = 1.57; head.scale.setScalar(0.92); s.add(head);
+const nose = new THREE.Mesh(noseGeo, egyptSkinMat); nose.position.set(0, 1.55, -0.18); s.add(nose);
+const helmet = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.21, 0.26, 12), egyptHelmetMat); helmet.position.set(0, 1.71, 0.01); s.add(helmet);
+const crest = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.09, 0.06), goldTipMat); crest.position.set(0, 1.72, -0.19); s.add(crest);
+const leftLeg = new THREE.Mesh(legGeo, egyptSkinMat); leftLeg.position.set(-0.11, 0.46, 0);
+const rightLeg = new THREE.Mesh(legGeo, egyptSkinMat); rightLeg.position.set(0.11, 0.46, 0);
+s.add(leftLeg, rightLeg);
+const rightArm = new THREE.Group(); rightArm.position.set(0.27, 1.32, 0);
+rightArm.add(new THREE.Mesh(armGeo, egyptSkinMat));
+const spear = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 2.15, 6), trunkMat);
+spear.position.set(0, -0.05, -0.18); spear.rotation.x = isCharioteer ? 0.35 : 0.55;
+const tip = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.22, 6), goldTipMat); tip.position.y = 1.15; spear.add(tip);
+rightArm.add(spear); s.add(rightArm);
+const leftArm = new THREE.Group(); leftArm.position.set(-0.27, 1.32, 0);
+leftArm.add(new THREE.Mesh(armGeo, egyptSkinMat));
+if (!isCharioteer) {
+const shield = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.05, 14), sharedBronzeMat);
+shield.rotation.x = Math.PI / 2; shield.position.set(-0.08, -0.22, -0.18); leftArm.add(shield);
+}
+s.add(leftArm);
+s.userData = { leftLeg, rightLeg, rightArm, leftArm };
+return s;
+}
+const wheelGeo = new THREE.TorusGeometry(0.46, 0.065, 8, 16); wheelGeo.rotateY(Math.PI / 2);
+[-3.6, 0, 3.6].forEach((laneX, idx) => {
+const unit = new THREE.Group();
+const offsetZ = idx === 1 ? 0 : 1.8;
+unit.position.set(laneX, 0, offsetZ);
+const cab = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.62, 0.92, 14, 1, false, Math.PI * 0.5, Math.PI), sharedBronzeMat);
+cab.position.set(0, 0.85, 0.35); cab.castShadow = true; unit.add(cab);
+const floor = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.1, 1.1), trunkMat); floor.position.set(0, 0.44, 0.35); unit.add(floor);
+const wL = new THREE.Mesh(wheelGeo, sharedBronzeMat); wL.position.set(-0.68, 0.46, 0.35);
+const wR = new THREE.Mesh(wheelGeo, sharedBronzeMat); wR.position.set(0.68, 0.46, 0.35);
+unit.add(wL, wR);
+const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 2.3, 6), trunkMat);
+pole.rotation.x = Math.PI / 2; pole.position.set(0, 0.72, -0.85); unit.add(pole);
+const coats = ['#6e3718', '#1e2730', '#85461b'];
+const hL = createHorseMesh(coats[idx % 3]); hL.position.set(-0.46, 0, -1.65);
+const hR = createHorseMesh(coats[(idx + 1) % 3]); hR.position.set(0.46, 0, -1.65);
+unit.add(hL, hR);
+const drv = createEgyptianSoldier(true); drv.position.set(0, 0.46, 0.32); unit.add(drv);
+unit.userData = { offsetX: laneX, offsetZ, wL, wR, horseLeft: hL, horseRight: hR, wobblePhase: idx * 1.4 };
+chariotsGroup.add(unit); chariotUnits.push(unit);
+});
+for (let i = 0; i < (IS_MOBILE ? 12 : 16); i++) {
+const s = createEgyptianSoldier(false);
+const row = Math.floor(i / 4), col = i % 4;
+const sx = -4.6 + col * 3.05 + (row % 2 === 0 ? 0.45 : -0.45);
+const sz = -0.6 + row * 1.75;
+s.position.set(sx, 0, sz); chariotsGroup.add(s);
+egyptianSoldiers.push({ mesh: s, offsetX: sx, offsetZ: sz, phase: i * 0.75 });
+}
+scene.add(chariotsGroup);
+const obstacles = [], scrolls = [];
+const coralMat = new THREE.MeshStandardMaterial({
+color: '#5a5049', map: rockPBR.map, bumpMap: rockPBR.bumpMap, bumpScale: 0.16, roughness: 0.92
+});
+const mudMat = new THREE.MeshStandardMaterial({
+color: '#342419', roughness: 0.22, metalness: 0.12
+});
+const scrollMat = new THREE.MeshStandardMaterial({
+map: createParchmentTex(), emissive: '#a6741e', emissiveIntensity: 0.28, roughness: 0.6, metalness: 0.15
+});
+const scrollCapMat = new THREE.MeshStandardMaterial({ color: '#d4a34a', metalness: 0.8, roughness: 0.25 });
+const scrollHaloMat = new THREE.MeshBasicMaterial({ color: '#f0cb78', transparent: true, opacity: 0.58 });
+const mudGeo = new THREE.CylinderGeometry(1.25, 1.4, 0.14, 14);
+const coralGeo = new THREE.DodecahedronGeometry(0.95, 1);
+const SCRIPTURE_MILESTONES = [
+{ z: -36, ref: 'Xuất Ê-díp-tô Ký 14:21', text: '“Đức Giê-hô-va dùng một cơn gió đông thổi mạnh suốt đêm làm cho biển rẽ ra, và đáy biển bày ra khô cạn.”' },
+{ z: -96, ref: 'Xuất Ê-díp-tô Ký 14:22', text: '“Dân Y-sơ-ra-ên đi xuống giữa biển trên đất khô; nước ở bên hữu và bên tả họ dựng đứng như vách tường.”' },
+{ z: -162, ref: 'Xuất Ê-díp-tô Ký 14:24–25', text: '“Đức Giê-hô-va từ trụ lửa và trụ mây ngó xuống đạo quân Ê-díp-tô, làm cho chúng rối loạn, khiến bánh xe của chúng bị sút ra.”' },
+{ z: -228, ref: 'Xuất Ê-díp-tô Ký 14:26', text: '“Đức Giê-hô-va phán cùng Môi-se rằng: Hãy giơ tay ngươi ra trên biển, đặng nước trở lại lấp người Ê-díp-tô!”' }
+];
+function populateCourse() {
+obstacles.forEach(o => scene.remove(o.mesh));
+scrolls.forEach(s => scene.remove(s.mesh));
+obstacles.length = 0; scrolls.length = 0;
+const lanes = [-3.8, 0, 3.8];
+for (let z = -26; z >= -236; z -= 7.8) {
+const gy = getGroundY(z);
+const safe = Math.floor(Math.random() * 3);
+lanes.forEach((lx, idx) => {
+if (idx === safe) {
+if (Math.random() < 0.72) {
+const g = new THREE.Group();
+const body = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.72, 12), scrollMat);
+body.rotation.z = Math.PI / 5;
+const cap1 = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.08, 10), scrollCapMat); cap1.position.y = 0.36; body.add(cap1);
+const cap2 = cap1.clone(); cap2.position.y = -0.36; body.add(cap2);
+g.add(body, new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.026, 6, 20), scrollHaloMat));
+g.position.set(lx, gy + 1.05, z);
+scene.add(g); scrolls.push({ mesh: g, x: lx, z, collected: false });
+}
+} else if (Math.random() < 0.88) {
+if (Math.random() < 0.35) {
+const mud = new THREE.Mesh(mudGeo, mudMat); mud.position.set(lx, gy + 0.07, z); mud.receiveShadow = true;
+scene.add(mud); obstacles.push({ mesh: mud, x: lx, z, radius: 1.25, type: 'mud' });
+} else {
+const rock = new THREE.Mesh(coralGeo, coralMat); rock.position.set(lx, gy + 0.6, z);
+rock.scale.set(1.2, 0.9, 1.05); rock.rotation.y = Math.random() * 6;
+rock.castShadow = true; rock.receiveShadow = true;
+scene.add(rock); obstacles.push({ mesh: rock, x: lx, z, radius: 1.1, type: 'rock' });
+}
+}
+});
+}
+}
+const GAME_STATE = {
+INTRO: 'INTRO', READY_TO_PART: 'READY_TO_PART', PARTING_ANIM: 'PARTING_ANIM',
+CROSSING: 'CROSSING', READY_TO_CLOSE: 'READY_TO_CLOSE', CLOSING_ANIM: 'CLOSING_ANIM', VICTORY: 'VICTORY'
+};
+let currentState = GAME_STATE.INTRO, faithScore = 0;
+let playerX = 0, playerTargetX = 0, playerZ = START_Z;
+let forwardSpeed = 14.5, crossingMoveReady = false;
+let wallOpenFactor = 0, staffRaiseAngle = 0, stumbleTimer = 0, stepAudioTimer = 0;
+let shownMilestones = new Set(), bannerTimeout = null;
+const CAMERA_MODE_LABELS = ['Theo Sau', 'Cận Mặt', 'Toàn Cảnh', 'Quân Đuổi'];
+let cameraMode = 1, isUserDraggingCamera = false, isShorePanning = false, shorePanProgress = 0;
+const shorePanStartCam = new THREE.Vector3(), shorePanStartTarget = new THREE.Vector3();
+const keys = { left: false, right: false, boost: false };
+const $ = id => document.getElementById(id);
+const introModal = $('intro-modal'), staffActionBox = $('staff-action-box');
+const btnRaiseStaff = $('btn-raise-staff'), btnRaiseStaffLabel = $('btn-raise-staff-label');
+const btnCameraView = $('btn-camera-view'), cameraViewLabel = $('camera-view-label');
+const victoryModal = $('victory-modal'), crossingControls = $('crossing-controls');
+const crossingTouchZones = $('crossing-touch-zones'), progressWrapper = $('progress-wrapper');
+const progressFill = $('progress-fill'), progressPercent = $('progress-percent');
+const faithScoreEl = $('faith-score'), finalFaithScoreEl = $('final-faith-score');
+const scriptureRibbon = $('scripture-ribbon'), scriptureRefEl = $('scripture-ref'), scriptureTextEl = $('scripture-text');
+function showScriptureRibbon(ref, text, durationMs = 0) {
+scriptureRefEl.textContent = ref + ':';
+scriptureTextEl.textContent = text;
+scriptureRibbon.classList.remove('hidden');
+if (bannerTimeout) clearTimeout(bannerTimeout);
+if (durationMs > 0) bannerTimeout = setTimeout(() => scriptureRibbon.classList.add('hidden'), durationMs);
+}
+function addFaithPoints(pts) { faithScore += pts; faithScoreEl.textContent = faithScore; }
+function snapCameraToPreset() {
+const gy = getGroundY(playerZ);
+const facing = moses.rotation.y > Math.PI * 0.5 ? 1 : -1;
+if (cameraMode === 0) {
+controls.target.set(playerX * 0.35, gy + 1.8, playerZ + facing * 8);
+camera.position.set(playerX * 0.55, gy + 5.2, playerZ - facing * 10.5);
+} else if (cameraMode === 1) {
+controls.target.set(playerX, gy + 1.56, playerZ);
+camera.position.set(playerX - 1.45, gy + 1.98, playerZ + facing * 3.15);
+} else if (cameraMode === 2) {
+controls.target.set(0, gy + 2.4, playerZ + facing * 14);
+camera.position.set(11.5, gy + 12.2, playerZ - facing * 14.5);
+} else {
+controls.target.set(0, gy + 1.5, playerZ - facing * 12);
+camera.position.set(4.5, gy + 4.8, playerZ + facing * 2.5);
+}
+controls.update();
+}
+function resetGame() {
+faithScore = 0; faithScoreEl.textContent = '0';
+playerX = 0; playerTargetX = 0; playerZ = START_Z;
+if (crossingTouchZones) crossingTouchZones.classList.add('hidden');
+wallOpenFactor = 0; staffRaiseAngle = 0; stumbleTimer = 0;
+shownMilestones.clear();
+isShorePanning = false; shorePanProgress = 0;
+moses.position.set(0, getGroundY(START_Z), START_Z); moses.rotation.y = 0; moses.rotation.z = 0;
+israelites.forEach(p => {
+const pz = START_Z + p.offsetZ;
+p.mesh.position.set(p.offsetX, getGroundY(pz), pz);
+p.mesh.rotation.y = 0;
+});
+pillarGroup.position.set(0, getGroundY(11.5), 11.5);
+pillarLight.position.set(0, getGroundY(11.5) + 5.2, 11.5);
+chariotsGroup.position.set(0, getGroundY(19), 19);
+chariotsGroup.visible = true;
+populateCourse();
+victoryModal.classList.add('hidden');
+crossingControls.classList.add('hidden');
+progressWrapper.classList.add('hidden');
+currentState = GAME_STATE.READY_TO_PART;
+btnRaiseStaffLabel.textContent = 'Giơ Gậy Của Đức Chúa Trời';
+staffActionBox.classList.remove('hidden');
+showScriptureRibbon('Xuất Ê-díp-tô Ký 14:16', '“Còn ngươi, hãy giơ gậy lên, đưa tay ra trên biển, và rẽ biển ra...”');
+cameraMode = 1;
+cameraViewLabel.textContent = CAMERA_MODE_LABELS[1];
+controls.target.set(0, 1.56, START_Z + 0.15);
+camera.position.set(-1.85, 2.1, START_Z - 3.6);
+controls.update();
+playVoice('intro');
+}
+$('btn-start-game').addEventListener('click', () => { sound.init(); introModal.classList.add('hidden'); resetGame(); });
+$('btn-replay').addEventListener('click', () => { sound.init(); resetGame(); });
+$('btn-audio').addEventListener('click', () => {
+sound.init();
+const on = sound.toggle();
+$('icon-sound-on').classList.toggle('hidden', !on);
+$('icon-sound-off').classList.toggle('hidden', on);
+});
+let voiceEnabled = true, voiceAudio = null, voiceToken = 0, pendingVoice = null, lastVoiceTrack = 'intro';
+function stopVoice() {
+voiceToken++;
+if (voiceAudio) { try { voiceAudio.pause(); voiceAudio.src = ''; } catch (e) {} voiceAudio = null; }
+}
+function playVoice(track, onEnd) {
+lastVoiceTrack = track;
+if (!voiceEnabled) { if (onEnd) onEnd(); return; }
+stopVoice(); pendingVoice = null;
+const tk = voiceToken, a = new Audio('Voise/rebien/' + track + '.mp3');
+voiceAudio = a;
+const done = () => { if (tk !== voiceToken) return; voiceAudio = null; if (onEnd) onEnd(); };
+a.onended = done; a.onerror = done;
+a.play().catch(() => { if (tk === voiceToken) { voiceAudio = null; pendingVoice = { track, onEnd }; } });
+}
+['pointerdown', 'keydown', 'touchstart'].forEach(ev => window.addEventListener(ev, () => {
+if (pendingVoice) { const p = pendingVoice; pendingVoice = null; playVoice(p.track, p.onEnd); }
+}, { capture: true }));
+$('btn-voice').addEventListener('click', () => {
+voiceEnabled = !voiceEnabled;
+$('voice-icon').textContent = voiceEnabled ? '🎙️' : '🔇';
+if (voiceEnabled) {
+const cb = lastVoiceTrack === 'stage2' ? () => { crossingMoveReady = true; }
+: (lastVoiceTrack === 'victory' ? () => { if (currentState === GAME_STATE.VICTORY) victoryModal.classList.remove('hidden'); } : undefined);
+playVoice(lastVoiceTrack, cb);
+} else {
+stopVoice(); pendingVoice = null;
+if (currentState === GAME_STATE.CROSSING) crossingMoveReady = true;
+if (currentState === GAME_STATE.VICTORY) victoryModal.classList.remove('hidden');
+}
+});
+btnCameraView.addEventListener('click', () => {
+cameraMode = (cameraMode + 1) % CAMERA_MODE_LABELS.length;
+cameraViewLabel.textContent = CAMERA_MODE_LABELS[cameraMode];
+snapCameraToPreset();
+});
+controls.addEventListener('start', () => { isUserDraggingCamera = true; isShorePanning = false; });
+controls.addEventListener('end', () => { isUserDraggingCamera = false; });
+function triggerRaiseStaffAction() {
+sound.init();
+if (currentState === GAME_STATE.READY_TO_PART) {
+currentState = GAME_STATE.PARTING_ANIM;
+staffActionBox.classList.add('hidden');
+sound.playSeaParting(); sound.setWindIntensity(1.0); addFaithPoints(100);
+isShorePanning = true; shorePanProgress = 0;
+shorePanStartCam.copy(camera.position); shorePanStartTarget.copy(controls.target);
+showScriptureRibbon('Xuất Ê-díp-tô Ký 14:21', '“Gió đông thổi mạnh suốt đêm làm cho biển rẽ ra, và đáy biển bày ra khô cạn...”');
+} else if (currentState === GAME_STATE.READY_TO_CLOSE) {
+currentState = GAME_STATE.CLOSING_ANIM;
+staffActionBox.classList.add('hidden');
+sound.playSeaParting(); addFaithPoints(150);
+showScriptureRibbon('Xuất Ê-díp-tô Ký 14:27', '“Môi-se giơ tay ra trên biển; rạng đông, nước biển trở lại chỗ cũ...”');
+}
+}
+btnRaiseStaff.addEventListener('click', triggerRaiseStaffAction);
+window.addEventListener('keydown', e => {
+if (e.code === 'ArrowLeft' || e.code === 'KeyA') { keys.left = true; $('btn-left').classList.add('active-key'); }
+if (e.code === 'ArrowRight' || e.code === 'KeyD') { keys.right = true; $('btn-right').classList.add('active-key'); }
+if (e.code === 'ArrowUp' || e.code === 'KeyW') { keys.boost = true; $('btn-boost').classList.add('active-key'); }
+if (e.code === 'Space' && (currentState === GAME_STATE.READY_TO_PART || currentState === GAME_STATE.READY_TO_CLOSE)) {
+e.preventDefault(); triggerRaiseStaffAction();
+}
+});
+window.addEventListener('keyup', e => {
+if (e.code === 'ArrowLeft' || e.code === 'KeyA') { keys.left = false; $('btn-left').classList.remove('active-key'); }
+if (e.code === 'ArrowRight' || e.code === 'KeyD') { keys.right = false; $('btn-right').classList.remove('active-key'); }
+if (e.code === 'ArrowUp' || e.code === 'KeyW') { keys.boost = false; $('btn-boost').classList.remove('active-key'); }
+});
+const nudge = (dir, step) => {
+sound.init(); sound.playStep();
+const lim = PATH_WIDTH / 2 - 1.15;
+playerTargetX = THREE.MathUtils.clamp(playerTargetX + dir * step, -lim, lim);
+};
+function bindHold(id, key, fn) {
+const el = $(id); if (!el) return;
+const on = e => { e.preventDefault(); sound.init(); if (fn) fn(); keys[key] = true; el.classList.add('active-key'); };
+const off = e => { e.preventDefault(); keys[key] = false; el.classList.remove('active-key'); };
+el.addEventListener('mousedown', on); el.addEventListener('mouseup', off); el.addEventListener('mouseleave', off);
+el.addEventListener('touchstart', on, { passive: false }); el.addEventListener('touchend', off, { passive: false }); el.addEventListener('touchcancel', off, { passive: false });
+}
+bindHold('btn-left', 'left', () => nudge(-1, 1.35));
+bindHold('btn-right', 'right', () => nudge(1, 1.35));
+bindHold('btn-boost', 'boost');
+bindHold('touch-pad-left', 'left', () => nudge(-1, 1.5));
+bindHold('touch-pad-right', 'right', () => nudge(1, 1.5));
+const raycaster = new THREE.Raycaster(), mouse = new THREE.Vector2();
+let downPos = { x: 0, y: 0, t: 0 };
+const activeSplashes = [];
+const splashGeo = new THREE.RingGeometry(0.2, 0.55, 22);
+function createSplashRing(pt) {
+const m = new THREE.Mesh(splashGeo, new THREE.MeshBasicMaterial({ color: 0x8fd3f4, side: THREE.DoubleSide, transparent: true, opacity: 0.9 }));
+m.position.copy(pt); m.rotation.y = pt.x < 0 ? Math.PI / 2 : -Math.PI / 2;
+scene.add(m); activeSplashes.push({ mesh: m, age: 0 });
+}
+window.addEventListener('pointerdown', e => { downPos = { x: e.clientX, y: e.clientY, t: Date.now() }; });
+window.addEventListener('pointerup', e => {
+if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 14 || Date.now() - downPos.t > 450) return;
+if (e.target.closest('.interactive') || e.target.closest('button') || e.target.closest('a')) return;
+if (currentState !== GAME_STATE.CROSSING) return;
+sound.init();
+mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+raycaster.setFromCamera(mouse, camera);
+const scrollHits = raycaster.intersectObjects(scrolls.filter(s => !s.collected).map(s => s.mesh), true);
+if (scrollHits.length > 0) {
+const hit = scrollHits[0].object;
+const found = scrolls.find(s => !s.collected && (s.mesh === hit || s.mesh.getObjectById(hit.id)));
+if (found) {
+found.collected = true; found.mesh.visible = false;
+addFaithPoints(50); sound.playScrollCollect();
+showScriptureRibbon('Lời Chúa', '✦ Bạn đã nhấp thu thập Cuộn Lời Chúa! (+50 Đức Tin) ✦', 3200);
+return;
+}
+}
+const wallHits = raycaster.intersectObjects([leftWaterWall, rightWaterWall], false);
+if (wallHits.length > 0) {
+const hit = wallHits[0];
+sound.playSplash(); addFaithPoints(15);
+showScriptureRibbon('Xuất Ê-díp-tô Ký 14:22', '“Nước ở bên hữu và bên tả họ dựng đứng như vách tường!” (+15 Đức Tin)', 3500);
+createSplashRing(hit.point);
+nudge(hit.point.x < 0 ? 1 : -1, 0.9);
+return;
+}
+if (e.clientX < window.innerWidth * 0.44) nudge(-1, 1.4);
+else if (e.clientX > window.innerWidth * 0.56) nudge(1, 1.4);
+});
+let touchStartY = 0;
+window.addEventListener('touchstart', e => { if (e.touches.length) touchStartY = e.touches[0].clientY; }, { passive: true });
+window.addEventListener('touchend', e => {
+if (e.changedTouches.length && !isUserDraggingCamera) {
+const dy = touchStartY - e.changedTouches[0].clientY;
+if ((currentState === GAME_STATE.READY_TO_PART || currentState === GAME_STATE.READY_TO_CLOSE) && dy > 55) triggerRaiseStaffAction();
+}
+}, { passive: true });
+const clock = new THREE.Clock();
+function updateOceanWalls(elapsed, dt) {
+const curOff = THREE.MathUtils.lerp(CLOSED_OFFSET, OPEN_OFFSET, wallOpenFactor);
+const curTop = THREE.MathUtils.lerp(WATER_SURFACE_Y, WALL_TOP_Y, wallOpenFactor);
+const curCy = WALL_BOTTOM_Y + (curTop - WALL_BOTTOM_Y) / 2;
+const curSy = Math.max(0.05, (curTop - WALL_BOTTOM_Y) / WALL_HEIGHT);
+leftWaterWall.position.set(-curOff, curCy, SEA_Z_CENTER);
+rightWaterWall.position.set(curOff, curCy, SEA_Z_CENTER);
+leftWaterWall.scale.y = curSy; rightWaterWall.scale.y = curSy;
+baseFoamMat.opacity = wallOpenFactor * 0.42;
+waterPBR.map.offset.y = -elapsed * 0.32;
+waterPBR.map.offset.x = elapsed * 0.06;
+waterPBR.bumpMap.offset.y = -elapsed * 0.28;
+for (let i = 0; i < wallPosAttr.count; i++) {
+const bx = wallBaseX[i], by = wallBaseY[i], bz = wallBaseZ[i];
+wallPosAttr.setX(i, bx + (Math.sin(bz * 0.24 + elapsed * 3 + by * 0.32) * 0.28 + Math.cos(bz * 0.52 - elapsed * 2.2) * 0.12) * wallOpenFactor);
+}
+wallPosAttr.needsUpdate = true;
+foamMat.opacity = wallOpenFactor * 0.65;
+if (wallOpenFactor > 0.05) {
+const fp = foamGeo.attributes.position;
+for (let i = 0; i < foamCount; i++) {
+let y = fp.getY(i) + foamVel[i] * dt * 4.5;
+if (y > WALL_TOP_Y) y = WALL_BOTTOM_Y + 0.2;
+fp.setY(i, y);
+}
+fp.needsUpdate = true;
+}
+const innerX = THREE.MathUtils.lerp(0, PATH_WIDTH / 2, wallOpenFactor);
+for (const f of seaFishList) {
+f.mesh.visible = wallOpenFactor > 0.25;
+if (!f.mesh.visible) continue;
+f.z += f.dir * f.speed * dt;
+if (f.z < SEA_Z_END + 6) f.z = SEA_Z_START - 6;
+else if (f.z > SEA_Z_START - 6) f.z = SEA_Z_END + 6;
+f.mesh.position.set(f.side * (innerX + f.depthInsideWall), f.baseY + Math.sin(elapsed * 2.2 + f.phase) * 0.4, f.z);
+f.mesh.userData.tailPivot.rotation.y = Math.sin(elapsed * 11 + f.phase) * 0.42;
+f.mesh.rotation.z = Math.sin(elapsed * 2.4 + f.phase) * 0.08;
+}
+for (let i = activeSplashes.length - 1; i >= 0; i--) {
+const sp = activeSplashes[i];
+sp.age += dt;
+const s = 1 + sp.age * 3.8;
+sp.mesh.scale.setScalar(s);
+sp.mesh.material.opacity = Math.max(0, 0.9 - sp.age * 1.4);
+if (sp.age > 0.7) {
+scene.remove(sp.mesh);
+sp.mesh.material.dispose();
+activeSplashes.splice(i, 1);
+}
+}
+for (const c of clouds) {
+c.mesh.position.x += c.speed * dt;
+if (c.mesh.position.x > 165) c.mesh.position.x = -165;
+}
+}
+function animateCharacters(elapsed, dt, isWalking) {
+moses.userData.rightArm.rotation.x = -staffRaiseAngle;
+if (moses.userData.staffOrb) {
+moses.userData.staffOrb.material.emissiveIntensity = 0.68 + (staffRaiseAngle / 2.2) * 1.35 + Math.sin(elapsed * 5.5) * 0.14;
+}
+const wc = elapsed * 10.5;
+if (isWalking) {
+moses.userData.leftLeg.rotation.x = Math.sin(wc) * 0.52;
+moses.userData.rightLeg.rotation.x = -Math.sin(wc) * 0.52;
+moses.userData.leftArm.rotation.x = -Math.sin(wc) * 0.34;
+} else {
+moses.userData.leftLeg.rotation.x = 0; moses.userData.rightLeg.rotation.x = 0;
+moses.userData.leftArm.rotation.x = Math.sin(elapsed * 1.9) * 0.05;
+}
+israelites.forEach(p => {
+const tx = playerX * 0.82 + p.offsetX, tz = playerZ + p.offsetZ, ty = getGroundY(tz);
+p.mesh.position.x = THREE.MathUtils.lerp(p.mesh.position.x, tx, dt * 4.5);
+p.mesh.position.z = tz;
+if (isWalking) {
+const st = Math.sin(wc + p.phase);
+p.mesh.position.y = ty + Math.abs(st) * 0.08;
+p.mesh.userData.leftLeg.rotation.x = st * 0.5;
+p.mesh.userData.rightLeg.rotation.x = -st * 0.5;
+p.mesh.userData.leftArm.rotation.x = -st * 0.28;
+p.mesh.userData.rightArm.rotation.x = st * 0.28;
+} else {
+p.mesh.position.y = ty + Math.sin(elapsed * 2.2 + p.phase) * 0.022;
+p.mesh.userData.leftLeg.rotation.x = 0; p.mesh.userData.rightLeg.rotation.x = 0;
+}
+});
+fireCore.rotation.y = elapsed * 1.4;
+innerFlame.rotation.y = -elapsed * 2.2;
+const fs = 1 + Math.sin(elapsed * 6.5) * 0.06;
+pillarGroup.scale.set(fs, 1, fs);
+pillarLight.intensity = 2.4 + Math.sin(elapsed * 10) * 0.45;
+smokePuff.position.y = 3.7 + Math.sin(elapsed * 1.2) * 0.35;
+const pursuing = currentState === GAME_STATE.CROSSING;
+const ac = elapsed * (pursuing ? 12.5 : 4.0);
+chariotUnits.forEach(u => {
+u.userData.wobblePhase += dt * 4.5;
+const wz = chariotsGroup.position.z + u.userData.offsetZ;
+u.position.y = getGroundY(wz) - chariotsGroup.position.y + Math.abs(Math.sin(u.userData.wobblePhase * 1.6)) * 0.06;
+u.rotation.z = Math.sin(u.userData.wobblePhase) * 0.05;
+if (pursuing) { u.userData.wL.rotation.x -= dt * 14; u.userData.wR.rotation.x -= dt * 14; }
+[u.userData.horseLeft, u.userData.horseRight].forEach((h, hi) => {
+const hp = ac + hi * 1.1;
+h.position.y = pursuing ? Math.abs(Math.sin(hp)) * 0.16 : Math.sin(elapsed * 2 + hi) * 0.02;
+h.userData.neckPivot.rotation.x = 0.45 + (pursuing ? Math.sin(hp) * 0.14 : Math.sin(elapsed * 2) * 0.04);
+h.userData.tail.rotation.x = -0.35 + Math.sin(hp * 1.2) * 0.18;
+h.userData.legs.forEach(lg => { lg.pivot.rotation.x = pursuing ? Math.sin(hp + lg.phase) * 0.72 : Math.sin(elapsed * 1.5 + lg.phase) * 0.08; });
+});
+});
+egyptianSoldiers.forEach(s => {
+const sz = chariotsGroup.position.z + s.offsetZ;
+const st = pursuing ? Math.sin(ac + s.phase) : Math.sin(elapsed * 2 + s.phase) * 0.12;
+s.mesh.position.y = getGroundY(sz) - chariotsGroup.position.y + (pursuing ? Math.abs(st) * 0.11 : 0);
+s.mesh.userData.leftLeg.rotation.x = st * 0.65;
+s.mesh.userData.rightLeg.rotation.x = -st * 0.65;
+s.mesh.userData.rightArm.rotation.x = -0.35 - st * 0.35;
+s.mesh.userData.leftArm.rotation.x = st * 0.25;
+});
+}
+function updateGameplay(dt, elapsed) {
+if (currentState === GAME_STATE.PARTING_ANIM) {
+staffRaiseAngle = THREE.MathUtils.lerp(staffRaiseAngle, 2.25, dt * 3.5);
+wallOpenFactor = Math.min(1, wallOpenFactor + dt * 0.36);
+if (wallOpenFactor >= 0.995) {
+wallOpenFactor = 1; currentState = GAME_STATE.CROSSING; crossingMoveReady = false;
+cameraMode = 0; cameraViewLabel.textContent = CAMERA_MODE_LABELS[0];
+snapCameraToPreset();
+crossingControls.classList.remove('hidden');
+if (crossingTouchZones) crossingTouchZones.classList.remove('hidden');
+progressWrapper.classList.remove('hidden');
+sound.setWindIntensity(0.45);
+showScriptureRibbon('Xuất Ê-díp-tô Ký 14:22', '“Dân Y-sơ-ra-ên đi xuống giữa biển trên đất khô; nước ở bên hữu và bên tả họ dựng đứng như vách tường.”', 5000);
+playVoice('stage2', () => { crossingMoveReady = true; });
+}
+} else if (currentState === GAME_STATE.CROSSING) {
+staffRaiseAngle = THREE.MathUtils.lerp(staffRaiseAngle, 0.35, dt * 2.5);
+if (!crossingMoveReady) return;
+const lim = PATH_WIDTH / 2 - 1.15;
+if (keys.left) playerTargetX -= 9.8 * dt;
+if (keys.right) playerTargetX += 9.8 * dt;
+playerTargetX = THREE.MathUtils.clamp(playerTargetX, -lim, lim);
+playerX = THREE.MathUtils.lerp(playerX, playerTargetX, Math.min(1, dt * 14));
+let spd = keys.boost ? 1.42 : 1.0;
+if (stumbleTimer > 0) { stumbleTimer -= dt; spd = 0.38; }
+playerZ -= forwardSpeed * spd * dt;
+moses.position.set(playerX, getGroundY(playerZ) + Math.abs(Math.sin(elapsed * 10.5)) * 0.08, playerZ);
+moses.rotation.z = (keys.left ? 0.08 : 0) + (keys.right ? -0.08 : 0);
+stepAudioTimer += dt * spd;
+if (stepAudioTimer > 0.34) { stepAudioTimer = 0; sound.playStep(); }
+const pz = Math.min(START_Z + 8, playerZ + 7.5);
+pillarGroup.position.set(0, getGroundY(pz), pz);
+pillarLight.position.set(0, getGroundY(pz) + 5.2, pz);
+const cz = Math.min(START_Z + 14.5, playerZ + 14.2);
+chariotsGroup.position.set(0, getGroundY(cz), cz);
+for (const s of scrolls) {
+if (s.collected) continue;
+s.mesh.rotation.y = elapsed * 2.4;
+s.mesh.position.y = getGroundY(s.z) + 1.05 + Math.sin(elapsed * 3.5 + s.z) * 0.14;
+if ((playerX - s.x) ** 2 + (playerZ - s.z) ** 2 < 2.2) {
+s.collected = true; s.mesh.visible = false; addFaithPoints(50); sound.playScrollCollect();
+}
+}
+for (const obs of obstacles) {
+if ((playerX - obs.x) ** 2 + (playerZ - obs.z) ** 2 < obs.radius ** 2 && stumbleTimer <= 0) {
+stumbleTimer = 0.65; sound.playStumble();
+showScriptureRibbon('Xuất Ê-díp-tô Ký 14:13', '“Đừng sợ chi, hãy đứng vững, và xem sự giải cứu mà Đức Giê-hô-va sẽ làm cho các ngươi ngày nay!”', 3200);
+}
+}
+for (const m of SCRIPTURE_MILESTONES) {
+if (playerZ <= m.z && !shownMilestones.has(m.z)) { shownMilestones.add(m.z); showScriptureRibbon(m.ref, m.text, 5500); }
+}
+const pct = THREE.MathUtils.clamp(((START_Z - playerZ) / (START_Z - FINISH_Z)) * 100, 0, 100);
+progressFill.style.width = `${pct.toFixed(1)}%`;
+progressPercent.textContent = `${Math.round(pct)}%`;
+if (playerZ <= FINISH_Z) {
+playerZ = FINISH_Z; moses.position.set(playerX, getGroundY(FINISH_Z), FINISH_Z);
+currentState = GAME_STATE.READY_TO_CLOSE;
+crossingControls.classList.add('hidden');
+if (crossingTouchZones) crossingTouchZones.classList.add('hidden');
+progressWrapper.classList.add('hidden');
+moses.rotation.y = Math.PI;
+israelites.forEach(p => {
+p.mesh.rotation.y = Math.PI;
+const sz = FINISH_Z - p.offsetZ * 0.75;
+p.mesh.position.set(p.offsetX, getGroundY(sz), sz);
+});
+const edgeZ = FINISH_Z + 5.5;
+pillarGroup.position.set(0, getGroundY(edgeZ), edgeZ);
+pillarLight.position.set(0, getGroundY(edgeZ) + 5.2, edgeZ);
+chariotsGroup.position.set(0, getGroundY(FINISH_Z + 17.5), FINISH_Z + 17.5);
+isShorePanning = true; shorePanProgress = 0;
+shorePanStartCam.copy(camera.position); shorePanStartTarget.copy(controls.target);
+cameraMode = 1; cameraViewLabel.textContent = CAMERA_MODE_LABELS[1];
+btnRaiseStaffLabel.textContent = 'Giơ Gậy Khép Biển';
+staffActionBox.classList.remove('hidden');
+showScriptureRibbon('Xuất Ê-díp-tô Ký 14:26', '“Hãy giơ tay ngươi ra trên biển, đặng nước trở lại lấp người Ê-díp-tô!”');
+playVoice('stage3');
+}
+} else if (currentState === GAME_STATE.CLOSING_ANIM) {
+staffRaiseAngle = THREE.MathUtils.lerp(staffRaiseAngle, 2.25, dt * 3.5);
+wallOpenFactor = Math.max(0, wallOpenFactor - dt * 0.42);
+if (wallOpenFactor <= 0.35) chariotsGroup.visible = false;
+if (wallOpenFactor <= 0.005) {
+wallOpenFactor = 0; currentState = GAME_STATE.VICTORY;
+sound.setWindIntensity(0.08); sound.playVictoryFanfare();
+finalFaithScoreEl.textContent = faithScore;
+scriptureRibbon.classList.add('hidden');
+playVoice('victory', () => { if (currentState === GAME_STATE.VICTORY) victoryModal.classList.remove('hidden'); });
+}
+} else {
+staffRaiseAngle = THREE.MathUtils.lerp(staffRaiseAngle, 0.25, dt * 2.0);
+}
+}
+function updateCamera(dt) {
+const gy = getGroundY(playerZ);
+heroFaceLight.position.set(camera.position.x + 2, camera.position.y + 3, camera.position.z - 2);
+if (currentState === GAME_STATE.PARTING_ANIM && isShorePanning && !isUserDraggingCamera) {
+shorePanProgress = Math.min(1, shorePanProgress + dt * 0.65);
+const ease = 1 - Math.pow(1 - shorePanProgress, 3);
+controls.target.lerpVectors(shorePanStartTarget, new THREE.Vector3(-0.3, gy + 1.55, START_Z - 4.5), ease);
+camera.position.lerpVectors(shorePanStartCam, new THREE.Vector3(6.2, gy + 3.2, START_Z - 3.6), ease);
+if (shorePanProgress >= 1) isShorePanning = false;
+controls.update(); return;
+}
+if (currentState === GAME_STATE.READY_TO_CLOSE || currentState === GAME_STATE.CLOSING_ANIM || currentState === GAME_STATE.VICTORY) {
+if (isShorePanning && !isUserDraggingCamera) {
+shorePanProgress = Math.min(1, shorePanProgress + dt * 1.1);
+const ease = 1 - Math.pow(1 - shorePanProgress, 3);
+controls.target.lerpVectors(shorePanStartTarget, new THREE.Vector3(playerX, gy + 1.58, FINISH_Z + 0.8), ease);
+camera.position.lerpVectors(shorePanStartCam, new THREE.Vector3(playerX + 1.85, gy + 2.08, FINISH_Z + 4.1), ease);
+if (shorePanProgress >= 1) isShorePanning = false;
+}
+controls.update(); return;
+}
+if (currentState === GAME_STATE.CROSSING) {
+const dtTarget = new THREE.Vector3();
+if (cameraMode === 3) dtTarget.set(0, gy + 1.5, playerZ + 12);
+else if (cameraMode === 1) dtTarget.set(playerX, gy + 1.56, playerZ);
+else dtTarget.set(playerX * 0.35, gy + 1.85, playerZ - 10);
+const delta = dtTarget.sub(controls.target);
+controls.target.add(delta);
+camera.position.add(delta);
+if (!isUserDraggingCamera) {
+if (cameraMode === 0) camera.position.lerp(new THREE.Vector3(playerX * 0.55, gy + 5.3, playerZ + 10.5), dt * 2.4);
+else if (cameraMode === 1) camera.position.lerp(new THREE.Vector3(playerX - 1.45, gy + 1.98, playerZ - 3.15), dt * 3.0);
+}
+}
+controls.update();
+}
+function animate() {
+requestAnimationFrame(animate);
+const dt = Math.min(clock.getDelta(), 0.05);
+const elapsed = clock.getElapsedTime();
+updateGameplay(dt, elapsed);
+updateOceanWalls(elapsed, dt);
+animateCharacters(elapsed, dt, currentState === GAME_STATE.CROSSING && crossingMoveReady);
+updateCamera(dt);
+renderer.render(scene, camera);
+}
+window.addEventListener('resize', () => {
+camera.aspect = window.innerWidth / window.innerHeight;
+camera.fov = window.innerWidth < 768 ? 58 : 48;
+camera.updateProjectionMatrix();
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.25 : 1.75));
+});
+window.onload = function () {
+introModal.classList.add('hidden');
+resetGame();
+animate();
+};
+</script>
+</body>
+</html>

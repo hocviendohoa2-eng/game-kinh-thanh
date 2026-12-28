@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Người Gieo Giống 3D — Ma-thi-ơ 13:1–23</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Lora:ital,wght@0,500;0,600;0,700;1,500&display=swap&subset=vietnamese" rel="stylesheet" />
+  <style>
+    :root {
+      --font-ui: 'Be Vietnam Pro', 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif;
+      --font-serif: 'Lora', 'Noto Serif', 'Times New Roman', Georgia, serif;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      font-family: var(--font-ui);
+      background: #1a2117;
+      color: #f8f0dc;
+      line-height: 1.45;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-scripture { font-family: var(--font-serif); font-optical-sizing: auto; line-height: 1.55; }
+    #game-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    button, a { touch-action: manipulation; font-family: var(--font-ui); }
+
+    .glass-warm {
+      background: linear-gradient(155deg, rgba(24, 21, 16, 0.84) 0%, rgba(16, 19, 14, 0.90) 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(226, 189, 126, 0.28);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 240, 210, 0.10);
+    }
+    .btn-sun {
+      background: linear-gradient(135deg, #e5a93b 0%, #c47412 58%, #9a4f0a 100%);
+      border: 2px solid #f7e3b5;
+      box-shadow: 0 4px 0 #5f2d06, 0 10px 20px rgba(0, 0, 0, 0.4);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+    }
+    .btn-sun:hover { transform: translateY(-2px); filter: brightness(1.06); }
+    .btn-sun:active { transform: translateY(2px); box-shadow: 0 2px 0 #5f2d06; }
+
+    .btn-sow-fab {
+      background: radial-gradient(circle at 32% 28%, #f7dc8c 0%, #d98d1a 48%, #965008 100%);
+      border: 3px solid #f9ecc9;
+      box-shadow: 0 5px 0 #5a2c06, 0 12px 24px rgba(0, 0, 0, 0.5);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .btn-sow-fab:hover { transform: translateY(-2px) scale(1.03); }
+    .btn-sow-fab:active { transform: translateY(2px) scale(0.97); box-shadow: 0 2px 0 #5a2c06; }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, -10px) scale(0.98); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    .toast-anim { animation: toastIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(0,0,0,0.22); border-radius: 8px; }
+    ::-webkit-scrollbar-thumb { background: rgba(217, 141, 26, 0.65); border-radius: 8px; }
+
+    @media (max-width: 900px), (hover: none) and (pointer: coarse) {
+      .glass-warm, #scripture-modal, #victory-modal {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+      .glass-warm { background: rgba(20, 19, 15, 0.90); }
+    }
+    @media (max-width: 640px) {
+      .modal-card {
+        max-width: calc(100vw - 16px) !important;
+        max-height: 90dvh !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
+  </style>
+  <script>
+    window.__IS_MOBILE_PERF__ = window.innerWidth <= 900 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  </script>
+</head>
+<body class="relative text-amber-50">
+  <canvas id="game-canvas" class="cursor-pointer"></canvas>
+
+  <!-- TOP HUD -->
+  <header id="hud-top" class="fixed top-0 left-0 right-0 z-20 p-2.5 sm:p-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+    <div class="flex items-center gap-2 pointer-events-auto">
+      <a href="giaoduc.html" class="glass-warm hover:bg-amber-950/70 active:scale-95 transition rounded-2xl px-3 sm:px-3.5 py-2 flex items-center gap-1.5 text-amber-200 hover:text-white text-xs sm:text-sm font-bold" title="Quay về Thư mục Game Giáo Dục">
+        <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+        </svg>
+        <span>Về Giáo Dục</span>
+      </a>
+
+      <div class="glass-warm rounded-2xl px-3 sm:px-4 py-1.5 sm:py-2 flex items-center gap-2.5">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-amber-300 to-amber-700 flex items-center justify-center text-amber-950 shadow-md shrink-0 text-base sm:text-lg">
+          🌾
+        </div>
+        <div class="leading-snug">
+          <h1 class="text-xs sm:text-sm md:text-base font-extrabold text-amber-100 tracking-wide">Người Gieo Giống</h1>
+          <p class="text-[10px] sm:text-xs text-amber-300/90 font-scripture italic">Ma-thi-ơ 13:1–23</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 sm:gap-2.5 pointer-events-auto">
+      <div class="hidden xl:flex glass-warm rounded-2xl px-2.5 py-1.5 items-center gap-1.5">
+        <span id="pill-path" class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-stone-800/80 text-stone-400 border border-stone-600/40 transition-all">🛤️ Dọc đường</span>
+        <span id="pill-rocky" class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-stone-800/80 text-stone-400 border border-stone-600/40 transition-all">🪨 Đá sỏi</span>
+        <span id="pill-thorns" class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-stone-800/80 text-stone-400 border border-stone-600/40 transition-all">🌿 Bụi gai</span>
+        <span id="pill-good" class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-stone-800/80 text-stone-400 border border-stone-600/40 transition-all">🌾 Đất tốt</span>
+      </div>
+
+      <div class="glass-warm rounded-2xl px-3 py-1.5 flex items-center gap-2.5">
+        <div class="text-center leading-snug">
+          <span class="block text-[9px] uppercase tracking-wider text-amber-200/75 font-semibold">Lúa vàng</span>
+          <span id="harvest-count" class="text-sm sm:text-base font-extrabold text-amber-300">0</span>
+        </div>
+        <div class="h-6 w-px bg-amber-200/20"></div>
+        <div class="text-center leading-snug">
+          <span class="block text-[9px] uppercase tracking-wider text-amber-200/75 font-semibold">Khám phá</span>
+          <span id="soil-progress" class="text-sm sm:text-base font-extrabold text-emerald-300">0/4</span>
+        </div>
+      </div>
+
+      <button id="btn-open-scripture" class="glass-warm hover:bg-amber-950/60 active:scale-95 transition rounded-2xl p-2 sm:px-3 sm:py-2 flex items-center gap-1.5 text-amber-100 cursor-pointer" title="Đọc Kinh Thánh Ma-thi-ơ 13:1–23">
+        <span class="text-base leading-none">📖</span>
+        <span class="hidden sm:inline text-xs font-bold">Kinh Thánh</span>
+      </button>
+
+      <button id="btn-voice" class="glass-warm hover:bg-amber-950/60 active:scale-95 transition rounded-2xl p-2 sm:p-2.5 text-amber-200 cursor-pointer" title="Bật / Tắt Giọng đọc">
+        <span id="voice-icon" class="text-sm sm:text-base leading-none">🎙️</span>
+      </button>
+
+      <button id="btn-sound" class="glass-warm hover:bg-amber-950/60 active:scale-95 transition rounded-2xl p-2 sm:p-2.5 text-amber-200 cursor-pointer" title="Bật / Tắt Âm thanh">
+        <svg id="icon-sound-on" class="w-4 h-4 sm:w-5 sm:h-5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+        </svg>
+        <svg id="icon-sound-off" class="w-4 h-4 sm:w-5 sm:h-5 text-rose-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- FLOATING PARABLE LESSON CARD -->
+  <div id="lesson-card" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-20 w-[92%] max-w-lg glass-warm rounded-2xl p-3.5 sm:p-4 pointer-events-auto border-l-4 border-amber-400 toast-anim">
+    <div class="flex items-start justify-between gap-2.5">
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="lesson-badge" class="px-2 py-0.5 text-[11px] font-bold uppercase rounded-md bg-amber-600/40 text-amber-100">Bài học</span>
+          <span id="lesson-verse" class="text-xs text-amber-300/90 font-scripture italic">Ma-thi-ơ 13:4</span>
+        </div>
+        <h2 id="lesson-title" class="text-base sm:text-lg font-extrabold text-amber-50 mt-1.5 leading-snug">Dọc Đường</h2>
+        <p id="lesson-desc" class="text-xs sm:text-sm text-amber-100/90 mt-1 leading-relaxed"></p>
+      </div>
+      <button id="btn-close-lesson" class="text-amber-200/70 hover:text-white p-1 rounded-lg hover:bg-white/10 cursor-pointer shrink-0">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- BOTTOM HUD -->
+  <div id="hud-bottom" class="fixed bottom-0 left-0 right-0 z-20 p-3 sm:p-5 flex items-end justify-between gap-3 pointer-events-none">
+    <div class="flex flex-col items-start gap-1.5 max-w-[72%] sm:max-w-md">
+      <div id="zone-indicator" class="glass-warm rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-bold text-amber-100 flex items-center gap-2 border-l-4 border-amber-400">
+        <span id="zone-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block shrink-0"></span>
+        <span id="zone-text">Vùng đất: Đang khám phá...</span>
+      </div>
+      <div class="glass-warm rounded-2xl px-3.5 py-2 text-[11px] sm:text-xs text-amber-100/90 flex flex-wrap items-center gap-x-3 gap-y-0.5 leading-relaxed">
+        <span>👆 Chạm <strong>đất</strong> để bước tới</span>
+        <span class="text-amber-300/40">•</span>
+        <span>🌾 Chạm <strong>Người Gieo</strong> / nút <strong>Gieo Hạt</strong></span>
+        <span class="hidden md:inline text-amber-300/40">•</span>
+        <span class="hidden md:inline text-amber-200/75">Kéo để xoay góc nhìn</span>
+      </div>
+    </div>
+
+    <button id="btn-sow-action" class="btn-sow-fab pointer-events-auto rounded-full w-16 h-16 sm:w-20 sm:h-20 flex flex-col items-center justify-center text-amber-950 font-extrabold cursor-pointer shrink-0" title="Vung tay gieo hạt giống (Phím Space)">
+      <span class="text-2xl sm:text-3xl leading-none">🌾</span>
+      <span class="text-[10px] sm:text-xs tracking-tight mt-0.5 leading-tight">GIEO HẠT</span>
+    </button>
+  </div>
+
+  <!-- SCRIPTURE MODAL -->
+  <div id="scripture-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+    <div class="modal-card glass-warm rounded-3xl max-w-2xl w-full max-h-[86vh] flex flex-col border border-amber-300/35 overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-amber-200/15 flex items-center justify-between bg-amber-950/50">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-amber-200 leading-snug">📖 Ma-thi-ơ 13:1–23</h2>
+          <p class="text-xs text-amber-100/80">Dụ ngôn Người Gieo Giống &amp; Lời Giải Nghĩa của Chúa Jêsus</p>
+        </div>
+        <button id="btn-close-modal" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4 text-sm text-amber-50/95 leading-relaxed">
+        <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-300/25 font-scripture space-y-2.5">
+          <p><strong class="text-amber-300">1–3:</strong> Trong ngày đó, Đức Chúa Jêsus ở trong nhà đi ra, ngồi bên mé biển... Ngài phán cùng chúng nhiều điều bằng thí dụ mà rằng: Kìa, một người gieo giống đi ra đặng gieo.</p>
+          <p><strong class="text-amber-300">4–8:</strong> Khi đương gieo, một phần giống rơi dọc đường, chim bay xuống và ăn. Một phần khác rơi nhằm chỗ đất đá sỏi, chỉ có ít đất thịt; mọc lên liền, nhưng mặt trời mọc lên thì bị đốt, vì không có rễ nên bị héo. Một phần khác rơi nhằm bụi gai, gai mọc rậm lên, phải nghẹt ngòi. Một phần khác nữa rơi nhằm chỗ đất tốt, thì sanh trái: hoặc một hột ra được một trăm, hoặc sáu chục, hoặc ba chục.</p>
+          <p><strong class="text-amber-300">9:</strong> Ai có tai mà nghe, hãy nghe!</p>
+        </div>
+        <h3 class="font-extrabold text-amber-300 text-base">Ý Nghĩa Bốn Loại Đất (Câu 18–23):</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-3.5 rounded-2xl bg-stone-800/80 border border-stone-500/45">
+            <div class="font-bold text-stone-200 mb-1">1. Dọc Đường (Câu 19)</div>
+            <p class="text-xs text-stone-300/95 leading-relaxed">Người nghe đạo Nước Thiên Đàng mà không hiểu, thì quỉ dữ đến cướp điều đã gieo trong lòng mình.</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-orange-950/70 border border-orange-500/45">
+            <div class="font-bold text-orange-300 mb-1">2. Đất Đá Sỏi (Câu 20–21)</div>
+            <p class="text-xs text-orange-200/95 leading-relaxed">Người nghe đạo liền vui mừng chịu lấy; nhưng không có rễ, chỉ tạm thời, khi gặp hoạn nạn bắt bớ liền vấp phạm.</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-purple-950/70 border border-purple-500/45">
+            <div class="font-bold text-purple-300 mb-1">3. Bụi Gai (Câu 22)</div>
+            <p class="text-xs text-purple-200/95 leading-relaxed">Người nghe đạo, nhưng sự lo lắng về đời này và sự mê đắm về của cải làm cho nghẹt ngòi đạo, không kết quả.</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-emerald-950/80 border border-emerald-500/50">
+            <div class="font-bold text-emerald-300 mb-1">4. Đất Tốt (Câu 23)</div>
+            <p class="text-xs text-emerald-200/95 leading-relaxed">Người nghe và hiểu đạo; người ấy kết quả đến nỗi một hột ra một trăm, sáu chục, hoặc ba chục.</p>
+          </div>
+        </div>
+      </div>
+      <div class="p-4 border-t border-amber-200/15 bg-amber-950/35 text-right">
+        <button id="btn-modal-continue" class="btn-sun px-6 py-2.5 rounded-xl text-amber-950 font-extrabold text-sm cursor-pointer">
+          Tiếp tục gieo hạt
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VICTORY MODAL -->
+  <div id="victory-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="modal-card glass-warm rounded-3xl max-w-md w-full p-6 text-center border-2 border-emerald-400/55">
+      <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center text-3xl">🌾</div>
+      <h2 class="text-2xl font-extrabold text-emerald-300 mb-2 leading-snug">Mùa Gặt Bội Thu!</h2>
+      <p class="font-scripture italic text-amber-100 text-sm mb-3">
+        “Một phần khác nữa rơi nhằm chỗ đất tốt, thì sanh trái: hoặc một hột ra được một trăm, hoặc sáu chục, hoặc ba chục.” (Ma-thi-ơ 13:8)
+      </p>
+      <p class="text-xs text-amber-100/85 mb-5 leading-relaxed">
+        Bạn đã khám phá trọn vẹn cả 4 vùng đất trên sườn đồi Ga-li-lê! Hãy tiếp tục gieo hạt để phủ vàng cánh đồng Đất Tốt.
+      </p>
+      <div class="flex flex-wrap gap-2.5 justify-center">
+        <button id="btn-victory-scripture" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-amber-100 font-bold text-xs sm:text-sm cursor-pointer">
+          📖 Lời Giải Nghĩa
+        </button>
+        <button id="btn-victory-close" class="btn-sun px-5 py-2.5 rounded-xl text-amber-950 font-extrabold text-xs sm:text-sm cursor-pointer">
+          Chơi Tiếp
+        </button>
+        <a href="giaoduc.html" class="px-4 py-2.5 rounded-xl bg-amber-900/80 hover:bg-amber-800 text-amber-100 font-bold text-xs sm:text-sm flex items-center gap-1">
+          ← Về Giáo Dục
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * NGƯỜI GIEO GIỐNG 3D — MA-THI-Ơ 13:1–23
+     * Nâng cấp đồ họa PBR (Albedo + Normal + Roughness), ánh sáng hoàng hôn tự nhiên,
+     * nhân vật chi tiết tỷ lệ chân thật, InstancedMesh tối ưu mobile.
+     */
+    const IS_MOBILE = !!window.__IS_MOBILE_PERF__;
+
+    const SOIL_TYPES = {
+      path: {
+        id: 'path', name: 'Lối Mòn Dọc Đường', verse: 'Ma-thi-ơ 13:4, 19',
+        badgeColor: 'bg-stone-600 text-stone-100', borderColor: '#d4be9b', dotColor: '#d4be9b',
+        desc: 'Hạt giống rơi trên lối mòn cứng rắn không bén rễ được; chim trời sà xuống ăn mất. (Tượng trưng cho tấm lòng nghe nhưng không hiểu Lời Chúa).'
+      },
+      rocky: {
+        id: 'rocky', name: 'Đồi Đất Đá Sỏi', verse: 'Ma-thi-ơ 13:5–6, 20–21',
+        badgeColor: 'bg-orange-700 text-orange-100', borderColor: '#e99044', dotColor: '#e99044',
+        desc: 'Nơi nhiều đá sỏi, ít đất thịt: hạt mọc nhanh nhưng không có rễ sâu; khi nắng gắt (hoạn nạn, bắt bớ) liền bị héo khô.'
+      },
+      thorns: {
+        id: 'thorns', name: 'Vùng Bụi Gai', verse: 'Ma-thi-ơ 13:7, 22',
+        badgeColor: 'bg-purple-800 text-purple-100', borderColor: '#b982e8', dotColor: '#b982e8',
+        desc: 'Hạt nảy mầm giữa đám gai rậm, bị gai (sự lo lắng đời này và mê đắm của cải) quấn chặt làm nghẹt ngòi, không kết trái.'
+      },
+      good: {
+        id: 'good', name: 'Cánh Đồng Đất Tốt', verse: 'Ma-thi-ơ 13:8, 23',
+        badgeColor: 'bg-emerald-700 text-emerald-100', borderColor: '#3ec790', dotColor: '#3ec790',
+        desc: 'Tấm lòng nghe, hiểu và giữ Lời Chúa: hạt giống bén rễ sâu, trổ bông lúa vàng trĩu hạt — một hột sanh ra 30, 60 hoặc 100!'
+      }
+    };
+
+    // --- GIỌNG ĐỌC DẪN CHUYỆN ---
+    let voiceEnabled = true, voiceAudio = null, voiceToken = 0, voiceQueue = [], pendingVoice = null, lastVoiceTrack = 'intro';
+    function stopVoice() {
+      voiceToken++;
+      if (voiceAudio) { try { voiceAudio.pause(); voiceAudio.src = ''; } catch (e) {} voiceAudio = null; }
+    }
+    function playVoice(track) {
+      lastVoiceTrack = track;
+      if (!voiceEnabled) return;
+      stopVoice(); pendingVoice = null;
+      const tk = voiceToken;
+      const a = new Audio(`Voise/gieogiong/${track}.mp3`);
+      voiceAudio = a;
+      const done = () => {
+        if (tk !== voiceToken) return;
+        voiceAudio = null;
+        if (voiceQueue.length) playVoice(voiceQueue.shift());
+      };
+      a.onended = done; a.onerror = done;
+      a.play().catch(() => { if (tk === voiceToken) { voiceAudio = null; pendingVoice = track; } });
+    }
+    function queueVoice(track) {
+      if (!voiceEnabled) return;
+      if (voiceAudio || pendingVoice) { if (!voiceQueue.includes(track)) voiceQueue.push(track); }
+      else playVoice(track);
+    }
+    ['pointerdown', 'keydown', 'touchstart'].forEach(ev => window.addEventListener(ev, () => {
+      sound.init();
+      if (pendingVoice) { const t = pendingVoice; pendingVoice = null; playVoice(t); }
+    }, { capture: true, passive: true }));
+
+    // --- ÂM THANH (TONE.JS) ---
+    class SoundManager {
+      constructor() { this.enabled = true; this.ready = false; }
+      async init() {
+        if (this.ready || this.initing) return;
+        this.initing = true;
+        try {
+          await Tone.start();
+          this.synth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: 'triangle' },
+            envelope: { attack: 0.02, decay: 0.22, sustain: 0.12, release: 0.85 }
+          }).toDestination();
+          this.synth.volume.value = -9;
+          this.pluck = new Tone.PluckSynth({ attackNoise: 1.1, dampening: 3800, resonance: 0.72 }).toDestination();
+          this.pluck.volume.value = -7;
+          this.ready = true;
+        } catch (e) {}
+      }
+      playSow() {
+        if (!this.enabled || !this.ready) return;
+        const notes = ['C5', 'D5', 'E5', 'G5'];
+        this.pluck.triggerAttack(notes[Math.floor(Math.random() * notes.length)]);
+      }
+      playBird() {
+        if (!this.enabled || !this.ready) return;
+        const t = Tone.now();
+        this.synth.triggerAttackRelease('A5', '32n', t);
+        this.synth.triggerAttackRelease('C6', '32n', t + 0.07);
+      }
+      playWither() {
+        if (!this.enabled || !this.ready) return;
+        const t = Tone.now();
+        this.synth.triggerAttackRelease('E4', '16n', t);
+        this.synth.triggerAttackRelease('D4', '8n', t + 0.14);
+      }
+      playHarvest() {
+        if (!this.enabled || !this.ready) return;
+        const t = Tone.now();
+        this.synth.triggerAttackRelease(['C4', 'E4', 'G4'], '8n', t);
+        this.synth.triggerAttackRelease(['E4', 'G4', 'C5'], '4n', t + 0.13);
+      }
+    }
+    const sound = new SoundManager();
+
+    // --- TOÁN HỌC ĐỊA HÌNH & PHÂN VÙNG HỮU CƠ (GIỮ NGUYÊN LOGIC GAMEPLAY) ---
+    function hash2D(x, z) {
+      const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453123;
+      return s - Math.floor(s);
+    }
+    function smoothNoise(x, z) {
+      const ix = Math.floor(x), iz = Math.floor(z);
+      const fx = x - ix, fz = z - iz;
+      const ux = fx * fx * (3 - 2 * fx), uz = fz * fz * (3 - 2 * fz);
+      const a = hash2D(ix, iz), b = hash2D(ix + 1, iz);
+      const c = hash2D(ix, iz + 1), d = hash2D(ix + 1, iz + 1);
+      return a + (b - a) * ux + (c - a) * uz + (a - b - c + d) * ux * uz;
+    }
+    function fbm(x, z) {
+      return smoothNoise(x * 0.25, z * 0.25) * 0.65 + smoothNoise(x * 0.62, z * 0.62) * 0.35;
+    }
+    function getPathCenterX(z) {
+      return Math.sin(z * 0.19 + 0.4) * 2.8 + Math.cos(z * 0.09) * 1.1;
+    }
+    function getPathDist(x, z) {
+      const cx = getPathCenterX(z);
+      const dMain = Math.abs(x - cx) - (1.55 + Math.sin(z * 0.35) * 0.22);
+      const branchZ = Math.sin(x * 0.22 - 0.5) * 2.2 - 0.6;
+      const dBranch = Math.abs(z - branchZ) - (1.35 + Math.cos(x * 0.3) * 0.18);
+      return Math.min(dMain, dBranch);
+    }
+    function getSoilWeights(x, z) {
+      const n = (fbm(x + 11, z - 7) - 0.5) * 2.6;
+      const r = Math.hypot(x, z);
+      const meadowMask = THREE.MathUtils.smoothstep(r + n * 0.85, 13.8, 16.8);
+      const pathD = getPathDist(x, z);
+      const pathW = 1 - THREE.MathUtils.smoothstep(pathD, -0.35, 0.55);
+      const cx = getPathCenterX(z);
+      const splitZ = Math.sin(x * 0.22 - 0.5) * 2.2 - 0.6;
+      const isNorth = THREE.MathUtils.smoothstep(-z + splitZ, -0.7, 0.7);
+      const isWest = THREE.MathUtils.smoothstep(-x + cx, -0.7, 0.7);
+      const inner = 1 - meadowMask;
+      const nonPath = (1 - pathW) * inner;
+      return {
+        meadow: meadowMask,
+        path: pathW * inner,
+        rocky: isNorth * isWest * nonPath,
+        thorns: isNorth * (1 - isWest) * nonPath,
+        good: (1 - isNorth) * nonPath
+      };
+    }
+    function getSoilAt(x, z) {
+      const w = getSoilWeights(x, z);
+      if (w.path >= 0.42) return 'path';
+      if (w.rocky >= w.thorns && w.rocky >= w.good) return 'rocky';
+      if (w.thorns >= w.rocky && w.thorns >= w.good) return 'thorns';
+      return 'good';
+    }
+    function getTerrainHeight(x, z) {
+      const w = getSoilWeights(x, z);
+      const gentleRoll = Math.sin(x * 0.12) * Math.cos(z * 0.11) * 0.35 + (fbm(x, z) - 0.5) * 0.45;
+      const rockyHill = w.rocky * (0.48 + smoothNoise(x * 0.5, z * 0.5) * 0.32);
+      const thornRise = w.thorns * 0.22;
+      const pathDip = -w.path * 0.10;
+      const outerRim = Math.max(0, Math.hypot(x, z) - 16.5) * 0.14;
+      return gentleRoll + rockyHill + thornRise + pathDip + outerRim;
+    }
+
+    // --- TẠO CHẤT LIỆU PBR CHÂN THỰC (ALBEDO + NORMAL + ROUGHNESS) ---
+    function buildNormalFromHeight(heightArr, size, strength) {
+      const cv = document.createElement('canvas');
+      cv.width = cv.height = size;
+      const ctx = cv.getContext('2d');
+      const img = ctx.createImageData(size, size);
+      const data = img.data;
+      const s = strength;
+      for (let y = 0; y < size; y++) {
+        const ym = (y > 0 ? y - 1 : 0) * size;
+        const yp = (y < size - 1 ? y + 1 : size - 1) * size;
+        const y0 = y * size;
+        for (let x = 0; x < size; x++) {
+          const xm = x > 0 ? x - 1 : 0;
+          const xp = x < size - 1 ? x + 1 : size - 1;
+          const dx = (heightArr[y0 + xp] - heightArr[y0 + xm]) * s;
+          const dy = (heightArr[yp + x] - heightArr[ym + x]) * s;
+          const dz = 1.0;
+          const inv = 1.0 / Math.sqrt(dx * dx + dy * dy + dz * dz);
+          const i = (y0 + x) * 4;
+          data[i] = Math.round((-dx * inv * 0.5 + 0.5) * 255);
+          data[i + 1] = Math.round((-dy * inv * 0.5 + 0.5) * 255);
+          data[i + 2] = Math.round((dz * inv * 0.5 + 0.5) * 255);
+          data[i + 3] = 255;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      const tex = new THREE.CanvasTexture(cv);
+      tex.anisotropy = IS_MOBILE ? 2 : 6;
+      return tex;
+    }
+
+    function createTerrainPBR() {
+      const size = IS_MOBILE ? 512 : 1024;
+      const colCv = document.createElement('canvas'); colCv.width = colCv.height = size;
+      const cCtx = colCv.getContext('2d');
+      const colImg = cCtx.createImageData(size, size);
+
+      const roughCv = document.createElement('canvas'); roughCv.width = roughCv.height = size;
+      const rCtx = roughCv.getContext('2d');
+      const roughImg = rCtx.createImageData(size, size);
+
+      const hField = new Float32Array(size * size);
+      const worldSpan = 46;
+      const cd = colImg.data, rd = roughImg.data;
+
+      for (let py = 0; py < size; py++) {
+        const wz = (py / (size - 1) - 0.5) * worldSpan;
+        for (let px = 0; px < size; px++) {
+          const wx = (px / (size - 1) - 0.5) * worldSpan;
+          const w = getSoilWeights(wx, wz);
+
+          const grain = hash2D(px * 0.81, py * 0.81) - 0.5;
+          const med = smoothNoise(wx * 1.45, wz * 1.45);
+          const fine = smoothNoise(wx * 4.2, wz * 4.2);
+
+          // 1. Meadow: sâu, ấm, xanh ô-liu Địa Trung Hải (không chói)
+          const mR = 62 + med * 24 + fine * 10 + grain * 10;
+          const mG = 92 + med * 28 + fine * 12 + grain * 10;
+          const mB = 34 + med * 12 + grain * 6;
+          const mH = 0.48 + med * 0.14 + fine * 0.08 + grain * 0.04;
+          const mRg = 236 + fine * 14;
+
+          // 2. Path: đất sét cát vàng nén, viền sỏi mịn
+          const peb = fine > 0.76 ? 1 : 0;
+          const mottle = smoothNoise(wx * 2.1 + 5, wz * 2.1 - 3);
+          const pR = 148 + mottle * 24 + grain * 16 - peb * 26;
+          const pG = 122 + mottle * 20 + grain * 14 - peb * 22;
+          const pB = 86 + mottle * 16 + grain * 10 - peb * 18;
+          const pH = 0.36 + peb * 0.22 + med * 0.06 + grain * 0.05;
+          const pRg = 214 + peb * 26 - mottle * 14;
+
+          // 3. Rocky: đất đỏ khô lẫn đá vôi xám nứt nẻ
+          const crack = Math.abs(smoothNoise(wx * 2.9, wz * 2.9) - 0.5) * 2;
+          const ridge = smoothNoise(wx * 5.6 + 2, wz * 5.6);
+          const rR = 108 + crack * 38 + ridge * 12 + grain * 16;
+          const rG = 90 + crack * 32 + ridge * 10 + grain * 14;
+          const rB = 72 + crack * 26 + ridge * 8 + grain * 12;
+          const rH = 0.42 + crack * 0.38 + ridge * 0.12 + grain * 0.06;
+          const rRg = 232 + ridge * 16;
+
+          // 4. Thorns: đất hoang rêu nâu khô cằn
+          const tPatch = smoothNoise(wx * 2.3 - 4, wz * 2.3 + 9);
+          const tR = 68 + tPatch * 22 + grain * 14;
+          const tG = 58 + tPatch * 22 + grain * 12;
+          const tB = 42 + tPatch * 12 + grain * 10;
+          const tH = 0.45 + tPatch * 0.18 + fine * 0.12 + grain * 0.05;
+          const tRg = 242 + grain * 8;
+
+          // 5. Good soil: đất phù sa đen nâu ẩm mượt với luống cày sâu rõ nét
+          const furrowWave = Math.sin(wz * 3.1 + Math.sin(wx * 0.28) * 2.2) * 0.5 + 0.5;
+          const fCrest = Math.pow(furrowWave, 0.85);
+          const clod = smoothNoise(wx * 6.5, wz * 6.5);
+          const gR = 46 + fCrest * 34 + clod * 10 + grain * 10;
+          const gG = 29 + fCrest * 22 + clod * 7 + grain * 8;
+          const gB = 16 + fCrest * 13 + clod * 5 + grain * 5;
+          const gH = 0.20 + fCrest * 0.62 + clod * 0.12 + grain * 0.05;
+          const gRg = 188 + fCrest * 48; // đáy luống ẩm hơn, đỉnh luống khô hơn
+
+          const r = mR * w.meadow + pR * w.path + rR * w.rocky + tR * w.thorns + gR * w.good;
+          const g = mG * w.meadow + pG * w.path + rG * w.rocky + tG * w.thorns + gG * w.good;
+          const b = mB * w.meadow + pB * w.path + rB * w.rocky + tB * w.thorns + gB * w.good;
+          const h = mH * w.meadow + pH * w.path + rH * w.rocky + tH * w.thorns + gH * w.good;
+          const rg = mRg * w.meadow + pRg * w.path + rRg * w.rocky + tRg * w.thorns + gRg * w.good;
+
+          const pIdx = py * size + px;
+          const idx = pIdx * 4;
+          cd[idx] = Math.max(0, Math.min(255, r));
+          cd[idx + 1] = Math.max(0, Math.min(255, g));
+          cd[idx + 2] = Math.max(0, Math.min(255, b));
+          cd[idx + 3] = 255;
+
+          const rv = Math.max(0, Math.min(255, rg));
+          rd[idx] = rd[idx + 1] = rd[idx + 2] = rv;
+          rd[idx + 3] = 255;
+
+          hField[pIdx] = h;
+        }
+      }
+      cCtx.putImageData(colImg, 0, 0);
+      rCtx.putImageData(roughImg, 0, 0);
+
+      const map = new THREE.CanvasTexture(colCv);
+      map.encoding = THREE.sRGBEncoding;
+      map.anisotropy = IS_MOBILE ? 4 : 8;
+
+      const roughnessMap = new THREE.CanvasTexture(roughCv);
+      roughnessMap.anisotropy = IS_MOBILE ? 2 : 4;
+
+      const normalMap = buildNormalFromHeight(hField, size, IS_MOBILE ? 3.2 : 5.2);
+      return { map, roughnessMap, normalMap };
+    }
+
+    function createWovenPBR(baseHex, stripeHex, accentHex, repeatX = 2, repeatY = 2) {
+      const s = 256;
+      const cv = document.createElement('canvas'); cv.width = cv.height = s;
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = baseHex; ctx.fillRect(0, 0, s, s);
+
+      const bCv = document.createElement('canvas'); bCv.width = bCv.height = s;
+      const bCtx = bCv.getContext('2d');
+      bCtx.fillStyle = '#7f7f7f'; bCtx.fillRect(0, 0, s, s);
+
+      for (let y = 0; y < s; y += 4) {
+        for (let x = 0; x < s; x += 4) {
+          const alt = ((x + y) / 4) % 2 === 0;
+          const v = 0.04 + hash2D(x * 0.3, y * 0.3) * 0.05;
+          ctx.fillStyle = alt ? `rgba(255,250,240,${v})` : `rgba(0,0,0,${v + 0.02})`;
+          ctx.fillRect(x, y, 4, 4);
+          bCtx.fillStyle = alt ? '#9c9c9c' : '#646464';
+          bCtx.fillRect(x, y, 3, 3);
+        }
+      }
+      if (stripeHex) {
+        ctx.fillStyle = stripeHex;
+        ctx.fillRect(0, 206, s, 16);
+        ctx.fillRect(0, 228, s, 6);
+        if (accentHex) {
+          ctx.fillStyle = accentHex;
+          for (let x = 0; x < s; x += 16) {
+            ctx.beginPath(); ctx.moveTo(x, 214); ctx.lineTo(x + 8, 206); ctx.lineTo(x + 16, 214); ctx.lineTo(x + 8, 222); ctx.fill();
+          }
+        }
+      }
+      const map = new THREE.CanvasTexture(cv);
+      map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(repeatX, repeatY);
+      map.encoding = THREE.sRGBEncoding;
+      const bumpMap = new THREE.CanvasTexture(bCv);
+      bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping; bumpMap.repeat.set(repeatX, repeatY);
+      return { map, bumpMap };
+    }
+
+    function createBarkPBR(baseHex, darkHex) {
+      const s = 128;
+      const cv = document.createElement('canvas'); cv.width = cv.height = s;
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = baseHex; ctx.fillRect(0, 0, s, s);
+      const bCv = document.createElement('canvas'); bCv.width = bCv.height = s;
+      const bCtx = bCv.getContext('2d');
+      bCtx.fillStyle = '#808080'; bCtx.fillRect(0, 0, s, s);
+      for (let i = 0; i < 42; i++) {
+        const x = hash2D(i, 1.7) * s, w = 2 + hash2D(i, 3.1) * 5;
+        ctx.fillStyle = i % 2 === 0 ? darkHex : 'rgba(255,245,220,0.08)';
+        ctx.fillRect(x, 0, w, s);
+        bCtx.fillStyle = i % 2 === 0 ? '#404040' : '#b8b8b8';
+        bCtx.fillRect(x, 0, w, s);
+      }
+      const map = new THREE.CanvasTexture(cv); map.wrapS = map.wrapT = THREE.RepeatWrapping; map.encoding = THREE.sRGBEncoding;
+      const bumpMap = new THREE.CanvasTexture(bCv); bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
+      return { map, bumpMap };
+    }
+
+    function createRockPBR(baseR, baseG, baseB) {
+      const s = 128;
+      const cv = document.createElement('canvas'); cv.width = cv.height = s;
+      const ctx = cv.getContext('2d'); const img = ctx.createImageData(s, s);
+      const bCv = document.createElement('canvas'); bCv.width = bCv.height = s;
+      const bCtx = bCv.getContext('2d'); const bImg = bCtx.createImageData(s, s);
+      for (let y = 0; y < s; y++) {
+        for (let x = 0; x < s; x++) {
+          const n = smoothNoise(x * 0.14, y * 0.14) * 0.65 + smoothNoise(x * 0.42, y * 0.42) * 0.35;
+          const g = (hash2D(x, y) - 0.5) * 18;
+          const idx = (y * s + x) * 4;
+          img.data[idx] = Math.max(0, Math.min(255, baseR + (n - 0.5) * 52 + g));
+          img.data[idx + 1] = Math.max(0, Math.min(255, baseG + (n - 0.5) * 48 + g));
+          img.data[idx + 2] = Math.max(0, Math.min(255, baseB + (n - 0.5) * 42 + g));
+          img.data[idx + 3] = 255;
+          const bv = Math.max(0, Math.min(255, n * 220 + g));
+          bImg.data[idx] = bImg.data[idx + 1] = bImg.data[idx + 2] = bv; bImg.data[idx + 3] = 255;
+        }
+      }
+      ctx.putImageData(img, 0, 0); bCtx.putImageData(bImg, 0, 0);
+      const map = new THREE.CanvasTexture(cv); map.encoding = THREE.sRGBEncoding;
+      const bumpMap = new THREE.CanvasTexture(bCv);
+      return { map, bumpMap };
+    }
+
+    function createLeatherPBR(baseHex) {
+      const s = 128;
+      const cv = document.createElement('canvas'); cv.width = cv.height = s;
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = baseHex; ctx.fillRect(0, 0, s, s);
+      const bCv = document.createElement('canvas'); bCv.width = bCv.height = s;
+      const bCtx = bCv.getContext('2d');
+      bCtx.fillStyle = '#808080'; bCtx.fillRect(0, 0, s, s);
+      for (let i = 0; i < 650; i++) {
+        const x = hash2D(i, 9.2) * s, y = hash2D(i, 4.4) * s;
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(0,0,0,0.08)' : 'rgba(255,220,175,0.06)';
+        ctx.fillRect(x, y, 3, 2);
+        bCtx.fillStyle = i % 2 === 0 ? '#656565' : '#9c9c9c';
+        bCtx.fillRect(x, y, 3, 2);
+      }
+      const map = new THREE.CanvasTexture(cv); map.encoding = THREE.sRGBEncoding;
+      const bumpMap = new THREE.CanvasTexture(bCv);
+      return { map, bumpMap };
+    }
+
+    function createWaterNormal() {
+      const s = 128;
+      const h = new Float32Array(s * s);
+      for (let y = 0; y < s; y++) {
+        for (let x = 0; x < s; x++) {
+          const u = x / s * Math.PI * 2, v = y / s * Math.PI * 2;
+          h[y * s + x] = Math.sin(u * 3 + Math.cos(v * 2)) * 0.4 + Math.cos(v * 5 + u * 2) * 0.3 + Math.sin((u - v) * 4) * 0.2;
+        }
+      }
+      const tex = buildNormalFromHeight(h, s, 2.2);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(16, 16);
+      return tex;
+    }
+
+    function createSoftDiscTexture(r, g, b, innerAlpha = 1) {
+      const s = 128;
+      const cv = document.createElement('canvas'); cv.width = cv.height = s;
+      const ctx = cv.getContext('2d');
+      const grad = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+      grad.addColorStop(0, `rgba(${r},${g},${b},${innerAlpha})`);
+      grad.addColorStop(0.45, `rgba(${r},${g},${b},${innerAlpha * 0.55})`);
+      grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, s, s);
+      return new THREE.CanvasTexture(cv);
+    }
+
+    function createSkyTexture() {
+      const cv = document.createElement('canvas'); cv.width = 64; cv.height = 256;
+      const ctx = cv.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 0, 256);
+      grad.addColorStop(0.0, '#1d446e');
+      grad.addColorStop(0.32, '#3d74a8');
+      grad.addColorStop(0.58, '#7ea8cc');
+      grad.addColorStop(0.76, '#c8d2d2');
+      grad.addColorStop(0.89, '#e0c08b');
+      grad.addColorStop(1.0, '#b58450');
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, 64, 256);
+      const tex = new THREE.CanvasTexture(cv);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    function createEnvironmentMap() {
+      try {
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        const envScene = new THREE.Scene();
+        envScene.add(new THREE.Mesh(
+          new THREE.SphereGeometry(10, 12, 8),
+          new THREE.MeshBasicMaterial({ map: createSkyTexture(), side: THREE.BackSide })
+        ));
+        const rt = pmrem.fromScene(envScene, 0.04);
+        pmrem.dispose();
+        return rt.texture;
+      } catch (e) { return null; }
+    }
+
+    // --- BIẾN TRẠNG THÁI CHÍNH ---
+    let scene, camera, renderer, terrainMesh, seaNormalTex;
+    let sowerGroup, sowerTorso, sowerHead, sowerRightShoulder, sowerRightForearm, sowerLeftShoulder;
+    let sowerLeftLeg, sowerRightLeg, sowerHandTip, sowerAuraRing, targetMarkerRing;
+    let cloudsGroup, dustMotes;
+
+    const seeds = [], birds = [], flyingSeeds = [], sparkles = [];
+    const discoveredSoils = new Set();
+    let harvestScore = 0, victoryShown = false, gameStarted = false, lastAnnouncedZone = null, lastHudZone = null;
+
+    // Shared geometries & materials (giảm allocation & draw calls)
+    const _seedGeo = new THREE.SphereGeometry(0.088, 7, 7);
+    const _seedMat = new THREE.MeshStandardMaterial({ color: 0xdfb135, roughness: 0.55, emissive: 0x6b4706, emissiveIntensity: 0.25 });
+    const _sparkleGeo = new THREE.SphereGeometry(0.058, 5, 5);
+    const _sparkleMats = {};
+    function getSparkleMat(hex) {
+      if (!_sparkleMats[hex]) _sparkleMats[hex] = new THREE.MeshBasicMaterial({ color: hex });
+      return _sparkleMats[hex];
+    }
+
+    // Pre-allocated vectors (zero GC stutter)
+    const _vecHand = new THREE.Vector3();
+    const _vecTarget = new THREE.Vector3();
+    const _vecCam = new THREE.Vector3();
+    const _dummy = new THREE.Object3D();
+
+    let sowAnim = 0, sowSeedsReleased = false, sowCooldown = 0;
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+    let targetMovePos = null;
+    let cameraAngle = 0.25, cameraPitch = 0.54;
+    let isPointerDown = false, hasDragged = false;
+    let downX = 0, downY = 0, prevX = 0, prevY = 0;
+
+    // Cache DOM elements
+    let elZoneText, elZoneInd, elZoneDot, elHarvest, elProgress;
+
+    function initThree() {
+      const canvas = document.getElementById('game-canvas');
+      scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0xc7baa2, 0.0092);
+
+      camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.15, 250);
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: !IS_MOBILE, powerPreference: 'high-performance' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.4 : 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = IS_MOBILE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 0.86; // Chống cháy sáng, nổi rõ chất liệu PBR
+
+      const envTex = createEnvironmentMap();
+      if (envTex) scene.environment = envTex;
+
+      // Vòm trời hoàng hôn tự nhiên
+      const skyTex = createSkyTexture();
+      scene.add(new THREE.Mesh(
+        new THREE.SphereGeometry(125, 24, 18),
+        new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false })
+      ));
+
+      // Ánh sáng tự nhiên chiều tà (độ tương phản cao để thấy rõ luống đất, nếp áo, đá sỏi)
+      scene.add(new THREE.HemisphereLight(0x8db6de, 0x3a3222, 0.44));
+
+      const sunLight = new THREE.DirectionalLight(0xffdfa6, 1.32);
+      sunLight.position.set(26, 19, 15);
+      sunLight.castShadow = true;
+      const sm = IS_MOBILE ? 1024 : 2048;
+      sunLight.shadow.mapSize.set(sm, sm);
+      sunLight.shadow.camera.near = 6;
+      sunLight.shadow.camera.far = 78;
+      const d = 21;
+      sunLight.shadow.camera.left = -d; sunLight.shadow.camera.right = d;
+      sunLight.shadow.camera.top = d; sunLight.shadow.camera.bottom = -d;
+      sunLight.shadow.bias = -0.0005;
+      sunLight.shadow.normalBias = 0.03;
+      scene.add(sunLight);
+
+      // Rim light nhẹ phía sau để tách khối nhân vật & tán ô-liu khỏi nền
+      const rimLight = new THREE.DirectionalLight(0xaecce8, 0.28);
+      rimLight.position.set(-22, 12, -18);
+      scene.add(rimLight);
+
+      // Mặt trời & quầng sáng tự nhiên
+      const sunDisc = new THREE.Mesh(
+        new THREE.SphereGeometry(2.4, 16, 16),
+        new THREE.MeshBasicMaterial({ color: 0xffefc2, fog: false })
+      );
+      sunDisc.position.set(52, 38, 30);
+      scene.add(sunDisc);
+      const sunHalo = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: createSoftDiscTexture(255, 224, 150, 0.55), transparent: true, fog: false, depthWrite: false
+      }));
+      sunHalo.position.copy(sunDisc.position);
+      sunHalo.scale.set(26, 26, 1);
+      scene.add(sunHalo);
+
+      buildTerrain();
+      buildEnvironment();
+      buildSower();
+      buildMarkers();
+      spawnBirds();
+
+      window.addEventListener('resize', onResize);
+      setupInputs();
+    }
+
+    function buildTerrain() {
+      const { map, roughnessMap, normalMap } = createTerrainPBR();
+      const seg = IS_MOBILE ? 64 : 88;
+      const geo = new THREE.PlaneGeometry(46, 46, seg, seg);
+      geo.rotateX(-Math.PI / 2);
+
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        pos.setY(i, getTerrainHeight(pos.getX(i), pos.getZ(i)));
+      }
+      geo.computeVertexNormals();
+
+      const mat = new THREE.MeshStandardMaterial({
+        map, roughnessMap, normalMap,
+        normalScale: new THREE.Vector2(1.15, 1.15),
+        roughness: 1.0, metalness: 0.02, envMapIntensity: 0.35
+      });
+      terrainMesh = new THREE.Mesh(geo, mat);
+      terrainMesh.receiveShadow = true;
+      scene.add(terrainMesh);
+    }
+
+    function buildEnvironment() {
+      const rockPBR1 = createRockPBR(132, 122, 108);
+      const rockPBR2 = createRockPBR(158, 144, 124);
+      const rockMat1 = new THREE.MeshStandardMaterial({ map: rockPBR1.map, bumpMap: rockPBR1.bumpMap, bumpScale: 0.08, roughness: 0.90, metalness: 0.02 });
+      const rockMat2 = new THREE.MeshStandardMaterial({ map: rockPBR2.map, bumpMap: rockPBR2.bumpMap, bumpScale: 0.08, roughness: 0.87, metalness: 0.02 });
+
+      // 1. Đá vôi hữu cơ trong vùng Đá Sỏi (tối ưu InstancedMesh cho 2 loại đá)
+      const rockGeo = new THREE.DodecahedronGeometry(0.45, 1);
+      const rp = rockGeo.attributes.position;
+      for (let i = 0; i < rp.count; i++) {
+        const vx = rp.getX(i), vy = rp.getY(i), vz = rp.getZ(i);
+        const f = 0.82 + hash2D(vx * 7.3 + vy * 3.1, vz * 5.7) * 0.32;
+        rp.setXYZ(i, vx * f, vy * f * 0.72, vz * f);
+      }
+      rockGeo.computeVertexNormals();
+
+      const rMatrices1 = [], rMatrices2 = [];
+      let placed = 0;
+      for (let attempt = 0; attempt < 300 && placed < 46; attempt++) {
+        const rx = -14.5 + hash2D(attempt, 1.3) * 16;
+        const rz = -14.5 + hash2D(attempt, 4.7) * 16;
+        if (getSoilWeights(rx, rz).rocky < 0.54) continue;
+        const sc = 0.5 + hash2D(attempt, 9.1) * 1.15;
+        const y = getTerrainHeight(rx, rz);
+        _dummy.position.set(rx, y + sc * 0.14, rz);
+        _dummy.rotation.set(hash2D(attempt, 6) * 0.8, hash2D(attempt, 7) * 6.28, hash2D(attempt, 8) * 0.8);
+        _dummy.scale.set(sc * (0.9 + hash2D(attempt, 2.2) * 0.6), sc * (0.45 + hash2D(attempt, 3.3) * 0.45), sc * (0.85 + hash2D(attempt, 5.5) * 0.5));
+        _dummy.updateMatrix();
+        (placed % 2 === 0 ? rMatrices1 : rMatrices2).push(_dummy.matrix.clone());
+        placed++;
+      }
+      [[rMatrices1, rockMat1], [rMatrices2, rockMat2]].forEach(([arr, mat]) => {
+        if (!arr.length) return;
+        const im = new THREE.InstancedMesh(rockGeo, mat, arr.length);
+        arr.forEach((m, idx) => im.setMatrixAt(idx, m));
+        im.castShadow = true; im.receiveShadow = true;
+        scene.add(im);
+      });
+
+      // 2. Bụi gai tự nhiên uốn cong
+      const barkPBR = createBarkPBR('#543a24', '#382416');
+      const stemMat = new THREE.MeshStandardMaterial({ map: barkPBR.map, bumpMap: barkPBR.bumpMap, bumpScale: 0.06, roughness: 0.94 });
+      const thornTipMat = new THREE.MeshStandardMaterial({ color: 0x4d2a5c, roughness: 0.86 });
+      let bushes = 0;
+      const twigGeo = new THREE.ConeGeometry(0.085, 1.0, 5);
+      for (let attempt = 0; attempt < 260 && bushes < 30; attempt++) {
+        const tx = -1.5 + hash2D(attempt, 11.3) * 16;
+        const tz = -14.5 + hash2D(attempt, 14.9) * 16;
+        if (getSoilWeights(tx, tz).thorns < 0.55) continue;
+        const bush = new THREE.Group();
+        bush.position.set(tx, getTerrainHeight(tx, tz), tz);
+        const br = 5 + Math.floor(hash2D(attempt, 18) * 3);
+        for (let b = 0; b < br; b++) {
+          const h = 0.78 + hash2D(attempt + b, 21) * 0.8;
+          const cone = new THREE.Mesh(twigGeo, b % 2 === 0 ? stemMat : thornTipMat);
+          const ang = (b / br) * Math.PI * 2 + hash2D(b, attempt);
+          cone.scale.set(1, h, 1);
+          cone.position.set(Math.cos(ang) * 0.22, h * 0.36, Math.sin(ang) * 0.22);
+          cone.rotation.set(Math.sin(ang) * 0.62, ang, -Math.cos(ang) * 0.62);
+          cone.castShadow = !IS_MOBILE;
+          bush.add(cone);
+        }
+        scene.add(bush);
+        bushes++;
+      }
+
+      // 3. Sỏi nhỏ ven lối mòn + cỏ & hoa dại (InstancedMesh = 3 draw calls!)
+      const pebMat = [];
+      const tuftMat = [];
+      const flwMat = [];
+      const totalScatter = IS_MOBILE ? 150 : 260;
+      for (let i = 0; i < totalScatter; i++) {
+        const px = -18 + hash2D(i, 31) * 36;
+        const pz = -18 + hash2D(i, 37) * 36;
+        const w = getSoilWeights(px, pz);
+        const y = getTerrainHeight(px, pz);
+        if (w.path > 0.42 && pebMat.length < 70) {
+          const ps = 0.14 + hash2D(i, 41) * 0.16;
+          _dummy.position.set(px, y + 0.025, pz);
+          _dummy.rotation.set(0, hash2D(i, 43) * 6.28, 0);
+          _dummy.scale.set(ps, ps * 0.38, ps * 0.85);
+          _dummy.updateMatrix();
+          pebMat.push(_dummy.matrix.clone());
+        } else if (w.meadow > 0.38 && Math.hypot(px, pz) < 21.5) {
+          const ts = 0.75 + hash2D(i, 47) * 0.85;
+          _dummy.position.set(px, y + 0.12 * ts, pz);
+          _dummy.rotation.set((hash2D(i, 49) - 0.5) * 0.22, hash2D(i, 51) * 6.28, (hash2D(i, 53) - 0.5) * 0.22);
+          _dummy.scale.set(ts, ts, ts);
+          _dummy.updateMatrix();
+          tuftMat.push(_dummy.matrix.clone());
+          if (i % 6 === 0 && flwMat.length < 28) {
+            _dummy.position.set(px + 0.12, y + 0.25 * ts, pz - 0.08);
+            _dummy.scale.setScalar(0.065);
+            _dummy.updateMatrix();
+            flwMat.push(_dummy.matrix.clone());
+          }
+        }
+      }
+      if (pebMat.length) {
+        const im = new THREE.InstancedMesh(rockGeo, rockMat2, pebMat.length);
+        pebMat.forEach((m, i) => im.setMatrixAt(i, m));
+        scene.add(im);
+      }
+      if (tuftMat.length) {
+        const grassGeo = new THREE.ConeGeometry(0.11, 0.34, 4);
+        const im = new THREE.InstancedMesh(grassGeo, new THREE.MeshStandardMaterial({ color: 0x527528, roughness: 0.9 }), tuftMat.length);
+        tuftMat.forEach((m, i) => im.setMatrixAt(i, m));
+        scene.add(im);
+      }
+      if (flwMat.length) {
+        const flGeo = new THREE.SphereGeometry(1, 5, 5);
+        const im = new THREE.InstancedMesh(flGeo, new THREE.MeshStandardMaterial({ color: 0xe6c86e, roughness: 0.7 }), flwMat.length);
+        flwMat.forEach((m, i) => im.setMatrixAt(i, m));
+        scene.add(im);
+      }
+
+      // 4. Cây Ô-liu & Cây Bách Địa Trung Hải
+      const trunkMat = new THREE.MeshStandardMaterial({ map: barkPBR.map, bumpMap: barkPBR.bumpMap, bumpScale: 0.08, roughness: 0.95 });
+      const oliveLeafPBR = createRockPBR(82, 106, 62);
+      const oliveMat = new THREE.MeshStandardMaterial({ map: oliveLeafPBR.map, bumpMap: oliveLeafPBR.bumpMap, bumpScale: 0.06, roughness: 0.86 });
+      const oliveLightMat = new THREE.MeshStandardMaterial({ color: 0x6b8451, roughness: 0.84 });
+      const cypressMat = new THREE.MeshStandardMaterial({ color: 0x264428, roughness: 0.90 });
+
+      for (let a = 0; a < 24; a++) {
+        const ang = (a / 24) * Math.PI * 2 + hash2D(a, 55) * 0.16;
+        const dist = 17.5 + hash2D(a, 61) * 3.5;
+        const tx = Math.cos(ang) * dist, tz = Math.sin(ang) * dist;
+        const tree = new THREE.Group();
+        tree.position.set(tx, getTerrainHeight(tx, tz) - 0.12, tz);
+
+        if (a % 3 === 0) {
+          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.24, 1.3, 7), trunkMat);
+          trunk.position.y = 0.65; trunk.castShadow = true; tree.add(trunk);
+          const body = new THREE.Mesh(new THREE.ConeGeometry(0.92, 4.9, 9), cypressMat);
+          body.position.y = 3.35; body.castShadow = true; tree.add(body);
+          const tip = new THREE.Mesh(new THREE.ConeGeometry(0.45, 2.2, 8), cypressMat);
+          tip.position.y = 5.4; tree.add(tip);
+        } else {
+          const lean = (hash2D(a, 66) - 0.5) * 0.22;
+          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.34, 1.85, 8), trunkMat);
+          trunk.position.y = 0.9; trunk.rotation.z = lean; trunk.castShadow = true; tree.add(trunk);
+          for (let c = 0; c < 4; c++) {
+            const cr = new THREE.Mesh(
+              new THREE.DodecahedronGeometry(1.05 - (c % 2) * 0.16, 1),
+              c % 2 === 0 ? oliveMat : oliveLightMat
+            );
+            const ca = (c / 4) * Math.PI * 2;
+            cr.position.set(Math.cos(ca) * 0.58 + lean * 1.4, 2.25 + (c === 0 ? 0.42 : 0.08), Math.sin(ca) * 0.48);
+            cr.scale.set(1.18, 0.72, 1.05);
+            cr.castShadow = true;
+            tree.add(cr);
+          }
+        }
+        scene.add(tree);
+      }
+
+      // 5. Biển Hồ Ga-li-lê với normal map gợn sóng phản chiếu ánh trời
+      seaNormalTex = createWaterNormal();
+      const sea = new THREE.Mesh(
+        new THREE.CircleGeometry(105, 42),
+        new THREE.MeshStandardMaterial({
+          color: 0x1e5272, normalMap: seaNormalTex, normalScale: new THREE.Vector2(0.45, 0.45),
+          roughness: 0.18, metalness: 0.46, envMapIntensity: 1.05
+        })
+      );
+      sea.rotation.x = -Math.PI / 2;
+      sea.position.y = -1.7;
+      scene.add(sea);
+
+      // 6. Dãy đồi xa bao quanh hồ Ga-li-lê tạo chiều sâu điện ảnh
+      const hillGeo = new THREE.CylinderGeometry(64, 78, 13, 36, 1, true);
+      const hp = hillGeo.attributes.position;
+      for (let i = 0; i < hp.count; i++) {
+        const vx = hp.getX(i), vy = hp.getY(i), vz = hp.getZ(i);
+        if (vy > 0) {
+          const ang = Math.atan2(vz, vx);
+          const ridge = Math.sin(ang * 5 + 0.4) * 3.8 + Math.cos(ang * 9 - 1.1) * 2.1 + smoothNoise(vx * 0.06, vz * 0.06) * 3.4;
+          hp.setY(i, vy + ridge);
+        }
+      }
+      hillGeo.computeVertexNormals();
+      const hills = new THREE.Mesh(hillGeo, new THREE.MeshStandardMaterial({
+        color: 0x5d6452, roughness: 0.96, side: THREE.BackSide
+      }));
+      hills.position.y = 1.5;
+      scene.add(hills);
+
+      // 7. Mây bồng bềnh mềm mại (sprites, không cứng như cầu nhựa)
+      cloudsGroup = new THREE.Group();
+      const cloudTex = createSoftDiscTexture(248, 238, 218, 0.62);
+      const cloudMat = new THREE.SpriteMaterial({ map: cloudTex, transparent: true, depthWrite: false, fog: true });
+      for (let i = 0; i < 10; i++) {
+        const cl = new THREE.Group();
+        const ang = (i / 10) * Math.PI * 2;
+        cl.position.set(Math.cos(ang) * (36 + (i % 2) * 8), 16 + (i % 3) * 2.8, Math.sin(ang) * (36 + (i % 2) * 8));
+        for (let p = 0; p < 3; p++) {
+          const sp = new THREE.Sprite(cloudMat);
+          sp.position.set((p - 1) * 3.8, p === 1 ? 0.9 : 0, (p % 2 - 0.5) * 1.4);
+          sp.scale.set(11 - p * 1.2, 4.4, 1);
+          cl.add(sp);
+        }
+        cloudsGroup.add(cl);
+      }
+      scene.add(cloudsGroup);
+
+      // 8. Hạt bụi nắng vàng dịu trong không trung
+      const moteCount = IS_MOBILE ? 48 : 85;
+      const moteGeo = new THREE.BufferGeometry();
+      const motePos = new Float32Array(moteCount * 3);
+      for (let i = 0; i < moteCount; i++) {
+        motePos[i * 3] = (Math.random() - 0.5) * 28;
+        motePos[i * 3 + 1] = 1.1 + Math.random() * 5.8;
+        motePos[i * 3 + 2] = (Math.random() - 0.5) * 28;
+      }
+      moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
+      dustMotes = new THREE.Points(moteGeo, new THREE.PointsMaterial({
+        map: createSoftDiscTexture(255, 226, 138, 0.9),
+        size: 0.28, transparent: true, opacity: 0.62, depthWrite: false
+      }));
+      scene.add(dustMotes);
+    }
+
+    // --- NHÂN VẬT NGƯỜI GIEO GIỐNG TỶ LỆ CHÂN THẬT ---
+    function buildSower() {
+      sowerGroup = new THREE.Group();
+      const startX = 0.5, startZ = 5.2;
+      sowerGroup.position.set(startX, getTerrainHeight(startX, startZ), startZ);
+
+      const robePBR = createWovenPBR('#23406d', '#cfa44c', '#7c2d12', 2, 2);
+      const cloakPBR = createWovenPBR('#d8c8aa', '#8b5e2a', '#23406d', 2, 1);
+      const sashPBR = createWovenPBR('#8f221d', '#d9a441', null, 3, 1);
+      const leatherPBR = createLeatherPBR('#6b3818');
+
+      const tunicMat = new THREE.MeshStandardMaterial({ map: robePBR.map, bumpMap: robePBR.bumpMap, bumpScale: 0.035, roughness: 0.88 });
+      const cloakMat = new THREE.MeshStandardMaterial({ map: cloakPBR.map, bumpMap: cloakPBR.bumpMap, bumpScale: 0.04, roughness: 0.90 });
+      const sashMat = new THREE.MeshStandardMaterial({ map: sashPBR.map, bumpMap: sashPBR.bumpMap, bumpScale: 0.03, roughness: 0.84 });
+      const leatherMat = new THREE.MeshStandardMaterial({ map: leatherPBR.map, bumpMap: leatherPBR.bumpMap, bumpScale: 0.045, roughness: 0.72 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xc99265, roughness: 0.68, metalness: 0.02 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: 0x2d1b10, roughness: 0.92 });
+      const eyeMat = new THREE.MeshStandardMaterial({ color: 0x1b120b, roughness: 0.3 });
+
+      // Bóng tiếp đất mềm ngay dưới chân
+      const shadowDisc = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.5, 1.5),
+        new THREE.MeshBasicMaterial({ map: createSoftDiscTexture(10, 8, 4, 0.48), transparent: true, depthWrite: false })
+      );
+      shadowDisc.rotation.x = -Math.PI / 2;
+      shadowDisc.position.y = 0.03;
+      sowerGroup.add(shadowDisc);
+
+      // Đôi chân & dép da có quai
+      function makeLeg(xOff) {
+        const lg = new THREE.Group();
+        lg.position.set(xOff, 0.46, 0);
+        const calf = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.072, 0.42, 10), skinMat);
+        calf.position.y = -0.21; calf.castShadow = true; lg.add(calf);
+        const sole = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.045, 0.26), leatherMat);
+        sole.position.set(0, -0.435, 0.05); sole.castShadow = true; lg.add(sole);
+        const strap1 = new THREE.Mesh(new THREE.TorusGeometry(0.072, 0.015, 5, 10, Math.PI), leatherMat);
+        strap1.position.set(0, -0.405, 0.07); strap1.rotation.y = Math.PI / 2; lg.add(strap1);
+        return lg;
+      }
+      sowerLeftLeg = makeLeg(-0.155); sowerGroup.add(sowerLeftLeg);
+      sowerRightLeg = makeLeg(0.155); sowerGroup.add(sowerRightLeg);
+
+      // Thân trên (Áo dài dệt LatheGeometry có nếp rủ tự nhiên)
+      sowerTorso = new THREE.Group();
+      sowerTorso.position.y = 0.45;
+      sowerGroup.add(sowerTorso);
+
+      const robePts = [
+        new THREE.Vector2(0.45, 0.0),
+        new THREE.Vector2(0.41, 0.24),
+        new THREE.Vector2(0.32, 0.56),
+        new THREE.Vector2(0.35, 0.88),
+        new THREE.Vector2(0.28, 1.08),
+        new THREE.Vector2(0.13, 1.15)
+      ];
+      const body = new THREE.Mesh(new THREE.LatheGeometry(robePts, 18), tunicMat);
+      body.castShadow = true; body.receiveShadow = true;
+      sowerTorso.add(body);
+
+      // Áo choàng vai xếp nếp (Mantle)
+      const shawl = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.39, 0.30, 16, 1, false), cloakMat);
+      shawl.position.y = 0.94; shawl.scale.set(1.06, 1, 0.92); shawl.castShadow = true;
+      sowerTorso.add(shawl);
+
+      // Đai lưng đỏ dệt & nút thắt rủ
+      const sash = new THREE.Mesh(new THREE.CylinderGeometry(0.342, 0.352, 0.14, 16), sashMat);
+      sash.position.y = 0.56; sowerTorso.add(sash);
+      const sashEnd = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.34, 0.03), sashMat);
+      sashEnd.position.set(0.11, 0.36, 0.34); sashEnd.rotation.set(-0.08, 0, -0.06); sowerTorso.add(sashEnd);
+
+      // Dây đeo chéo bằng da + khóa đồng + túi hạt giống
+      const strap = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.028, 7, 22), leatherMat);
+      strap.position.set(-0.02, 0.68, 0.02); strap.rotation.set(0.35, 0.55, 0.9); sowerTorso.add(strap);
+
+      const buckle = new THREE.Mesh(
+        new THREE.BoxGeometry(0.055, 0.065, 0.025),
+        new THREE.MeshStandardMaterial({ color: 0xc29238, metalness: 0.72, roughness: 0.32 })
+      );
+      buckle.position.set(0.16, 0.80, 0.33); buckle.rotation.set(0, 0.3, 0.5); sowerTorso.add(buckle);
+
+      const seedBag = new THREE.Mesh(new THREE.SphereGeometry(0.26, 14, 12), leatherMat);
+      seedBag.scale.set(0.72, 1.05, 0.94); seedBag.position.set(-0.40, 0.45, 0.15); seedBag.castShadow = true;
+      sowerTorso.add(seedBag);
+
+      const bagRim = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.03, 7, 16), leatherMat);
+      bagRim.rotation.x = Math.PI / 2; bagRim.position.set(-0.40, 0.65, 0.15); sowerTorso.add(bagRim);
+
+      const bagSeeds = new THREE.Mesh(new THREE.SphereGeometry(0.155, 10, 8), _seedMat);
+      bagSeeds.scale.set(1, 0.62, 1); bagSeeds.position.set(-0.40, 0.65, 0.15); sowerTorso.add(bagSeeds);
+
+      // Cổ & Đầu giải phẫu cân đối
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.105, 0.18, 10), skinMat);
+      neck.position.y = 1.15; sowerTorso.add(neck);
+
+      sowerHead = new THREE.Group();
+      sowerHead.position.y = 1.33;
+      sowerTorso.add(sowerHead);
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.23, 18, 16), skinMat);
+      head.scale.set(0.92, 1.06, 0.98); head.castShadow = true; sowerHead.add(head);
+
+      // Mũi, mắt, lông mày
+      const nose = new THREE.Mesh(new THREE.ConeGeometry(0.038, 0.11, 6), skinMat);
+      nose.rotation.x = Math.PI * 0.42; nose.position.set(0, -0.01, 0.22); sowerHead.add(nose);
+      [-0.072, 0.072].forEach(ex => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), eyeMat);
+        eye.position.set(ex, 0.04, 0.195); sowerHead.add(eye);
+        const brow = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.018, 0.02), hairMat);
+        brow.position.set(ex, 0.078, 0.198); brow.rotation.z = ex < 0 ? 0.08 : -0.08; sowerHead.add(brow);
+      });
+
+      // Râu quai nón & ria mép
+      const beard = new THREE.Mesh(new THREE.SphereGeometry(0.185, 14, 12), hairMat);
+      beard.position.set(0, -0.10, 0.105); beard.scale.set(0.92, 1.08, 0.80); sowerHead.add(beard);
+      const mustache = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.042, 0.06), hairMat);
+      mustache.position.set(0, -0.065, 0.20); sowerHead.add(mustache);
+
+      // Khăn trùm đầu Keffiyeh + vạt rủ sau gáy + vòng dây Agal
+      const headCloth = new THREE.Mesh(
+        new THREE.SphereGeometry(0.265, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.65),
+        cloakMat
+      );
+      headCloth.position.set(0, 0.04, -0.02); headCloth.rotation.x = -0.24; headCloth.castShadow = true;
+      sowerHead.add(headCloth);
+      const drapeBack = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.30, 0.32, 12, 1, true, Math.PI * 0.62, Math.PI * 0.76), cloakMat);
+      drapeBack.material = cloakMat.clone(); drapeBack.material.side = THREE.DoubleSide;
+      drapeBack.position.set(0, -0.10, -0.03); sowerHead.add(drapeBack);
+      const agal = new THREE.Mesh(new THREE.TorusGeometry(0.225, 0.028, 8, 20), hairMat);
+      agal.rotation.x = Math.PI / 2 - 0.16; agal.position.set(0, 0.135, -0.015); sowerHead.add(agal);
+
+      // Tay trái đỡ túi hạt giống
+      sowerLeftShoulder = new THREE.Group();
+      sowerLeftShoulder.position.set(-0.37, 0.96, 0.02);
+      sowerTorso.add(sowerLeftShoulder);
+      const lArm = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.070, 0.50, 9), tunicMat);
+      lArm.position.set(-0.07, -0.23, 0.10); lArm.rotation.set(-0.42, 0, -0.18); lArm.castShadow = true;
+      sowerLeftShoulder.add(lArm);
+      const lHand = new THREE.Mesh(new THREE.SphereGeometry(0.072, 9, 9), skinMat);
+      lHand.scale.set(0.95, 1.15, 0.85); lHand.position.set(-0.14, -0.45, 0.22);
+      sowerLeftShoulder.add(lHand);
+
+      // Tay phải khớp nối giải phẫu (Vai -> Cánh tay trên -> Khuỷu -> Cẳng tay -> Bàn tay)
+      sowerRightShoulder = new THREE.Group();
+      sowerRightShoulder.position.set(0.37, 0.96, 0.04);
+      sowerTorso.add(sowerRightShoulder);
+      const rUpper = new THREE.Mesh(new THREE.CylinderGeometry(0.086, 0.076, 0.34, 9), tunicMat);
+      rUpper.position.y = -0.16; rUpper.castShadow = true; sowerRightShoulder.add(rUpper);
+
+      sowerRightForearm = new THREE.Group();
+      sowerRightForearm.position.set(0, -0.32, 0);
+      sowerRightShoulder.add(sowerRightForearm);
+      const rFore = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.056, 0.32, 9), skinMat);
+      rFore.position.y = -0.15; rFore.castShadow = true; sowerRightForearm.add(rFore);
+      const rHand = new THREE.Mesh(new THREE.SphereGeometry(0.074, 10, 10), skinMat);
+      rHand.scale.set(0.9, 1.18, 0.82); rHand.position.set(0, -0.31, 0.02); sowerRightForearm.add(rHand);
+      const rThumb = new THREE.Mesh(new THREE.SphereGeometry(0.028, 6, 6), skinMat);
+      rThumb.position.set(-0.05, -0.29, 0.05); sowerRightForearm.add(rThumb);
+
+      sowerHandTip = new THREE.Object3D();
+      sowerHandTip.position.set(0, -0.34, 0.06);
+      sowerRightForearm.add(sowerHandTip);
+
+      // Hitbox rộng rãi & vòng hào quang mảnh thanh lịch
+      const hitbox = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.9, 0.9, 2.3, 8),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      hitbox.position.y = 1.1; sowerGroup.add(hitbox);
+
+      const auraGeo = new THREE.RingGeometry(0.58, 0.67, 36);
+      auraGeo.rotateX(-Math.PI / 2);
+      sowerAuraRing = new THREE.Mesh(auraGeo, new THREE.MeshBasicMaterial({
+        color: 0xe6be53, transparent: true, opacity: 0.48, side: THREE.DoubleSide
+      }));
+      sowerAuraRing.position.y = 0.05;
+      sowerGroup.add(sowerAuraRing);
+
+      scene.add(sowerGroup);
+    }
+
+    function buildMarkers() {
+      const grp = new THREE.Group();
+      const ringGeo = new THREE.RingGeometry(0.40, 0.54, 32);
+      ringGeo.rotateX(-Math.PI / 2);
+      grp.add(new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({
+        color: 0x5cc4f2, transparent: true, opacity: 0.82, side: THREE.DoubleSide
+      })));
+      const dotGeo = new THREE.CircleGeometry(0.14, 16);
+      dotGeo.rotateX(-Math.PI / 2);
+      const dot = new THREE.Mesh(dotGeo, new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.88 }));
+      dot.position.y = 0.01; grp.add(dot);
+      grp.visible = false;
+      targetMarkerRing = grp;
+      scene.add(targetMarkerRing);
+    }
+
+    function spawnBirds() {
+      const bodyMat = new THREE.MeshStandardMaterial({ color: 0x262e38, roughness: 0.78 });
+      const wingMat = new THREE.MeshStandardMaterial({ color: 0x3b4652, side: THREE.DoubleSide, roughness: 0.82 });
+      const bGeo = new THREE.ConeGeometry(0.12, 0.42, 6);
+      const wGeo = new THREE.PlaneGeometry(0.44, 0.18);
+      for (let i = 0; i < 6; i++) {
+        const bg = new THREE.Group();
+        const body = new THREE.Mesh(bGeo, bodyMat);
+        body.rotation.x = Math.PI / 2; bg.add(body);
+        const lw = new THREE.Mesh(wGeo, wingMat); lw.position.set(-0.23, 0.03, 0); bg.add(lw);
+        const rw = new THREE.Mesh(wGeo, wingMat); rw.position.set(0.23, 0.03, 0); bg.add(rw);
+        bg.userData = { lw, rw, phase: Math.random() * 6.28 };
+        const ang = (i / 6) * Math.PI * 2;
+        bg.position.set(Math.cos(ang) * 7, 5 + Math.random() * 2, Math.sin(ang) * 7);
+        scene.add(bg);
+        birds.push({
+          mesh: bg, angle: ang, radius: 5.5 + Math.random() * 6,
+          baseY: 5 + Math.random() * 2.4, speed: 0.55 + Math.random() * 0.35,
+          targetSeed: null, state: 'circling'
+        });
+      }
+    }
+
+    // --- LOGIC GIEO HẠT & VÒNG ĐỜI CÂY TRỒNG (GIỮ NGUYÊN 100%) ---
+    function triggerSow() {
+      if (!gameStarted || sowCooldown > 0) return;
+      sowCooldown = 0.48;
+      sowAnim = 0.001;
+      sowSeedsReleased = false;
+    }
+
+    function releaseSeedsFromHand() {
+      sound.playSow();
+      sowerHandTip.getWorldPosition(_vecHand);
+      const baseYaw = sowerGroup.rotation.y;
+      for (let i = 0; i < 5; i++) {
+        const spread = baseYaw + (i - 2) * 0.36 + (Math.random() - 0.5) * 0.16;
+        const dist = 1.6 + Math.random() * 1.8;
+        let tx = sowerGroup.position.x + Math.sin(spread) * dist;
+        let tz = sowerGroup.position.z + Math.cos(spread) * dist;
+        const r = Math.hypot(tx, tz);
+        if (r > 13.8) { tx *= 13.8 / r; tz *= 13.8 / r; }
+        const mesh = new THREE.Mesh(_seedGeo, _seedMat);
+        mesh.position.copy(_vecHand);
+        scene.add(mesh);
+        flyingSeeds.push({
+          mesh, sx: _vecHand.x, sy: _vecHand.y, sz: _vecHand.z,
+          tx, tz, ty: getTerrainHeight(tx, tz) + 0.05, progress: 0
+        });
+      }
+      spawnSparkles(_vecHand.x, _vecHand.y, _vecHand.z, 0xe8c451, 4);
+    }
+
+    function landSeed(x, z) {
+      const soilType = getSoilAt(x, z);
+      if (!discoveredSoils.has(soilType)) {
+        discoveredSoils.add(soilType);
+        updateHudStats();
+        showLessonToast(soilType);
+        queueVoice(soilType);
+        if (discoveredSoils.size === 4 && !victoryShown) {
+          victoryShown = true;
+          queueVoice('victory');
+          setTimeout(() => document.getElementById('victory-modal').classList.remove('hidden'), 1800);
+        }
+      } else if (lastAnnouncedZone !== soilType) {
+        showLessonToast(soilType);
+      }
+      lastAnnouncedZone = soilType;
+
+      const y = getTerrainHeight(x, z);
+      const group = new THREE.Group();
+      group.position.set(x, y + 0.03, z);
+      const seedDot = new THREE.Mesh(_seedGeo, _seedMat);
+      group.add(seedDot);
+      scene.add(group);
+
+      const rec = { group, seedDot, x, y, z, soilType, age: 0, stage: 'planted', plantMesh: null, claimed: false };
+      if (soilType === 'path') {
+        const bird = birds.find(b => b.state === 'circling') || birds[0];
+        if (bird && !rec.claimed) {
+          rec.claimed = true; bird.targetSeed = rec; bird.state = 'swooping';
+        }
+      }
+      seeds.push(rec);
+    }
+
+    const _sproutStemGeo = new THREE.CylinderGeometry(0.026, 0.038, 0.42, 6);
+    const _sproutLeafGeo = new THREE.SphereGeometry(0.115, 6, 5);
+    function createSprout(colorHex) {
+      const grp = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.72 });
+      const stem = new THREE.Mesh(_sproutStemGeo, mat); stem.position.y = 0.21; grp.add(stem);
+      const l1 = new THREE.Mesh(_sproutLeafGeo, mat);
+      l1.scale.set(1.65, 0.24, 0.58); l1.position.set(0.11, 0.36, 0); l1.rotation.z = 0.42; grp.add(l1);
+      const l2 = l1.clone(); l2.position.set(-0.11, 0.33, 0); l2.rotation.z = -0.42; grp.add(l2);
+      return grp;
+    }
+
+    const _stalkMat = new THREE.MeshStandardMaterial({ color: 0xa67c1f, roughness: 0.65 });
+    const _grainMat = new THREE.MeshStandardMaterial({ color: 0xe3b946, emissive: 0x6b4506, emissiveIntensity: 0.24, roughness: 0.46, metalness: 0.08 });
+    const _stalkGeo = new THREE.CylinderGeometry(0.024, 0.038, 1.0, 6);
+    const _headGeo = new THREE.CylinderGeometry(0.070, 0.062, 0.30, 8);
+    const _capGeo = new THREE.SphereGeometry(0.068, 7, 6);
+    function createGoldenWheat() {
+      const grp = new THREE.Group();
+      [
+        { x: 0, z: 0, rx: 0.06, rz: 0, h: 1.18 },
+        { x: 0.14, z: 0.07, rx: 0.16, rz: -0.18, h: 1.04 },
+        { x: -0.13, z: -0.06, rx: -0.12, rz: 0.17, h: 1.08 }
+      ].forEach(o => {
+        const sg = new THREE.Group();
+        sg.position.set(o.x, 0, o.z); sg.rotation.set(o.rx, 0, o.rz);
+        const st = new THREE.Mesh(_stalkGeo, _stalkMat);
+        st.scale.y = o.h; st.position.y = o.h * 0.5; st.castShadow = !IS_MOBILE; sg.add(st);
+        const hg = new THREE.Group(); hg.position.y = o.h + 0.04; hg.rotation.z = 0.12;
+        const hb = new THREE.Mesh(_headGeo, _grainMat); hg.add(hb);
+        const tc = new THREE.Mesh(_capGeo, _grainMat); tc.position.y = 0.15; hg.add(tc);
+        const bc = new THREE.Mesh(_capGeo, _grainMat); bc.position.y = -0.15; hg.add(bc);
+        sg.add(hg); grp.add(sg);
+      });
+      return grp;
+    }
+
+    function spawnSparkles(x, y, z, colorHex, count = 6) {
+      const mat = getSparkleMat(colorHex);
+      for (let i = 0; i < count; i++) {
+        const p = new THREE.Mesh(_sparkleGeo, mat);
+        p.position.set(x, y, z);
+        scene.add(p);
+        sparkles.push({
+          mesh: p, vx: (Math.random() - 0.5) * 2.1, vy: 1.2 + Math.random() * 1.8,
+          vz: (Math.random() - 0.5) * 2.1, life: 1.0
+        });
+      }
+    }
+
+    // --- VÒNG LẶP CẬP NHẬT ---
+    function updateGame(dt) {
+      const tNow = performance.now() * 0.001;
+      if (sowCooldown > 0) sowCooldown -= dt;
+
+      if (cloudsGroup) cloudsGroup.rotation.y += dt * 0.011;
+      if (dustMotes) dustMotes.position.y = Math.sin(tNow * 0.8) * 0.22;
+      if (seaNormalTex) { seaNormalTex.offset.x = tNow * 0.025; seaNormalTex.offset.y = tNow * 0.018; }
+      if (sowerAuraRing) {
+        const s = 1 + Math.sin(tNow * 3.8) * 0.06;
+        sowerAuraRing.scale.set(s, s, 1);
+      }
+
+      // 1. Di chuyển nhân vật
+      let isMoving = false;
+      if (gameStarted && targetMovePos) {
+        const dx = targetMovePos.x - sowerGroup.position.x;
+        const dz = targetMovePos.z - sowerGroup.position.z;
+        const dist = Math.hypot(dx, dz);
+        if (dist > 0.16) {
+          isMoving = true;
+          const step = Math.min(dist, 6.4 * dt);
+          let nx = sowerGroup.position.x + (dx / dist) * step;
+          let nz = sowerGroup.position.z + (dz / dist) * step;
+          const rad = Math.hypot(nx, nz);
+          if (rad > 14.2) { nx *= 14.2 / rad; nz *= 14.2 / rad; }
+          sowerGroup.position.x = nx; sowerGroup.position.z = nz;
+          let diff = Math.atan2(dx, dz) - sowerGroup.rotation.y;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          sowerGroup.rotation.y += diff * 11 * dt;
+        } else {
+          targetMovePos = null;
+          if (targetMarkerRing) targetMarkerRing.visible = false;
+        }
+      }
+
+      const groundY = getTerrainHeight(sowerGroup.position.x, sowerGroup.position.z);
+      if (isMoving) {
+        const walk = tNow * 12.2;
+        sowerLeftLeg.rotation.x = Math.sin(walk) * 0.58;
+        sowerRightLeg.rotation.x = -Math.sin(walk) * 0.58;
+        sowerLeftShoulder.rotation.x = -Math.sin(walk) * 0.25;
+        sowerGroup.position.y = groundY + Math.abs(Math.sin(walk)) * 0.065;
+      } else {
+        sowerLeftLeg.rotation.x *= 0.85;
+        sowerRightLeg.rotation.x *= 0.85;
+        sowerLeftShoulder.rotation.x *= 0.85;
+        sowerGroup.position.y = groundY + Math.sin(tNow * 2.2) * 0.012;
+      }
+
+      // 2. Hoạt ảnh vung tay gieo giống
+      if (sowAnim > 0) {
+        sowAnim += dt / 0.56;
+        if (sowAnim >= 1) {
+          sowAnim = 0;
+          sowerTorso.rotation.y = 0;
+          sowerRightShoulder.rotation.set(0, 0, 0.20);
+          sowerRightForearm.rotation.set(-0.24, 0, 0);
+        } else {
+          const p = sowAnim;
+          if (p < 0.26) {
+            const k = p / 0.26, ease = k * k * (3 - 2 * k);
+            sowerTorso.rotation.y = THREE.MathUtils.lerp(0, 0.30, ease);
+            sowerRightShoulder.rotation.x = THREE.MathUtils.lerp(0, -0.55, ease);
+            sowerRightShoulder.rotation.z = THREE.MathUtils.lerp(0.20, 0.46, ease);
+            sowerRightForearm.rotation.x = THREE.MathUtils.lerp(-0.24, -0.94, ease);
+          } else if (p < 0.62) {
+            const k = (p - 0.26) / 0.36, ease = 1 - Math.pow(1 - k, 3);
+            sowerTorso.rotation.y = THREE.MathUtils.lerp(0.30, -0.36, ease);
+            sowerRightShoulder.rotation.x = THREE.MathUtils.lerp(-0.55, -1.65, ease);
+            sowerRightShoulder.rotation.z = THREE.MathUtils.lerp(0.46, 0.14, ease);
+            sowerRightForearm.rotation.x = THREE.MathUtils.lerp(-0.94, -0.14, ease);
+            if (!sowSeedsReleased && p >= 0.44) {
+              sowSeedsReleased = true;
+              releaseSeedsFromHand();
+            }
+          } else {
+            const k = (p - 0.62) / 0.38, ease = k * k * (3 - 2 * k);
+            sowerTorso.rotation.y = THREE.MathUtils.lerp(-0.36, 0, ease);
+            sowerRightShoulder.rotation.x = THREE.MathUtils.lerp(-1.65, 0, ease);
+            sowerRightShoulder.rotation.z = THREE.MathUtils.lerp(0.14, 0.20, ease);
+            sowerRightForearm.rotation.x = THREE.MathUtils.lerp(-0.14, -0.24, ease);
+          }
+        }
+      } else {
+        sowerRightShoulder.rotation.x = isMoving ? Math.sin(tNow * 12.2) * 0.32 : 0;
+        sowerRightShoulder.rotation.z = 0.20;
+        sowerRightForearm.rotation.x = -0.24;
+        sowerTorso.rotation.y *= 0.88;
+      }
+
+      if (targetMarkerRing && targetMarkerRing.visible) {
+        const ms = 0.86 + Math.sin(tNow * 8) * 0.14;
+        targetMarkerRing.scale.set(ms, 1, ms);
+      }
+
+      // Chỉ cập nhật DOM khi đổi vùng đất (giảm reflow trên mobile)
+      if (gameStarted) {
+        const zKey = getSoilAt(sowerGroup.position.x, sowerGroup.position.z);
+        if (zKey !== lastHudZone) {
+          lastHudZone = zKey;
+          const zd = SOIL_TYPES[zKey];
+          elZoneText.textContent = zd.name;
+          elZoneInd.style.borderLeftColor = zd.borderColor;
+          elZoneDot.style.backgroundColor = zd.dotColor;
+        }
+      }
+
+      // 3. Hạt bay
+      for (let i = flyingSeeds.length - 1; i >= 0; i--) {
+        const fs = flyingSeeds[i];
+        fs.progress += dt * 2.5;
+        if (fs.progress >= 1) {
+          scene.remove(fs.mesh);
+          landSeed(fs.tx, fs.tz);
+          flyingSeeds.splice(i, 1);
+        } else {
+          const t = fs.progress;
+          fs.mesh.position.x = fs.sx + (fs.tx - fs.sx) * t;
+          fs.mesh.position.z = fs.sz + (fs.tz - fs.sz) * t;
+          fs.mesh.position.y = fs.sy + (fs.ty - fs.sy) * t + Math.sin(t * Math.PI) * 1.15;
+        }
+      }
+
+      // 4. Vòng đời hạt giống
+      for (let i = seeds.length - 1; i >= 0; i--) {
+        const s = seeds[i];
+        s.age += dt;
+        if (s.soilType === 'path') {
+          if (s.age > 5.5) { scene.remove(s.group); seeds.splice(i, 1); }
+        } else if (s.soilType === 'rocky') {
+          if (s.stage === 'planted' && s.age > 0.45) {
+            s.stage = 'sprouted'; s.seedDot.visible = false;
+            s.plantMesh = createSprout(0x52a866); s.group.add(s.plantMesh);
+          } else if (s.stage === 'sprouted' && s.age > 2.2) {
+            s.stage = 'withered'; sound.playWither();
+            s.group.remove(s.plantMesh);
+            s.plantMesh = createSprout(0x7c441c);
+            s.plantMesh.rotation.z = 0.72; s.plantMesh.scale.set(0.8, 0.58, 0.8);
+            s.group.add(s.plantMesh);
+            spawnSparkles(s.x, s.y + 0.35, s.z, 0xe99044, 5);
+          } else if (s.stage === 'withered' && s.age > 6.5) {
+            scene.remove(s.group); seeds.splice(i, 1);
+          }
+        } else if (s.soilType === 'thorns') {
+          if (s.stage === 'planted' && s.age > 0.8) {
+            s.stage = 'sprouted'; s.seedDot.visible = false;
+            s.plantMesh = createSprout(0x3a944d); s.group.add(s.plantMesh);
+          } else if (s.stage === 'sprouted' && s.age > 2.8) {
+            s.stage = 'choked'; sound.playWither();
+            const cage = new THREE.Mesh(
+              new THREE.ConeGeometry(0.32, 0.75, 5),
+              new THREE.MeshStandardMaterial({ color: 0x4b215d, roughness: 0.9 })
+            );
+            cage.position.y = 0.38; s.group.add(cage);
+            s.plantMesh.scale.set(0.58, 0.48, 0.58);
+            spawnSparkles(s.x, s.y + 0.35, s.z, 0xb982e8, 5);
+          } else if (s.stage === 'choked' && s.age > 7.0) {
+            scene.remove(s.group); seeds.splice(i, 1);
+          }
+        } else if (s.soilType === 'good') {
+          if (s.stage === 'planted' && s.age > 0.7) {
+            s.stage = 'sprouted'; s.seedDot.visible = false;
+            s.plantMesh = createSprout(0x2d8a3f); s.group.add(s.plantMesh);
+          } else if (s.stage === 'sprouted' && s.age > 2.2) {
+            s.stage = 'harvested';
+            s.group.remove(s.plantMesh);
+            s.plantMesh = createGoldenWheat(); s.group.add(s.plantMesh);
+            harvestScore += 1; updateHudStats(); sound.playHarvest();
+            spawnSparkles(s.x, s.y + 0.9, s.z, 0xe8c451, 7);
+          } else if (s.stage === 'harvested' && s.plantMesh) {
+            s.plantMesh.rotation.z = Math.sin(tNow * 2.4 + s.x * 0.8) * 0.065;
+          }
+        }
+      }
+
+      // 5. Đàn chim
+      for (let i = 0; i < birds.length; i++) {
+        const b = birds[i];
+        const flap = Math.sin(tNow * 17 + b.mesh.userData.phase) * 0.65;
+        b.mesh.userData.lw.rotation.z = flap;
+        b.mesh.userData.rw.rotation.z = -flap;
+        if (b.state === 'circling') {
+          b.angle += b.speed * dt;
+          const nx = Math.cos(b.angle) * b.radius, nz = Math.sin(b.angle) * b.radius;
+          const ny = b.baseY + Math.sin(b.angle * 2) * 0.45;
+          b.mesh.lookAt(nx, ny, nz); b.mesh.position.set(nx, ny, nz);
+        } else if (b.state === 'swooping' && b.targetSeed) {
+          _vecTarget.set(b.targetSeed.x, b.targetSeed.y + 0.2, b.targetSeed.z);
+          if (b.mesh.position.distanceTo(_vecTarget) < 0.38) {
+            const idx = seeds.indexOf(b.targetSeed);
+            if (idx !== -1) {
+              scene.remove(b.targetSeed.group); seeds.splice(idx, 1);
+              sound.playBird(); spawnSparkles(_vecTarget.x, _vecTarget.y, _vecTarget.z, 0xd6cfc2, 5);
+            }
+            b.targetSeed = null; b.state = 'ascending';
+          } else {
+            b.mesh.lookAt(_vecTarget); b.mesh.position.lerp(_vecTarget, Math.min(1, dt * 4.4));
+          }
+        } else if (b.state === 'ascending') {
+          b.mesh.position.y += 4.5 * dt;
+          b.mesh.position.x += Math.cos(b.angle) * 3 * dt;
+          if (b.mesh.position.y >= b.baseY) b.state = 'circling';
+        }
+      }
+
+      // 6. Hạt lấp lánh
+      for (let i = sparkles.length - 1; i >= 0; i--) {
+        const p = sparkles[i];
+        p.life -= dt * 1.45;
+        if (p.life <= 0) { scene.remove(p.mesh); sparkles.splice(i, 1); }
+        else {
+          p.mesh.position.x += p.vx * dt; p.mesh.position.y += p.vy * dt; p.mesh.position.z += p.vz * dt;
+          p.mesh.scale.setScalar(p.life);
+        }
+      }
+
+      // 7. Camera bám mượt (không cấp phát Vector3 mới mỗi frame)
+      const camDist = 13.6;
+      _vecCam.set(
+        sowerGroup.position.x + Math.sin(cameraAngle) * Math.cos(cameraPitch) * camDist,
+        sowerGroup.position.y + Math.sin(cameraPitch) * camDist + 1.5,
+        sowerGroup.position.z + Math.cos(cameraAngle) * Math.cos(cameraPitch) * camDist
+      );
+      camera.position.lerp(_vecCam, Math.min(1, 7.5 * dt));
+      camera.lookAt(sowerGroup.position.x, sowerGroup.position.y + 1.05, sowerGroup.position.z);
+    }
+
+    // --- UI & SỰ KIỆN ---
+    function updateHudStats() {
+      elHarvest.textContent = harvestScore;
+      elProgress.textContent = `${discoveredSoils.size}/4`;
+      const styles = {
+        path: 'bg-stone-600/90 text-white border-stone-300',
+        rocky: 'bg-orange-700/90 text-white border-orange-300',
+        thorns: 'bg-purple-800/90 text-white border-purple-300',
+        good: 'bg-emerald-700/90 text-white border-emerald-300'
+      };
+      discoveredSoils.forEach(k => {
+        const el = document.getElementById(`pill-${k}`);
+        if (el) el.className = `px-2.5 py-1 rounded-xl text-[11px] font-bold border transition-all shadow ${styles[k]}`;
+      });
+    }
+
+    let lessonTimer = null;
+    function showLessonToast(key) {
+      const d = SOIL_TYPES[key]; if (!d) return;
+      const card = document.getElementById('lesson-card');
+      const badge = document.getElementById('lesson-badge');
+      badge.className = `px-2 py-0.5 text-[11px] font-bold uppercase rounded-md ${d.badgeColor}`;
+      badge.textContent = 'Bài học từ đất';
+      document.getElementById('lesson-verse').textContent = d.verse;
+      document.getElementById('lesson-title').textContent = d.name;
+      document.getElementById('lesson-desc').textContent = d.desc;
+      card.style.borderLeftColor = d.borderColor;
+      card.classList.remove('hidden');
+      clearTimeout(lessonTimer);
+      lessonTimer = setTimeout(() => card.classList.add('hidden'), 8000);
+    }
+
+    function handleCanvasTap(clientX, clientY) {
+      if (!gameStarted) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointerNDC, camera);
+      if (raycaster.intersectObjects(sowerGroup.children, true).length > 0) {
+        triggerSow(); return;
+      }
+      const hits = raycaster.intersectObject(terrainMesh);
+      if (hits.length > 0) {
+        let x = hits[0].point.x, z = hits[0].point.z;
+        const r = Math.hypot(x, z);
+        if (r > 14.0) { x *= 14.0 / r; z *= 14.0 / r; }
+        const y = getTerrainHeight(x, z);
+        targetMovePos = new THREE.Vector3(x, y, z);
+        targetMarkerRing.position.set(x, y + 0.06, z);
+        targetMarkerRing.visible = true;
+      }
+    }
+
+    function setupInputs() {
+      const canvas = renderer.domElement;
+      canvas.addEventListener('pointerdown', e => {
+        isPointerDown = true; hasDragged = false;
+        downX = prevX = e.clientX; downY = prevY = e.clientY;
+      });
+      window.addEventListener('pointermove', e => {
+        if (!isPointerDown) return;
+        if (Math.hypot(e.clientX - downX, e.clientY - downY) > 8) hasDragged = true;
+        if (hasDragged) {
+          cameraAngle -= (e.clientX - prevX) * 0.0068;
+          cameraPitch = THREE.MathUtils.clamp(cameraPitch + (e.clientY - prevY) * 0.005, 0.24, 1.12);
+        }
+        prevX = e.clientX; prevY = e.clientY;
+      }, { passive: true });
+      window.addEventListener('pointerup', e => {
+        if (isPointerDown && !hasDragged && e.target === canvas) handleCanvasTap(e.clientX, e.clientY);
+        isPointerDown = false; hasDragged = false;
+      });
+
+      window.addEventListener('keydown', e => {
+        if (e.code === 'Space' && gameStarted) { e.preventDefault(); triggerSow(); }
+      });
+
+      document.getElementById('btn-sow-action').addEventListener('click', triggerSow);
+
+      const modal = document.getElementById('scripture-modal');
+      document.getElementById('btn-open-scripture').addEventListener('click', () => modal.classList.remove('hidden'));
+      document.getElementById('btn-close-modal').addEventListener('click', () => modal.classList.add('hidden'));
+      document.getElementById('btn-modal-continue').addEventListener('click', () => modal.classList.add('hidden'));
+      document.getElementById('btn-close-lesson').addEventListener('click', () => document.getElementById('lesson-card').classList.add('hidden'));
+
+      const vModal = document.getElementById('victory-modal');
+      document.getElementById('btn-victory-close').addEventListener('click', () => vModal.classList.add('hidden'));
+      document.getElementById('btn-victory-scripture').addEventListener('click', () => {
+        vModal.classList.add('hidden'); modal.classList.remove('hidden');
+      });
+
+      document.getElementById('btn-voice').addEventListener('click', () => {
+        voiceEnabled = !voiceEnabled;
+        document.getElementById('voice-icon').textContent = voiceEnabled ? '🎙️' : '🔇';
+        if (voiceEnabled) playVoice(lastVoiceTrack);
+        else { stopVoice(); voiceQueue = []; pendingVoice = null; }
+      });
+
+      document.getElementById('btn-sound').addEventListener('click', async () => {
+        await sound.init();
+        sound.enabled = !sound.enabled;
+        document.getElementById('icon-sound-on').classList.toggle('hidden', !sound.enabled);
+        document.getElementById('icon-sound-off').classList.toggle('hidden', sound.enabled);
+      });
+    }
+
+    function onResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    let lastTime = performance.now();
+    function animate() {
+      requestAnimationFrame(animate);
+      if (document.hidden) { lastTime = performance.now(); return; }
+      const now = performance.now();
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+      if (!gameStarted) cameraAngle += dt * 0.22;
+      updateGame(dt);
+      renderer.render(scene, camera);
+    }
+
+    function startGame() {
+      gameStarted = true;
+      showLessonToast(getSoilAt(sowerGroup.position.x, sowerGroup.position.z));
+      playVoice('intro');
+    }
+
+    window.onload = () => {
+      elZoneText = document.getElementById('zone-text');
+      elZoneInd = document.getElementById('zone-indicator');
+      elZoneDot = document.getElementById('zone-dot');
+      elHarvest = document.getElementById('harvest-count');
+      elProgress = document.getElementById('soil-progress');
+      initThree();
+      animate();
+      startGame();
+    };
+  </script>
+</body>
+</html>

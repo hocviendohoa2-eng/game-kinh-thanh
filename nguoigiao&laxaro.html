@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+<title>Vực Sâu Ngăn Cách - Người Giàu &amp; La-xa-rơ 3D</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+:root{--bg:#0b0809;--panel:rgba(16,12,18,.82);--panel-s:rgba(16,12,18,.94);--line:rgba(240,186,86,.3);--gold:#e09a2b;--gold-l:#f7dc9b;--text:#f5efe4;--muted:#cbbfae;--f-ui:'Be Vietnam Pro','Noto Sans',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;--f-title:'Playfair Display','Noto Serif',Georgia,'Times New Roman',serif}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:var(--f-ui);color:var(--text);overscroll-behavior:none;-webkit-font-smoothing:antialiased;line-height:1.45}
+.font-title{font-family:var(--f-title);letter-spacing:.01em;line-height:1.25}
+#game-container{position:relative;width:100vw;height:100vh;overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
+button,a{touch-action:manipulation;font-family:inherit;color:inherit;text-decoration:none}
+.hidden{display:none!important}
+.glass{background:var(--panel);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+@media(max-width:900px),(hover:none) and (pointer:coarse){.glass{background:var(--panel-s);backdrop-filter:none;-webkit-backdrop-filter:none}}
+.btn-gold{background:linear-gradient(135deg,#c97816 0%,#e59f2a 50%,#a85c10 100%);border:1px solid #fae1a4;color:#140c04;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(201,120,22,.4),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .14s,filter .14s}
+.btn-gold:hover{transform:translateY(-1px);filter:brightness(1.07)}
+.btn-gold:active{transform:translateY(1px) scale(.98)}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 12px rgba(240,186,86,.3)}50%{box-shadow:0 0 24px rgba(240,186,86,.68)}}
+.animate-glow{animation:pulseGlow 2.4s infinite ease-in-out}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeIn .36s ease forwards}
+#screen-fx{position:fixed;inset:0;z-index:20;opacity:0;pointer-events:none;transition:opacity .6s ease,background .6s ease}
+.overlay{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:14px;background:radial-gradient(circle at 50% 35%,rgba(28,18,22,.82),rgba(7,5,6,.95))}
+.modal-card{width:100%;max-width:660px;max-height:90dvh;overflow-y:auto;border-radius:24px;padding:24px 26px;text-align:center}
+.modal-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.pill-link{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:12px;font-size:12.5px;font-weight:600;color:#f5d593;transition:background .15s}
+.pill-link:hover{background:rgba(224,154,43,.22)}
+.badge{display:inline-flex;align-items:center;padding:5px 12px;border-radius:999px;background:rgba(224,154,43,.16);border:1px solid rgba(240,186,86,.32);color:#f5cb6e;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.hero-title{font-size:clamp(28px,5.5vw,44px);font-weight:700;color:#f7d586;margin:0 0 6px;text-shadow:0 3px 16px rgba(0,0,0,.6)}
+.hero-sub{font-size:14.5px;color:#ead9bc;font-weight:500;margin:0 0 16px}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:left;font-size:12.5px;margin-bottom:16px}
+.info-card{padding:12px;border-radius:14px;line-height:1.45}
+.info-card strong{display:block;margin-bottom:4px;font-size:13px}
+.ic-1{background:rgba(68,24,84,.42);border:1px solid rgba(192,132,252,.28)}.ic-1 strong{color:#f5cb6e}
+.ic-2{background:rgba(14,56,88,.42);border:1px solid rgba(125,211,252,.28)}.ic-2 strong{color:#7dd3fc}
+.ic-3{background:rgba(88,20,24,.45);border:1px solid rgba(248,113,113,.3)}.ic-3 strong{color:#fca5a5}
+.info-card p{margin:0;color:#d6cec2;font-size:12px}
+.ctrl-box{font-size:12px;color:#d8cfc2;background:rgba(0,0,0,.44);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;margin-bottom:18px;line-height:1.55}
+.ctrl-box strong{color:#f5cb6e}
+kbd{padding:1px 5px;border-radius:4px;background:#29221d;color:#f7dc9b;font-family:monospace;font-size:11px;border:1px solid rgba(255,255,255,.16)}
+.cta-btn{padding:13px 28px;border-radius:16px;font-size:15.5px}
+/* HUD */
+#hud-top{position:fixed;top:0;left:0;right:0;z-index:30;padding:10px 12px;pointer-events:none}
+.hud-wrap{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px}
+.hud-left{display:flex;align-items:flex-start;gap:8px;pointer-events:auto;max-width:520px}
+.hud-back{padding:9px 12px;border-radius:14px;font-size:12px;font-weight:600;color:#f5d593;display:inline-flex;align-items:center;gap:5px;flex-shrink:0}
+.hud-back:hover{background:rgba(224,154,43,.22)}
+.hud-info{border-radius:16px;padding:8px 13px}
+.hud-info-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#hud-stage-badge{padding:2px 7px;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;border-radius:6px;background:rgba(224,154,43,.2);color:#f5cb6e;border:1px solid rgba(240,186,86,.35)}
+#hud-stage-title{margin:0;font-size:14px;font-weight:700;color:#fae7bf}
+#hud-objective{margin:4px 0 0;font-size:12px;color:#e0d7c9;line-height:1.35}
+.hud-right{display:flex;flex-wrap:wrap;align-items:center;gap:6px;pointer-events:auto}
+.stage-tabs{padding:4px;border-radius:14px;display:flex;align-items:center;gap:3px}
+.stage-pill{font-size:11.5px;font-weight:600;padding:6px 10px;border-radius:10px;border:1px solid transparent;background:transparent;color:#d6cbbd;cursor:pointer;transition:all .18s}
+.stage-pill:hover{color:#fff;background:rgba(255,255,255,.08)}
+.stage-pill.active{background:linear-gradient(135deg,#a85c10,#e09a2b);color:#fff;border-color:#fae1a4;box-shadow:0 0 10px rgba(224,154,43,.45)}
+.tool-btn{font-size:11.5px;font-weight:600;padding:8px 10px;border-radius:12px;color:#f5d593;cursor:pointer;transition:background .15s}
+.tool-btn:hover{background:rgba(224,154,43,.22)}
+/* Dialogue & Prompts */
+#dialogue-container{position:fixed;bottom:104px;left:50%;transform:translateX(-50%);z-index:30;width:min(94%,560px);pointer-events:none}
+.dlg-card{border-radius:18px;padding:12px 15px;border-color:rgba(240,186,86,.42);pointer-events:auto}
+.dlg-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#dialogue-speaker{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#f5cb6e;margin-bottom:2px}
+#dialogue-text{margin:0;font-size:13px;color:#f6efe4;line-height:1.45}
+#btn-dialogue-next{padding:8px 14px;border-radius:11px;font-size:12px;white-space:nowrap;flex-shrink:0}
+#interact-prompt{position:fixed;bottom:148px;left:50%;transform:translateX(-50%);z-index:30;pointer-events:auto}
+#btn-interact{padding:9px 18px;border-radius:999px;font-size:13px;display:inline-flex;align-items:center;gap:7px}
+/* Modal */
+#modal-overlay{z-index:45;background:rgba(6,4,6,.82)}
+#modal-tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#f5cb6e;margin-bottom:6px}
+#modal-title{font-size:clamp(22px,4vw,28px);font-weight:700;color:#fae7bf;margin:0 0 10px}
+#modal-body{font-size:14px;color:#e5dcd0;margin:0 0 14px;line-height:1.55}
+#modal-verse{margin:0 0 18px;font-style:italic;font-size:13px;color:#f7dc9b;background:rgba(224,154,43,.1);border-left:4px solid #e09a2b;padding:11px 14px;border-radius:0 12px 12px 0;text-align:left;line-height:1.5}
+.modal-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.modal-btns .btn-gold,.modal-btns .glass{padding:11px 20px;border-radius:14px;font-size:13.5px;font-weight:600;cursor:pointer}
+/* Touch D-pad */
+#touch-controls{position:fixed;bottom:14px;left:14px;z-index:30;pointer-events:auto}
+.dpad-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;width:132px;height:132px}
+.dpad-btn{background:rgba(20,16,24,.7);border:1.5px solid rgba(240,186,86,.42);border-radius:12px;color:#f7dc9b;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.dpad-btn:active,.dpad-btn.pressed{background:rgba(224,154,43,.65);transform:scale(.92)}
+.dpad-mid{border-radius:12px;background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:10px;color:#f5cb6e}
+@media(min-width:640px){#dialogue-container{bottom:26px}#interact-prompt{bottom:96px}}
+@media(max-width:640px){.info-grid{grid-template-columns:1fr}.modal-card{padding:18px 16px}.back-txt{display:none}#hud-stage-title{font-size:13px}}
+</style>
+<script>window.__IS_MOBILE_PERF__=window.innerWidth<=900||(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches);</script>
+</head>
+<body>
+<div id="game-container">
+  <canvas id="game-canvas"></canvas>
+  <div id="screen-fx"></div>
+
+  <div id="start-overlay" class="overlay">
+    <div class="glass modal-card fade-in">
+      <div class="modal-top">
+        <a href="giaoduc.html" class="glass pill-link">← Về Giáo Dục</a>
+        <span class="badge">Phúc Âm Lu-ca 16:19–31</span>
+      </div>
+      <h1 class="font-title hero-title">VỰC SÂU NGĂN CÁCH</h1>
+      <p class="hero-sub">Người Giàu &amp; La-xa-rơ — Hành Trình 3D Qua 3 Giai Đoạn</p>
+      <div class="info-grid">
+        <div class="info-card ic-1"><strong>1. Trần Thế</strong><p>Người Giàu từ dinh thự ra bàn ngồi ăn tiệc; La-xa-rơ đến ngồi dưới chân và chó hoang lại liếm chân ông.</p></div>
+        <div class="info-card ic-2"><strong>2. Chuyển Giao (2 Cảnh)</strong><p>Cảnh 1: Thiên sứ nâng linh hồn La-xa-rơ bay qua mây. Cảnh 2: Đám tang hạ huyệt, không gian sụp đổ xuống vực tối.</p></div>
+        <div class="info-card ic-3"><strong>3. Cõi Đời Đời</strong><p>Vực sâu ngăn cách giữa Âm phủ rực lửa và Lòng Áp-ra-ham bình an.</p></div>
+      </div>
+      <div class="ctrl-box">
+        <strong>Điều khiển:</strong> Nhấp chuột xuống mặt đất để nhân vật tự bước tới hoặc nhấp điểm sáng để tương tác •
+        Dùng <kbd>WASD</kbd> / <kbd>Mũi tên</kbd> / nút cảm ứng • Kéo chuột xoay 360° • Nhấn <kbd>E</kbd> tương tác.
+      </div>
+      <button id="btn-start-game" class="btn-gold animate-glow cta-btn" type="button">Bắt Đầu Hành Trình</button>
+    </div>
+  </div>
+
+  <div id="hud-top" class="hidden">
+    <div class="hud-wrap">
+      <div class="hud-left">
+        <a href="giaoduc.html" class="glass hud-back" title="Quay về trang Giáo Dục"><span>←</span><span class="back-txt">Giáo Dục</span></a>
+        <div class="glass hud-info">
+          <div class="hud-info-row">
+            <span id="hud-stage-badge">Giai đoạn 1/3</span>
+            <h2 id="hud-stage-title" class="font-title">Trần Thế: Bàn Tiệc Xa Hoa</h2>
+          </div>
+          <p id="hud-objective">Nhấp chuột hoặc dùng WASD đưa Người Giàu từ nhà ra ngồi vào bàn ăn tiệc</p>
+        </div>
+      </div>
+      <div class="hud-right">
+        <div class="glass stage-tabs">
+          <button data-stage="1" class="stage-pill active" type="button">GĐ 1</button>
+          <button data-stage="2" class="stage-pill" type="button">GĐ 2</button>
+          <button data-stage="3" class="stage-pill" type="button">GĐ 3</button>
+        </div>
+        <button id="btn-cam-face" class="glass tool-btn" type="button" title="Phóng to xem khuôn mặt nhân vật">👁️ Cận Mặt</button>
+        <button id="btn-voice" class="glass tool-btn" type="button" title="Bật/Tắt giọng đọc">🗣️ Giọng Đọc</button>
+        <button id="btn-audio" class="glass tool-btn" type="button" title="Bật/Tắt nhạc nền & SFX">🔊 Nhạc &amp; SFX</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="dialogue-container" class="hidden">
+    <div class="glass dlg-card fade-in">
+      <div class="dlg-row">
+        <div>
+          <div id="dialogue-speaker">Áp-ra-ham</div>
+          <p id="dialogue-text">...</p>
+        </div>
+        <button id="btn-dialogue-next" class="hidden btn-gold" type="button">Tiếp theo →</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="interact-prompt" class="hidden">
+    <button id="btn-interact" class="btn-gold animate-glow" type="button"><span>✨</span><span id="interact-label">Tương tác (E)</span></button>
+  </div>
+
+  <div id="modal-overlay" class="overlay hidden">
+    <div class="glass modal-card fade-in">
+      <div id="modal-tag">Hoàn Thành Giai Đoạn</div>
+      <h2 id="modal-title" class="font-title">...</h2>
+      <p id="modal-body">...</p>
+      <blockquote id="modal-verse">...</blockquote>
+      <div class="modal-btns">
+        <button id="btn-modal-primary" class="btn-gold" type="button">Sang Giai Đoạn Tiếp Theo</button>
+        <button id="btn-modal-secondary" class="glass hidden" type="button">Chơi Lại Từ Đầu</button>
+        <a href="giaoduc.html" class="glass" style="color:#f5d593;display:inline-flex;align-items:center;gap:5px">← Về Giáo Dục</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="touch-controls" class="hidden">
+    <div class="dpad-grid">
+      <div></div><button data-dir="up" class="dpad-btn" type="button">▲</button><div></div>
+      <button data-dir="left" class="dpad-btn" type="button">◀</button><div class="dpad-mid">ĐI</div><button data-dir="right" class="dpad-btn" type="button">▶</button>
+      <div></div><button data-dir="down" class="dpad-btn" type="button">▼</button><div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const IS_MOB=!!window.__IS_MOBILE_PERF__,TEX_SZ=IS_MOB?128:256,PI=Math.PI;
+let scene,camera,renderer,clock,faceFillLight=null;
+let currentStage=1,gameStarted=false,isPaused=false,audioEnabled=true,voiceEnabled=true,audioInitialized=false;
+let camYaw=0,camPitch=0.34,camDistance=9.2,isFaceZoom=false,isDragging=false,pinchDist=0;
+let pointerDownPos={x:0,y:0},pointerMovedDist=0,prevPointer={x:0,y:0};
+const keys={up:false,down:false,left:false,right:false};
+const raycaster=new THREE.Raycaster(),pointerNDC=new THREE.Vector2();
+let clickMoveTarget=null,pendingInteractable=null,clickMarkerMesh=null,clickMarkerAlpha=0;
+let stageGroup=null,player=null,npcs=[],interactables=[],particles=[],animatedObjects=[],activeInteractable=null;
+let stage1Phase='rich_walk',stage1RichMan=null,stage1Lazarus=null,stage1Dogs=[];
+let stage2Scene=1,stage2Phase='',stage2Timer=0,stage2Body=null,stage2Coffin=null;
+let stage2CollapsePieces=[],stage2SpeedLines=[],stage2Lights=[],stage2CloudLayers=[];
+let stage3EchoesDone=0,chasmBlockCooldown=0,waterBumpTex=null;
+let dialogueQueue=[],onDialogueComplete=null,dialogueIsTransition=false,dialogueAutoTimer=null;
+let musicBus=null,musicFilter=null,musicReverb=null,padSynth=null,harpSynth=null,chimeSynth=null,drumSynth=null,hornSynth=null;
+let ambientLoop=null,funeralLoop=null;
+const textures={},faceTexCache={};
+
+/* ============ VOICE GUIDE (Voise/nguoigiao&laxaro/*.mp3) ============ */
+const VoiceGuide={
+  audio:null,currentKey:null,
+  stop(){
+    this.currentKey=null;
+    if(this.audio){try{this.audio.pause();this.audio.currentTime=0;}catch(e){}this.audio=null;}
+    setMusicDuck(false);
+  },
+  play(key,onEnded){
+    if(!voiceEnabled||!key){if(onEnded)onEnded();return;}
+    this.stop();
+    try{
+      const a=new Audio(`Voise/nguoigiao&laxaro/${encodeURIComponent(key)}.mp3`);
+      a.volume=0.96;this.audio=a;this.currentKey=key;setMusicDuck(true);
+      a.addEventListener('ended',()=>{if(this.audio===a){this.currentKey=null;setMusicDuck(false);if(onEnded)onEnded();}});
+      a.addEventListener('error',()=>{setMusicDuck(false);if(onEnded)onEnded();});
+      a.play().catch(()=>{setMusicDuck(false);if(onEnded)onEnded();});
+    }catch(e){setMusicDuck(false);if(onEnded)onEnded();}
+  }
+};
+
+/* ============ PROCEDURAL PBR TEXTURES & ENVIRONMENT ============ */
+function mkCanvas(w,h=w){const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')];}
+function mkTex(c,rx=1,ry=1,srgb=true){
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);
+  if(srgb)t.encoding=THREE.sRGBEncoding;t.anisotropy=IS_MOB?2:4;return t;
+}
+function mkEnvMap(){
+  const[c,g]=mkCanvas(256,128);
+  const gr=g.createLinearGradient(0,0,0,128);
+  gr.addColorStop(0,'#221b30');gr.addColorStop(0.42,'#6e5660');
+  gr.addColorStop(0.54,'#b88856');gr.addColorStop(0.7,'#3d2e24');gr.addColorStop(1,'#161012');
+  g.fillStyle=gr;g.fillRect(0,0,256,128);
+  const eq=new THREE.CanvasTexture(c);eq.mapping=THREE.EquirectangularReflectionMapping;eq.encoding=THREE.sRGBEncoding;
+  const pm=new THREE.PMREMGenerator(renderer);pm.compileEquirectangularShader();
+  const rt=pm.fromEquirectangular(eq);eq.dispose();pm.dispose();return rt.texture;
+}
+function mkSky(top,mid,bot,sunCol,sx=0.68,sy=0.35){
+  const[c,g]=mkCanvas(512,256);
+  const gr=g.createLinearGradient(0,0,0,256);
+  gr.addColorStop(0,top);gr.addColorStop(0.55,mid);gr.addColorStop(1,bot);
+  g.fillStyle=gr;g.fillRect(0,0,512,256);
+  if(sunCol){
+    const sg=g.createRadialGradient(sx*512,sy*256,4,sx*512,sy*256,74);
+    sg.addColorStop(0,sunCol);sg.addColorStop(0.28,'rgba(255,204,132,.35)');sg.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=sg;g.fillRect(sx*512-78,sy*256-78,156,156);
+  }
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t;
+}
+function initProceduralTextures(){
+  const s=TEX_SZ;
+  // Marble + bump
+  {const[c,g]=mkCanvas(s),[b,bg]=mkCanvas(s);
+   g.fillStyle='#c9b798';g.fillRect(0,0,s,s);bg.fillStyle='#d8d8d8';bg.fillRect(0,0,s,s);
+   for(let i=0;i<10;i++){
+     g.strokeStyle='rgba(110,88,62,.28)';g.lineWidth=1.8;g.beginPath();
+     g.moveTo(Math.random()*s,0);g.bezierCurveTo(Math.random()*s,s*.3,Math.random()*s,s*.7,Math.random()*s,s);g.stroke();
+   }
+   g.strokeStyle='rgba(92,70,46,.5)';g.lineWidth=3;g.strokeRect(1,1,s-2,s-2);
+   g.beginPath();g.moveTo(s/2,0);g.lineTo(s/2,s);g.moveTo(0,s/2);g.lineTo(s,s/2);g.stroke();
+   bg.strokeStyle='#505050';bg.lineWidth=4;bg.strokeRect(1,1,s-2,s-2);
+   bg.beginPath();bg.moveTo(s/2,0);bg.lineTo(s/2,s);bg.moveTo(0,s/2);bg.lineTo(s,s/2);bg.stroke();
+   textures.marble=mkTex(c,6,5,true);textures.marbleBump=mkTex(b,6,5,false);}
+  // Cobble + bump
+  {const[c,g]=mkCanvas(s),[b,bg]=mkCanvas(s);
+   g.fillStyle='#4a3b2e';g.fillRect(0,0,s,s);bg.fillStyle='#404040';bg.fillRect(0,0,s,s);
+   const stY=s/8,stX=s/6;
+   for(let y=0;y<s;y+=stY)for(let x=0;x<s;x+=stX){
+     const ox=((y/stY)%2)*stX*0.5,sh=92+((Math.random()*36)|0);
+     g.fillStyle=`rgb(${sh+10},${sh},${sh-12})`;g.fillRect(x+ox+2,y+2,stX-4,stY-4);
+     bg.fillStyle=`rgb(${sh+70},${sh+70},${sh+70})`;bg.fillRect(x+ox+2,y+2,stX-4,stY-4);
+   }
+   textures.cobble=mkTex(c,6,4,true);textures.cobbleBump=mkTex(b,6,4,false);}
+  // Stone wall + bump
+  {const[c,g]=mkCanvas(s),[b,bg]=mkCanvas(s);
+   g.fillStyle='#8c795e';g.fillRect(0,0,s,s);bg.fillStyle='#cfcfcf';bg.fillRect(0,0,s,s);
+   const rh=s/8,cw=s/4;
+   for(let r=0;r<8;r++){
+     const y=r*rh,off=(r%2)*(cw/2);
+     g.strokeStyle='#4e402e';g.lineWidth=3;g.beginPath();g.moveTo(0,y);g.lineTo(s,y);g.stroke();
+     bg.strokeStyle='#444';bg.lineWidth=4;bg.beginPath();bg.moveTo(0,y);bg.lineTo(s,y);bg.stroke();
+     for(let x=off;x<s;x+=cw){
+       g.beginPath();g.moveTo(x,y);g.lineTo(x,y+rh);g.stroke();
+       bg.beginPath();bg.moveTo(x,y);bg.lineTo(x,y+rh);bg.stroke();
+     }
+   }
+   textures.stoneWall=mkTex(c,3,2,true);textures.stoneBump=mkTex(b,3,2,false);}
+  // Royal purple brocade
+  {const[c,g]=mkCanvas(128),[b,bg]=mkCanvas(128);
+   g.fillStyle='#4f1a76';g.fillRect(0,0,128,128);bg.fillStyle='#787878';bg.fillRect(0,0,128,128);
+   g.strokeStyle='#d49b34';g.lineWidth=3;bg.strokeStyle='#e0e0e0';bg.lineWidth=3;
+   for(let y=16;y<128;y+=32)for(let x=16;x<128;x+=32){
+     [g,bg].forEach(ctx=>{ctx.beginPath();ctx.moveTo(x,y-8);ctx.lineTo(x+8,y);ctx.lineTo(x,y+8);ctx.lineTo(x-8,y);ctx.closePath();ctx.stroke();});
+   }
+   textures.purpleRobe=mkTex(c,2,2,true);textures.purpleBump=mkTex(b,2,2,false);}
+  // Lazarus weathered rags
+  {const[c,g]=mkCanvas(128),[b,bg]=mkCanvas(128);
+   g.fillStyle='#7b6a57';g.fillRect(0,0,128,128);bg.fillStyle='#808080';bg.fillRect(0,0,128,128);
+   g.fillStyle='#5c4d3e';g.fillRect(10,16,44,36);g.fillRect(68,66,48,44);
+   for(let i=0;i<50;i++){
+     g.strokeStyle='rgba(52,40,30,.45)';g.beginPath();g.moveTo(Math.random()*128,Math.random()*128);g.lineTo(Math.random()*128,Math.random()*128);g.stroke();
+     bg.strokeStyle=i%2?'#b0b0b0':'#505050';bg.beginPath();bg.moveTo(Math.random()*128,Math.random()*128);bg.lineTo(Math.random()*128,Math.random()*128);bg.stroke();
+   }
+   textures.rags=mkTex(c,2,2,true);textures.ragsBump=mkTex(b,2,2,false);}
+  // Volcanic basalt + lava cracks
+  {const[c,g]=mkCanvas(s),[b,bg]=mkCanvas(s);
+   g.fillStyle='#1b1212';g.fillRect(0,0,s,s);bg.fillStyle='#b8b8b8';bg.fillRect(0,0,s,s);
+   for(let i=0;i<12;i++){
+     let x=Math.random()*s,y=Math.random()*s;
+     g.strokeStyle='#dc5014';g.lineWidth=4;g.beginPath();g.moveTo(x,y);
+     bg.strokeStyle='#242424';bg.lineWidth=5;bg.beginPath();bg.moveTo(x,y);
+     for(let k=0;k<4;k++){x+=(Math.random()-.5)*s*.35;y+=(Math.random()-.5)*s*.35;g.lineTo(x,y);bg.lineTo(x,y);}
+     g.stroke();bg.stroke();
+   }
+   for(let i=0;i<6;i++){
+     g.strokeStyle='#f7cb48';g.lineWidth=1.4;g.beginPath();
+     let x=Math.random()*s,y=Math.random()*s;g.moveTo(x,y);
+     g.lineTo(x+(Math.random()-.5)*s*.4,y+(Math.random()-.5)*s*.4);g.stroke();
+   }
+   textures.volcanic=mkTex(c,5,4,true);textures.volcanicBump=mkTex(b,5,4,false);}
+  // Paradise meadow
+  {const[c,g]=mkCanvas(s),[b,bg]=mkCanvas(s);
+   g.fillStyle='#1c6b39';g.fillRect(0,0,s,s);bg.fillStyle='#808080';bg.fillRect(0,0,s,s);
+   for(let i=0;i<(IS_MOB?180:320);i++){
+     const x=Math.random()*s,y=Math.random()*s;
+     g.fillStyle=Math.random()>0.2?'#2c8c4c':'#f2d86e';g.fillRect(x,y,3,6);
+     bg.fillStyle='#b8b8b8';bg.fillRect(x,y,2,5);
+   }
+   textures.paradiseGrass=mkTex(c,5,4,true);textures.paradiseBump=mkTex(b,5,4,false);}
+  // Water ripples bump
+  {const[b,bg]=mkCanvas(128);bg.fillStyle='#808080';bg.fillRect(0,0,128,128);
+   for(let i=0;i<28;i++){bg.strokeStyle=i%2?'#cfcfcf':'#424242';bg.lineWidth=2;bg.beginPath();bg.ellipse(Math.random()*128,Math.random()*128,10+Math.random()*14,3,0,0,PI*2);bg.stroke();}
+   waterBumpTex=mkTex(b,3,3,false);}
+}
+
+function getFaceTex(type,skinHex,expr,beard,beardHex,aged,sores){
+  if(faceTexCache[type])return faceTexCache[type];
+  const[c,g]=mkCanvas(256);
+  g.fillStyle='#'+skinHex.toString(16).padStart(6,'0');g.fillRect(0,0,256,256);
+  // Warm cheeks & eye socket contour
+  [98,158].forEach(cx=>{
+    const ch=g.createRadialGradient(cx,140,2,cx,140,22);
+    ch.addColorStop(0,expr==='anguish'?'rgba(140,56,48,.28)':'rgba(192,92,72,.26)');ch.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=ch;g.fillRect(cx-24,116,48,48);
+  });
+  [106,150].forEach(ex=>{
+    const es=g.createRadialGradient(ex,116,2,ex,116,17);
+    es.addColorStop(0,'rgba(68,36,22,.28)');es.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=es;g.fillRect(ex-18,98,36,36);
+  });
+  if(aged){
+    g.strokeStyle='rgba(76,46,28,.32)';g.lineWidth=1.8;
+    [82,92].forEach(y=>{g.beginPath();g.moveTo(106,y);g.quadraticCurveTo(128,y-3,150,y);g.stroke();});
+  }
+  // Nose shadow & nostrils
+  g.strokeStyle='rgba(78,42,26,.3)';g.lineWidth=2.2;
+  g.beginPath();g.moveTo(123,116);g.lineTo(121,139);g.stroke();
+  g.beginPath();g.moveTo(133,116);g.lineTo(135,139);g.stroke();
+  g.fillStyle='rgba(55,26,16,.48)';
+  g.beginPath();g.ellipse(123,143,3,2,0,0,PI*2);g.fill();
+  g.beginPath();g.ellipse(133,143,3,2,0,0,PI*2);g.fill();
+  if(beard){
+    g.fillStyle='#'+beardHex.toString(16).padStart(6,'0');
+    g.globalAlpha=0.72;g.beginPath();g.ellipse(128,182,36,32,0,0,PI*2);g.fill();
+    g.globalAlpha=0.88;g.beginPath();g.moveTo(106,155);g.quadraticCurveTo(128,147,150,155);g.quadraticCurveTo(128,162,106,155);g.fill();
+    g.globalAlpha=1;
+  }
+  if(sores){
+    g.fillStyle='rgba(145,32,28,.75)';
+    [[88,136,5],[166,144,4],[118,168,4]].forEach(([sx,sy,r])=>{g.beginPath();g.arc(sx,sy,r,0,PI*2);g.fill();});
+  }
+  // Subtle lips behind 3D mouth
+  g.fillStyle=expr==='anguish'?'#4a0e0e':'#9a5042';
+  g.beginPath();g.moveTo(114,160);g.quadraticCurveTo(128,156,142,160);g.quadraticCurveTo(128,167,114,160);g.fill();
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;
+  return(faceTexCache[type]=t);
+}
+
+/* ============ REALISTIC 3D CHARACTERS & DOGS ============ */
+function createCharacter(type){
+  const g=new THREE.Group();
+  const cfgs={
+    rich_earth:{skin:0xe4b28a,robeMat:new THREE.MeshStandardMaterial({map:textures.purpleRobe,bumpMap:textures.purpleBump,bumpScale:0.02,roughness:0.48}),hair:0x241610,beard:true,beardColor:0x241610,crown:true,expr:'smug'},
+    lazarus_earth:{skin:0xbd9475,robeMat:new THREE.MeshStandardMaterial({map:textures.rags,bumpMap:textures.ragsBump,bumpScale:0.03,roughness:0.95}),hair:0x4a3d33,beard:true,beardColor:0x4a3d33,sores:true,expr:'sad'},
+    lazarus_heaven:{skin:0xebc2a0,robeMat:new THREE.MeshStandardMaterial({color:0xf2efe4,emissive:0xe6cf75,emissiveIntensity:0.16,roughness:0.48}),hair:0x544435,beard:true,beardColor:0x544435,halo:true,expr:'peaceful'},
+    angel:{skin:0xf2d0b4,robeMat:new THREE.MeshStandardMaterial({color:0xf5f0df,emissive:0xf0cf68,emissiveIntensity:0.22,roughness:0.38}),hair:0xdca234,wings:true,halo:true,expr:'peaceful'},
+    abraham:{skin:0xdbb08d,robeMat:new THREE.MeshStandardMaterial({color:0xf0e3c2,emissive:0xd4962c,emissiveIntensity:0.12,roughness:0.55}),hair:0xd9dce0,beard:true,longBeard:true,beardColor:0xe3e5e8,halo:true,aged:true,expr:'wise'},
+    rich_hades:{skin:0xcc8f76,robeMat:new THREE.MeshStandardMaterial({color:0x361117,bumpMap:textures.ragsBump,bumpScale:0.02,roughness:0.86}),hair:0x1a100e,beard:true,beardColor:0x1a100e,expr:'anguish'}
+  };
+  const cfg=cfgs[type]||cfgs.rich_earth;
+  const skinMat=new THREE.MeshStandardMaterial({color:cfg.skin,roughness:0.62});
+  const faceMat=new THREE.MeshStandardMaterial({map:getFaceTex(type,cfg.skin,cfg.expr,cfg.beard,cfg.beardColor||cfg.hair,cfg.aged,cfg.sores),roughness:0.54,metalness:0.02});
+
+  const torso=new THREE.Mesh(new THREE.CylinderGeometry(0.32,0.5,1.32,18),cfg.robeMat);
+  torso.position.y=0.78;torso.castShadow=true;g.add(torso);
+  if(type==='rich_earth'||type==='abraham'||type==='angel'){
+    const sash=new THREE.Mesh(new THREE.CylinderGeometry(0.38,0.4,0.16,18),new THREE.MeshStandardMaterial({color:0xdca032,metalness:0.75,roughness:0.26}));
+    sash.position.y=0.92;g.add(sash);
+  }
+  const footMat=new THREE.MeshStandardMaterial({color:0x3d2b1d,roughness:0.82});
+  const lFoot=new THREE.Mesh(new THREE.BoxGeometry(0.17,0.11,0.3),footMat);lFoot.position.set(-0.18,0.055,0.05);
+  const rFoot=new THREE.Mesh(new THREE.BoxGeometry(0.17,0.11,0.3),footMat);rFoot.position.set(0.18,0.055,0.05);
+  g.add(lFoot,rFoot);
+
+  const mkArm=side=>{
+    const p=new THREE.Group();p.position.set(side*0.41,1.32,0);
+    const sl=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.13,0.56,12),cfg.robeMat);sl.position.y=-0.25;sl.castShadow=true;
+    const h=new THREE.Mesh(new THREE.SphereGeometry(0.095,10,10),skinMat);h.position.y=-0.56;
+    p.add(sl,h);return p;
+  };
+  const leftArm=mkArm(-1),rightArm=mkArm(1);g.add(leftArm,rightArm);
+
+  // Sculpted head with face texture aligned EXACTLY to +Z (phiStart = -PI/2)
+  const headG=new THREE.Group();headG.position.set(0,1.72,0);
+  const neck=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.12,0.2,10),skinMat);neck.position.y=-0.22;headG.add(neck);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.31,26,20,-PI/2,PI*2),faceMat);
+  head.scale.set(0.95,1.06,0.96);head.castShadow=true;headG.add(head);
+
+  // 3D Ears
+  [-0.285,0.285].forEach(ex=>{
+    const ear=new THREE.Mesh(new THREE.SphereGeometry(0.055,8,8),skinMat);
+    ear.scale.set(0.45,1.15,0.72);ear.position.set(ex,0.01,-0.02);headG.add(ear);
+  });
+
+  // Elevated hair cap so forehead & eyes are clearly exposed
+  const hairMat=new THREE.MeshStandardMaterial({color:cfg.hair,roughness:0.86});
+  const hair=new THREE.Mesh(new THREE.SphereGeometry(0.328,18,12,0,PI*2,0,PI*0.5),hairMat);
+  hair.position.set(0,0.06,-0.025);hair.rotation.x=-0.28;headG.add(hair);
+
+  // Expressive 3D eyes with sclera, iris, pupil & glossy catchlight
+  const wMat=new THREE.MeshStandardMaterial({color:0xf6f2ea,roughness:0.12});
+  const pMat=new THREE.MeshBasicMaterial({color:0x0f1218});
+  const glMat=new THREE.MeshBasicMaterial({color:0xffffff});
+  [-0.105,0.105].forEach(ex=>{
+    const e=new THREE.Mesh(new THREE.SphereGeometry(0.05,10,10),wMat);e.position.set(ex,0.04,0.265);
+    const pu=new THREE.Mesh(new THREE.SphereGeometry(0.027,8,8),pMat);pu.position.set(ex,0.04,0.305);
+    const gl=new THREE.Mesh(new THREE.SphereGeometry(0.01,6,6),glMat);gl.position.set(ex+0.01,0.05,0.322);
+    headG.add(e,pu,gl);
+  });
+
+  const browMat=new THREE.MeshStandardMaterial({color:cfg.hair,roughness:0.88});
+  [-1,1].forEach(s=>{
+    const b=new THREE.Mesh(new THREE.BoxGeometry(0.11,0.025,0.032),browMat);
+    b.position.set(s*0.105,0.12,0.285);
+    if(cfg.expr==='sad'||cfg.expr==='anguish')b.rotation.z=s*0.28;
+    else if(cfg.expr==='smug')b.rotation.z=-s*0.18;
+    headG.add(b);
+  });
+
+  const nose=new THREE.Mesh(new THREE.ConeGeometry(0.038,0.1,7),skinMat);
+  nose.rotation.x=PI/2;nose.position.set(0,-0.02,0.312);headG.add(nose);
+
+  const mMat=new THREE.MeshBasicMaterial({color:cfg.expr==='anguish'?0x450a0a:0x7c2d12});
+  if(cfg.expr==='anguish'){
+    const m=new THREE.Mesh(new THREE.SphereGeometry(0.052,10,10),mMat);
+    m.scale.set(1.2,1.35,0.4);m.position.set(0,-0.13,0.282);headG.add(m);
+  }else{
+    const m=new THREE.Mesh(new THREE.BoxGeometry(0.115,0.022,0.028),mMat);
+    m.position.set(0,-0.12,0.288);if(cfg.expr==='peaceful'||cfg.expr==='smug')m.rotation.z=0.07;headG.add(m);
+  }
+
+  if(cfg.beard){
+    const bMat=new THREE.MeshStandardMaterial({color:cfg.beardColor,roughness:0.9});
+    const bd=new THREE.Mesh(cfg.longBeard?new THREE.ConeGeometry(0.21,0.46,12):new THREE.SphereGeometry(0.21,12,10),bMat);
+    if(cfg.longBeard){bd.rotation.x=PI;bd.position.set(0,-0.3,0.15);}
+    else{bd.scale.set(1,0.82,0.8);bd.position.set(0,-0.18,0.15);}
+    headG.add(bd);
+  }
+  if(cfg.sores){
+    const sMat=new THREE.MeshBasicMaterial({color:0x8c1c18});
+    [[-0.15,-0.05,0.255],[0.17,-0.08,0.24]].forEach(([sx,sy,sz])=>{const d=new THREE.Mesh(new THREE.SphereGeometry(0.024,6,6),sMat);d.position.set(sx,sy,sz);headG.add(d);});
+  }
+  if(cfg.crown){
+    const cr=new THREE.Mesh(new THREE.TorusGeometry(0.25,0.042,8,20),new THREE.MeshStandardMaterial({color:0xe5ae38,metalness:0.85,roughness:0.2}));
+    cr.rotation.x=PI/2;cr.position.y=0.29;headG.add(cr);
+  }
+  if(cfg.halo){
+    const hl=new THREE.Mesh(new THREE.TorusGeometry(0.32,0.03,8,24),new THREE.MeshBasicMaterial({color:0xf7df7a}));
+    hl.rotation.x=PI/2;hl.position.y=0.45;headG.add(hl);
+  }
+  g.add(headG);
+
+  let leftWing=null,rightWing=null;
+  if(cfg.wings){
+    const wMat=new THREE.MeshStandardMaterial({color:0xf8f6ec,emissive:0xf2e088,emissiveIntensity:0.32,side:THREE.DoubleSide});
+    const mkW=s=>{
+      const p=new THREE.Group();p.position.set(s*0.24,1.3,-0.24);
+      const b1=new THREE.Mesh(new THREE.BoxGeometry(1.1,0.48,0.05),wMat);b1.position.set(s*0.52,0.12,0);b1.rotation.z=s*0.24;
+      const b2=new THREE.Mesh(new THREE.BoxGeometry(0.85,0.26,0.04),wMat);b2.position.set(s*0.42,-0.16,0);b2.rotation.z=s*0.1;
+      p.add(b1,b2);return p;
+    };
+    leftWing=mkW(-1);rightWing=mkW(1);g.add(leftWing,rightWing);
+  }
+  g.userData={head:headG,leftArm,rightArm,leftFoot:lFoot,rightFoot:rFoot,leftWing,rightWing,walkPhase:0,isEating:false};
+  return g;
+}
+
+function createDog(hex){
+  const d=new THREE.Group(),fMat=new THREE.MeshStandardMaterial({color:hex,roughness:0.9});
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.2,0.78,10),fMat);body.rotation.x=PI/2;body.position.y=0.36;body.castShadow=true;
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.17,10,8),fMat);head.scale.set(0.95,0.9,1.15);head.position.set(0,0.5,0.44);
+  const snout=new THREE.Mesh(new THREE.ConeGeometry(0.08,0.24,7),fMat);snout.rotation.x=PI/2;snout.position.set(0,0.46,0.64);
+  const nose=new THREE.Mesh(new THREE.SphereGeometry(0.032,6,6),new THREE.MeshBasicMaterial({color:0x111111}));nose.position.set(0,0.47,0.76);
+  d.add(body,head,snout,nose);
+  [-0.12,0.12].forEach(ex=>{const ear=new THREE.Mesh(new THREE.ConeGeometry(0.055,0.15,5),fMat);ear.position.set(ex,0.63,0.4);d.add(ear);});
+  [[-0.13,0.27],[0.13,0.27],[-0.13,-0.27],[0.13,-0.27]].forEach(([lx,lz])=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.04,0.26,7),fMat);l.position.set(lx,0.13,lz);d.add(l);});
+  const tail=new THREE.Mesh(new THREE.ConeGeometry(0.045,0.34,6),fMat);tail.position.set(0,0.48,-0.46);tail.rotation.x=-0.75;d.add(tail);
+  d.userData={tail};return d;
+}
+
+/* ============ AUDIO (TONE.JS) ============ */
+async function initAudio(){
+  if(audioInitialized||typeof Tone==='undefined')return;
+  try{
+    await Tone.start();
+    musicBus=new Tone.Gain(0.55).toDestination();
+    musicReverb=new Tone.Reverb({decay:3.5,wet:0.38}).connect(musicBus);
+    musicFilter=new Tone.Filter(1400,'lowpass').connect(musicReverb);
+    padSynth=new Tone.PolySynth(Tone.Synth,{oscillator:{type:'triangle'},envelope:{attack:1.6,decay:1,sustain:0.55,release:2.4}}).connect(musicFilter);padSynth.volume.value=-16;
+    harpSynth=new Tone.PolySynth(Tone.Synth,{oscillator:{type:'sine'},envelope:{attack:0.03,decay:0.9,sustain:0.1,release:1.4}}).connect(musicReverb);harpSynth.volume.value=-18;
+    chimeSynth=new Tone.PolySynth(Tone.Synth,{oscillator:{type:'sine'},envelope:{attack:0.02,decay:0.5,sustain:0.15,release:1.2}}).connect(musicReverb);chimeSynth.volume.value=-11;
+    drumSynth=new Tone.MembraneSynth({pitchDecay:0.1,octaves:3.5,envelope:{attack:0.008,decay:0.5,sustain:0.01,release:0.9}}).connect(musicBus);drumSynth.volume.value=-11;
+    hornSynth=new Tone.PolySynth(Tone.Synth,{oscillator:{type:'sawtooth'},envelope:{attack:0.35,decay:0.5,sustain:0.6,release:1.4}}).connect(musicFilter);hornSynth.volume.value=-24;
+    audioInitialized=true;
+    if(VoiceGuide.currentKey)setMusicDuck(true);
+    playStageMusic(currentStage);
+  }catch(e){}
+}
+function setMusicDuck(d){if(!audioInitialized||!musicBus)return;try{musicBus.gain.rampTo(d?0.18:0.55,0.35);}catch(_){}}
+function stopFuneralMusic(){if(funeralLoop){clearInterval(funeralLoop);funeralLoop=null;}}
+function playFuneralMusic(){
+  stopFuneralMusic();if(!audioInitialized||!audioEnabled)return;
+  if(ambientLoop){clearInterval(ambientLoop);ambientLoop=null;}
+  if(musicFilter)musicFilter.frequency.rampTo(750,0.5);
+  let beat=0;const hn=[['D3','A3'],['C3','G3'],['Bb2','F3'],['A2','E3']];
+  const step=()=>{if(!audioEnabled)return;try{drumSynth.triggerAttackRelease(beat%2?'G1':'C2','8n');if(!(beat%2))hornSynth.triggerAttackRelease(hn[(beat/2)%4],'2n');beat++;}catch(_){}};
+  step();funeralLoop=setInterval(step,980);
+}
+function playStageMusic(st){
+  stopFuneralMusic();if(!audioInitialized||!audioEnabled)return;
+  if(ambientLoop){clearInterval(ambientLoop);ambientLoop=null;}
+  const cf={
+    1:{cut:1500,ch:[['D3','F3','A3'],['C3','E3','G3'],['Bb2','D3','F3'],['A2','C#3','E3']],arp:['D4','F4','A4','D5','C5','A4','Bb4','A4'],iv:3400},
+    2:{cut:2200,ch:[['C4','E4','G4','B4'],['F3','A3','C4','E4'],['G3','B3','D4','G4']],arp:['E5','G5','B5','C6','G5','E5'],iv:3200},
+    3:{cut:650,ch:[['E2','B2','F3'],['D2','A2','Eb3'],['C2','G2','Db3']],arp:['E3','F3','B2','D3','Eb3','A2'],iv:4000}
+  }[st];
+  if(musicFilter)musicFilter.frequency.rampTo(cf.cut,0.8);
+  let step=0;const go=()=>{if(!audioEnabled||!padSynth)return;try{padSynth.triggerAttackRelease(cf.ch[step%cf.ch.length],'2n');harpSynth.triggerAttackRelease(cf.arp[(step*2)%cf.arp.length],'4n',Tone.now()+0.35);harpSynth.triggerAttackRelease(cf.arp[(step*2+1)%cf.arp.length],'4n',Tone.now()+1.15);step++;}catch(_){}};
+  go();ambientLoop=setInterval(go,cf.iv);
+}
+function playSFX(t){
+  if(!audioInitialized||!audioEnabled)return;
+  try{
+    if(t==='collect')chimeSynth.triggerAttackRelease(['E5','G#5','B5'],'8n');
+    else if(t==='ring')chimeSynth.triggerAttackRelease(['C5','G5','C6'],'4n');
+    else if(t==='echo')harpSynth.triggerAttackRelease(['A3','E4'],'4n');
+    else if(t==='moveClick')harpSynth.triggerAttackRelease('G4','32n');
+    else if(t==='blocked')drumSynth.triggerAttackRelease('E2','16n');
+    else if(t==='collapse'){drumSynth.triggerAttackRelease('C1','2n');hornSynth.triggerAttackRelease(['C2','Db2','G2'],'1n');}
+  }catch(_){}
+}
+
+/* ============ STAGE HELPERS & BUILDERS ============ */
+function setScreenFX(bg,op){const e=document.getElementById('screen-fx');if(!e)return;if(bg)e.style.background=bg;e.style.opacity=String(op);}
+function createClickMarker(){
+  const m=new THREE.Mesh(new THREE.RingGeometry(0.28,0.45,24),new THREE.MeshBasicMaterial({color:0xf5cb5c,side:THREE.DoubleSide,transparent:true,opacity:0}));
+  m.rotation.x=-PI/2;m.position.y=0.06;m.visible=false;stageGroup.add(m);clickMarkerMesh=m;
+}
+function showClickMarker(x,y,z){if(!clickMarkerMesh)return;clickMarkerMesh.position.set(x,y+0.06,z);clickMarkerMesh.visible=true;clickMarkerAlpha=1;}
+function clearStage(){
+  stopFuneralMusic();VoiceGuide.stop();setScreenFX('transparent',0);
+  clickMoveTarget=null;pendingInteractable=null;faceFillLight=null;
+  if(stageGroup)scene.remove(stageGroup);
+  stageGroup=new THREE.Group();scene.add(stageGroup);createClickMarker();
+  npcs=[];interactables=[];particles=[];animatedObjects=[];stage1Dogs=[];
+  stage2CollapsePieces=[];stage2SpeedLines=[];stage2Lights=[];stage2CloudLayers=[];
+  activeInteractable=null;hideDialogue();document.getElementById('interact-prompt').classList.add('hidden');
+}
+function addFaceFill(col=0xffe0bc,int=0.45){
+  faceFillLight=new THREE.DirectionalLight(col,int);faceFillLight.position.set(0,5,14);stageGroup.add(faceFillLight);
+}
+function addHills(col=0x382838,r=38){
+  const m=new THREE.MeshStandardMaterial({color:col,roughness:0.96});
+  for(let i=0;i<10;i++){
+    const a=(i/10)*PI*2,h=new THREE.Mesh(new THREE.ConeGeometry(9+(i%3)*4,6+(i%4)*2,7),m);
+    h.position.set(Math.cos(a)*r,1.8,Math.sin(a)*r);h.scale.set(1.7,0.7,1.1);h.rotation.y=a;stageGroup.add(h);
+  }
+}
+function updateStageHUD(n,title,obj){
+  document.getElementById('hud-stage-badge').textContent=`Giai đoạn ${n}/3`;
+  document.getElementById('hud-stage-title').textContent=title;
+  document.getElementById('hud-objective').textContent=obj;
+  document.querySelectorAll('.stage-pill').forEach(b=>b.classList.toggle('active',Number(b.dataset.stage)===n));
+}
+
+/* ---- STAGE 1: TRẦN THẾ ---- */
+function buildStage1(playVoice=true){
+  clearStage();currentStage=1;stage1Phase='rich_walk';camYaw=0.28;camPitch=0.32;camDistance=9.2;
+  scene.background=new THREE.Color(0x28182b);scene.fog=new THREE.FogExp2(0x362030,0.014);
+  stageGroup.add(new THREE.Mesh(new THREE.SphereGeometry(92,20,12),new THREE.MeshBasicMaterial({map:mkSky('#1a1630','#4d2b40','#9a5c3a','#ffd194',0.72,0.42),side:THREE.BackSide,fog:false,depthWrite:false})));
+  stageGroup.add(new THREE.HemisphereLight(0xf5cfa0,0x3b263e,0.62));
+  const sun=new THREE.DirectionalLight(0xffbe7a,1.2);sun.position.set(15,20,12);sun.castShadow=true;
+  const sm=IS_MOB?1024:2048;sun.shadow.mapSize.set(sm,sm);sun.shadow.camera.left=-22;sun.shadow.camera.right=22;sun.shadow.camera.top=22;sun.shadow.camera.bottom=-22;
+  stageGroup.add(sun);addFaceFill(0xffe0bc,0.48);
+
+  const mf=new THREE.Mesh(new THREE.BoxGeometry(24,0.5,18),new THREE.MeshStandardMaterial({map:textures.marble,bumpMap:textures.marbleBump,bumpScale:0.025,roughness:0.42,metalness:0.06}));
+  mf.position.set(0,-0.25,-4);mf.receiveShadow=true;stageGroup.add(mf);
+  const rf=new THREE.Mesh(new THREE.BoxGeometry(28,0.5,14),new THREE.MeshStandardMaterial({map:textures.cobble,bumpMap:textures.cobbleBump,bumpScale:0.04,roughness:0.94}));
+  rf.position.set(0,-0.28,12);rf.receiveShadow=true;stageGroup.add(rf);
+
+  const wallMat=new THREE.MeshStandardMaterial({map:textures.stoneWall,bumpMap:textures.stoneBump,bumpScale:0.035,roughness:0.84});
+  const goldMat=new THREE.MeshStandardMaterial({color:0xd89d34,metalness:0.78,roughness:0.28});
+  const hl=new THREE.Mesh(new THREE.BoxGeometry(8.5,7,2),wallMat);hl.position.set(-6.2,3.5,-12.5);hl.castShadow=true;stageGroup.add(hl);
+  const hr=new THREE.Mesh(new THREE.BoxGeometry(8.5,7,2),wallMat);hr.position.set(6.2,3.5,-12.5);hr.castShadow=true;stageGroup.add(hr);
+  const ht=new THREE.Mesh(new THREE.BoxGeometry(21,2.2,2.2),wallMat);ht.position.set(0,6.2,-12.5);stageGroup.add(ht);
+  const dw=new THREE.Mesh(new THREE.PlaneGeometry(4.2,5.2),new THREE.MeshBasicMaterial({color:0x140a18}));dw.position.set(0,2.6,-13.2);stageGroup.add(dw);
+  [-2.1,2.1].forEach(x=>{
+    const col=new THREE.Mesh(new THREE.CylinderGeometry(0.44,0.5,5.5,16),new THREE.MeshStandardMaterial({map:textures.marble,bumpMap:textures.marbleBump,bumpScale:0.018,roughness:0.42}));
+    col.position.set(x,2.75,-11.4);col.castShadow=true;stageGroup.add(col);
+    const cap=new THREE.Mesh(new THREE.BoxGeometry(1.15,0.32,1.15),goldMat);cap.position.set(x,5.55,-11.4);stageGroup.add(cap);
+  });
+  const lw=new THREE.Mesh(new THREE.BoxGeometry(9.2,3.8,0.9),wallMat);lw.position.set(-7.4,1.9,5);lw.castShadow=true;stageGroup.add(lw);
+  const rw=new THREE.Mesh(new THREE.BoxGeometry(9.2,3.8,0.9),wallMat);rw.position.set(7.4,1.9,5);rw.castShadow=true;stageGroup.add(rw);
+  [-2.6,2.6].forEach(x=>{
+    const p=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.48,4.8,14),wallMat);p.position.set(x,2.4,5);stageGroup.add(p);
+    const fl=new THREE.Mesh(new THREE.ConeGeometry(0.24,0.58,8),new THREE.MeshBasicMaterial({color:0xff9900}));fl.position.set(x,5.15,5);stageGroup.add(fl);
+    animatedObjects.push({mesh:fl,type:'flame',baseScale:1});
+    const tl=new THREE.PointLight(0xff8833,1.35,12);tl.position.set(x,5.4,5);stageGroup.add(tl);
+  });
+  const arch=new THREE.Mesh(new THREE.BoxGeometry(6.2,0.65,1),goldMat);arch.position.set(0,4.65,5);stageGroup.add(arch);
+  addHills(0x3a2832,38);
+
+  const table=new THREE.Mesh(new THREE.BoxGeometry(4.2,0.95,2),new THREE.MeshStandardMaterial({color:0x542e15,roughness:0.62}));
+  table.position.set(0,0.475,-2.2);table.castShadow=true;table.receiveShadow=true;stageGroup.add(table);
+  const cloth=new THREE.Mesh(new THREE.BoxGeometry(4.35,0.14,2.15),new THREE.MeshStandardMaterial({map:textures.purpleRobe,bumpMap:textures.purpleBump,bumpScale:0.015,roughness:0.52}));
+  cloth.position.set(0,1,-2.2);stageGroup.add(cloth);
+  for(let i=-1.3;i<=1.3;i+=0.85){
+    const pl=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.22,0.08,14),goldMat);pl.position.set(i,1.12,-2.2);stageGroup.add(pl);
+    const fd=new THREE.Mesh(new THREE.SphereGeometry(0.18,10,10),new THREE.MeshStandardMaterial({color:i===0?0xc97014:0xa61d1d,roughness:0.6}));
+    fd.scale.set(1.2,0.7,1);fd.position.set(i,1.24,-2.2);stageGroup.add(fd);
+  }
+  const gb=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.07,0.28,12),goldMat);gb.position.set(0.45,1.22,-2.7);stageGroup.add(gb);
+  const chairSeat=new THREE.Mesh(new THREE.BoxGeometry(1.1,0.55,1),new THREE.MeshStandardMaterial({color:0x5a1d88,roughness:0.52}));chairSeat.position.set(0,0.28,-3.75);stageGroup.add(chairSeat);
+  const chairBack=new THREE.Mesh(new THREE.BoxGeometry(1.1,1.5,0.22),goldMat);chairBack.position.set(0,1,-4.2);stageGroup.add(chairBack);
+  const seatMarker=new THREE.Mesh(new THREE.TorusGeometry(0.85,0.06,8,24),new THREE.MeshBasicMaterial({color:0xf5cb5c}));
+  seatMarker.rotation.x=PI/2;seatMarker.position.set(0,0.08,-3.75);stageGroup.add(seatMarker);
+  animatedObjects.push({mesh:seatMarker,type:'pulseRing'});
+
+  stage1RichMan=createCharacter('rich_earth');stage1RichMan.position.set(0,0,-10.2);stageGroup.add(stage1RichMan);player=stage1RichMan;
+  stage1Lazarus=createCharacter('lazarus_earth');stage1Lazarus.position.set(0.5,0,8.2);stage1Lazarus.rotation.y=PI;stageGroup.add(stage1Lazarus);npcs.push(stage1Lazarus);
+  const d1=createDog(0x8e6f4c);d1.position.set(-3.2,0,7.6);d1.rotation.y=0.6;stageGroup.add(d1);
+  stage1Dogs.push({mesh:d1,targetOffset:new THREE.Vector3(-0.75,0,0.55),phase:0});animatedObjects.push({mesh:d1,type:'dog'});
+  const d2=createDog(0x5e493b);d2.position.set(3.4,0,7.8);d2.rotation.y=-0.6;stageGroup.add(d2);
+  stage1Dogs.push({mesh:d2,targetOffset:new THREE.Vector3(0.75,0,0.55),phase:1.5});animatedObjects.push({mesh:d2,type:'dog'});
+
+  interactables.push({
+    id:'rich_sit_table',position:new THREE.Vector3(0,0,-3.75),radius:2.2,label:'Ngồi xuống bàn ăn tiệc (E)',done:false,
+    onInteract:function(){
+      if(this.done)return;this.done=true;clickMoveTarget=null;pendingInteractable=null;seatMarker.visible=false;playSFX('collect');
+      stage1RichMan.position.set(0,-0.22,-3.6);stage1RichMan.rotation.y=0;stage1RichMan.userData.isEating=true;stage1Phase='lazarus_walk';
+      const ls=new THREE.Vector3(0,0,-0.65);
+      const lm=new THREE.Mesh(new THREE.TorusGeometry(0.8,0.06,8,24),new THREE.MeshBasicMaterial({color:0x38bdf8}));
+      lm.rotation.x=PI/2;lm.position.set(ls.x,0.08,ls.z);stageGroup.add(lm);animatedObjects.push({mesh:lm,type:'pulseRing'});
+      player=stage1Lazarus;camYaw=0.2;
+      updateStageHUD(1,'Trần Thế: La-xa-rơ Dưới Chân Bàn','Nhấp chuột hoặc dùng WASD đưa La-xa-rơ lại ngồi dưới chân bàn ăn của Người Giàu');
+      VoiceGuide.play('stage1_lazarus');
+      startDialogue([
+        {speaker:'Người Giàu',text:'Tiệc ngon rượu quý, chẳng gì sánh bằng cuộc sống xa hoa này!'},
+        {speaker:'Dẫn Chuyện',text:'Ngoài cổng, La-xa-rơ nghèo khổ tiến vào, mong nhặt mảnh vụn dưới chân bàn.'}
+      ]);
+      interactables.push({
+        id:'lazarus_sit_feet',position:ls,radius:2.1,label:'Ngồi xuống dưới chân Người Giàu (E)',done:false,
+        onInteract:function(){
+          if(this.done)return;this.done=true;clickMoveTarget=null;pendingInteractable=null;lm.visible=false;playSFX('echo');
+          stage1Lazarus.position.set(0,-0.45,-0.65);stage1Lazarus.rotation.y=0;
+          stage1Lazarus.userData.head.rotation.x=0.22;stage1Lazarus.userData.leftArm.rotation.x=-0.65;stage1Lazarus.userData.rightArm.rotation.x=-0.65;
+          stage1Phase='dogs_licking';
+          updateStageHUD(1,'Trần Thế: Những Chú Chó Hoang','Quan sát những chú chó chạy lại liếm chân La-xa-rơ...');
+          VoiceGuide.play('stage1_dogs');
+          startDialogue([
+            {speaker:'La-xa-rơ',text:'Tôi chỉ xin ngồi nơi chân bàn, mong chút mảnh vụn đỡ đói...'},
+            {speaker:'Dẫn Chuyện',text:'Người giàu vẫn thờ ơ. Chỉ có lũ chó hoang lại liếm vết thương cho ông.'},
+            {speaker:'Dẫn Chuyện',text:'Thời gian trôi qua... Hơi thở trần thế của cả hai đã hết.'}
+          ],()=>{
+            stage1Phase='done';
+            showModal('Kết Thúc Vòng 1','Hơi Thở Trần Thế Đã Hết','Người giàu hưởng trọn xa hoa; La-xa-rơ chịu đói khổ. Cả hai cùng bước qua ranh giới cái chết.',
+              '“Vả, người ăn mày chết, thiên sứ đem để vào lòng Áp-ra-ham; người giàu cũng chết, người ta đem chôn.” — Lu-ca 16:22',
+              'Sang Vòng 2 (Cảnh 1: Phía La-xa-rơ)',()=>buildStage2(1));
+          },true);
+        }
+      });
+    }
+  });
+  updateStageHUD(1,'Trần Thế: Bàn Tiệc Xa Hoa','Nhấp chuột hoặc dùng WASD đưa Người Giàu từ nhà ra ngồi vào bàn ăn tiệc');
+  playStageMusic(1);if(playVoice&&gameStarted)VoiceGuide.play('intro');
+}
+
+/* ---- STAGE 2: CHUYỂN GIAO ---- */
+function buildStage2(n=1){if(n===2)buildStage2Scene2();else buildStage2Scene1();}
+function buildStage2Scene1(){
+  clearStage();currentStage=2;stage2Scene=1;stage2Phase='brighten';stage2Timer=0;camYaw=0;camPitch=0.22;camDistance=9;
+  scene.background=new THREE.Color(0x0b1020);scene.fog=new THREE.FogExp2(0x131d36,0.015);
+  stageGroup.add(new THREE.Mesh(new THREE.SphereGeometry(95,18,12),new THREE.MeshBasicMaterial({map:mkSky('#173257','#487ca8','#b0c9dc','#fff2c2',0.5,0.22),side:THREE.BackSide,fog:false,depthWrite:false})));
+  setScreenFX('radial-gradient(circle,rgba(254,249,195,.75) 0%,rgba(255,255,255,.35) 100%)',0);
+  const hemi=new THREE.HemisphereLight(0xf6eab2,0x1e293b,0.42);stageGroup.add(hemi);
+  const hLight=new THREE.DirectionalLight(0xf5d980,0.55);hLight.position.set(0,40,10);stageGroup.add(hLight);
+  stage2Lights=[hemi,hLight];addFaceFill(0xfff0d0,0.45);
+  const eg=new THREE.Mesh(new THREE.CylinderGeometry(14,14,0.6,24),new THREE.MeshStandardMaterial({map:textures.cobble,bumpMap:textures.cobbleBump,bumpScale:0.035,roughness:0.94}));
+  eg.position.y=-0.3;stageGroup.add(eg);
+  stage2Body=createCharacter('lazarus_earth');stage2Body.rotation.x=-PI/2;stage2Body.position.set(0,0.35,1);stageGroup.add(stage2Body);
+  const beam=new THREE.Mesh(new THREE.CylinderGeometry(3.2,4.8,55,20,1,true),new THREE.MeshBasicMaterial({color:0xf7eab0,transparent:true,opacity:0.14,side:THREE.DoubleSide}));
+  beam.position.y=27;stageGroup.add(beam);
+  player=createCharacter('lazarus_heaven');player.position.set(0,0.5,0);stageGroup.add(player);
+  const aL=createCharacter('angel');aL.position.set(-4.5,6.5,-0.5);stageGroup.add(aL);npcs.push(aL);
+  const aR=createCharacter('angel');aR.position.set(4.5,6.5,-0.5);stageGroup.add(aR);npcs.push(aR);
+  const cMat=new THREE.MeshStandardMaterial({color:0xe8edf2,emissive:0xcfe4f5,emissiveIntensity:0.18,roughness:0.78});
+  for(let ly=0;ly<5;ly++){
+    const y=9+ly*8,rg=new THREE.Mesh(new THREE.TorusGeometry(2.2,0.1,10,24),new THREE.MeshBasicMaterial({color:0xf2d86e,transparent:true,opacity:0.65}));
+    rg.rotation.x=PI/2;rg.position.y=y;stageGroup.add(rg);stage2CloudLayers.push(rg);
+    for(let c=0;c<(IS_MOB?7:10);c++){
+      const a=(c/(IS_MOB?7:10))*PI*2+ly*0.4,rad=4.2+Math.random()*6.5;
+      const pf=new THREE.Mesh(new THREE.SphereGeometry(2+Math.random()*1.4,10,10),cMat);
+      pf.scale.set(1.7,0.55,1.4);pf.position.set(Math.cos(a)*rad,y+(Math.random()-.5)*1.4,Math.sin(a)*rad);stageGroup.add(pf);
+    }
+  }
+  const portal=new THREE.Mesh(new THREE.CircleGeometry(9,28),new THREE.MeshBasicMaterial({color:0xf7df7a,side:THREE.DoubleSide,transparent:true,opacity:0.5}));
+  portal.rotation.x=PI/2;portal.position.y=48;stageGroup.add(portal);
+  createParticleField(0xf5d96e,IS_MOB?80:130,{x:20,y:50,z:20},new THREE.Vector3(0,24,0));
+  updateStageHUD(2,'Vòng 2 — Cảnh 1: Phía La-xa-rơ','Ánh sáng dịu dàng tỏa rạng... Các thiên sứ đang nâng linh hồn La-xa-rơ rời khỏi thể xác');
+  playStageMusic(2);VoiceGuide.play('stage2_c1_ascend');
+  startDialogue([{speaker:'Thiên Sứ',text:'La-xa-rơ ơi, hãy buông bỏ đau đớn để về nơi bình an trong lòng Áp-ra-ham!'}]);
+}
+function buildStage2Scene2(){
+  clearStage();currentStage=2;stage2Scene=2;stage2Phase='funeral';stage2Timer=0;camYaw=0.2;camPitch=0.35;camDistance=11.5;
+  scene.background=new THREE.Color(0x141016);scene.fog=new THREE.FogExp2(0x1a121c,0.02);
+  const hemi=new THREE.HemisphereLight(0xe5a432,0x1c1917,0.62);stageGroup.add(hemi);
+  const dir=new THREE.DirectionalLight(0xe09024,0.92);dir.position.set(10,18,8);stageGroup.add(dir);
+  stage2Lights=[hemi,dir];addFaceFill(0xffcc99,0.38);
+  const tileMat=new THREE.MeshStandardMaterial({map:textures.stoneWall,bumpMap:textures.stoneBump,bumpScale:0.03,color:0x8c929c,roughness:0.86});
+  for(let gx=-2;gx<=2;gx++)for(let gz=-2;gz<=2;gz++){
+    if(!gx&&!gz)continue;
+    const tl=new THREE.Mesh(new THREE.BoxGeometry(3.8,1,3.8),tileMat);tl.position.set(gx*4,-0.5,gz*4);stageGroup.add(tl);
+    stage2CollapsePieces.push({mesh:tl,velY:0,rotSpeed:new THREE.Vector3((Math.random()-.5)*2,(Math.random()-.5)*2,(Math.random()-.5)*2),delay:Math.random()*0.45});
+  }
+  const pit=new THREE.Mesh(new THREE.BoxGeometry(3.6,5,3.6),new THREE.MeshBasicMaterial({color:0x050203,side:THREE.BackSide}));pit.position.y=-2.5;stageGroup.add(pit);
+  stage2Coffin=new THREE.Group();
+  stage2Coffin.add(new THREE.Mesh(new THREE.BoxGeometry(1.5,0.85,2.7),new THREE.MeshStandardMaterial({color:0x421882,roughness:0.42,metalness:0.25})));
+  const trim=new THREE.Mesh(new THREE.BoxGeometry(1.6,0.14,2.8),new THREE.MeshStandardMaterial({color:0xe5ae38,metalness:0.82,roughness:0.22}));trim.position.y=0.42;stage2Coffin.add(trim);
+  stage2Coffin.position.y=1.1;stageGroup.add(stage2Coffin);
+  const mMat=new THREE.MeshStandardMaterial({color:0x222933,roughness:0.9});
+  for(let i=0;i<6;i++){
+    const a=(i/6)*PI*2+0.3,mg=new THREE.Group();
+    const bd=new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.45,1.4,10),mMat);bd.position.y=0.7;
+    const hd=new THREE.Mesh(new THREE.SphereGeometry(0.24,10,10),new THREE.MeshStandardMaterial({color:0xc9a58c,roughness:0.65}));hd.position.y=1.6;
+    mg.add(bd,hd);mg.position.set(Math.cos(a)*4.6,0,Math.sin(a)*4.6);mg.lookAt(0,0,0);stageGroup.add(mg);
+    stage2CollapsePieces.push({mesh:mg,velY:0,rotSpeed:new THREE.Vector3((Math.random()-.5)*1.5,0.5,(Math.random()-.5)*1.5),delay:Math.random()*0.3});
+  }
+  [[-5.5,-5.5],[5.5,-5.5],[-5.5,5.5],[5.5,5.5]].forEach(([tx,tz])=>{
+    const po=new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.25,3.2,8),tileMat);po.position.set(tx,1.6,tz);
+    const fl=new THREE.Mesh(new THREE.ConeGeometry(0.32,0.8,8),new THREE.MeshBasicMaterial({color:0xff6600}));fl.position.set(tx,3.5,tz);
+    stageGroup.add(po,fl);animatedObjects.push({mesh:fl,type:'flame',baseScale:1});
+    stage2CollapsePieces.push({mesh:po,velY:0,rotSpeed:new THREE.Vector3(1,0,1),delay:0.2});
+  });
+  player=createCharacter('rich_hades');player.position.set(0,0.6,0);player.visible=false;stageGroup.add(player);
+  const sMat=new THREE.MeshBasicMaterial({color:0xdc2626,transparent:true,opacity:0.55});
+  for(let i=0;i<(IS_MOB?28:42);i++){
+    const st=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,4.5,6),sMat);
+    st.position.set((Math.random()-.5)*18,-10-Math.random()*55,(Math.random()-.5)*18);st.visible=false;stageGroup.add(st);stage2SpeedLines.push(st);
+  }
+  updateStageHUD(2,'Vòng 2 — Cảnh 2: Đám Tang Người Giàu','Nhấp vào quan tài hoặc nhấn [Hạ Huyệt (E)] để bắt đầu nghi lễ');
+  playFuneralMusic();VoiceGuide.play('stage2_c2_funeral');
+  interactables.push({id:'lower_coffin',position:new THREE.Vector3(0,0.6,0),radius:15,label:'Hạ Huyệt Quan Tài (E)',done:false,
+    onInteract:function(){if(this.done)return;this.done=true;stage2Phase='lowering';stage2Timer=0;updateStageHUD(2,'Vòng 2 — Cảnh 2: Hạ Huyệt','Quan tài đang từ từ hạ xuống huyệt mộ...');}});
+  startDialogue([{speaker:'Dẫn Chuyện',text:'Đám tang Người Giàu linh đình tiếng kèn trống. Hãy hạ huyệt quan tài!'}]);
+}
+
+/* ---- STAGE 3: CÕI ĐỜI ĐỜI ---- */
+function buildStage3(){
+  clearStage();currentStage=3;stage3EchoesDone=0;camYaw=0.28;camPitch=0.32;camDistance=10.2;
+  scene.background=new THREE.Color(0x140807);scene.fog=new THREE.FogExp2(0x1e0b09,0.015);
+  stageGroup.add(new THREE.Mesh(new THREE.SphereGeometry(95,18,12),new THREE.MeshBasicMaterial({map:mkSky('#161428','#4c1f1a','#7d2a16','#f5b048',0.5,0.55),side:THREE.BackSide,fog:false,depthWrite:false})));
+  const hL=new THREE.PointLight(0xff4a0a,2.2,30);hL.position.set(0,7,8);stageGroup.add(hL);
+  const pL=new THREE.PointLight(0xf5df88,2.6,36);pL.position.set(0,12,-16);stageGroup.add(pL);
+  stageGroup.add(new THREE.HemisphereLight(0xf2d88a,0x6e1a18,0.58));
+  addFaceFill(0xffd2a8,0.5);
+
+  const hg=new THREE.Mesh(new THREE.BoxGeometry(22,2,13),new THREE.MeshStandardMaterial({map:textures.volcanic,bumpMap:textures.volcanicBump,bumpScale:0.06,roughness:0.9,emissive:0x330800,emissiveIntensity:0.42}));
+  hg.position.set(0,-1,7.5);hg.receiveShadow=true;stageGroup.add(hg);
+  const rkMat=new THREE.MeshStandardMaterial({color:0x291a1a,roughness:0.95});
+  [[-8,9],[8.5,10],[-9,4],[9,3.5]].forEach(([rx,rz])=>{
+    const rk=new THREE.Mesh(new THREE.DodecahedronGeometry(1.8+Math.random(),1),rkMat);rk.position.set(rx,0.9,rz);stageGroup.add(rk);
+    const fl=new THREE.Mesh(new THREE.ConeGeometry(0.55,1.8,8),new THREE.MeshBasicMaterial({color:0xff5a0a,transparent:true,opacity:0.85}));
+    fl.position.set(rx*0.78,0.9,rz-1.2);stageGroup.add(fl);animatedObjects.push({mesh:fl,type:'flame',baseScale:1.2});
+  });
+  const lava=new THREE.Mesh(new THREE.PlaneGeometry(40,16),new THREE.MeshBasicMaterial({color:0x8c1914}));lava.rotation.x=-PI/2;lava.position.set(0,-9,-4);stageGroup.add(lava);
+  const bar=new THREE.Mesh(new THREE.PlaneGeometry(22,6),new THREE.MeshBasicMaterial({color:0xf06818,transparent:true,opacity:0.12,side:THREE.DoubleSide}));bar.position.set(0,3,1.1);stageGroup.add(bar);
+
+  const isl=new THREE.Mesh(new THREE.BoxGeometry(22,3,15),new THREE.MeshStandardMaterial({map:textures.paradiseGrass,bumpMap:textures.paradiseBump,bumpScale:0.03,roughness:0.78}));
+  isl.position.set(0,0.2,-17.5);stageGroup.add(isl);
+  const sp=new THREE.Mesh(new THREE.CircleGeometry(3.2,24),new THREE.MeshStandardMaterial({color:0x2ba8dc,bumpMap:waterBumpTex,bumpScale:0.03,emissive:0x026c9e,emissiveIntensity:0.32,roughness:0.14,metalness:0.35}));
+  sp.rotation.x=-PI/2;sp.position.set(-4.5,1.75,-14);stageGroup.add(sp);
+  [[-7.5,-18],[7.5,-17],[4.5,-21]].forEach(([tx,tz])=>{
+    const tk=new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.44,3,8),new THREE.MeshStandardMaterial({color:0x663414,roughness:0.88}));tk.position.set(tx,3.2,tz);stageGroup.add(tk);
+    const cn=new THREE.Mesh(new THREE.DodecahedronGeometry(2.05,1),new THREE.MeshStandardMaterial({color:0x249c48,emissive:0x105c2c,emissiveIntensity:0.2,roughness:0.8}));cn.position.set(tx,5.2,tz);stageGroup.add(cn);
+  });
+
+  const abr=createCharacter('abraham');abr.position.set(-0.8,1.7,-12.2);abr.scale.setScalar(1.25);stageGroup.add(abr);npcs.push(abr);
+  const laz=createCharacter('lazarus_heaven');laz.position.set(1.3,1.7,-12.6);laz.scale.setScalar(1.15);stageGroup.add(laz);npcs.push(laz);
+  // Start slightly angled so player can see Rich Man's anguished expression!
+  player=createCharacter('rich_hades');player.position.set(0,0,8.5);player.rotation.y=0.35;stageGroup.add(player);
+
+  [
+    {id:'echo_1',voiceKey:'stage3_echo1',pos:new THREE.Vector3(-4.5,0.2,2.8),label:'Kêu xin một giọt nước (E)',lines:[
+      {speaker:'Người Giàu',text:'Tổ Áp-ra-ham ơi, xin sai La-xa-rơ nhúng ngón tay vào nước làm mát lưỡi tôi!'},
+      {speaker:'Áp-ra-ham',text:'Con ơi, khi sống con hưởng sự lành, nay La-xa-rơ được yên ủi còn con chịu khổ.'}]},
+    {id:'echo_2',voiceKey:'stage3_echo2',pos:new THREE.Vector3(0,0.2,2.5),label:'Nhìn xuống Vực Sâu Ngăn Cách (E)',lines:[
+      {speaker:'Áp-ra-ham',text:'Có một vực sâu ngăn cách giữa chúng ta, không ai qua lại được.'},
+      {speaker:'Người Giàu',text:'Không thể vượt qua sao... Mọi sự đã quá muộn rồi!'}]},
+    {id:'echo_3',voiceKey:'stage3_echo3',pos:new THREE.Vector3(4.5,0.2,2.8),label:'Cầu xin cho 5 người anh em (E)',lines:[
+      {speaker:'Người Giàu',text:'Xin sai La-xa-rơ về cảnh tỉnh năm anh em tôi, kẻo họ cũng sa vào nơi này!'},
+      {speaker:'Áp-ra-ham',text:'Họ đã có Môi-se và các tiên tri; không nghe thì dẫu kẻ chết sống lại cũng chẳng tin.'}]}
+  ].forEach(ec=>{
+    const mk=new THREE.Group();mk.position.copy(ec.pos);
+    const pl=new THREE.Mesh(new THREE.CylinderGeometry(0.52,0.52,2.5,14,1,true),new THREE.MeshBasicMaterial({color:0xf08c32,transparent:true,opacity:0.32,side:THREE.DoubleSide}));pl.position.y=1.25;mk.add(pl);
+    const rg=new THREE.Mesh(new THREE.TorusGeometry(0.75,0.06,8,24),new THREE.MeshBasicMaterial({color:0xf5cb5c}));rg.rotation.x=PI/2;rg.position.y=0.08;mk.add(rg);
+    stageGroup.add(mk);animatedObjects.push({mesh:rg,type:'pulseRing'});
+    interactables.push({id:ec.id,mesh:mk,position:ec.pos.clone(),radius:2.4,label:ec.label,done:false,
+      onInteract:function(){
+        if(this.done)return;this.done=true;clickMoveTarget=null;pendingInteractable=null;mk.visible=false;stage3EchoesDone++;
+        playSFX('echo');VoiceGuide.play(ec.voiceKey);
+        updateStageHUD(3,'Cõi Đời Đời: Vực Sâu Ngăn Cách',`Đối thoại qua vực sâu cùng Áp-ra-ham (${stage3EchoesDone}/3)`);
+        startDialogue(ec.lines,()=>{
+          if(stage3EchoesDone>=3){
+            VoiceGuide.play('epilogue');
+            showModal('Lời Kết Kinh Thánh','Vực Sâu Đời Đời & Lời Cảnh Tỉnh',
+              'Câu chuyện nhắc nhở mỗi chúng ta về lòng thương xót, đức tin và lắng nghe Lời Chúa ngay khi còn sống.',
+              '“Nếu chúng nó không nghe Môi-se và các đấng tiên tri, thì dầu có ai từ kẻ chết sống lại, chúng nó cũng chẳng tin.” — Lu-ca 16:31',
+              'Khám Phá Tự Do',()=>hideModal(),true);
+          }
+        },stage3EchoesDone>=3);
+      }});
+  });
+  createParticleField(0xff6a14,IS_MOB?65:110,{x:22,y:10,z:14},new THREE.Vector3(0,2,7));
+  updateStageHUD(3,'Cõi Đời Đời: Vực Sâu Ngăn Cách','Nhấp chuột hoặc dùng WASD tiến đến 3 Điểm Vọng Âm bên mép vực (0/3)');
+  playStageMusic(3);VoiceGuide.play('stage3_intro');
+}
+function createParticleField(col,cnt,bounds,center){
+  const g=new THREE.BufferGeometry(),pos=new Float32Array(cnt*3);
+  for(let i=0;i<cnt;i++){pos[i*3]=center.x+(Math.random()-.5)*bounds.x;pos[i*3+1]=center.y+(Math.random()-.5)*bounds.y;pos[i*3+2]=center.z+(Math.random()-.5)*bounds.z;}
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const p=new THREE.Points(g,new THREE.PointsMaterial({color:col,size:0.22,transparent:true,opacity:0.78}));
+  stageGroup.add(p);particles.push({mesh:p,bounds,center});
+}
+
+/* ============ DIALOGUE & MODAL ============ */
+function startDialogue(lines,onDone=null,isTrans=false){
+  if(dialogueAutoTimer){clearTimeout(dialogueAutoTimer);dialogueAutoTimer=null;}
+  dialogueQueue=[...lines];onDialogueComplete=onDone;dialogueIsTransition=isTrans;showNextDialogue();
+}
+function showNextDialogue(){
+  if(dialogueAutoTimer){clearTimeout(dialogueAutoTimer);dialogueAutoTimer=null;}
+  if(!dialogueQueue.length){hideDialogue();if(onDialogueComplete){const cb=onDialogueComplete;onDialogueComplete=null;cb();}return;}
+  const l=dialogueQueue.shift();
+  document.getElementById('dialogue-speaker').textContent=l.speaker;
+  document.getElementById('dialogue-text').textContent=l.text;
+  document.getElementById('dialogue-container').classList.remove('hidden');
+  const nb=document.getElementById('btn-dialogue-next');
+  if(dialogueIsTransition&&!dialogueQueue.length)nb.classList.remove('hidden');
+  else{nb.classList.add('hidden');dialogueAutoTimer=setTimeout(showNextDialogue,3400);}
+}
+function hideDialogue(){
+  if(dialogueAutoTimer){clearTimeout(dialogueAutoTimer);dialogueAutoTimer=null;}
+  dialogueIsTransition=false;document.getElementById('btn-dialogue-next').classList.add('hidden');
+  document.getElementById('dialogue-container').classList.add('hidden');
+}
+function showModal(tag,title,body,verse,pText,pAct,replay=false){
+  isPaused=true;clickMoveTarget=null;pendingInteractable=null;
+  document.getElementById('modal-tag').textContent=tag;document.getElementById('modal-title').textContent=title;
+  document.getElementById('modal-body').textContent=body;document.getElementById('modal-verse').textContent=verse;
+  const pb=document.getElementById('btn-modal-primary');pb.textContent=pText;pb.onclick=()=>{hideModal();pAct();};
+  const sb=document.getElementById('btn-modal-secondary');
+  if(replay){sb.classList.remove('hidden');sb.onclick=()=>{hideModal();buildStage1(true);};}else sb.classList.add('hidden');
+  document.getElementById('modal-overlay').classList.remove('hidden');
+}
+function hideModal(){isPaused=false;document.getElementById('modal-overlay').classList.add('hidden');}
+
+/* ============ GAME LOOP & CONTROLS ============ */
+function clampPos(x,z){
+  if(currentStage===1)return{x:Math.max(-10.5,Math.min(10.5,x)),z:Math.max(-11,Math.min(13.5,z))};
+  if(currentStage===3)return{x:Math.max(-9.5,Math.min(9.5,x)),z:Math.max(2,Math.min(12.5,z))};
+  return{x,z};
+}
+function handleCanvasClick(cx,cy){
+  if(!gameStarted||isPaused||!player)return;
+  if(dialogueIsTransition&&!document.getElementById('dialogue-container').classList.contains('hidden'))return;
+  const r=renderer.domElement.getBoundingClientRect();
+  pointerNDC.x=((cx-r.left)/r.width)*2-1;pointerNDC.y=-((cy-r.top)/r.height)*2+1;
+  raycaster.setFromCamera(pointerNDC,camera);
+  if(currentStage===2&&stage2Scene===2){if(stage2Phase==='funeral'){const f=interactables.find(i=>!i.done);if(f)f.onInteract();}return;}
+  if(currentStage===2&&stage2Scene===1){
+    if(stage2Phase==='ascend'){
+      const hit=new THREE.Vector3();
+      if(raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-player.position.y),hit)){
+        hit.x=Math.max(-4.5,Math.min(4.5,hit.x));hit.z=Math.max(-4.5,Math.min(4.5,hit.z));
+        clickMoveTarget=new THREE.Vector3(hit.x,player.position.y,hit.z);showClickMarker(hit.x,player.position.y,hit.z);playSFX('moveClick');
+      }
+    }return;
+  }
+  if(currentStage===1&&(stage1Phase==='dogs_licking'||stage1Phase==='done'))return;
+  const hp=new THREE.Vector3();if(!raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),hp))return;
+  let ci=null,bd=2.6;
+  for(const it of interactables){if(it.done)continue;const d=Math.hypot(hp.x-it.position.x,hp.z-it.position.z);if(d<bd){bd=d;ci=it;}}
+  if(ci){
+    if(player.position.distanceTo(ci.position)<=ci.radius){ci.onInteract();return;}
+    pendingInteractable=ci;clickMoveTarget=ci.position.clone();showClickMarker(clickMoveTarget.x,0,clickMoveTarget.z);playSFX('moveClick');return;
+  }
+  pendingInteractable=null;const c=clampPos(hp.x,hp.z);clickMoveTarget=new THREE.Vector3(c.x,0,c.z);showClickMarker(c.x,0,c.z);playSFX('moveClick');
+}
+
+function updatePlayer(dt){
+  if(!player||isPaused)return;if(chasmBlockCooldown>0)chasmBlockCooldown-=dt;
+  const t=clock.getElapsedTime();
+  if(currentStage===1){
+    if(stage1RichMan&&stage1RichMan.userData.isEating){stage1RichMan.userData.rightArm.rotation.x=-0.95+Math.sin(t*4.5)*0.35;stage1RichMan.userData.leftArm.rotation.x=-0.6;}
+    if(stage1Phase==='dogs_licking'||stage1Phase==='done'){
+      stage1Dogs.forEach(d=>{
+        const tg=stage1Lazarus.position.clone().add(d.targetOffset);tg.y=0;
+        if(d.mesh.position.distanceTo(tg)>0.15){const dir=tg.sub(d.mesh.position).normalize();d.mesh.position.addScaledVector(dir,dt*3.4);d.mesh.rotation.y=Math.atan2(dir.x,dir.z);}
+        else{const tf=stage1Lazarus.position.clone().sub(d.mesh.position);d.mesh.rotation.y=Math.atan2(tf.x,tf.z);d.mesh.rotation.x=0.22+Math.sin(t*8+d.phase)*0.14;}
+      });return;
+    }
+  }
+  if(currentStage===2){
+    if(stage2Scene===1){
+      stage2Timer+=dt;
+      if(stage2Phase==='brighten'){
+        const p=Math.min(1,stage2Timer/4.2);
+        setScreenFX('radial-gradient(circle,rgba(254,249,195,.65) 0%,rgba(255,255,255,.22) 100%)',Math.sin(p*PI)*0.42);
+        if(stage2Lights[0])stage2Lights[0].intensity=0.42+p*1.05;if(stage2Lights[1])stage2Lights[1].intensity=0.55+p*1.15;
+        scene.background.lerp(new THREE.Color(0x3898cc),dt*0.35);if(scene.fog)scene.fog.color.lerp(new THREE.Color(0x6bb8d8),dt*0.35);
+        player.position.y=0.5+p*3.2;
+        npcs.forEach((an,i)=>{const s=i?1.45:-1.45;an.position.x+=(player.position.x+s-an.position.x)*dt*2.2;an.position.y+=(player.position.y+0.3-an.position.y)*dt*2.2;an.position.z+=(player.position.z-0.3-an.position.z)*dt*2.2;if(an.userData.leftWing){const f=Math.sin(t*7+i)*0.35;an.userData.leftWing.rotation.y=0.35+f;an.userData.rightWing.rotation.y=-0.35-f;}});
+        if(p>=1){stage2Phase='ascend';updateStageHUD(2,'Vòng 2 — Cảnh 1: Vượt Qua Các Tầng Mây','Thiên sứ đang nâng La-xa-rơ bay lên! Nhấp chuột hoặc dùng WASD để lượn qua 5 tầng mây');}
+      }else if(stage2Phase==='ascend'){
+        player.position.y+=dt*4.4;
+        let mx=0,mz=0;if(keys.left)mx-=1;if(keys.right)mx+=1;if(keys.up)mz-=1;if(keys.down)mz+=1;
+        if(mx||mz){clickMoveTarget=null;player.position.x=Math.max(-4.5,Math.min(4.5,player.position.x+mx*dt*4.5));player.position.z=Math.max(-4.5,Math.min(4.5,player.position.z+mz*dt*4.5));}
+        else if(clickMoveTarget){const dx=clickMoveTarget.x-player.position.x,dz=clickMoveTarget.z-player.position.z,d=Math.hypot(dx,dz);if(d>0.2){player.position.x+=(dx/d)*Math.min(d,dt*4.5);player.position.z+=(dz/d)*Math.min(d,dt*4.5);}else clickMoveTarget=null;}
+        player.userData.leftArm.rotation.z=-0.45;player.userData.rightArm.rotation.z=0.45;
+        npcs.forEach((an,i)=>{const s=i?1.55:-1.55;an.position.set(player.position.x+s,player.position.y+0.25+Math.sin(t*3+i)*0.15,player.position.z-0.2);if(an.userData.leftWing){const f=Math.sin(t*8+i)*0.38;an.userData.leftWing.rotation.y=0.35+f;an.userData.rightWing.rotation.y=-0.35-f;}});
+        stage2CloudLayers.forEach(rg=>{if(!rg.userData.passed&&player.position.y>=rg.position.y){rg.userData.passed=true;playSFX('ring');}});
+        if(player.position.y>=46){
+          stage2Phase='done';setScreenFX('#f7eab2',0.82);
+          showModal('Hoàn Thành Cảnh 1 — Vòng 2','La-xa-rơ Đã Vượt Qua Tầng Mây','Trong ánh sáng bình an dịu dàng, các thiên sứ đã đưa linh hồn La-xa-rơ về an nghỉ trong lòng Áp-ra-ham. Giờ đây, hãy chứng kiến điều xảy ra phía Người Giàu...',
+            '“Vả, người ăn mày chết, thiên sứ đem để vào lòng Áp-ra-ham...” — Lu-ca 16:22a','Sang Cảnh 2: Đám Tang Người Giàu',()=>buildStage2Scene2());
+        }
+      }return;
+    }else{
+      if(stage2Phase==='funeral'){
+        const f=interactables.find(i=>!i.done);activeInteractable=f||null;const pe=document.getElementById('interact-prompt');
+        if(f&&document.getElementById('dialogue-container').classList.contains('hidden')){document.getElementById('interact-label').textContent=f.label;pe.classList.remove('hidden');}else pe.classList.add('hidden');
+        return;
+      }else if(stage2Phase==='lowering'){
+        stage2Timer+=dt;if(stage2Coffin)stage2Coffin.position.y=Math.max(-2.6,stage2Coffin.position.y-dt*1.35);
+        if(stage2Coffin&&stage2Coffin.position.y<=-2.55){
+          stage2Phase='falling';stage2Timer=0;stopFuneralMusic();playSFX('collapse');VoiceGuide.play('stage2_c2_fall');
+          setScreenFX('radial-gradient(circle,rgba(220,38,38,0) 35%,rgba(127,29,29,.75) 100%)',0.9);
+          scene.background=new THREE.Color(0x090202);if(scene.fog)scene.fog.color.setHex(0x140404);if(stage2Lights[0])stage2Lights[0].color.setHex(0xdc2626);
+          player.visible=true;player.position.set(0,-1,0);player.userData.leftArm.rotation.x=-2.6;player.userData.rightArm.rotation.x=-2.6;
+          stage2SpeedLines.forEach(s=>s.visible=true);
+          updateStageHUD(2,'Vòng 2 — Cảnh 2: Không Gian Sụp Đổ!','Trọng lực kéo linh hồn Người Giàu rơi tự do xuống vực sâu tối tăm!');
+        }return;
+      }else if(stage2Phase==='falling'){
+        stage2Timer+=dt;player.position.y-=(7.5+stage2Timer*4.5)*dt;player.rotation.y+=dt*1.4;player.rotation.z=Math.sin(t*8)*0.18;
+        let mx=0,mz=0;if(keys.left)mx-=1;if(keys.right)mx+=1;if(keys.up)mz-=1;if(keys.down)mz+=1;
+        player.position.x=Math.max(-5,Math.min(5,player.position.x+mx*dt*4));player.position.z=Math.max(-5,Math.min(5,player.position.z+mz*dt*4));
+        stage2CollapsePieces.forEach(p=>{if(stage2Timer>p.delay){p.velY-=16*dt;p.mesh.position.y+=p.velY*dt;p.mesh.rotation.x+=p.rotSpeed.x*dt;p.mesh.rotation.z+=p.rotSpeed.z*dt;}});
+        stage2SpeedLines.forEach(s=>{if(s.position.y>player.position.y+18){s.position.y=player.position.y-25-Math.random()*15;s.position.x=player.position.x+(Math.random()-.5)*16;s.position.z=player.position.z+(Math.random()-.5)*16;}});
+        if(stage2Timer>=5.2){
+          stage2Phase='done';
+          showModal('Kết Thúc Vòng 2','Rơi Xuống Vực Sâu Âm Phủ','Đám tang linh đình đã lùi xa vào bóng tối. Trọng lực của sự phán xét đã kéo linh hồn Người Giàu xuống chốn Âm phủ, nơi có một vực sâu ngăn cách đời đời với Áp-ra-ham và La-xa-rơ...',
+            '“...người giàu cũng chết, người ta đem chôn. Người giàu ở nơi âm phủ đang bị đau đớn, ngước mắt lên, xa thấy Áp-ra-ham, và La-xa-rơ trong lòng người.” — Lu-ca 16:22b-23',
+            'Bước Sang Vòng 3: Cõi Đời Đời',()=>buildStage3());
+        }return;
+      }return;
+    }
+  }
+  const spd=5.6;let dx=0,dz=0;
+  if(keys.up)dz-=1;if(keys.down)dz+=1;if(keys.left)dx-=1;if(keys.right)dx+=1;
+  let wx=0,wz=0,mv=false;
+  if(dx||dz){
+    clickMoveTarget=null;pendingInteractable=null;const l=Math.hypot(dx,dz);dx/=l;dz/=l;
+    wx=dx*Math.cos(camYaw)+dz*Math.sin(camYaw);wz=-dx*Math.sin(camYaw)+dz*Math.cos(camYaw);mv=true;
+  }else if(clickMoveTarget){
+    const tx=clickMoveTarget.x-player.position.x,tz=clickMoveTarget.z-player.position.z,d=Math.hypot(tx,tz);
+    if(d>0.25){wx=tx/d;wz=tz/d;mv=true;}
+    else{clickMoveTarget=null;if(pendingInteractable&&!pendingInteractable.done){const it=pendingInteractable;pendingInteractable=null;it.onInteract();return;}}
+  }
+  if(mv){
+    let nx=player.position.x+wx*spd*dt,nz=player.position.z+wz*spd*dt;
+    if(currentStage===1){
+      nx=Math.max(-10.5,Math.min(10.5,nx));nz=Math.max(-11,Math.min(13.5,nz));
+      if(Math.abs(nz-5)<0.95&&Math.abs(nx)>2)nz=player.position.z;
+      if(Math.abs(nx)<2.4&&Math.abs(nz+2.2)<1.3){nx=player.position.x;nz=player.position.z;}
+    }else if(currentStage===3){
+      nx=Math.max(-9.5,Math.min(9.5,nx));
+      if(nz<2&&chasmBlockCooldown<=0){playSFX('blocked');chasmBlockCooldown=0.8;}
+      nz=Math.max(2,Math.min(12.5,nz));
+    }
+    if(clickMoveTarget&&Math.hypot(nx-player.position.x,nz-player.position.z)<0.005)clickMoveTarget=null;
+    player.position.x=nx;player.position.z=nz;
+    let df=Math.atan2(wx,wz)-player.rotation.y;while(df>PI)df-=PI*2;while(df<-PI)df+=PI*2;
+    player.rotation.y+=df*Math.min(1,dt*10);
+    player.userData.walkPhase+=dt*10;const sw=Math.sin(player.userData.walkPhase)*0.55;
+    player.userData.leftArm.rotation.x=sw;player.userData.rightArm.rotation.x=-sw;
+    player.userData.leftFoot.position.z=0.05-sw*0.22;player.userData.rightFoot.position.z=0.05+sw*0.22;
+  }else{player.userData.leftArm.rotation.x*=0.85;player.userData.rightArm.rotation.x*=0.85;player.userData.leftFoot.position.z=0.05;player.userData.rightFoot.position.z=0.05;}
+
+  let found=null;
+  for(const it of interactables){
+    if(it.done)continue;
+    if(player.position.distanceTo(it.position)<=it.radius){
+      if(pendingInteractable===it){pendingInteractable=null;clickMoveTarget=null;it.onInteract();return;}
+      if(it.autoTrigger)it.onInteract();else{found=it;break;}
+    }
+  }
+  activeInteractable=found;const pe=document.getElementById('interact-prompt');
+  if(found&&document.getElementById('dialogue-container').classList.contains('hidden')){document.getElementById('interact-label').textContent=found.label;pe.classList.remove('hidden');}
+  else pe.classList.add('hidden');
+}
+
+function updateAnimations(dt){
+  const t=clock.getElapsedTime();
+  if(waterBumpTex)waterBumpTex.offset.y-=dt*0.14;
+  for(let i=0;i<animatedObjects.length;i++){
+    const o=animatedObjects[i];
+    if(o.type==='flame'){const s=(o.baseScale||1)*(0.85+Math.sin(t*14+o.mesh.position.x)*0.18);o.mesh.scale.set(s,s*1.15,s);}
+    else if(o.type==='pulseRing'){const p=1+Math.sin(t*4)*0.12;o.mesh.scale.set(p,p,1);}
+    else if(o.type==='dog'&&o.mesh.userData.tail)o.mesh.userData.tail.rotation.z=Math.sin(t*9)*0.35;
+  }
+  if(clickMarkerMesh&&clickMarkerMesh.visible){
+    clickMarkerAlpha=Math.max(0,clickMarkerAlpha-dt*1.2);const s=1+(1-clickMarkerAlpha)*0.65;
+    clickMarkerMesh.scale.set(s,s,1);clickMarkerMesh.material.opacity=clickMarkerAlpha*0.85;
+    if(clickMarkerAlpha<=0.01)clickMarkerMesh.visible=false;
+  }
+  for(let i=0;i<particles.length;i++){
+    const p=particles[i],pos=p.mesh.geometry.attributes.position;
+    for(let k=0;k<pos.count;k++){let y=pos.getY(k)+dt*0.7;if(y>p.center.y+p.bounds.y/2)y=p.center.y-p.bounds.y/2;pos.setY(k,y);}
+    pos.needsUpdate=true;
+  }
+}
+function updateCamera(dt){
+  if(!player)return;
+  let tp,lt;
+  if(isFaceZoom){
+    const fw=new THREE.Vector3(Math.sin(player.rotation.y),0,Math.cos(player.rotation.y));
+    tp=player.position.clone().add(fw.multiplyScalar(2.05)).add(new THREE.Vector3(0,1.9,0));
+    lt=player.position.clone().add(new THREE.Vector3(0,1.76,0));
+  }else if(currentStage===2&&stage2Scene===2&&stage2Phase==='falling'){
+    tp=new THREE.Vector3(player.position.x+(Math.random()-.5)*0.24,player.position.y+8.5,player.position.z+5.5+(Math.random()-.5)*0.24);
+    lt=new THREE.Vector3(player.position.x,player.position.y-2,player.position.z);
+  }else{
+    const h=Math.cos(camPitch)*camDistance,v=Math.sin(camPitch)*camDistance;
+    tp=new THREE.Vector3(player.position.x+Math.sin(camYaw)*h,player.position.y+1.6+v,player.position.z+Math.cos(camYaw)*h);
+    lt=new THREE.Vector3(player.position.x,player.position.y+1.45,player.position.z);
+  }
+  camera.position.lerp(tp,Math.min(1,dt*7));camera.lookAt(lt);
+  if(faceFillLight)faceFillLight.position.set(camera.position.x,camera.position.y+1.6,camera.position.z);
+}
+function animate(){
+  requestAnimationFrame(animate);
+  const dt=Math.min(0.05,clock.getDelta());
+  if(gameStarted)updatePlayer(dt);
+  updateAnimations(dt);updateCamera(dt);renderer.render(scene,camera);
+}
+
+function setupControls(){
+  const cv=document.getElementById('game-canvas');
+  window.addEventListener('keydown',e=>{
+    const k=e.key.toLowerCase();
+    if(k==='w'||k==='arrowup')keys.up=true;if(k==='s'||k==='arrowdown')keys.down=true;
+    if(k==='a'||k==='arrowleft')keys.left=true;if(k==='d'||k==='arrowright')keys.right=true;
+    if(k==='e'){if(!document.getElementById('dialogue-container').classList.contains('hidden'))showNextDialogue();else if(activeInteractable)activeInteractable.onInteract();}
+    if((k===' '||k==='enter')&&!document.getElementById('dialogue-container').classList.contains('hidden'))showNextDialogue();
+  });
+  window.addEventListener('keyup',e=>{
+    const k=e.key.toLowerCase();
+    if(k==='w'||k==='arrowup')keys.up=false;if(k==='s'||k==='arrowdown')keys.down=false;
+    if(k==='a'||k==='arrowleft')keys.left=false;if(k==='d'||k==='arrowright')keys.right=false;
+  });
+  const onDown=(x,y)=>{isDragging=true;pointerDownPos={x,y};prevPointer={x,y};pointerMovedDist=0;};
+  const onMove=(x,y)=>{
+    if(!isDragging||pinchDist>0)return;
+    const dx=x-prevPointer.x,dy=y-prevPointer.y;pointerMovedDist+=Math.hypot(dx,dy);prevPointer={x,y};
+    if(!isFaceZoom&&pointerMovedDist>4){camYaw-=dx*0.0065;camPitch=Math.max(0.08,Math.min(1.15,camPitch+dy*0.005));}
+  };
+  const onUp=(x,y,ok)=>{if(isDragging&&ok&&pointerMovedDist<=6)handleCanvasClick(x,y);isDragging=false;};
+  cv.addEventListener('mousedown',e=>{if(e.button===0)onDown(e.clientX,e.clientY);});
+  window.addEventListener('mousemove',e=>onMove(e.clientX,e.clientY));
+  window.addEventListener('mouseup',e=>onUp(e.clientX,e.clientY,e.target===cv));
+  cv.addEventListener('touchstart',e=>{
+    if(e.touches.length===1){pinchDist=0;onDown(e.touches[0].clientX,e.touches[0].clientY);}
+    else if(e.touches.length>=2){isDragging=false;pinchDist=Math.hypot(e.touches[1].clientX-e.touches[0].clientX,e.touches[1].clientY-e.touches[0].clientY);}
+  },{passive:true});
+  cv.addEventListener('touchmove',e=>{
+    if(e.touches.length>=2&&pinchDist>0){
+      const nd=Math.hypot(e.touches[1].clientX-e.touches[0].clientX,e.touches[1].clientY-e.touches[0].clientY);
+      camDistance=Math.max(4,Math.min(18,camDistance*(pinchDist/Math.max(10,nd))));pinchDist=nd;return;
+    }
+    if(e.touches.length===1)onMove(e.touches[0].clientX,e.touches[0].clientY);
+  },{passive:true});
+  cv.addEventListener('touchend',e=>{
+    if(e.touches.length===0)pinchDist=0;
+    const ch=e.changedTouches&&e.changedTouches[0];
+    if(ch)onUp(ch.clientX,ch.clientY,e.target===cv);else isDragging=false;
+  });
+  cv.addEventListener('wheel',e=>{e.preventDefault();camDistance=Math.max(4,Math.min(18,camDistance+e.deltaY*0.008));},{passive:false});
+
+  document.querySelectorAll('.dpad-btn').forEach(b=>{
+    const d=b.dataset.dir,pr=e=>{e.preventDefault();keys[d]=true;b.classList.add('pressed');},rl=e=>{e.preventDefault();keys[d]=false;b.classList.remove('pressed');};
+    b.addEventListener('mousedown',pr);b.addEventListener('mouseup',rl);b.addEventListener('mouseleave',rl);
+    b.addEventListener('touchstart',pr,{passive:false});b.addEventListener('touchend',rl,{passive:false});
+  });
+  document.getElementById('btn-start-game').addEventListener('click',()=>{
+    gameStarted=true;document.getElementById('start-overlay').classList.add('hidden');
+    document.getElementById('hud-top').classList.remove('hidden');document.getElementById('touch-controls').classList.remove('hidden');
+    initAudio();VoiceGuide.play('intro');
+  });
+  document.getElementById('btn-interact').addEventListener('click',()=>{if(activeInteractable)activeInteractable.onInteract();});
+  document.getElementById('btn-dialogue-next').addEventListener('click',showNextDialogue);
+  document.querySelectorAll('.stage-pill').forEach(b=>b.addEventListener('click',()=>{
+    const s=Number(b.dataset.stage);isFaceZoom=false;document.getElementById('btn-cam-face').textContent='👁️ Cận Mặt';
+    if(s===1)buildStage1(true);if(s===2)buildStage2(1);if(s===3)buildStage3();
+  }));
+  document.getElementById('btn-cam-face').addEventListener('click',e=>{isFaceZoom=!isFaceZoom;e.currentTarget.textContent=isFaceZoom?'🎥 Góc Rộng':'👁️ Cận Mặt';});
+  document.getElementById('btn-voice').addEventListener('click',e=>{voiceEnabled=!voiceEnabled;e.currentTarget.textContent=voiceEnabled?'🗣️ Giọng Đọc':'🔇 Tắt Giọng';if(!voiceEnabled)VoiceGuide.stop();});
+  document.getElementById('btn-audio').addEventListener('click',e=>{
+    audioEnabled=!audioEnabled;e.currentTarget.textContent=audioEnabled?'🔊 Nhạc & SFX':'🔇 Tắt Nhạc';
+    if(audioEnabled&&!audioInitialized)initAudio();
+    if(audioEnabled&&audioInitialized){if(currentStage===2&&stage2Scene===2&&stage2Phase!=='falling')playFuneralMusic();else playStageMusic(currentStage);}
+    if(!audioEnabled){stopFuneralMusic();if(ambientLoop){clearInterval(ambientLoop);ambientLoop=null;}}
+  });
+  window.addEventListener('resize',()=>{
+    if(!renderer||!camera)return;camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth,window.innerHeight);
+  });
+}
+
+window.onload=function(){
+  const canvas=document.getElementById('game-canvas');
+  scene=new THREE.Scene();clock=new THREE.Clock();
+  camera=new THREE.PerspectiveCamera(52,window.innerWidth/window.innerHeight,0.1,180);
+  renderer=new THREE.WebGLRenderer({canvas,antialias:!IS_MOB,powerPreference:'high-performance'});
+  renderer.setSize(window.innerWidth,window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOB?1.4:2));
+  renderer.outputEncoding=THREE.sRGBEncoding;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=0.88; // Balanced cinematic exposure — crisp PBR textures, never overexposed
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=IS_MOB?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
+  scene.environment=mkEnvMap();
+  initProceduralTextures();setupControls();buildStage1(false);animate();
+};
+</script>
+</body>
+</html>

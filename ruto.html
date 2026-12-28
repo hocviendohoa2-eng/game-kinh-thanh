@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Hành Trình Của Ru-tơ — Game Phiêu Lưu Kinh Thánh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
+</script>
+<style>
+:root{--gold:#e8b954;--gold-deep:#b87e1f;--cream:#f5ebd6;--glass-bg:rgba(16,13,10,.78);--glass-border:rgba(232,185,84,.36);--text-main:#f5efe2;--text-muted:#cfc3ae;--font-ui:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--font-title:'Lora','Be Vietnam Pro',Georgia,serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{width:100%;height:100dvh;overflow:hidden;background:#120e0b;font-family:var(--font-ui);color:var(--text-main);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+#canvas-container{position:fixed;inset:0;z-index:1;touch-action:none;cursor:pointer}
+#hud{position:fixed;inset:0;z-index:10;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+.pointer-auto{pointer-events:auto}
+.glass{background:var(--glass-bg);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--glass-border);border-radius:14px;box-shadow:0 8px 26px rgba(0,0,0,.48)}
+#top-bar{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px;opacity:0;transform:translateY(-10px);transition:opacity .4s ease,transform .4s ease}
+#top-bar.visible{opacity:1;transform:translateY(0)}
+#top-left{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px}
+#mission-card{padding:8px 12px;max-width:min(300px,62vw)}
+.chapter-row{display:flex;align-items:center;gap:6px;margin-bottom:2px}
+.chapter-badge{font-size:.69rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--gold)}
+.quick-chapters{display:flex;gap:4px}
+.q-ch-btn{width:22px;height:22px;border-radius:6px;border:1px solid rgba(232,185,84,.36);background:rgba(255,245,220,.08);color:var(--cream);font-family:var(--font-ui);font-size:.7rem;font-weight:700;cursor:pointer;transition:background .15s,color .15s}
+.q-ch-btn.active,.q-ch-btn:hover{background:var(--gold);color:#1c1306}
+.mission-title{font-size:.88rem;font-weight:600;line-height:1.35;color:var(--cream)}
+.mission-progress{font-size:.75rem;color:var(--text-muted);margin-top:2px;display:flex;align-items:center;gap:6px;line-height:1.35}
+.progress-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold);flex-shrink:0}
+#top-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.hud-btn{height:38px;padding:0 11px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;color:var(--gold);font-family:var(--font-ui);font-size:.77rem;font-weight:600;text-decoration:none;transition:transform .14s ease,background .2s ease,opacity .2s ease;border:1px solid var(--glass-border);background:var(--glass-bg);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);white-space:nowrap}
+.hud-btn:hover{background:rgba(232,185,84,.2)}
+.hud-btn:active{transform:scale(.94)}
+.hud-btn.muted{opacity:.65;color:var(--text-muted)}
+.hud-btn.active-cam{background:rgba(232,185,84,.24);color:#fff1cc;border-color:var(--gold)}
+#voice-indicator{position:fixed;top:max(62px,calc(env(safe-area-inset-top) + 56px));left:50%;transform:translateX(-50%);padding:6px 14px;border-radius:999px;display:none;align-items:center;gap:8px;font-size:.76rem;color:#ffe6aa;z-index:24;pointer-events:none;max-width:min(420px,88vw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.voice-wave{display:inline-flex;align-items:center;gap:2px;height:12px;flex-shrink:0}
+.voice-wave span{width:3px;height:100%;border-radius:2px;background:var(--gold);animation:wavePulse .9s ease-in-out infinite}
+.voice-wave span:nth-child(2){animation-delay:.2s}.voice-wave span:nth-child(3){animation-delay:.4s}
+@keyframes wavePulse{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+#toast{position:fixed;top:98px;left:50%;transform:translateX(-50%) translateY(-10px);padding:8px 16px;border-radius:999px;font-size:.81rem;font-weight:500;color:var(--gold);opacity:0;transition:opacity .3s ease,transform .3s ease;pointer-events:none;text-align:center;max-width:90vw;z-index:25;line-height:1.4}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#start-screen{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;padding:16px 16px max(22px,env(safe-area-inset-bottom));overflow-y:auto;background:linear-gradient(180deg,rgba(12,9,6,.18) 0%,rgba(12,9,6,.08) 42%,rgba(12,9,6,.76) 100%);transition:opacity .55s ease}
+#start-screen.hidden{opacity:0;pointer-events:none}
+.start-card{width:100%;max-width:520px;padding:18px 18px 20px;text-align:center}
+.start-top-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
+.epic-subtitle{font-size:.73rem;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:4px;line-height:1.4}
+.epic-title{font-family:var(--font-title);font-size:clamp(1.65rem,5.2vw,2.35rem);font-weight:700;line-height:1.34;padding:2px 0 6px;background:linear-gradient(135deg,#fff5d6 0%,#edc15e 58%,#c98822 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.epic-desc{font-size:.84rem;line-height:1.58;color:var(--text-muted);margin-bottom:13px}
+.btn-primary{width:100%;padding:12px 20px;border-radius:13px;border:none;background:linear-gradient(135deg,#edc15e 0%,#b87e1f 100%);color:#1c1306;font-family:var(--font-ui);font-size:.95rem;font-weight:700;cursor:pointer;box-shadow:0 6px 20px rgba(232,185,84,.32);transition:transform .15s ease,box-shadow .2s ease}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(232,185,84,.46)}
+.btn-primary:active{transform:scale(.97)}
+.btn-secondary{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:10px;padding:11px 18px;border-radius:12px;border:1px solid rgba(232,185,84,.38);background:rgba(255,245,225,.08);color:var(--cream);font-family:var(--font-ui);font-size:.86rem;font-weight:600;text-decoration:none;cursor:pointer;transition:background .18s ease,transform .12s ease}
+.btn-secondary:hover{background:rgba(232,185,84,.18)}
+.chapter-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:11px}
+.chapter-select-btn{padding:8px 10px;border-radius:11px;border:1px solid rgba(232,185,84,.28);background:rgba(255,245,225,.06);color:var(--cream);font-family:var(--font-ui);font-size:.76rem;line-height:1.38;text-align:left;cursor:pointer;transition:background .2s ease,border-color .2s ease}
+.chapter-select-btn:hover{background:rgba(232,185,84,.16);border-color:var(--gold)}
+.chapter-select-btn strong{display:block;color:var(--gold);font-size:.7rem;margin-bottom:1px}
+.controls-hint{margin-top:10px;padding:8px 11px;border-radius:10px;background:rgba(232,185,84,.08);border:1px solid rgba(232,185,84,.2);font-size:.74rem;color:#e0d3bc;line-height:1.5}
+#dialogue-box{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);width:min(560px,calc(100vw - 20px));max-height:48dvh;overflow-y:auto;padding:14px 16px;z-index:28;opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease}
+#dialogue-box.open{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+.dialogue-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.dialogue-speaker{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--gold)}
+.dialogue-text{font-size:.89rem;line-height:1.56;color:var(--cream);margin-bottom:8px}
+.dialogue-verse{font-style:italic;color:#efd596;font-size:.8rem;line-height:1.45;border-left:3px solid var(--gold);padding-left:9px;margin-bottom:10px}
+.choices-list{display:flex;flex-direction:column;gap:7px}
+.choice-btn{width:100%;padding:10px 13px;border-radius:11px;border:1px solid rgba(232,185,84,.4);background:rgba(232,185,84,.14);color:var(--cream);font-family:var(--font-ui);font-size:.84rem;font-weight:500;line-height:1.45;text-align:left;cursor:pointer;transition:background .18s ease,transform .12s ease}
+.choice-btn:hover{background:rgba(232,185,84,.28)}
+.choice-btn:active{transform:scale(.98)}
+#bottom-hint{align-self:center;padding:7px 14px;font-size:.75rem;color:#e4d7be;text-align:center;line-height:1.42;opacity:0;transition:opacity .35s ease;max-width:min(540px,94vw)}
+#bottom-hint.visible{opacity:.92}
+#victory-screen{position:fixed;inset:0;z-index:32;display:none;align-items:center;justify-content:center;padding:16px;overflow-y:auto;background:radial-gradient(circle at center,rgba(40,28,12,.38) 0%,rgba(12,9,6,.88) 100%)}
+#victory-screen.open{display:flex}
+.lineage-chain{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:14px 0;padding:12px;border-radius:12px;background:rgba(232,185,84,.1);border:1px solid rgba(232,185,84,.3)}
+.lineage-node{padding:5px 10px;border-radius:999px;background:rgba(232,185,84,.2);color:#fff0cb;font-size:.78rem;font-weight:600}
+.lineage-node.highlight{background:linear-gradient(135deg,#edc15e,#c98822);color:#1c1306}
+.lineage-arrow{color:var(--gold);font-weight:700}
+@media (max-width:600px){.hide-xs{display:none}.hud-btn{height:36px;padding:0 9px;font-size:.74rem}#mission-card{padding:7px 10px;max-width:calc(100vw - 120px)}.mission-title{font-size:.82rem}.mission-progress{font-size:.7rem}.start-card{padding:15px 13px 16px}.epic-desc{font-size:.8rem;margin-bottom:10px}}
+</style>
+</head>
+<body>
+<div id="canvas-container"></div>
+<div id="voice-indicator" class="glass"><div class="voice-wave"><span></span><span></span><span></span></div><span id="voice-caption">Đang dẫn chuyện...</span></div>
+<div id="toast" class="glass"></div>
+<div id="hud">
+  <div id="top-bar">
+    <div id="top-left" class="pointer-auto">
+      <a href="giaoduc.html" class="hud-btn" title="Quay về Thư mục Game Giáo Dục"><span>←</span><span class="hide-xs">Giáo Dục</span></a>
+      <div id="mission-card" class="glass">
+        <div class="chapter-row">
+          <span class="chapter-badge" id="hud-chapter">Đoạn 1 / 4</span>
+          <div class="quick-chapters">
+            <button class="q-ch-btn active" data-ch="1">1</button>
+            <button class="q-ch-btn" data-ch="2">2</button>
+            <button class="q-ch-btn" data-ch="3">3</button>
+            <button class="q-ch-btn" data-ch="4">4</button>
+          </div>
+        </div>
+        <div class="mission-title" id="hud-title">Con Đường Từ Mô-áp</div>
+        <div class="mission-progress"><span class="progress-dot"></span><span id="hud-objective">Thu thập Dấu Ấn Đức Tin: 0/5</span></div>
+      </div>
+    </div>
+    <div id="top-actions" class="pointer-auto">
+      <button class="hud-btn" id="btn-cam" title="Đổi Góc Nhìn (Theo sau / Chân dung rõ mặt / Toàn cảnh)">👁 <span class="hide-xs" id="cam-label">Góc Mặt</span></button>
+      <button class="hud-btn" id="btn-outfit" title="Đổi Tạo Hình Ru-tơ">👗 <span class="hide-xs">Tạo Hình</span></button>
+      <button class="hud-btn" id="btn-voice" title="Bật/Tắt Giọng Dẫn Chuyện">🎙️ <span class="hide-xs">Giọng đọc</span></button>
+      <button class="hud-btn" id="btn-audio" title="Bật/Tắt Nhạc & Hiệu Ứng">🔊 <span class="hide-xs">Nhạc</span></button>
+      <button class="hud-btn" id="btn-toggle-dlg" title="Ẩn/Hiện Hội Thoại">💬</button>
+    </div>
+  </div>
+  <div id="bottom-hint" class="glass">Chạm đất di chuyển • Kéo xoay • Nhấn 👁 xem rõ mặt</div>
+</div>
+
+<div id="start-screen">
+  <div class="start-card glass">
+    <div class="start-top-row">
+      <a href="giaoduc.html" class="hud-btn" title="Quay về Trang Giáo Dục">← Giáo Dục</a>
+      <button class="hud-btn" id="btn-start-voice" title="Nghe lại lời giới thiệu">🎙️ Giới thiệu</button>
+    </div>
+    <h1 class="epic-title">Hành Trình Của Ru-tơ</h1>
+    <p class="epic-desc" style="margin-bottom:10px;font-size:.8rem;">Sách Ru-tơ (Đoạn 1–4) • Chạm di chuyển • Kéo xoay góc nhìn</p>
+    <button class="btn-primary" id="btn-start-game" style="padding:10px 16px;">Bắt Đầu</button>
+    <div class="chapter-grid" style="margin-top:8px;">
+      <button class="chapter-select-btn" data-chapter="1"><strong>1 • Hoàng hôn</strong>Từ Mô-áp</button>
+      <button class="chapter-select-btn" data-chapter="2"><strong>2 • Nắng vàng</strong>Đồng Lúa Bô-ô</button>
+      <button class="chapter-select-btn" data-chapter="3"><strong>3 • Đêm trăng</strong>Sân Đạp Lúa</button>
+      <button class="chapter-select-btn" data-chapter="4"><strong>4 • Bình minh</strong>Cổng Thành</button>
+    </div>
+  </div>
+</div>
+
+<div id="dialogue-box" class="glass">
+  <div class="dialogue-header">
+    <div class="dialogue-speaker" id="dlg-speaker">Ru-tơ</div>
+    <button class="q-ch-btn" id="btn-close-dlg" title="Đóng">✕</button>
+  </div>
+  <div class="dialogue-text" id="dlg-text"></div>
+  <div class="dialogue-verse" id="dlg-verse" style="display:none;"></div>
+  <div class="choices-list" id="dlg-choices"></div>
+</div>
+
+<div id="victory-screen">
+  <div class="start-card glass">
+    <div class="epic-subtitle">Hoàn Thành Sách Ru-tơ</div>
+    <h2 class="epic-title">Ân Điển & Sự Chuộc Lại</h2>
+    <p class="epic-desc" style="margin-bottom:10px;">Bô-ô đã chuộc lại sản nghiệp của Ê-li-mê-léc và cưới Ru-tơ làm vợ. Đức Chúa Trời ban cho họ con trai tên là Ô-bết, nối tiếp dòng dõi Đấng Cứu Thế.</p>
+    <div class="lineage-chain">
+      <span class="lineage-node">Bô-ô & Ru-tơ</span><span class="lineage-arrow">→</span>
+      <span class="lineage-node">Ô-bết</span><span class="lineage-arrow">→</span>
+      <span class="lineage-node">Gie-sê</span><span class="lineage-arrow">→</span>
+      <span class="lineage-node">Vua Đa-vít</span><span class="lineage-arrow">→</span>
+      <span class="lineage-node highlight">Chúa Giê-xu (Ma-thi-ơ 1:5)</span>
+    </div>
+    <button class="btn-primary" id="btn-replay">Chơi Lại Từ Đầu</button>
+    <a href="giaoduc.html" class="btn-secondary">← Quay Về Trang Giáo Dục</a>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const isMobile = window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 768;
+
+/* ===== 1. AUDIO ENGINE ===== */
+class RutoAudio {
+  constructor() {
+    this.ctx = null; this.masterGain = null; this.bgmGain = null; this.sfxGain = null;
+    this.enabled = true; this.ducked = false; this.bgmTimer = null; this.bgmMode = 1; this.stepIdx = 0;
+    this.scale = [293.66, 329.63, 369.99, 440, 493.88, 587.33, 659.25, 739.99, 880];
+    this.patterns = {
+      1: { tempoMs: 430, notes: [293.66, 349.23, 440, 523.25, 440, 349.23, 392, 329.63], pad: 146.83 },
+      2: { tempoMs: 360, notes: [293.66, 369.99, 440, 587.33, 493.88, 440, 369.99, 329.63], pad: 146.83 },
+      3: { tempoMs: 500, notes: [220, 293.66, 329.63, 440, 392, 329.63, 293.66, 261.63], pad: 110 },
+      4: { tempoMs: 330, notes: [293.66, 369.99, 440, 587.33, 659.25, 587.33, 493.88, 440], pad: 146.83 },
+      victory: { tempoMs: 310, notes: [293.66, 440, 587.33, 739.99, 880, 739.99, 587.33, 440], pad: 146.83 }
+    };
+  }
+  init() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      this.ctx = new AC();
+      this.masterGain = this.ctx.createGain();
+      this.bgmGain = this.ctx.createGain();
+      this.sfxGain = this.ctx.createGain();
+      this.masterGain.gain.value = this.enabled ? 1 : 0;
+      this.bgmGain.gain.value = this.ducked ? 0.08 : 0.24;
+      this.sfxGain.gain.value = 0.85;
+      this.bgmGain.connect(this.masterGain);
+      this.sfxGain.connect(this.masterGain);
+      this.masterGain.connect(this.ctx.destination);
+    }
+    if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+    if (!this.bgmTimer) this.startBGM();
+  }
+  setDucked(d) {
+    this.ducked = d;
+    if (this.ctx && this.bgmGain) this.bgmGain.gain.setTargetAtTime(d ? 0.08 : 0.24, this.ctx.currentTime, 0.18);
+  }
+  toggle() {
+    this.init();
+    this.enabled = !this.enabled;
+    if (this.masterGain && this.ctx) this.masterGain.gain.setTargetAtTime(this.enabled ? 1 : 0, this.ctx.currentTime, 0.06);
+    return this.enabled;
+  }
+  setMode(m) { this.bgmMode = m; }
+  startBGM() {
+    if (this.bgmTimer) clearInterval(this.bgmTimer);
+    let last = 0;
+    this.bgmTimer = setInterval(() => {
+      if (!this.ctx || !this.enabled || this.ctx.state !== 'running') return;
+      const p = this.patterns[this.bgmMode] || this.patterns[1];
+      const now = performance.now();
+      if (now - last < p.tempoMs) return;
+      last = now;
+      const t = this.ctx.currentTime;
+      this.playHarp(p.notes[this.stepIdx % p.notes.length], t, (p.tempoMs * 2.4) / 1000, 0.22);
+      if (this.stepIdx % 8 === 0) this.playPad(p.pad, t, (p.tempoMs * 8) / 1000, 0.16);
+      this.stepIdx++;
+    }, 55);
+  }
+  playHarp(f, t, dur, v) {
+    const o1 = this.ctx.createOscillator(), o2 = this.ctx.createOscillator();
+    const fl = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+    o1.type = 'triangle'; o1.frequency.setValueAtTime(f, t);
+    o2.type = 'sine'; o2.frequency.setValueAtTime(f * 2, t);
+    fl.type = 'lowpass'; fl.frequency.setValueAtTime(f * 3.8, t); fl.frequency.exponentialRampToValueAtTime(f * 1.1, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.018); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o1.connect(fl); o2.connect(fl); fl.connect(g); g.connect(this.bgmGain);
+    o1.start(t); o2.start(t); o1.stop(t + dur + 0.04); o2.stop(t + dur + 0.04);
+  }
+  playPad(f, t, dur, v) {
+    const o1 = this.ctx.createOscillator(), o2 = this.ctx.createOscillator();
+    const fl = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+    o1.type = 'sine'; o2.type = 'triangle';
+    o1.frequency.setValueAtTime(f, t); o2.frequency.setValueAtTime(f * 1.498, t);
+    fl.type = 'lowpass'; fl.frequency.setValueAtTime(420, t);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.4);
+    g.gain.linearRampToValueAtTime(v * 0.8, t + Math.max(0.45, dur - 0.4)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o1.connect(fl); o2.connect(fl); fl.connect(g); g.connect(this.bgmGain);
+    o1.start(t); o2.start(t); o1.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
+  }
+  playSfx(f, delay = 0, dur = 0.85, vol = 0.14, type = 'triangle') {
+    if (!this.enabled || !this.ctx) return;
+    const now = this.ctx.currentTime + delay;
+    const o1 = this.ctx.createOscillator(), o2 = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o1.type = type; o1.frequency.setValueAtTime(f, now);
+    o2.type = 'sine'; o2.frequency.setValueAtTime(f * 2, now);
+    g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(vol, now + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    o1.connect(g); o2.connect(g); g.connect(this.sfxGain);
+    o1.start(now); o2.start(now); o1.stop(now + dur + 0.05); o2.stop(now + dur + 0.05);
+  }
+  playClickChime() { this.init(); this.playSfx(587.33, 0, 0.25, 0.07, 'sine'); }
+  playPickup(i = 0, kind = 'faith') {
+    this.init(); const b = this.scale[i % this.scale.length];
+    if (kind === 'barley') { this.playSfx(b, 0, 0.75, 0.12); this.playSfx(b * 1.25, 0.06, 0.75, 0.08, 'sine'); }
+    else if (kind === 'lantern') { this.playSfx(b * 0.75, 0, 0.9, 0.12, 'sine'); this.playSfx(b * 1.5, 0.08, 1, 0.09); }
+    else { this.playSfx(b, 0, 0.9, 0.13); this.playSfx(b * 1.5, 0.07, 0.85, 0.08, 'sine'); }
+  }
+  playOutfit() { this.init(); this.playSfx(440, 0, 0.45, 0.09, 'sine'); this.playSfx(659.25, 0.06, 0.55, 0.09); }
+  playWrong() { this.init(); this.playSfx(220, 0, 0.35, 0.12, 'sawtooth'); this.playSfx(196, 0.12, 0.4, 0.1); }
+  playChapterStart() { this.init(); [0, 2, 3, 5].forEach((k, i) => this.playSfx(this.scale[k], i * 0.1, 1.3, 0.1)); }
+  playVictory() { this.init(); [0, 2, 3, 5, 6, 8].forEach((k, i) => this.playSfx(this.scale[k], i * 0.1, 2, 0.13)); }
+}
+const audio = new RutoAudio();
+
+/* ===== 2. VOICE NARRATION MANAGER ===== */
+const VOICE_CAPTIONS = {
+  intro: 'Giới thiệu: Hành Trình Của Ru-tơ',
+  ch1_start: 'Đoạn 1: Con Đường Từ Mô-áp', ch1_naomi: 'Lời khuyên của mẹ Na-ô-mi',
+  ch1_orpa: 'Lời chia tay của chị Ọt-ba', ch1_done: 'Lời cam kết trung tín của Ru-tơ',
+  ch2_start: 'Đoạn 2: Đồng Lúa Mạch Bô-ô', ch2_boaz: 'Ân điển của ông Bô-ô',
+  ch2_done: 'Sự chu cấp đầy dư dật',
+  ch3_start: 'Đoạn 3: Sân Đạp Lúa Dưới Trăng', ch3_boaz: 'Cuộc trò chuyện tại sân đạp lúa',
+  ch3_done: 'Lời hứa chuộc lại sản nghiệp',
+  ch4_start: 'Đoạn 4: Cổng Thành Bết-lê-hem', ch4_boaz: 'Hình bóng Đấng Cứu Chuộc',
+  victory: 'Hoàn thành: Dòng dõi Đấng Cứu Thế'
+};
+class VoiceManager {
+  constructor() { this.enabled = true; this.currentAudio = null; this.playToken = 0; this.lastTrack = null; this.autoplayHooked = false; }
+  stop() {
+    this.playToken++;
+    if (this.currentAudio) { try { this.currentAudio.pause(); this.currentAudio.src = ''; } catch (_) {} this.currentAudio = null; }
+    this.updateIndicator(false); audio.setDucked(false);
+  }
+  updateIndicator(show, track = '') {
+    const el = document.getElementById('voice-indicator'), cap = document.getElementById('voice-caption');
+    if (el) el.style.display = show ? 'flex' : 'none';
+    if (show && cap) cap.textContent = VOICE_CAPTIONS[track] || 'Đang dẫn chuyện...';
+  }
+  play(track, retryOnBlock = false) {
+    this.lastTrack = track; if (!this.enabled) return;
+    this.stop(); const tok = this.playToken;
+    const el = new Audio(`Voise/ruto/${track}.mp3`); el.volume = 1; this.currentAudio = el;
+    el.onplaying = () => { if (tok === this.playToken) { this.updateIndicator(true, track); audio.setDucked(true); } };
+    el.onended = el.onerror = () => { if (tok === this.playToken) { this.currentAudio = null; this.updateIndicator(false); audio.setDucked(false); } };
+    el.play().catch(() => {
+      if (tok === this.playToken) {
+        this.currentAudio = null; this.updateIndicator(false); audio.setDucked(false);
+        if (retryOnBlock && !this.autoplayHooked) {
+          this.autoplayHooked = true;
+          const resume = () => {
+            window.removeEventListener('pointerdown', resume); window.removeEventListener('keydown', resume);
+            audio.init(); if (this.enabled && !this.currentAudio && state.mode === 'start') this.play(track, false);
+          };
+          window.addEventListener('pointerdown', resume, { once: true });
+          window.addEventListener('keydown', resume, { once: true });
+        }
+      }
+    });
+  }
+  setEnabled(v) {
+    this.enabled = v;
+    const b = document.getElementById('btn-voice');
+    if (b) { b.classList.toggle('muted', !v); b.innerHTML = v ? '🎙️ <span class="hide-xs">Giọng đọc</span>' : '🔇 <span class="hide-xs">Tắt giọng</span>'; }
+    if (!v) this.stop(); else if (this.lastTrack) this.play(this.lastTrack, false);
+  }
+}
+const voice = new VoiceManager();
+const unlockAudioOnce = () => {
+  audio.init();
+  window.removeEventListener('pointerdown', unlockAudioOnce);
+  window.removeEventListener('touchstart', unlockAudioOnce);
+  window.removeEventListener('keydown', unlockAudioOnce);
+};
+window.addEventListener('pointerdown', unlockAudioOnce, { passive: true });
+window.addEventListener('touchstart', unlockAudioOnce, { passive: true });
+window.addEventListener('keydown', unlockAudioOnce);
+
+/* ===== 3. RENDERER, SCENE, LIGHTING & SKY DOME ===== */
+const container = document.getElementById('canvas-container');
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0xd2c096, 0.015);
+
+const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 200);
+camera.position.set(0, 2.5, 6);
+
+const renderer = new THREE.WebGLRenderer({ antialias: !isMobile, powerPreference: 'high-performance' });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.35 : 1.75));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.88; // Balanced natural exposure, rich texture contrast
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+container.appendChild(renderer.domElement);
+
+const maxAniso = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.05).texture;
+pmrem.dispose();
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.maxPolarAngle = Math.PI / 2 - 0.04;
+controls.minPolarAngle = 0.25;
+controls.minDistance = 2.0;
+controls.maxDistance = 24;
+controls.enablePan = false;
+
+const hemiLight = new THREE.HemisphereLight(0xc8dcf0, 0x5d4c2f, 0.62);
+scene.add(hemiLight);
+
+const dirLight = new THREE.DirectionalLight(0xffe6ba, 1.95);
+dirLight.position.set(20, 24, 18);
+dirLight.castShadow = true;
+const shadowRes = isMobile ? 1024 : 2048;
+dirLight.shadow.mapSize.set(shadowRes, shadowRes);
+dirLight.shadow.camera.near = 2; dirLight.shadow.camera.far = 88;
+const sD = 26;
+dirLight.shadow.camera.left = -sD; dirLight.shadow.camera.right = sD;
+dirLight.shadow.camera.top = sD; dirLight.shadow.camera.bottom = -sD;
+dirLight.shadow.bias = -0.0005; dirLight.shadow.normalBias = 0.03;
+scene.add(dirLight);
+
+// Soft cool sky rim light + gentle warm face fill light so character faces are ALWAYS clear & sculpted
+const rimLight = new THREE.DirectionalLight(0xaac8f0, 0.42);
+rimLight.position.set(-16, 12, -18);
+scene.add(rimLight);
+
+const faceFillLight = new THREE.PointLight(0xffe8cc, 0.85, 6.2, 1.7);
+scene.add(faceFillLight);
+
+const campfireLight = new THREE.PointLight(0xff8a26, 0, 22, 1.6);
+scene.add(campfireLight);
+
+// Custom GLSL Atmospheric Sky Dome (1 draw call)
+const skyUniforms = {
+  uTopColor: { value: new THREE.Color(0x4b7cb0) },
+  uMidColor: { value: new THREE.Color(0x9dbdd8) },
+  uHorColor: { value: new THREE.Color(0xdcc296) },
+  uSunDir: { value: new THREE.Vector3(0.55, 0.36, -0.75).normalize() },
+  uSunColor: { value: new THREE.Color(0xffe4aa) },
+  uSunSize: { value: 0.03 }
+};
+const skyDome = new THREE.Mesh(
+  new THREE.SphereGeometry(125, 24, 16),
+  new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false, uniforms: skyUniforms,
+    vertexShader: `varying vec3 vDir; void main(){ vec4 wp = modelMatrix * vec4(position,1.0); vDir = normalize(position); gl_Position = projectionMatrix * viewMatrix * wp; }`,
+    fragmentShader: `
+      uniform vec3 uTopColor, uMidColor, uHorColor, uSunDir, uSunColor;
+      uniform float uSunSize;
+      varying vec3 vDir;
+      void main(){
+        float h = clamp(vDir.y, 0.0, 1.0);
+        vec3 col = mix(uHorColor, uMidColor, smoothstep(0.0, 0.28, h));
+        col = mix(col, uTopColor, smoothstep(0.22, 0.85, h));
+        float sd = max(dot(normalize(vDir), normalize(uSunDir)), 0.0);
+        col += uSunColor * pow(sd, 12.0) * 0.28;
+        col += uSunColor * smoothstep(1.0 - uSunSize, 1.0 - uSunSize*0.25, sd) * 0.9;
+        gl_FragColor = vec4(col, 1.0);
+      }`
+  })
+);
+scene.add(skyDome);
+
+/* ===== 4. PROCEDURAL PBR TEXTURE SUITE (MAP + BUMP + ROUGHNESS) ===== */
+function makeTex(canvas, repeatX = 1, repeatY = 1, srgb = true) {
+  const t = new THREE.CanvasTexture(canvas);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(repeatX, repeatY);
+  t.anisotropy = maxAniso;
+  t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+  return t;
+}
+
+function createWovenPBR(baseHex, threadHex, trimHex = null, rep = 2) {
+  const s = 256, c = document.createElement('canvas'), b = document.createElement('canvas'), r = document.createElement('canvas');
+  c.width = b.width = r.width = s; c.height = b.height = r.height = s;
+  const ctx = c.getContext('2d'), btx = b.getContext('2d'), rtx = r.getContext('2d');
+  ctx.fillStyle = baseHex; ctx.fillRect(0, 0, s, s);
+  btx.fillStyle = '#808080'; btx.fillRect(0, 0, s, s);
+  rtx.fillStyle = '#dcdcdc'; rtx.fillRect(0, 0, s, s); // matte cloth ~0.86
+
+  for (let y = 0; y < s; y += 4) {
+    ctx.globalAlpha = 0.14; ctx.fillStyle = (y % 8 === 0) ? threadHex : '#fff';
+    ctx.fillRect(0, y, s, 2);
+    btx.fillStyle = (y % 8 === 0) ? '#555' : '#a8a8a8';
+    btx.fillRect(0, y, s, 2);
+  }
+  for (let x = 0; x < s; x += 5) {
+    ctx.globalAlpha = 0.12; ctx.fillStyle = (x % 10 === 0) ? threadHex : '#000';
+    ctx.fillRect(x, 0, 2, s);
+    btx.globalAlpha = 0.45; btx.fillStyle = (x % 10 === 0) ? '#444' : '#b8b8b8';
+    btx.fillRect(x, 0, 2, s);
+  }
+  ctx.globalAlpha = 1; btx.globalAlpha = 1;
+  for (let i = 0; i < 900; i++) {
+    const px = Math.random() * s, py = Math.random() * s;
+    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,.045)' : 'rgba(0,0,0,.07)';
+    ctx.fillRect(px, py, 2, 2);
+    rtx.fillStyle = Math.random() > 0.5 ? '#ececec' : '#c8c8c8';
+    rtx.fillRect(px, py, 3, 3);
+  }
+  if (trimHex) {
+    ctx.fillStyle = trimHex; ctx.fillRect(0, s - 32, s, 18);
+    ctx.fillStyle = 'rgba(30,18,10,.35)'; ctx.fillRect(0, s - 34, s, 2); ctx.fillRect(0, s - 14, s, 2);
+    rtx.fillStyle = '#6e6e6e'; rtx.fillRect(0, s - 32, s, 18); // woven metallic sheen on trim
+    btx.fillStyle = '#d4d4d4'; btx.fillRect(0, s - 32, s, 18);
+    ctx.fillStyle = 'rgba(255,244,204,.65)';
+    for (let x = 6; x < s; x += 16) {
+      ctx.beginPath(); ctx.moveTo(x, s - 28); ctx.lineTo(x + 5, s - 23); ctx.lineTo(x, s - 18); ctx.lineTo(x - 5, s - 23); ctx.closePath(); ctx.fill();
+    }
+  }
+  return { map: makeTex(c, rep, rep, true), bumpMap: makeTex(b, rep, rep, false), roughnessMap: makeTex(r, rep, rep, false) };
+}
+
+function createGroundPBR(baseHex, midHex, pebbleHex, rep = 14) {
+  const s = 256, c = document.createElement('canvas'), b = document.createElement('canvas'), r = document.createElement('canvas');
+  c.width = b.width = r.width = s; c.height = b.height = r.height = s;
+  const ctx = c.getContext('2d'), btx = b.getContext('2d'), rtx = r.getContext('2d');
+  ctx.fillStyle = baseHex; ctx.fillRect(0, 0, s, s);
+  btx.fillStyle = '#7c7c7c'; btx.fillRect(0, 0, s, s);
+  rtx.fillStyle = '#e5e5e5'; rtx.fillRect(0, 0, s, s);
+  // subtle soft blotches
+  for (let i = 0; i < 65; i++) {
+    const x = Math.random() * s, y = Math.random() * s, rad = 12 + Math.random() * 28;
+    const g = ctx.createRadialGradient(x, y, 1, x, y, rad);
+    g.addColorStop(0, midHex); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalAlpha = 0.22; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rad, 0, 6.28); ctx.fill();
+  }
+  // wind ripples
+  ctx.globalAlpha = 0.1; btx.globalAlpha = 0.25;
+  for (let y = 0; y < s; y += 14) {
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath();
+    btx.strokeStyle = '#a6a6a6'; btx.lineWidth = 2.5; btx.beginPath();
+    for (let x = 0; x <= s; x += 16) {
+      const yy = y + Math.sin(x * 0.05 + y * 0.2) * 3;
+      if (x === 0) { ctx.moveTo(x, yy); btx.moveTo(x, yy); } else { ctx.lineTo(x, yy); btx.lineTo(x, yy); }
+    }
+    ctx.stroke(); btx.stroke();
+  }
+  // pebbles & organic grit
+  ctx.globalAlpha = 1; btx.globalAlpha = 1;
+  for (let i = 0; i < 1600; i++) {
+    const x = Math.random() * s, y = Math.random() * s, rad = 0.7 + Math.random() * 2.2;
+    ctx.fillStyle = Math.random() > 0.45 ? pebbleHex : 'rgba(22,16,10,.16)';
+    ctx.globalAlpha = 0.18 + Math.random() * 0.24;
+    ctx.beginPath(); ctx.arc(x, y, rad, 0, 6.28); ctx.fill();
+    btx.fillStyle = Math.random() > 0.45 ? '#b4b4b4' : '#4a4a4a';
+    btx.beginPath(); btx.arc(x, y, rad, 0, 6.28); btx.fill();
+    rtx.fillStyle = Math.random() > 0.6 ? '#b8b8b8' : '#efefef';
+    rtx.fillRect(x, y, 2, 2);
+  }
+  return { map: makeTex(c, rep, rep, true), bumpMap: makeTex(b, rep, rep, false), roughnessMap: makeTex(r, rep, rep, false) };
+}
+
+function createStonePBR(rep = 2.5) {
+  const s = 256, c = document.createElement('canvas'), b = document.createElement('canvas'), r = document.createElement('canvas');
+  c.width = b.width = r.width = s; c.height = b.height = r.height = s;
+  const ctx = c.getContext('2d'), btx = b.getContext('2d'), rtx = r.getContext('2d');
+  ctx.fillStyle = '#5e5240'; ctx.fillRect(0, 0, s, s); // recessed mortar
+  btx.fillStyle = '#262626'; btx.fillRect(0, 0, s, s);
+  rtx.fillStyle = '#f2f2f2'; rtx.fillRect(0, 0, s, s);
+  const rows = 6, rh = s / rows;
+  for (let row = 0; row < rows; row++) {
+    const off = (row % 2) * 32;
+    for (let col = -1; col < 5; col++) {
+      const x = col * 64 + off + 3, y = row * rh + 3, w = 58, h = rh - 6;
+      const sh = 148 + Math.floor(Math.random() * 44);
+      ctx.fillStyle = `rgb(${sh},${sh - 14},${sh - 34})`; ctx.fillRect(x, y, w, h);
+      btx.fillStyle = `rgb(${165 + Math.floor(Math.random() * 40)},${165 + Math.floor(Math.random() * 40)},${165 + Math.floor(Math.random() * 40)})`;
+      btx.fillRect(x, y, w, h);
+      rtx.fillStyle = '#cbcbcb'; rtx.fillRect(x, y, w, h);
+      ctx.fillStyle = 'rgba(255,245,220,.14)'; ctx.fillRect(x, y, w, 3);
+      ctx.fillStyle = 'rgba(30,22,12,.18)'; ctx.fillRect(x, y + h - 3, w, 3);
+    }
+  }
+  for (let i = 0; i < 900; i++) {
+    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,.06)' : 'rgba(25,18,10,.09)';
+    ctx.fillRect(Math.random() * s, Math.random() * s, 2.5, 2.5);
+  }
+  return { map: makeTex(c, rep, rep, true), bumpMap: makeTex(b, rep, rep, false), roughnessMap: makeTex(r, rep, rep, false) };
+}
+
+function createWoodPBR(baseHex = '#5d3f28', darkHex = '#382416', rep = 1) {
+  const s = 256, c = document.createElement('canvas'), b = document.createElement('canvas');
+  c.width = b.width = s; c.height = b.height = s;
+  const ctx = c.getContext('2d'), btx = b.getContext('2d');
+  ctx.fillStyle = baseHex; ctx.fillRect(0, 0, s, s);
+  btx.fillStyle = '#808080'; btx.fillRect(0, 0, s, s);
+  for (let i = 0; i < 120; i++) {
+    const x = Math.random() * s, w = 1 + Math.random() * 4;
+    ctx.fillStyle = Math.random() > 0.45 ? darkHex : '#7d5638'; ctx.globalAlpha = 0.25 + Math.random() * 0.25;
+    ctx.fillRect(x, 0, w, s);
+    btx.fillStyle = Math.random() > 0.5 ? '#555' : '#aaa'; btx.globalAlpha = 0.35;
+    btx.fillRect(x, 0, w, s);
+  }
+  return { map: makeTex(c, rep, rep, true), bumpMap: makeTex(b, rep, rep, false) };
+}
+
+// High-detail painted face texture mapped onto rotated SphereGeometry (u=0.5 faces +Z)
+function createFaceTexture(skinBase = '#d69d76', lipColor = '#a8574c', isMale = false, isElder = false) {
+  const s = 256, c = document.createElement('canvas'); c.width = c.height = s;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = skinBase; ctx.fillRect(0, 0, s, s);
+
+  // Subtle subsurface warmth on forehead, nose bridge & cheeks
+  const addGlow = (x, y, rx, col, a) => {
+    const g = ctx.createRadialGradient(x, y, 2, x, y, rx);
+    g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalAlpha = a; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rx, 0, 6.28); ctx.fill();
+  };
+  addGlow(128, 128, 62, '#ffe0c4', 0.26); // center face warmth
+  addGlow(98, 142, 22, '#c86a58', isMale ? 0.16 : 0.32); // left cheek blush
+  addGlow(158, 142, 22, '#c86a58', isMale ? 0.16 : 0.32); // right cheek blush
+  addGlow(128, 92, 34, '#f0c4a0', 0.22); // forehead highlight
+  addGlow(128, 124, 16, '#f6d1b2', 0.32); // nose bridge highlight
+  addGlow(128, 194, 52, '#5e3622', 0.22); // under-chin soft contour
+  // subtle eye socket shadow
+  addGlow(105, 118, 16, '#6e432c', 0.24);
+  addGlow(151, 118, 16, '#6e432c', 0.24);
+
+  // Soft natural lip paint (upper cupid bow + lower lip)
+  ctx.globalAlpha = isMale ? 0.62 : 0.85;
+  ctx.fillStyle = lipColor;
+  ctx.beginPath();
+  ctx.moveTo(111, 163);
+  ctx.quadraticCurveTo(122, 157, 128, 160);
+  ctx.quadraticCurveTo(134, 157, 145, 163);
+  ctx.quadraticCurveTo(128, 173, 111, 163);
+  ctx.fill();
+  // gentle lip parting line (warm smile)
+  ctx.globalAlpha = 0.55; ctx.strokeStyle = '#5c2620'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(112, 163); ctx.quadraticCurveTo(128, 166.5, 144, 163); ctx.stroke();
+  // subtle lower lip sheen
+  ctx.globalAlpha = 0.28; ctx.fillStyle = '#ffe8dc';
+  ctx.beginPath(); ctx.ellipse(128, 166.5, 7, 2.1, 0, 0, 6.28); ctx.fill();
+
+  // Gentle nose shadow & nostrils
+  ctx.globalAlpha = 0.32; ctx.fillStyle = '#6c3e26';
+  ctx.beginPath(); ctx.ellipse(122, 144, 3.2, 2, 0.2, 0, 6.28); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(134, 144, 3.2, 2, -0.2, 0, 6.28); ctx.fill();
+
+  // Fine upper lash line & natural brow shadow
+  ctx.globalAlpha = 0.55; ctx.strokeStyle = isElder ? '#7d756c' : '#2c1d14'; ctx.lineWidth = isMale ? 2.4 : 2.1;
+  ctx.beginPath(); ctx.moveTo(95, 117); ctx.quadraticCurveTo(106, 111, 116, 117); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(140, 117); ctx.quadraticCurveTo(150, 111, 161, 117); ctx.stroke();
+
+  // Subtle smile lines for elder
+  if (isElder) {
+    ctx.globalAlpha = 0.22; ctx.strokeStyle = '#5a3a28'; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(106, 100); ctx.quadraticCurveTo(128, 97, 150, 100); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(114, 148); ctx.quadraticCurveTo(108, 158, 110, 168); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(142, 148); ctx.quadraticCurveTo(148, 158, 146, 168); ctx.stroke();
+  }
+
+  // Fine skin pore noise so skin feels organic
+  ctx.globalAlpha = 0.04;
+  for (let i = 0; i < 650; i++) {
+    ctx.fillStyle = Math.random() > 0.5 ? '#fff' : '#3a2010';
+    ctx.fillRect(Math.random() * s, Math.random() * s, 1.5, 1.5);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.anisotropy = maxAniso; tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+const PBR = {
+  sand: createGroundPBR('#b38b5d', '#8c663d', '#6e5032', 16),
+  field: createGroundPBR('#8f7a44', '#6b592c', '#4f4120', 18),
+  night: createGroundPBR('#4c453c', '#302c26', '#211d18', 16),
+  stone: createStonePBR(3),
+  wood: createWoodPBR('#5a3d27', '#332012', 1),
+  ruthIndigo: createWovenPBR('#264264', '#16283f', '#cfa04c', 1.5),
+  ruthCream: createWovenPBR('#e0d1b5', '#b5a280', '#b57b3c', 1.5),
+  ruthOchre: createWovenPBR('#b97d2e', '#7c4f17', '#6e2323', 1.5),
+  ruthFestive: createWovenPBR('#ebe0cb', '#c2b294', '#d4a644', 1.5),
+  naomiPlum: createWovenPBR('#534057', '#332636', '#9a8499', 1.5),
+  orpaEarth: createWovenPBR('#7f583d', '#503421', '#c6935a', 1.5),
+  boazBurgundy: createWovenPBR('#6d241c', '#42120d', '#d9ad4a', 1.5),
+  elderLinen: createWovenPBR('#796c59', '#504638', '#b89f79', 1.5),
+  faceRuth: createFaceTexture('#d8a07a', '#b35c50', false, false),
+  faceOrpa: createFaceTexture('#ce946e', '#a3564c', false, false),
+  faceNaomi: createFaceTexture('#c99474', '#986058', false, true),
+  faceBoaz: createFaceTexture('#c28760', '#8f5244', true, false),
+  faceElder: createFaceTexture('#be8866', '#8b574c', true, true)
+};
+
+function matCloth(pbr, side = THREE.FrontSide) {
+  return new THREE.MeshStandardMaterial({
+    map: pbr.map, bumpMap: pbr.bumpMap, bumpScale: 0.035,
+    roughnessMap: pbr.roughnessMap, roughness: 0.92, metalness: 0.02,
+    envMapIntensity: 0.34, side
+  });
+}
+
+/* ===== 5. TERRAIN, HORIZON HILLS & DESTINATION MARKER ===== */
+function getTerrainHeight(x, z) {
+  return Math.sin(x * 0.08) * Math.cos(z * 0.08) * 0.58 + Math.sin(x * 0.22 + z * 0.15) * 0.13;
+}
+
+function createTerrain(pbr) {
+  const seg = isMobile ? 48 : 68;
+  const geo = new THREE.PlaneGeometry(114, 114, seg, seg);
+  geo.rotateX(-Math.PI / 2);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) pos.setY(i, getTerrainHeight(pos.getX(i), pos.getZ(i)));
+  geo.computeVertexNormals();
+  const mat = new THREE.MeshStandardMaterial({
+    map: pbr.map, bumpMap: pbr.bumpMap, bumpScale: 0.16,
+    roughnessMap: pbr.roughnessMap, roughness: 0.96, metalness: 0.01, envMapIntensity: 0.26
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+function createHorizonHills(colorHex) {
+  const geo = new THREE.CylinderGeometry(58, 72, 16, 48, 4, true);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    if (y > -6) {
+      const a = Math.atan2(z, x);
+      const ridge = Math.sin(a * 5) * 3.8 + Math.cos(a * 9 + 1.2) * 2.1 + Math.sin(a * 3 - 0.5) * 3.2;
+      pos.setY(i, y + ridge * ((y + 8) / 16));
+    }
+  }
+  geo.computeVertexNormals();
+  const mesh = new THREE.Mesh(
+    geo,
+    new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.96, metalness: 0, side: THREE.BackSide, envMapIntensity: 0.18 })
+  );
+  mesh.position.y = 4.2;
+  return mesh;
+}
+
+// Subtle stone footpath guiding the eye forward
+function createPathPavers(points, count = 14) {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ map: PBR.stone.map, bumpMap: PBR.stone.bumpMap, bumpScale: 0.06, roughness: 0.92, envMapIntensity: 0.28 });
+  const pGeo = new THREE.CylinderGeometry(0.65, 0.78, 0.12, 7);
+  for (let i = 0; i < count; i++) {
+    const t = i / (count - 1);
+    const p = points.getPoint(t);
+    const m = new THREE.Mesh(pGeo, mat);
+    m.scale.set(1.15 + Math.sin(i * 2.3) * 0.2, 1, 0.75 + Math.cos(i * 1.7) * 0.15);
+    m.position.set(p.x + Math.sin(i * 3.1) * 0.16, getTerrainHeight(p.x, p.z) + 0.02, p.z);
+    m.rotation.y = i * 1.1;
+    m.receiveShadow = true;
+    g.add(m);
+  }
+  return g;
+}
+
+const markerGroup = new THREE.Group();
+const outerRing = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.58, 32), new THREE.MeshBasicMaterial({ color: 0xeec45e, side: THREE.DoubleSide, transparent: true, opacity: 0.88 }));
+outerRing.rotation.x = -Math.PI / 2;
+const innerRing = new THREE.Mesh(new THREE.RingGeometry(0.16, 0.27, 24), new THREE.MeshBasicMaterial({ color: 0xfff0c4, side: THREE.DoubleSide, transparent: true, opacity: 0.82 }));
+innerRing.rotation.x = -Math.PI / 2;
+markerGroup.add(outerRing, innerRing); markerGroup.visible = false; scene.add(markerGroup);
+
+/* ===== 6. REALISTIC ARTICULATED CHARACTER WITH EXPRESSIVE VISIBLE FACE ===== */
+const RUTH_OUTFITS = [
+  { name: 'Lữ Khách Mô-áp', robe: PBR.ruthCream, cloak: PBR.ruthIndigo, veil: 0xdfd0b4, sash: 0xa64428, hair: 0x2a1b12, hasBasket: false, ornate: false },
+  { name: 'Người Mót Lúa', robe: PBR.ruthOchre, cloak: null, veil: 0xdcc49a, sash: 0x6e2020, hair: 0x2a1b12, hasBasket: true, ornate: false },
+  { name: 'Lễ Phục Bết-lê-hem', robe: PBR.ruthFestive, cloak: null, veil: 0xf2e7d2, sash: 0xd4a644, hair: 0x2a1b12, hasBasket: false, ornate: true }
+];
+
+const SHARED_ROBE_GEO = new THREE.LatheGeometry([
+  new THREE.Vector2(0.44, 0.04), new THREE.Vector2(0.39, 0.34), new THREE.Vector2(0.30, 0.72),
+  new THREE.Vector2(0.23, 1.00), new THREE.Vector2(0.265, 1.26), new THREE.Vector2(0.145, 1.44)
+], 26);
+
+// Sculpted oval head geometry rotated so UV center (u=0.5) is exact front (+Z)
+function makeHeadGeo() {
+  const g = new THREE.SphereGeometry(0.195, 28, 22);
+  g.rotateY(-Math.PI / 2);
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    // slight realistic jaw taper below cheeks
+    if (y < 0) {
+      const t = Math.min(1, -y / 0.195);
+      x *= 1 - t * 0.22;
+      if (z > 0) z += (1 - t) * 0.012 - t * 0.01;
+    }
+    // subtle elongated face proportions
+    y *= 1.1; x *= 0.9; z *= 0.97;
+    p.setXYZ(i, x, y, z);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+const SHARED_HEAD_GEO = makeHeadGeo();
+
+function createCharacter({
+  robe, cloak = null, faceTex = PBR.faceRuth, skinColor = 0xd69d76,
+  veil = 0xdfd0b4, sash = 0xc28a29, hair = 0x2a1b12,
+  scale = 1, hasBasket = false, hasStaff = false, hasBeard = false, ornate = false, isElder = false
+}) {
+  const root = new THREE.Group();
+  const bodyPivot = new THREE.Group();
+  root.add(bodyPivot);
+
+  const robeMat = matCloth(robe);
+  const robeMesh = new THREE.Mesh(SHARED_ROBE_GEO, robeMat);
+  robeMesh.castShadow = true; robeMesh.receiveShadow = true;
+  bodyPivot.add(robeMesh);
+
+  // Decorative shawl/cloak draped back so front bodice & sash remain crisp
+  if (cloak) {
+    const cm = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.24, 0.45, 1.12, 18, 1, true, Math.PI * 0.48, Math.PI * 1.04),
+      matCloth(cloak, THREE.DoubleSide)
+    );
+    cm.position.set(0, 0.84, -0.045); cm.castShadow = true;
+    bodyPivot.add(cm);
+  }
+
+  // Waist sash + pendant brooch
+  const sashMat = new THREE.MeshStandardMaterial({ color: sash, roughness: 0.78, metalness: ornate ? 0.35 : 0.05, envMapIntensity: 0.4 });
+  const sashRing = new THREE.Mesh(new THREE.TorusGeometry(0.248, 0.04, 10, 24), sashMat);
+  sashRing.rotation.x = Math.PI / 2; sashRing.position.y = 0.99;
+  bodyPivot.add(sashRing);
+  const sashTail = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.38, 0.028), sashMat);
+  sashTail.position.set(0.13, 0.8, 0.22); sashTail.rotation.z = -0.1;
+  bodyPivot.add(sashTail);
+
+  const collar = new THREE.Mesh(
+    new THREE.TorusGeometry(0.135, 0.024, 8, 20),
+    new THREE.MeshStandardMaterial({ color: ornate ? 0xd9ad4a : sash, roughness: 0.45, metalness: ornate ? 0.65 : 0.15, envMapIntensity: 0.65 })
+  );
+  collar.rotation.x = Math.PI / 2 - 0.12; collar.position.set(0, 1.43, 0.01);
+  bodyPivot.add(collar);
+
+  // Leather sandals
+  const sandalMat = new THREE.MeshStandardMaterial({ color: 0x4f331e, roughness: 0.88, envMapIntensity: 0.28 });
+  const footGeo = new THREE.CapsuleGeometry(0.058, 0.13, 6, 8);
+  const leftFoot = new THREE.Mesh(footGeo, sandalMat);
+  leftFoot.rotation.x = Math.PI / 2; leftFoot.position.set(-0.12, 0.06, 0.08);
+  const rightFoot = new THREE.Mesh(footGeo, sandalMat);
+  rightFoot.rotation.x = Math.PI / 2; rightFoot.position.set(0.12, 0.06, 0.08);
+  root.add(leftFoot, rightFoot);
+
+  // Sculpted neck
+  const skinMat = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.58, metalness: 0.02, envMapIntensity: 0.38 });
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.086, 0.18, 14), skinMat);
+  neck.position.set(0, 1.49, 0.01); neck.castShadow = true;
+  bodyPivot.add(neck);
+
+  // Sculpted head + clearly visible detailed face
+  const headGroup = new THREE.Group();
+  headGroup.position.set(0, 1.66, 0.025);
+  bodyPivot.add(headGroup);
+
+  const faceMat = new THREE.MeshStandardMaterial({ map: faceTex, roughness: 0.56, metalness: 0.02, envMapIntensity: 0.4 });
+  const headMesh = new THREE.Mesh(SHARED_HEAD_GEO, faceMat);
+  headMesh.castShadow = true;
+  headGroup.add(headMesh);
+
+  // Soft ears
+  const earGeo = new THREE.SphereGeometry(0.036, 10, 8);
+  [-0.172, 0.172].forEach((ex) => {
+    const ear = new THREE.Mesh(earGeo, skinMat);
+    ear.scale.set(0.55, 1.15, 0.8); ear.position.set(ex, 0, -0.01);
+    headGroup.add(ear);
+  });
+
+  // Natural sculpted nose (bridge + soft rounded tip)
+  const noseBridge = new THREE.Mesh(new THREE.CapsuleGeometry(0.016, 0.052, 5, 8), skinMat);
+  noseBridge.rotation.x = -0.22; noseBridge.position.set(0, 0.005, 0.192);
+  const noseTip = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 8), skinMat);
+  noseTip.scale.set(1.18, 0.82, 0.9); noseTip.position.set(0, -0.025, 0.205);
+  headGroup.add(noseBridge, noseTip);
+
+  // Expressive almond eyes with hazel iris, dark pupil, glossy catchlight & blink lids
+  const scleraMat = new THREE.MeshPhysicalMaterial({ color: 0xf6f0e8, roughness: 0.14, clearcoat: 0.9, envMapIntensity: 0.7 });
+  const irisMat = new THREE.MeshPhysicalMaterial({ color: isElder ? 0x4b4036 : 0x4a2f1b, roughness: 0.08, clearcoat: 1, envMapIntensity: 1.0 });
+  const pupilMat = new THREE.MeshBasicMaterial({ color: 0x0f0906 });
+  const catchMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const browMat = new THREE.MeshStandardMaterial({ color: hair, roughness: 0.88, envMapIntensity: 0.25 });
+  const eyelids = [];
+
+  [-0.062, 0.062].forEach((ex) => {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.028, 12, 10), scleraMat);
+    eye.scale.set(1.15, 0.82, 0.7); eye.position.set(ex, 0.03, 0.168);
+    headGroup.add(eye);
+
+    const iris = new THREE.Mesh(new THREE.CircleGeometry(0.0165, 14), irisMat);
+    iris.position.set(ex, 0.03, 0.189);
+    headGroup.add(iris);
+
+    const pupil = new THREE.Mesh(new THREE.CircleGeometry(0.0085, 10), pupilMat);
+    pupil.position.set(ex, 0.03, 0.19);
+    headGroup.add(pupil);
+
+    // glossy catchlight speck makes eyes alive
+    const speck = new THREE.Mesh(new THREE.CircleGeometry(0.0042, 8), catchMat);
+    speck.position.set(ex + 0.006, 0.037, 0.191);
+    headGroup.add(speck);
+
+    // blink eyelid
+    const lid = new THREE.Mesh(new THREE.SphereGeometry(0.031, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), skinMat);
+    lid.scale.set(1.18, 0.86, 0.78); lid.position.set(ex, 0.034, 0.168);
+    lid.rotation.x = -0.95; // open
+    headGroup.add(lid); eyelids.push(lid);
+
+    // arched 3D eyebrow
+    const brow = new THREE.Mesh(new THREE.CapsuleGeometry(0.007, 0.044, 4, 6), browMat);
+    brow.rotation.z = Math.PI / 2 + (ex < 0 ? 0.13 : -0.13);
+    brow.position.set(ex, 0.078, 0.174);
+    headGroup.add(brow);
+  });
+
+  // Hair crown + framing side locks (keeps forehead & full face OPEN!)
+  const hairMat = new THREE.MeshStandardMaterial({ color: hair, roughness: 0.82, envMapIntensity: 0.28 });
+  const hairCrown = new THREE.Mesh(new THREE.SphereGeometry(0.194, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.52), hairMat);
+  hairCrown.position.set(0, 0.038, -0.028); hairCrown.rotation.x = -0.35;
+  headGroup.add(hairCrown);
+
+  if (!hasBeard) {
+    // soft parted hair locks framing cheeks + braid
+    [-0.145, 0.145].forEach((hx) => {
+      const lock = new THREE.Mesh(new THREE.CapsuleGeometry(0.036, 0.15, 6, 8), hairMat);
+      lock.position.set(hx, -0.02, 0.04); lock.rotation.z = hx < 0 ? -0.18 : 0.18;
+      headGroup.add(lock);
+    });
+    const braid = new THREE.Mesh(new THREE.CapsuleGeometry(0.034, 0.26, 6, 8), hairMat);
+    braid.position.set(-0.125, -0.18, -0.06); braid.rotation.z = 0.14;
+    headGroup.add(braid);
+  } else {
+    // sculpted beard & mustache pushed lower so mouth/eyes read cleanly
+    const beard = new THREE.Mesh(new THREE.ConeGeometry(0.122, 0.2, 14), hairMat);
+    beard.rotation.x = Math.PI; beard.position.set(0, -0.175, 0.098);
+    const stache = new THREE.Mesh(new THREE.CapsuleGeometry(0.015, 0.065, 4, 6), hairMat);
+    stache.rotation.z = Math.PI / 2; stache.position.set(0, -0.058, 0.176);
+    headGroup.add(beard, stache);
+  }
+
+  // Headscarf / Veil pushed BACK behind hairline & ears so face is 100% open & lit
+  const veilMat = new THREE.MeshStandardMaterial({ color: veil, roughness: 0.88, side: THREE.DoubleSide, envMapIntensity: 0.34 });
+  const veilCap = new THREE.Mesh(new THREE.SphereGeometry(0.214, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.56), veilMat);
+  veilCap.position.set(0, 0.025, -0.052); veilCap.rotation.x = -0.52;
+  headGroup.add(veilCap);
+
+  const veilDrape = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.185, 0.31, 0.56, 16, 1, true, Math.PI * 0.52, Math.PI * 0.96),
+    veilMat
+  );
+  veilDrape.position.set(0, -0.25, -0.075);
+  headGroup.add(veilDrape);
+
+  if (ornate) {
+    const band = new THREE.Mesh(
+      new THREE.TorusGeometry(0.194, 0.015, 8, 24),
+      new THREE.MeshStandardMaterial({ color: 0xdfb14b, metalness: 0.72, roughness: 0.28, envMapIntensity: 0.95 })
+    );
+    band.rotation.x = Math.PI / 2 - 0.38; band.position.set(0, 0.11, -0.005);
+    headGroup.add(band);
+  }
+
+  // Articulated arms
+  function makeArm(side) {
+    const shoulder = new THREE.Group();
+    shoulder.position.set(side * 0.255, 1.32, 0.01);
+    const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.23, 6, 10), robeMat);
+    upper.position.y = -0.14; upper.castShadow = true; shoulder.add(upper);
+    const elbow = new THREE.Group(); elbow.position.set(0, -0.29, 0); shoulder.add(elbow);
+    const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.046, 0.21, 6, 10), robeMat);
+    forearm.position.y = -0.11; forearm.castShadow = true; elbow.add(forearm);
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.046, 10, 8), skinMat);
+    hand.scale.set(0.85, 1.1, 0.9); hand.position.y = -0.25; elbow.add(hand);
+    return { shoulder, elbow, hand };
+  }
+  const leftArm = makeArm(-1), rightArm = makeArm(1);
+  bodyPivot.add(leftArm.shoulder, rightArm.shoulder);
+
+  if (hasBasket) {
+    rightArm.elbow.rotation.x = -0.65;
+    const basket = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.18, 0.12, 0.22, 14),
+      new THREE.MeshStandardMaterial({ map: PBR.wood.map, bumpMap: PBR.wood.bumpMap, bumpScale: 0.05, roughness: 0.88, envMapIntensity: 0.3 })
+    );
+    basket.position.set(0, -0.22, 0.14); basket.castShadow = true; rightArm.elbow.add(basket);
+    const grain = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), new THREE.MeshStandardMaterial({ color: 0xdca944, roughness: 0.78 }));
+    grain.scale.set(1, 0.45, 1); grain.position.set(0, -0.12, 0.14); rightArm.elbow.add(grain);
+  }
+  if (hasStaff) {
+    rightArm.elbow.rotation.x = -0.5;
+    const staff = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.023, 0.03, 1.65, 8),
+      new THREE.MeshStandardMaterial({ map: PBR.wood.map, bumpMap: PBR.wood.bumpMap, bumpScale: 0.04, roughness: 0.9, envMapIntensity: 0.28 })
+    );
+    staff.position.set(0.04, -0.35, 0.16); staff.castShadow = true; rightArm.elbow.add(staff);
+  }
+
+  root.scale.setScalar(scale);
+  root.userData = { bodyPivot, headGroup, leftArm, rightArm, leftFoot, rightFoot, veilDrape, eyelids, blinkTimer: 1.5 + Math.random() * 2.5, hasBasket, hasStaff };
+  return root;
+}
+
+/* ===== 7. ENVIRONMENT PROPS ===== */
+function createOliveTree(x, z, scale = 1) {
+  const tree = new THREE.Group();
+  const trunkMat = new THREE.MeshStandardMaterial({ map: PBR.wood.map, bumpMap: PBR.wood.bumpMap, bumpScale: 0.08, roughness: 0.94, envMapIntensity: 0.25 });
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.29, 2.2, 8), trunkMat);
+  trunk.position.y = 1.05; trunk.rotation.z = (Math.random() - 0.5) * 0.16; trunk.castShadow = true;
+  tree.add(trunk);
+  // secondary gnarly branches
+  for (let b = 0; b < 2; b++) {
+    const br = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.11, 1.1, 6), trunkMat);
+    br.position.set(b === 0 ? -0.32 : 0.32, 2.0, (b === 0 ? 0.15 : -0.15));
+    br.rotation.z = b === 0 ? 0.6 : -0.6; br.castShadow = true; tree.add(br);
+  }
+  const leafPalette = [0x4c623d, 0x5c7249, 0x677b55];
+  for (let i = 0; i < 5; i++) {
+    const lm = new THREE.MeshStandardMaterial({ color: leafPalette[i % 3], roughness: 0.88, envMapIntensity: 0.26 });
+    const c = new THREE.Mesh(new THREE.DodecahedronGeometry(0.9 - i * 0.08, 1), lm);
+    c.position.set((Math.random() - 0.5) * 1.25, 2.3 + Math.random() * 0.7, (Math.random() - 0.5) * 1.15);
+    c.scale.set(1.22, 0.68, 1.12); c.castShadow = true; tree.add(c);
+  }
+  tree.position.set(x, getTerrainHeight(x, z), z); tree.scale.setScalar(scale);
+  return tree;
+}
+
+function createRock(x, z, r = 0.75) {
+  const m = new THREE.Mesh(
+    new THREE.DodecahedronGeometry(r, 1),
+    new THREE.MeshStandardMaterial({ map: PBR.stone.map, bumpMap: PBR.stone.bumpMap, bumpScale: 0.1, roughnessMap: PBR.stone.roughnessMap, roughness: 0.92, envMapIntensity: 0.28 })
+  );
+  m.position.set(x, getTerrainHeight(x, z) + r * 0.32, z);
+  m.scale.set(1.25, 0.62, 1.0); m.rotation.y = Math.random() * Math.PI;
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+
+function createAmphora(x, z) {
+  const g = new THREE.Group();
+  const clay = new THREE.MeshStandardMaterial({ color: 0xa4623d, roughness: 0.82, envMapIntensity: 0.32 });
+  const jar = new THREE.Mesh(new THREE.LatheGeometry([
+    new THREE.Vector2(0.08, 0), new THREE.Vector2(0.24, 0.24), new THREE.Vector2(0.26, 0.44),
+    new THREE.Vector2(0.11, 0.62), new THREE.Vector2(0.15, 0.72)
+  ], 14), clay);
+  jar.castShadow = true; g.add(jar);
+  g.position.set(x, getTerrainHeight(x, z), z);
+  return g;
+}
+
+function createCollectible(x, z, type = 'faith') {
+  const group = new THREE.Group();
+  if (type === 'barley') {
+    const sm = new THREE.MeshStandardMaterial({ color: 0xdca93e, emissive: 0x6e470c, emissiveIntensity: 0.38, roughness: 0.72, envMapIntensity: 0.38 });
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.23, 0.78, 10), sm);
+    b.position.y = 0.46; b.rotation.z = 0.14; b.castShadow = true; group.add(b);
+  } else if (type === 'lantern') {
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.72, 8), new THREE.MeshStandardMaterial({ map: PBR.stone.map, bumpMap: PBR.stone.bumpMap, bumpScale: 0.06, roughness: 0.88, envMapIntensity: 0.3 }));
+    base.position.y = 0.36; group.add(base);
+    const orb = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 12), new THREE.MeshStandardMaterial({ color: 0x4c3c2c, emissive: 0x000000, roughness: 0.32 }));
+    orb.position.y = 0.84; group.add(orb); group.userData.orb = orb;
+  } else {
+    const cr = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.3, 0),
+      new THREE.MeshStandardMaterial({ color: 0xf4cf72, emissive: 0xb87216, emissiveIntensity: 0.55, roughness: 0.28, metalness: 0.45, envMapIntensity: 0.8 })
+    );
+    cr.position.y = 0.86; group.add(cr);
+  }
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.45, 0.6, 24), new THREE.MeshBasicMaterial({ color: 0xe8b954, side: THREE.DoubleSide, transparent: true, opacity: 0.52 }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = 0.08; group.add(ring);
+  group.position.set(x, getTerrainHeight(x, z), z);
+  group.userData.collected = false; group.userData.type = type;
+  return group;
+}
+
+/* ===== 8. GAME STATE, CHAPTER BUILDER & GPU-SWAYING BARLEY ===== */
+const state = {
+  mode: 'start', chapter: 1, outfitIndex: 0, camMode: 0, // 0=Follow 3/4, 1=Face Portrait, 2=Wide
+  progress: 0, goal: 5, moveTarget: null, pendingInteract: null
+};
+const chapterGroup = new THREE.Group(); scene.add(chapterGroup);
+
+let terrainMesh = null, player = null, npcs = [], collectibles = [], obstacles = [], clickableMeshes = [];
+let particlesMesh = null, particleData = [], flameMeshes = [], starsMesh = null;
+const windUniform = { value: 0 };
+const _dummy = new THREE.Object3D(), _prevPlayerPos = new THREE.Vector3(), _deltaPos = new THREE.Vector3(), _fwd = new THREE.Vector3();
+
+const hudTopBar = document.getElementById('top-bar'), bottomHint = document.getElementById('bottom-hint');
+const hudChapter = document.getElementById('hud-chapter'), hudTitle = document.getElementById('hud-title'), hudObjective = document.getElementById('hud-objective');
+const toastEl = document.getElementById('toast'), startScreen = document.getElementById('start-screen'), victoryScreen = document.getElementById('victory-screen');
+const dialogueBox = document.getElementById('dialogue-box'), dlgSpeaker = document.getElementById('dlg-speaker');
+const dlgText = document.getElementById('dlg-text'), dlgVerse = document.getElementById('dlg-verse'), dlgChoices = document.getElementById('dlg-choices');
+
+let toastTimer = null;
+function showToast(msg) {
+  toastEl.textContent = msg; toastEl.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+}
+function updateHUD(ch, title, obj) {
+  hudChapter.textContent = `Đoạn ${ch} / 4`; hudTitle.textContent = title; hudObjective.textContent = obj;
+  document.querySelectorAll('.q-ch-btn[data-ch]').forEach((b) => b.classList.toggle('active', parseInt(b.dataset.ch, 10) === ch));
+}
+function openDialogue({ speaker, text, verse = '', voiceTrack = null, choices = [] }) {
+  state.mode = 'dialogue'; state.moveTarget = null; markerGroup.visible = false;
+  dlgSpeaker.textContent = speaker; dlgText.textContent = text;
+  if (verse) { dlgVerse.style.display = 'block'; dlgVerse.textContent = verse; } else dlgVerse.style.display = 'none';
+  dlgChoices.innerHTML = '';
+  choices.forEach((c) => {
+    const btn = document.createElement('button'); btn.className = 'choice-btn'; btn.textContent = c.label;
+    btn.onclick = () => { audio.playPickup(4, 'faith'); closeDialogue(); if (c.onSelect) c.onSelect(); };
+    dlgChoices.appendChild(btn);
+  });
+  dialogueBox.classList.add('open');
+  if (voiceTrack) voice.play(voiceTrack, false);
+}
+function closeDialogue() {
+  dialogueBox.classList.remove('open');
+  if (state.mode === 'dialogue') state.mode = 'playing';
+}
+function registerClickable(obj, payload) {
+  obj.traverse((ch) => { if (ch.isMesh) { ch.userData.interactPayload = payload; clickableMeshes.push(ch); } });
+}
+function spawnOrUpdateRuth(x, z, rotY = 0) {
+  if (player) chapterGroup.remove(player);
+  const o = RUTH_OUTFITS[state.outfitIndex];
+  player = createCharacter({
+    robe: o.robe, cloak: o.cloak, faceTex: PBR.faceRuth, skinColor: 0xd69d76,
+    veil: o.veil, sash: o.sash, hair: o.hair, hasBasket: o.hasBasket, ornate: o.ornate, scale: 1
+  });
+  player.position.set(x, getTerrainHeight(x, z), z);
+  player.rotation.y = rotY;
+  chapterGroup.add(player);
+}
+function clearChapter() {
+  while (chapterGroup.children.length > 0) chapterGroup.remove(chapterGroup.children[0]);
+  terrainMesh = null; player = null; npcs = []; collectibles = []; obstacles = []; clickableMeshes = [];
+  particlesMesh = null; particleData = []; flameMeshes = []; starsMesh = null;
+  state.moveTarget = null; state.pendingInteract = null; markerGroup.visible = false; campfireLight.intensity = 0;
+}
+
+// GPU-animated barley field (zero CPU matrix loop per frame -> super smooth mobile!)
+function addGPUBarley(count, spreadX, spreadZ, avoidR = 3.2) {
+  const n = isMobile ? Math.round(count * 0.58) : count;
+  const g = new THREE.ConeGeometry(0.058, 1.12, 5); g.translate(0, 0.56, 0);
+  const mat = new THREE.MeshStandardMaterial({ color: 0xcfa042, roughness: 0.84, metalness: 0.03, envMapIntensity: 0.3 });
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uTime = windUniform;
+    sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader.replace(
+      '#include <begin_vertex>',
+      `#include <begin_vertex>
+       float h = clamp(position.y / 1.1, 0.0, 1.0);
+       #ifdef USE_INSTANCING
+         float wp = instanceMatrix[3][0]*0.35 + instanceMatrix[3][2]*0.25;
+       #else
+         float wp = 0.0;
+       #endif
+       float sw = sin(uTime*1.9 + wp)*0.12 + cos(uTime*1.1 + wp*1.4)*0.05;
+       transformed.x += sw * h * h;
+       transformed.z += sw * 0.45 * h * h;`
+    );
+  };
+  const im = new THREE.InstancedMesh(g, mat, n);
+  im.receiveShadow = true;
+  for (let i = 0; i < n; i++) {
+    let x = (Math.random() - 0.5) * spreadX, z = (Math.random() - 0.5) * spreadZ;
+    if (Math.hypot(x, z - 12) < avoidR || Math.hypot(x, z + 14) < avoidR) x += avoidR + 1;
+    const y = getTerrainHeight(x, z), s = 0.78 + Math.random() * 0.52;
+    _dummy.position.set(x, y, z); _dummy.rotation.set(0, Math.random() * 6.28, 0); _dummy.scale.set(s, s, s);
+    _dummy.updateMatrix(); im.setMatrixAt(i, _dummy.matrix);
+  }
+  im.instanceMatrix.needsUpdate = true;
+  chapterGroup.add(im);
+}
+
+function addParticles(count, hex, spread = 30, height = 5.5) {
+  const n = isMobile ? Math.round(count * 0.55) : count;
+  particlesMesh = new THREE.InstancedMesh(
+    new THREE.SphereGeometry(0.055, 6, 5),
+    new THREE.MeshBasicMaterial({ color: hex, transparent: true, opacity: 0.78 }), n
+  );
+  for (let i = 0; i < n; i++) {
+    particleData.push({ x: (Math.random() - 0.5) * spread, y: 0.7 + Math.random() * height, z: (Math.random() - 0.5) * spread, sp: 0.35 + Math.random() * 0.7, ph: Math.random() * 6.28 });
+  }
+  chapterGroup.add(particlesMesh);
+}
+
+function addStarField(count = 160) {
+  const pos = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    const th = Math.random() * 6.28, ph = 0.18 + Math.random() * 1.1;
+    pos[i * 3] = Math.cos(th) * Math.sin(ph) * 98;
+    pos[i * 3 + 1] = Math.cos(ph) * 98;
+    pos[i * 3 + 2] = Math.sin(th) * Math.sin(ph) * 98;
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  starsMesh = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xeaf2ff, size: 1.0, transparent: true, opacity: 0.85, fog: false }));
+  chapterGroup.add(starsMesh);
+}
+
+function applyCameraPreset(instant = false) {
+  if (!player) return;
+  const px = player.position.x, py = player.position.y, pz = player.position.z;
+  const f = new THREE.Vector3(Math.sin(player.rotation.y), 0, Math.cos(player.rotation.y));
+  const label = document.getElementById('cam-label');
+  const camBtn = document.getElementById('btn-cam');
+  if (state.camMode === 1) {
+    // Portrait close-up: directly in front-3/4 of Ruth's face so every detail is crystal clear
+    const side = new THREE.Vector3(-f.z, 0, f.x);
+    camera.position.set(px + f.x * 2.55 + side.x * 0.65, py + 1.82, pz + f.z * 2.55 + side.z * 0.65);
+    controls.target.set(px, py + 1.56, pz);
+    if (label) label.textContent = 'Toàn Cảnh';
+    if (camBtn) camBtn.classList.add('active-cam');
+  } else if (state.camMode === 2) {
+    camera.position.set(px + 2.5, py + 7.2, pz + 13.5);
+    controls.target.set(px, py + 1.2, pz);
+    if (label) label.textContent = 'Theo Sau';
+    if (camBtn) camBtn.classList.remove('active-cam');
+  } else {
+    // Default follow: angled slightly to see Ruth's face, attire & path cleanly
+    camera.position.set(px + 3.1, py + 3.3, pz + 6.4);
+    controls.target.set(px, py + 1.32, pz);
+    if (label) label.textContent = 'Góc Mặt';
+    if (camBtn) camBtn.classList.remove('active-cam');
+  }
+  if (instant) controls.update();
+}
+
+function addFlame(x, z, scale = 1) {
+  const y = getTerrainHeight(x, z);
+  const f1 = new THREE.Mesh(new THREE.ConeGeometry(0.42 * scale, 1.05 * scale, 8), new THREE.MeshBasicMaterial({ color: 0xff7b22, transparent: true, opacity: 0.9 }));
+  const f2 = new THREE.Mesh(new THREE.ConeGeometry(0.24 * scale, 0.72 * scale, 7), new THREE.MeshBasicMaterial({ color: 0xffd166 }));
+  f1.position.set(x, y + 0.52 * scale, z); f2.position.set(x, y + 0.4 * scale, z);
+  chapterGroup.add(f1, f2); flameMeshes.push(f1, f2);
+}
+
+function loadChapter(num, isPreview = false) {
+  clearChapter(); state.chapter = num; state.progress = 0; audio.setMode(num);
+  if (!isPreview) {
+    state.mode = 'playing'; hudTopBar.classList.add('visible'); bottomHint.classList.add('visible');
+    audio.playChapterStart(); voice.play(`ch${num}_start`, false);
+  }
+
+  if (num === 1) {
+    // Chapter 1: Moab Sunset — Warm Amber & Terracotta (natural contrast, not blown out)
+    scene.background = new THREE.Color(0xb86d44);
+    scene.fog.color.setHex(0xb36c46); scene.fog.density = 0.017;
+    skyUniforms.uTopColor.value.setHex(0x3a4068); skyUniforms.uMidColor.value.setHex(0x9e6352); skyUniforms.uHorColor.value.setHex(0xde9259);
+    skyUniforms.uSunDir.value.set(-0.55, 0.16, -0.82).normalize(); skyUniforms.uSunColor.value.setHex(0xffc97a); skyUniforms.uSunSize.value = 0.04;
+    hemiLight.color.setHex(0xe8a878); hemiLight.groundColor.setHex(0x3e2618); hemiLight.intensity = 0.58;
+    dirLight.color.setHex(0xffa45e); dirLight.intensity = 1.85; dirLight.position.set(-22, 16, 16);
+    rimLight.color.setHex(0xc88ab0); rimLight.intensity = 0.36;
+
+    terrainMesh = createTerrain(PBR.sand); chapterGroup.add(terrainMesh);
+    chapterGroup.add(createHorizonHills(0x805139));
+    chapterGroup.add(createPathPavers(new THREE.CatmullRomCurve3([new THREE.Vector3(0,0,14), new THREE.Vector3(-1.2,0,4), new THREE.Vector3(1.1,0,-5), new THREE.Vector3(-0.6,0,-14)]), 16));
+    spawnOrUpdateRuth(0, 14, 0.25); // starts facing mostly toward camera so face is clear!
+
+    [[-7, 10], [7, 8], [-9, 0], [8, -2], [-6, -10], [9, -12]].forEach(([x, z]) => chapterGroup.add(createOliveTree(x, z, 0.92 + Math.random() * 0.35)));
+    [[-4, 5], [5, 2], [-5, -5], [4, -9]].forEach(([x, z]) => { chapterGroup.add(createRock(x, z, 0.85)); obstacles.push({ x, z, r: 1.1 }); });
+    [[-2.2, 12.2], [2.4, -12.5]].forEach(([x, z]) => chapterGroup.add(createAmphora(x, z)));
+    [[0, 10], [-2.5, 5], [2, 0], [-1.5, -5], [0, -10]].forEach(([x, z]) => {
+      const it = createCollectible(x, z, 'faith'); chapterGroup.add(it); collectibles.push(it); registerClickable(it, { kind: 'collectible', ref: it });
+    });
+
+    const naomi = createCharacter({ robe: PBR.naomiPlum, faceTex: PBR.faceNaomi, skinColor: 0xc99474, veil: 0xc8bfb0, sash: 0x7e6d80, hair: 0xc8c3bc, hasStaff: true, isElder: true, scale: 0.96 });
+    naomi.position.set(-1.1, getTerrainHeight(-1.1, -15), -15); chapterGroup.add(naomi);
+    const nNpc = { mesh: naomi, name: 'Mẹ Na-ô-mi', onInteract: () => {
+      if (state.progress < 5) { showToast(`Hãy thu thập đủ 5 Dấu Ấn Đức Tin trước (${state.progress}/5)`); return; }
+      openDialogue({
+        speaker: 'Na-ô-mi',
+        text: 'Hỡi con gái ta, chị dâu con là Ọt-ba đã trở về xứ sở nó rồi. Con cũng hãy trở về nhà cha mẹ mình đi, vì mẹ đã già yếu...',
+        verse: 'Ru-tơ 1:15-16', voiceTrack: 'ch1_naomi',
+        choices: [{ label: '“Mẹ đi đâu, tôi sẽ đi đó; dân sự của mẹ là dân sự của tôi; Đức Chúa Trời của mẹ là Đức Chúa Trời của tôi.”',
+          onSelect: () => { showToast('Lời cam kết trung tín đã được khắc ghi!'); voice.play('ch1_done', false); setTimeout(() => { if (state.mode === 'playing' && state.chapter === 1) loadChapter(2); }, 7800); } }]
+      });
+    }};
+    npcs.push(nNpc); registerClickable(naomi, { kind: 'npc', ref: nNpc });
+
+    const orpa = createCharacter({ robe: PBR.orpaEarth, faceTex: PBR.faceOrpa, skinColor: 0xce946e, veil: 0xd4c0a2, sash: 0x8f5e36, scale: 0.98 });
+    orpa.position.set(2.4, getTerrainHeight(2.4, -14.5), -14.5); orpa.rotation.y = -0.5; chapterGroup.add(orpa);
+    const oNpc = { mesh: orpa, name: 'Ọt-ba', onInteract: () => openDialogue({
+      speaker: 'Ọt-ba', text: 'Em Ru-tơ ơi, chị đành nghe lời mẹ Na-ô-mi quay về Mô-áp. Mong em bình an trên con đường phía trước!',
+      voiceTrack: 'ch1_orpa', choices: [{ label: 'Chào tạm biệt chị Ọt-ba' }]
+    })};
+    npcs.push(oNpc); registerClickable(orpa, { kind: 'npc', ref: oNpc });
+
+    addParticles(42, 0xffcc7a, 30, 5); state.goal = 5;
+    updateHUD(1, 'Con Đường Từ Mô-áp', 'Thu thập Dấu Ấn Đức Tin: 0/5');
+  } else if (num === 2) {
+    // Chapter 2: Golden Barley Field — Crisp Natural Daylight (no overexposure!)
+    scene.background = new THREE.Color(0x7ca7cb);
+    scene.fog.color.setHex(0xd4c39a); scene.fog.density = 0.013;
+    skyUniforms.uTopColor.value.setHex(0x3f75aa); skyUniforms.uMidColor.value.setHex(0x8bb6d6); skyUniforms.uHorColor.value.setHex(0xddc89c);
+    skyUniforms.uSunDir.value.set(0.45, 0.34, -0.82).normalize(); skyUniforms.uSunColor.value.setHex(0xffe6b0); skyUniforms.uSunSize.value = 0.028;
+    hemiLight.color.setHex(0xc8dcf0); hemiLight.groundColor.setHex(0x5d4d2c); hemiLight.intensity = 0.62;
+    dirLight.color.setHex(0xffe8be); dirLight.intensity = 1.95; dirLight.position.set(18, 22, 16);
+    rimLight.color.setHex(0x9fc2ea); rimLight.intensity = 0.4;
+
+    terrainMesh = createTerrain(PBR.field); chapterGroup.add(terrainMesh);
+    chapterGroup.add(createHorizonHills(0x8d7e52));
+    chapterGroup.add(createPathPavers(new THREE.CatmullRomCurve3([new THREE.Vector3(0,0,13), new THREE.Vector3(0.5,0,3), new THREE.Vector3(-0.6,0,-6), new THREE.Vector3(0,0,-13)]), 14));
+    spawnOrUpdateRuth(0, 12, 0.2);
+
+    addGPUBarley(400, 44, 44, 3.6);
+    [[-10, -4], [10, -2]].forEach(([hx, hz]) => {
+      const h = createCharacter({ robe: PBR.elderLinen, faceTex: PBR.faceElder, skinColor: 0xbe8866, veil: 0xd8ccb2, sash: 0x7c5c36, hasBeard: true, isElder: true, scale: 1 });
+      h.position.set(hx, getTerrainHeight(hx, hz), hz); h.rotation.y = hx < 0 ? 1.15 : -1.15; chapterGroup.add(h);
+    });
+    [[-8, 6], [8, 7], [-11, -10], [11, -9]].forEach(([x, z]) => chapterGroup.add(createOliveTree(x, z, 0.95)));
+    [[5, 6], [-4, -3], [7, -6], [-7, -9]].forEach(([x, z]) => { chapterGroup.add(createRock(x, z, 0.85)); obstacles.push({ x, z, r: 1.1 }); });
+    [[-5, 8], [4, 9], [8, 2], [-3, 2], [2, -4], [-8, -3], [6, -10], [-3, -10]].forEach(([x, z]) => {
+      const it = createCollectible(x, z, 'barley'); chapterGroup.add(it); collectibles.push(it); registerClickable(it, { kind: 'collectible', ref: it });
+    });
+
+    const boaz = createCharacter({ robe: PBR.boazBurgundy, faceTex: PBR.faceBoaz, skinColor: 0xc28760, veil: 0xd9ad4a, sash: 0xd4a644, hasBeard: true, ornate: true, scale: 1.07 });
+    boaz.position.set(0, getTerrainHeight(0, -14), -14); chapterGroup.add(boaz);
+    const bNpc = { mesh: boaz, name: 'Ông Bô-ô', onInteract: () => {
+      if (state.progress < 8) { showToast(`Hãy mót đủ 8 bó lúa mạch trên đồng trước (${state.progress}/8)`); return; }
+      openDialogue({
+        speaker: 'Bô-ô',
+        text: 'Ta đã nghe nói về mọi điều con làm cho mẹ chồng mình. Nguyện Đức Giê-hô-va báo đáp việc con làm! Hãy cứ ở lại mót lúa trong ruộng ta.',
+        verse: 'Ru-tơ 2:12', voiceTrack: 'ch2_boaz',
+        choices: [{ label: 'Tạ ơn ông Bô-ô và mang lúa mạch về cho mẹ Na-ô-mi',
+          onSelect: () => { showToast('Ru-tơ được Chúa chu cấp đầy dư dật!'); voice.play('ch2_done', false); setTimeout(() => { if (state.mode === 'playing' && state.chapter === 2) loadChapter(3); }, 5200); } }]
+      });
+    }};
+    npcs.push(bNpc); registerClickable(boaz, { kind: 'npc', ref: bNpc });
+
+    addParticles(50, 0xffe08a, 34, 5); state.goal = 8;
+    updateHUD(2, 'Đồng Lúa Mạch Bô-ô', 'Mót bó lúa mạch vàng: 0/8');
+  } else if (num === 3) {
+    // Chapter 3: Moonlit Threshing Floor — Clear Silver Moonlight + Warm Campfire
+    scene.background = new THREE.Color(0x0b1326);
+    scene.fog.color.setHex(0x0e162b); scene.fog.density = 0.02;
+    skyUniforms.uTopColor.value.setHex(0x060b18); skyUniforms.uMidColor.value.setHex(0x111d3a); skyUniforms.uHorColor.value.setHex(0x223354);
+    skyUniforms.uSunDir.value.set(-0.35, 0.42, -0.84).normalize(); skyUniforms.uSunColor.value.setHex(0xd6e4ff); skyUniforms.uSunSize.value = 0.024;
+    hemiLight.color.setHex(0x5272b0); hemiLight.groundColor.setHex(0x1c1c28); hemiLight.intensity = 0.48;
+    dirLight.color.setHex(0xa8c2f0); dirLight.intensity = 0.95; dirLight.position.set(-18, 24, 14);
+    rimLight.color.setHex(0x88b0f0); rimLight.intensity = 0.48;
+
+    terrainMesh = createTerrain(PBR.night); chapterGroup.add(terrainMesh);
+    chapterGroup.add(createHorizonHills(0x182238));
+    addStarField(isMobile ? 110 : 180);
+    spawnOrUpdateRuth(0, 12, 0.25);
+
+    const floorY = getTerrainHeight(0, -4);
+    const floor = new THREE.Mesh(
+      new THREE.CylinderGeometry(8.5, 8.8, 0.26, 36),
+      new THREE.MeshStandardMaterial({ map: PBR.stone.map, bumpMap: PBR.stone.bumpMap, bumpScale: 0.07, roughnessMap: PBR.stone.roughnessMap, roughness: 0.88, envMapIntensity: 0.34 })
+    );
+    floor.position.set(0, floorY + 0.08, -4); floor.receiveShadow = true; chapterGroup.add(floor);
+    const curb = new THREE.Mesh(new THREE.TorusGeometry(8.55, 0.2, 8, 36), new THREE.MeshStandardMaterial({ map: PBR.stone.map, roughness: 0.9, envMapIntensity: 0.28 }));
+    curb.rotation.x = Math.PI / 2; curb.position.set(0, floorY + 0.22, -4); chapterGroup.add(curb);
+
+    const mound = new THREE.Mesh(new THREE.ConeGeometry(2.6, 1.9, 18), new THREE.MeshStandardMaterial({ color: 0xb88b32, roughness: 0.92, envMapIntensity: 0.25 }));
+    mound.position.set(3.5, getTerrainHeight(3.5, -5) + 0.95, -5); mound.castShadow = true; chapterGroup.add(mound);
+    obstacles.push({ x: 3.5, z: -5, r: 2.5 });
+
+    // Stone firepit + layered flame
+    const fx = -2.2, fz = -4.5, fy = getTerrainHeight(fx, fz);
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * 6.28;
+      const st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.18, 0), new THREE.MeshStandardMaterial({ map: PBR.stone.map, roughness: 0.95 }));
+      st.position.set(fx + Math.cos(a) * 0.55, fy + 0.14, fz + Math.sin(a) * 0.55); chapterGroup.add(st);
+    }
+    addFlame(fx, fz, 1); campfireLight.position.set(fx, fy + 1.5, fz); campfireLight.intensity = 12;
+
+    [[-6, 2], [6, 2], [0, -11]].forEach(([x, z]) => {
+      const it = createCollectible(x, z, 'lantern'); chapterGroup.add(it); collectibles.push(it); registerClickable(it, { kind: 'collectible', ref: it });
+    });
+
+    const boaz = createCharacter({ robe: PBR.boazBurgundy, faceTex: PBR.faceBoaz, skinColor: 0xc28760, veil: 0xd9ad4a, sash: 0xd4a644, hasBeard: true, ornate: true, scale: 1.07 });
+    boaz.position.set(0, getTerrainHeight(0, -6.5), -6.5); chapterGroup.add(boaz);
+    const bNpc = { mesh: boaz, name: 'Ông Bô-ô', onInteract: () => {
+      if (state.progress < 3) { showToast(`Hãy thắp sáng 3 ngọn đèn đức tin quanh sân đạp lúa (${state.progress}/3)`); return; }
+      openDialogue({
+        speaker: 'Bô-ô',
+        text: 'Ai đó? Sao con lại đến sân đạp lúa vào đêm thanh vắng thế này?',
+        verse: 'Ru-tơ 3:9', voiceTrack: 'ch3_boaz',
+        choices: [{ label: '“Tôi là Ru-tơ, con đòi của ông; xin ông hãy trải vạt áo ông trên con đòi ông, vì ông có quyền chuộc sản nghiệp.”',
+          onSelect: () => { showToast('Bô-ô ban tặng 6 đấu lúa mạch và hứa sẽ chuộc lại sản nghiệp!'); voice.play('ch3_done', false); setTimeout(() => { if (state.mode === 'playing' && state.chapter === 3) loadChapter(4); }, 5600); } }]
+      });
+    }};
+    npcs.push(bNpc); registerClickable(boaz, { kind: 'npc', ref: bNpc });
+
+    addParticles(65, 0xffd56a, 28, 4.5); state.goal = 3;
+    updateHUD(3, 'Sân Đạp Lúa Dưới Trăng', 'Thắp sáng ngọn đèn đức tin: 0/3');
+  } else if (num === 4) {
+    // Chapter 4: Bethlehem Dawn City Gate — Grand Limestone Archway & Banners
+    scene.background = new THREE.Color(0xdba872);
+    scene.fog.color.setHex(0xd6a674); scene.fog.density = 0.013;
+    skyUniforms.uTopColor.value.setHex(0x4c6b9c); skyUniforms.uMidColor.value.setHex(0xb88f7e); skyUniforms.uHorColor.value.setHex(0xeac18a);
+    skyUniforms.uSunDir.value.set(0.32, 0.22, -0.92).normalize(); skyUniforms.uSunColor.value.setHex(0xffe09c); skyUniforms.uSunSize.value = 0.036;
+    hemiLight.color.setHex(0xf0cfa0); hemiLight.groundColor.setHex(0x5d452a); hemiLight.intensity = 0.62;
+    dirLight.color.setHex(0xffd28c); dirLight.intensity = 2.0; dirLight.position.set(16, 20, 16);
+    rimLight.color.setHex(0xffdba6); rimLight.intensity = 0.36;
+
+    terrainMesh = createTerrain(PBR.sand); chapterGroup.add(terrainMesh);
+    chapterGroup.add(createHorizonHills(0x9b7956));
+    chapterGroup.add(createPathPavers(new THREE.CatmullRomCurve3([new THREE.Vector3(0,0,13), new THREE.Vector3(0,0,4), new THREE.Vector3(0,0,-7)]), 12));
+    spawnOrUpdateRuth(0, 12, 0.2);
+
+    const sm = new THREE.MeshStandardMaterial({ map: PBR.stone.map, bumpMap: PBR.stone.bumpMap, bumpScale: 0.11, roughnessMap: PBR.stone.roughnessMap, roughness: 0.9, envMapIntensity: 0.3 });
+    // Flanking limestone towers + crenelated gate lintel + fluttering banners
+    [-4.6, 4.6].forEach((tx) => {
+      const tower = new THREE.Mesh(new THREE.BoxGeometry(3.4, 8.6, 3.6), sm);
+      tower.position.set(tx, 4.1, -8); tower.castShadow = true; tower.receiveShadow = true; chapterGroup.add(tower);
+      for (let m = -1; m <= 1; m++) {
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.9, 0.9), sm);
+        cap.position.set(tx + m * 1.1, 8.8, -6.6); chapterGroup.add(cap);
+      }
+      const banner = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 2.8), matCloth(PBR.boazBurgundy, THREE.DoubleSide));
+      banner.position.set(tx, 5.2, -6.12); chapterGroup.add(banner);
+    });
+    const lintel = new THREE.Mesh(new THREE.BoxGeometry(12.6, 2.2, 3.4), sm);
+    lintel.position.set(0, 7.6, -8); lintel.castShadow = true; chapterGroup.add(lintel);
+    for (let m = -4; m <= 4; m++) {
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.75, 0.8), sm);
+      cap.position.set(m * 1.3, 9.05, -6.6); chapterGroup.add(cap);
+    }
+    // Braziers framing gate entrance
+    [-2.5, 2.5].forEach((bx) => {
+      const br = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.24, 0.9, 8), sm);
+      br.position.set(bx, getTerrainHeight(bx, -6.4) + 0.45, -6.4); br.castShadow = true; chapterGroup.add(br);
+      addFlame(bx, -6.4, 0.55);
+    });
+
+    [[-3.2, -3], [-3.2, -5.5], [3.2, -3], [3.2, -5.5]].forEach(([x, z]) => {
+      const e = createCharacter({ robe: PBR.elderLinen, faceTex: PBR.faceElder, skinColor: 0xbe8866, veil: 0xd9cfc0, hair: 0xcbc7c0, hasBeard: true, isElder: true, scale: 0.98 });
+      e.position.set(x, getTerrainHeight(x, z), z); e.lookAt(0, getTerrainHeight(x, z), -5); chapterGroup.add(e);
+    });
+    [[-8.5, 4], [8.5, 4]].forEach(([x, z]) => chapterGroup.add(createOliveTree(x, z, 1.05)));
+
+    const boaz = createCharacter({ robe: PBR.boazBurgundy, faceTex: PBR.faceBoaz, skinColor: 0xc28760, veil: 0xd9ad4a, sash: 0xd4a644, hasBeard: true, ornate: true, scale: 1.07 });
+    boaz.position.set(0, getTerrainHeight(0, -6.5), -6.5); chapterGroup.add(boaz);
+    const bNpc = { mesh: boaz, name: 'Bô-ô & Các Trưởng Lão', onInteract: () => openDialogue({
+      speaker: 'Bô-ô (Trước mặt các Trưởng Lão)',
+      text: 'Người bà con gần hơn đã cởi chiếc giày trao lại quyền chuộc. Hôm nay, ta chính thức chuộc lại sản nghiệp của Ê-li-mê-léc và cưới Ru-tơ làm vợ. Trong Kinh Thánh Tin Lành, Bô-ô là hình bóng về ai?',
+      verse: 'Ru-tơ 4:7-10', voiceTrack: 'ch4_boaz',
+      choices: [
+        { label: 'Chúa Giê-xu Christ — Đấng Cứu Chuộc nhân loại bằng ân điển và tình yêu thương', onSelect: () => triggerVictory() },
+        { label: 'Một vị quan xét của dân Mô-áp', onSelect: () => { audio.playWrong(); showToast('Hãy suy nghĩ lại nhé: Bô-ô là hình bóng Đấng Cứu Chuộc!'); } }
+      ]
+    })};
+    npcs.push(bNpc); registerClickable(boaz, { kind: 'npc', ref: bNpc });
+
+    addParticles(58, 0xffe08a, 30, 6.5); state.goal = 1;
+    updateHUD(4, 'Cổng Thành Bết-lê-hem', 'Chạm vào Bô-ô tại cổng thành để hoàn thành');
+  }
+
+  applyCameraPreset(true);
+}
+
+function triggerVictory() {
+  state.mode = 'victory'; audio.setMode('victory'); audio.playVictory(); voice.play('victory', false);
+  victoryScreen.classList.add('open'); bottomHint.classList.remove('visible');
+}
+
+/* ===== 9. INPUT, RAYCAST & CONTROLS ===== */
+const raycaster = new THREE.Raycaster(), pointerNDC = new THREE.Vector2();
+let downX = 0, downY = 0;
+renderer.domElement.addEventListener('pointerdown', (e) => { downX = e.clientX; downY = e.clientY; });
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (state.mode !== 'playing' || !player || !terrainMesh) return;
+  if (Math.hypot(e.clientX - downX, e.clientY - downY) >= 10) return;
+  const r = renderer.domElement.getBoundingClientRect();
+  pointerNDC.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+  pointerNDC.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+  raycaster.setFromCamera(pointerNDC, camera);
+  const act = clickableMeshes.filter((m) => m.visible && (!m.parent || m.parent.visible));
+  const hi = raycaster.intersectObjects(act, false);
+  if (hi.length > 0 && hi[0].object.userData.interactPayload) {
+    const p = hi[0].object.userData.interactPayload;
+    const obj = p.kind === 'npc' ? p.ref.mesh : p.ref;
+    const ty = getTerrainHeight(obj.position.x, obj.position.z);
+    state.moveTarget = new THREE.Vector3(obj.position.x, ty, obj.position.z); state.pendingInteract = p;
+    markerGroup.position.set(obj.position.x, ty + 0.08, obj.position.z); markerGroup.visible = true;
+    audio.playClickChime(); return;
+  }
+  const hg = raycaster.intersectObject(terrainMesh, false);
+  if (hg.length > 0) {
+    const cx = Math.max(-24, Math.min(24, hg[0].point.x)), cz = Math.max(-24, Math.min(24, hg[0].point.z));
+    const y = getTerrainHeight(cx, cz);
+    state.moveTarget = new THREE.Vector3(cx, y, cz); state.pendingInteract = null;
+    markerGroup.position.set(cx, y + 0.08, cz); markerGroup.visible = true;
+    audio.playClickChime();
+  }
+});
+
+const keys = {};
+window.addEventListener('keydown', (e) => {
+  keys[e.code] = true;
+  if (['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) {
+    state.moveTarget = null; state.pendingInteract = null; markerGroup.visible = false;
+  }
+});
+window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+document.getElementById('btn-start-game').addEventListener('click', () => { audio.init(); startScreen.classList.add('hidden'); state.camMode = 0; loadChapter(1); });
+document.getElementById('btn-start-voice').addEventListener('click', () => { audio.init(); voice.setEnabled(true); voice.play('intro', false); });
+document.querySelectorAll('.chapter-select-btn').forEach((b) => b.addEventListener('click', () => { audio.init(); startScreen.classList.add('hidden'); victoryScreen.classList.remove('open'); state.camMode = 0; loadChapter(parseInt(b.dataset.chapter, 10)); }));
+document.querySelectorAll('.q-ch-btn[data-ch]').forEach((b) => b.addEventListener('click', () => { audio.init(); victoryScreen.classList.remove('open'); closeDialogue(); loadChapter(parseInt(b.dataset.ch, 10)); }));
+document.getElementById('btn-cam').addEventListener('click', () => {
+  audio.playClickChime(); state.camMode = (state.camMode + 1) % 3; applyCameraPreset(false);
+  showToast(['Góc nhìn: Theo sau 3/4', 'Góc nhìn: Chân dung rõ mặt', 'Góc nhìn: Toàn cảnh'][state.camMode]);
+});
+document.getElementById('btn-outfit').addEventListener('click', () => {
+  if (!player) return; audio.playOutfit();
+  state.outfitIndex = (state.outfitIndex + 1) % RUTH_OUTFITS.length;
+  spawnOrUpdateRuth(player.position.x, player.position.z, player.rotation.y);
+  showToast(`Tạo hình Ru-tơ: ${RUTH_OUTFITS[state.outfitIndex].name}`);
+});
+document.getElementById('btn-voice').addEventListener('click', () => { audio.init(); voice.setEnabled(!voice.enabled); });
+document.getElementById('btn-audio').addEventListener('click', (e) => {
+  const en = audio.toggle(); e.currentTarget.classList.toggle('muted', !en);
+  e.currentTarget.innerHTML = en ? '🔊 <span class="hide-xs">Nhạc</span>' : '🔇 <span class="hide-xs">Tắt nhạc</span>';
+});
+document.getElementById('btn-toggle-dlg').addEventListener('click', () => {
+  if (dialogueBox.classList.contains('open')) closeDialogue();
+  else showToast('Hãy chạm vào nhân vật (Na-ô-mi, Ọt-ba, Bô-ô) để trò chuyện');
+});
+document.getElementById('btn-close-dlg').addEventListener('click', closeDialogue);
+document.getElementById('btn-replay').addEventListener('click', () => { audio.init(); victoryScreen.classList.remove('open'); state.camMode = 0; loadChapter(1); });
+
+/* ===== 10. ANIMATION LOOP ===== */
+const clock = new THREE.Clock();
+function collectItem(item) {
+  if (item.userData.collected) return;
+  item.userData.collected = true; state.progress++;
+  audio.playPickup(state.progress, item.userData.type);
+  if (item.userData.type === 'lantern' && item.userData.orb) {
+    item.userData.orb.material.color.setHex(0xffd97d);
+    item.userData.orb.material.emissive.setHex(0xff8e1c);
+    item.userData.orb.material.emissiveIntensity = 1.45;
+    showToast(`Đã thắp sáng ngọn đèn đức tin (${state.progress}/${state.goal})`);
+  } else {
+    item.visible = false;
+    showToast(`Đã thu thập ${state.chapter === 2 ? 'bó lúa mạch' : 'Dấu Ấn Đức Tin'} (${state.progress}/${state.goal})`);
+  }
+  if (state.chapter === 1) updateHUD(1, 'Con Đường Từ Mô-áp', state.progress < 5 ? `Thu thập Dấu Ấn Đức Tin: ${state.progress}/5` : 'Chạm vào mẹ Na-ô-mi ở phía trước!');
+  else if (state.chapter === 2) updateHUD(2, 'Đồng Lúa Mạch Bô-ô', state.progress < 8 ? `Mót bó lúa mạch vàng: ${state.progress}/8` : 'Chạm vào ông Bô-ô để nhận sự che chở!');
+  else if (state.chapter === 3) updateHUD(3, 'Sân Đạp Lúa Dưới Trăng', state.progress < 3 ? `Thắp sáng ngọn đèn đức tin: ${state.progress}/3` : 'Chạm vào ông Bô-ô bên lửa trại!');
+}
+
+function updateCharacterBlink(ch, dt) {
+  const ud = ch.userData; if (!ud || !ud.eyelids) return;
+  ud.blinkTimer -= dt;
+  const closed = ud.blinkTimer < 0.14;
+  if (ud.blinkTimer < 0) ud.blinkTimer = 3.0 + Math.random() * 2.8;
+  const targetRot = closed ? 0.05 : -0.95;
+  for (let i = 0; i < ud.eyelids.length; i++) ud.eyelids[i].rotation.x += (targetRot - ud.eyelids[i].rotation.x) * Math.min(1, dt * 20);
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const el = clock.getElapsedTime();
+  windUniform.value = el;
+
+  if (particlesMesh) {
+    for (let i = 0; i < particleData.length; i++) {
+      const p = particleData[i];
+      _dummy.position.set(p.x + Math.sin(el * p.sp + p.ph) * 0.6, p.y + Math.cos(el * p.sp * 0.8 + p.ph) * 0.4, p.z + Math.cos(el * p.sp + p.ph) * 0.6);
+      const s = 0.65 + Math.sin(el * 3 + p.ph) * 0.35;
+      _dummy.scale.set(s, s, s); _dummy.updateMatrix(); particlesMesh.setMatrixAt(i, _dummy.matrix);
+    }
+    particlesMesh.instanceMatrix.needsUpdate = true;
+  }
+
+  if (flameMeshes.length > 0) {
+    for (let i = 0; i < flameMeshes.length; i++) {
+      flameMeshes[i].scale.y = 0.9 + Math.sin(el * 12 + i * 1.7) * 0.18;
+      flameMeshes[i].rotation.z = Math.sin(el * 9 + i) * 0.08;
+    }
+  }
+  if (state.chapter === 3) campfireLight.intensity = 11 + Math.sin(el * 11) * 2.2 + Math.cos(el * 17) * 1.2;
+
+  if (markerGroup.visible) {
+    const p = 1 + Math.sin(el * 6) * 0.15;
+    outerRing.scale.set(p, p, 1); innerRing.scale.set(1.15 - Math.sin(el * 6) * 0.12, 1.15 - Math.sin(el * 6) * 0.12, 1);
+  }
+  for (let i = 0; i < collectibles.length; i++) if (!collectibles[i].userData.collected) collectibles[i].children[0].rotation.y = el * 1.5;
+
+  // Keep gentle warm face fill light positioned just in front of Ruth's face
+  if (player) {
+    updateCharacterBlink(player, dt);
+    _fwd.set(Math.sin(player.rotation.y), 0, Math.cos(player.rotation.y));
+    faceFillLight.position.set(player.position.x + _fwd.x * 1.35, player.position.y + 1.95, player.position.z + _fwd.z * 1.35);
+    faceFillLight.intensity = state.chapter === 3 ? 0.95 : 0.72;
+  }
+  for (let i = 0; i < npcs.length; i++) updateCharacterBlink(npcs[i].mesh, dt);
+
+  // Start / Victory screens: gentle cinematic front arc so Ruth's face is crystal clear!
+  if ((state.mode === 'start' || state.mode === 'victory') && player) {
+    const px = player.position.x, py = player.position.y, pz = player.position.z;
+    const baseAngle = player.rotation.y;
+    const sway = Math.sin(el * 0.28) * 0.52;
+    const dist = state.mode === 'start' ? 3.4 : 4.2;
+    camera.position.set(px + Math.sin(baseAngle + sway) * dist, py + 1.88, pz + Math.cos(baseAngle + sway) * dist);
+    camera.lookAt(px, py + 1.48, pz);
+    player.userData.bodyPivot.position.y = Math.sin(el * 2.1) * 0.012;
+    player.userData.veilDrape.rotation.x = 0.06 + Math.sin(el * 1.8) * 0.035;
+    renderer.render(scene, camera);
+    return;
+  }
+
+  if (state.mode === 'playing' && player) {
+    _prevPlayerPos.copy(player.position);
+    let isMoving = false, dirX = 0, dirZ = 0, kbX = 0, kbZ = 0;
+    if (keys['KeyW'] || keys['ArrowUp']) kbZ -= 1;
+    if (keys['KeyS'] || keys['ArrowDown']) kbZ += 1;
+    if (keys['KeyA'] || keys['ArrowLeft']) kbX -= 1;
+    if (keys['KeyD'] || keys['ArrowRight']) kbX += 1;
+    if (kbX !== 0 || kbZ !== 0) {
+      const ca = Math.atan2(camera.position.x - controls.target.x, camera.position.z - controls.target.z);
+      const m = Math.hypot(kbX, kbZ), nx = kbX / m, nz = kbZ / m;
+      dirX = nx * Math.cos(ca) + nz * Math.sin(ca); dirZ = -nx * Math.sin(ca) + nz * Math.cos(ca); isMoving = true;
+    } else if (state.moveTarget) {
+      const dx = state.moveTarget.x - player.position.x, dz = state.moveTarget.z - player.position.z, dist = Math.hypot(dx, dz);
+      const sd = state.pendingInteract && state.pendingInteract.kind === 'npc' ? 2.1 : 0.35;
+      if (dist > sd) { dirX = dx / dist; dirZ = dz / dist; isMoving = true; }
+      else {
+        state.moveTarget = null; markerGroup.visible = false;
+        if (state.pendingInteract) {
+          const p = state.pendingInteract; state.pendingInteract = null;
+          if (p.kind === 'npc') p.ref.onInteract(); else if (p.kind === 'collectible') collectItem(p.ref);
+        }
+      }
+    }
+    const ud = player.userData;
+    if (isMoving) {
+      const sp = 6.2, nx = Math.max(-24, Math.min(24, player.position.x + dirX * sp * dt)), nz = Math.max(-24, Math.min(24, player.position.z + dirZ * sp * dt));
+      let blocked = false;
+      for (let i = 0; i < obstacles.length; i++) if (Math.hypot(nx - obstacles[i].x, nz - obstacles[i].z) < obstacles[i].r) { blocked = true; break; }
+      if (!blocked) { player.position.x = nx; player.position.z = nz; } else { state.moveTarget = null; markerGroup.visible = false; }
+      player.position.y = getTerrainHeight(player.position.x, player.position.z);
+      let diff = Math.atan2(dirX, dirZ) - player.rotation.y;
+      while (diff > Math.PI) diff -= 6.28318; while (diff < -Math.PI) diff += 6.28318;
+      player.rotation.y += diff * Math.min(1, dt * 11);
+      const wc = el * 9.5;
+      ud.bodyPivot.position.y = Math.abs(Math.sin(wc)) * 0.05;
+      ud.bodyPivot.rotation.z = Math.sin(wc) * 0.032;
+      ud.leftArm.shoulder.rotation.x = Math.sin(wc) * 0.44;
+      if (!ud.hasBasket) ud.rightArm.shoulder.rotation.x = -Math.sin(wc) * 0.44;
+      ud.leftFoot.position.z = 0.08 + Math.sin(wc) * 0.14;
+      ud.rightFoot.position.z = 0.08 - Math.sin(wc) * 0.14;
+      ud.veilDrape.rotation.x = 0.08 + Math.sin(wc * 2) * 0.04;
+    } else {
+      player.position.y = getTerrainHeight(player.position.x, player.position.z);
+      ud.bodyPivot.position.y = Math.sin(el * 2.2) * 0.013;
+      ud.bodyPivot.rotation.z *= 0.85;
+      ud.leftArm.shoulder.rotation.x *= 0.85;
+      if (!ud.hasBasket) ud.rightArm.shoulder.rotation.x *= 0.85;
+      ud.leftFoot.position.z = 0.08; ud.rightFoot.position.z = 0.08;
+      ud.veilDrape.rotation.x = 0.05 + Math.sin(el * 1.6) * 0.03;
+    }
+    for (let i = 0; i < collectibles.length; i++) {
+      const it = collectibles[i];
+      if (!it.userData.collected && Math.hypot(player.position.x - it.position.x, player.position.z - it.position.z) < 1.55) collectItem(it);
+    }
+    _deltaPos.subVectors(player.position, _prevPlayerPos);
+    camera.position.add(_deltaPos);
+    controls.target.set(player.position.x, player.position.y + (state.camMode === 1 ? 1.56 : 1.32), player.position.z);
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+function initApp() { loadChapter(2, true); animate(); voice.play('intro', true); }
+if (document.readyState === 'complete') initApp(); else window.addEventListener('load', initApp);
+</script>
+</body>
+</html>

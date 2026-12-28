@@ -1,0 +1,2055 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Tháp Babel - Sáng Thế Ký 11:1-9 | Kinh Thánh 3D Tương Tác</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+<style>:root{--sand-gold:#e6b86a;--terracotta:#8c3b2b;--deep-earth:#231712;--sky-azure:#38bdf8;}*{box-sizing:border-box;user-select:none;-webkit-user-select:none;}body,html{margin:0;padding:0;width:100%;height:100%;overflow:hidden;font-family:'Be Vietnam Pro',sans-serif;background-color:#1c130e;color:#fdf8f0;}.font-serif-title{font-family:'Playfair Display',serif;}#canvas-container{position:fixed;inset:0;z-index:1;touch-action:none;}.glass-panel{background:rgba(28,19,14,0.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(230,184,106,0.28);box-shadow:0 12px 32px rgba(0,0,0,0.45);}.glass-card-light{background:rgba(45,31,23,0.85);backdrop-filter:blur(10px);border:1px solid rgba(230,184,106,0.35);}::-webkit-scrollbar{width:6px;}::-webkit-scrollbar-track{background:rgba(255,255,255,0.05);border-radius:8px;}::-webkit-scrollbar-thumb{background:rgba(230,184,106,0.4);border-radius:8px;}.speech-bubble{position:absolute;transform:translate(-50%,-100%);background:rgba(253,248,240,0.95);color:#231712;padding:5px 10px;border-radius:12px;font-size:12px;font-weight:600;box-shadow:0 4px 12px rgba(0,0,0,0.3);border:2px solid #d97706;pointer-events:none;white-space:nowrap;transition:opacity 0.25s ease,transform 0.2s ease;z-index:5;}.speech-bubble::after{content:'';position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);border-width:6px 6px 0;border-style:solid;border-color:#d97706 transparent transparent transparent;}.speech-bubble.confused{border-color:#dc2626;background:#fef2f2;color:#991b1b;}.speech-bubble.confused::after{border-color:#dc2626 transparent transparent transparent;}.btn-gold{background:linear-gradient(135deg,#d97706 0%,#b45309 100%);border:1px solid rgba(253,224,71,0.4);transition:all 0.2s cubic-bezier(0.4,0,0.2,1);}.btn-gold:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 20px rgba(217,119,6,0.45);filter:brightness(1.08);}.btn-gold:active:not(:disabled){transform:translateY(0);}.btn-gold:disabled{opacity:0.5;cursor:not-allowed;}@keyframes pulseGlow{0%,100%{box-shadow:0 0 12px rgba(230,184,106,0.3);}50%{box-shadow:0 0 24px rgba(230,184,106,0.7);}}.pulse-glow{animation:pulseGlow 2.5s infinite;}</style>
+  <style id="mobile-perf-patch">
+    html, body {
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, a, input, select, textarea, [role="button"] {
+      touch-action: manipulation;
+    }
+    canvas {
+      touch-action: none;
+    }
+    @media (max-width: 900px), (hover: none) and (pointer: coarse) {
+      * {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+    }
+    @media (max-width: 640px) {
+      .modal-card, .modal-content, .game-modal, [role="dialog"] {
+        max-width: calc(100vw - 16px) !important;
+        max-height: 90dvh !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
+  </style>
+  <script id="mobile-webgl-perf">
+    window.__IS_MOBILE_PERF__ = window.innerWidth <= 900 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  </script>
+</head>
+<body>
+<div id="canvas-container"></div>
+<div id="bubbles-layer" class="fixed inset-0 pointer-events-none overflow-hidden z-10"></div>
+<header class="fixed top-0 left-0 right-0 z-20 p-2 sm:p-4 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 pointer-events-none">
+<div class="flex items-center gap-2 pointer-events-auto">
+<a href="giaoduc.html" title="Quay về Thư mục Game Giáo Dục" class="glass-panel rounded-2xl px-3 py-2 sm:px-3.5 sm:py-2.5 flex items-center gap-1.5 text-amber-200 hover:text-white hover:bg-amber-900/40 border border-amber-500/30 transition text-xs sm:text-sm font-semibold shadow" style="text-decoration: none;">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+</svg>
+<span>Quay về</span>
+</a>
+<div class="glass-panel rounded-2xl px-3 sm:px-4 py-2 sm:py-2.5 flex items-center gap-2.5">
+<div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-700 flex items-center justify-center shadow-inner shrink-0">
+<svg class="w-5 h-5 sm:w-6 sm:h-6 text-amber-100" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+</svg>
+</div>
+<div>
+<h1 class="font-serif-title text-sm sm:text-xl font-bold text-amber-300 leading-tight">THÁP BABEL</h1>
+<p class="text-[11px] sm:text-xs text-amber-100/80">Sáng Thế Ký 11:1-9 • Bản Truyền Thống</p>
+</div>
+</div>
+</div>
+<div class="glass-panel rounded-2xl p-1 sm:p-1.5 pointer-events-auto flex items-center gap-1 order-3 sm:order-2 w-full sm:w-auto justify-center">
+<button onclick="switchChapter(1)" id="tab-ch1" class="chapter-tab flex-1 sm:flex-initial px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold transition-all bg-amber-600 text-white shadow">
+1. Đồng Bằng Si-nê-a
+</button>
+<button onclick="switchChapter(2)" id="tab-ch2" class="chapter-tab flex-1 sm:flex-initial px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold transition-all text-amber-200/75 hover:text-white">
+2. Lộn Xộn Tiếng Nói
+</button>
+<button onclick="switchChapter(3)" id="tab-ch3" class="chapter-tab flex-1 sm:flex-initial px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold transition-all text-amber-200/75 hover:text-white">
+3. Tản Lạc & Bài Học
+</button>
+</div>
+<div class="glass-panel rounded-2xl p-1 sm:p-1.5 pointer-events-auto flex items-center gap-1 sm:gap-1.5 order-2 sm:order-3">
+<button onclick="openModal('bible-modal')" title="Đọc Kinh Thánh Sáng Thế Ký 11:1-9" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-amber-900/60 hover:bg-amber-800 text-amber-200 text-xs font-semibold flex items-center gap-1.5 border border-amber-500/30 transition">
+<span>📖</span>
+<span class="hidden md:inline">Kinh Thánh</span>
+</button>
+<button onclick="resetCameraFocus()" title="Đặt lại góc nhìn 3D" class="p-1.5 sm:p-2 rounded-xl bg-stone-800/80 hover:bg-stone-700 text-amber-200 transition" aria-label="Đặt lại góc nhìn">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+</svg>
+</button>
+<button onclick="resetFullGame()" title="Chơi lại từ đầu (Khởi động lại hành trình)" class="px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-xl bg-rose-950/75 hover:bg-rose-800 text-rose-200 text-xs font-semibold flex items-center gap-1.5 border border-rose-500/35 transition" aria-label="Chơi lại từ đầu">
+<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+</svg>
+<span class="hidden lg:inline">Chơi lại từ đầu</span>
+</button>
+<button onclick="toggleVoice()" id="btn-voice" title="Bật / Tắt giọng đọc" class="p-1.5 sm:p-2 rounded-xl bg-stone-800/80 hover:bg-stone-700 text-amber-300 transition" aria-label="Giọng đọc">
+<span id="voice-icon">🎙️</span>
+</button>
+</div>
+</header>
+<main class="fixed bottom-2.5 left-2.5 right-2.5 sm:bottom-3 sm:left-6 sm:right-6 z-20 flex flex-col lg:flex-row items-end justify-between gap-2 sm:gap-3 pointer-events-none">
+<section id="narrative-panel" class="glass-panel rounded-2xl p-2.5 sm:p-3 w-full lg:max-w-sm pointer-events-auto transition-all">
+<div class="flex items-center justify-between gap-2 mb-0.5">
+<span id="chapter-badge" class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+Chương 1 • Sáng Thế Ký 11:1-4
+</span>
+<button onclick="toggleNarrativeBody()" id="btn-collapse-story" class="text-[11px] sm:text-xs text-amber-300/90 hover:text-amber-200 underline shrink-0">
+Xem tóm tắt
+</button>
+</div>
+<h2 id="chapter-title" class="font-serif-title text-sm sm:text-base font-bold text-white leading-snug">
+Đồng Bằng Si-nê-a & Sự Hiệp Một Kiêu Ngạo
+</h2>
+<div id="narrative-body" class="hidden space-y-1.5 text-xs text-amber-50/90 leading-relaxed max-h-24 sm:max-h-32 overflow-y-auto pr-1 mt-1.5">
+<p id="chapter-desc">
+Loài người chung một thứ tiếng, dừng chân tại đồng bằng <strong>Si-nê-a</strong>, dùng <strong>gạch</strong> và <strong>nhựa đường</strong> xây thành, tháp cao tận trời để <em>"làm cho rạng danh mình"</em>.
+</p>
+<div id="chapter-theology" class="p-2 rounded-xl bg-amber-950/60 border-l-4 border-amber-500 text-amber-200/95 text-[11px] sm:text-xs">
+<strong>💡 Ý nghĩa:</strong> Thay vì làm đầy dẫy đất (Sáng 9:1), loài người hiệp lại tôn vinh danh mình, trái ý Đức Chúa Trời.
+</div>
+</div>
+</section>
+<section class="glass-panel rounded-2xl p-3 sm:p-3.5 w-full lg:w-auto lg:min-w-[330px] pointer-events-auto flex flex-col gap-2">
+<div id="chapter-controls" class="flex flex-col gap-1.5 sm:gap-2"></div>
+<div class="flex items-center justify-between pt-2 border-t border-amber-500/20 gap-2">
+<button id="btn-prev-ch" onclick="prevChapter()" class="px-3 py-1.5 rounded-xl bg-stone-800/90 hover:bg-stone-700 text-amber-200 text-xs font-semibold disabled:opacity-40 transition">
+← Chương trước
+</button>
+<span id="progress-indicator" class="text-xs text-amber-300/80 font-medium">
+Giai đoạn 1 / 3
+</span>
+<button id="btn-next-ch" onclick="nextChapter()" class="px-3.5 py-1.5 rounded-xl bg-amber-700/90 hover:bg-amber-600 text-white text-xs font-semibold transition flex items-center gap-1">
+Chương tiếp theo →
+</button>
+</div>
+</section>
+</main>
+<div id="toast-box" class="fixed top-24 left-1/2 -translate-x-1/2 z-40 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+<div id="toast-content" class="glass-card-light px-4 py-2.5 rounded-2xl text-sm font-medium text-amber-200 shadow-2xl border border-amber-400/50 text-center max-w-md">
+Thông báo
+</div>
+</div>
+<div id="bible-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+<div class="glass-panel rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden border border-amber-400/40 shadow-2xl">
+<div class="p-5 border-b border-amber-500/25 flex items-center justify-between bg-amber-950/40">
+<div>
+<span class="text-xs font-bold text-amber-400 uppercase tracking-wider">Kinh Thánh Tin Lành • Bản Truyền Thống</span>
+<h3 class="font-serif-title text-xl sm:text-2xl font-bold text-white">Sáng Thế Ký 11:1-9</h3>
+</div>
+<button onclick="closeModal('bible-modal')" class="w-9 h-9 rounded-full bg-stone-800 hover:bg-stone-700 text-amber-200 flex items-center justify-center text-lg font-bold">✕</button>
+</div>
+<div class="p-5 sm:p-6 overflow-y-auto space-y-3 text-sm sm:text-base text-amber-50/95 leading-relaxed">
+<p><sup class="text-amber-400 font-bold mr-1">1</sup>Vả, cả thiên hạ đều có một thứ tiếng và một giọng nói.</p>
+<p><sup class="text-amber-400 font-bold mr-1">2</sup>Nhưng khi dời qua phương đông, họ gặp một đồng bằng trong xứ <strong>Si-nê-a</strong> bèn ở đó.</p>
+<p><sup class="text-amber-400 font-bold mr-1">3</sup>Họ nói với nhau rằng: Hè! chúng ta hãy làm <strong>gạch</strong> và đốt cho chín. Họ dùng <strong>gạch thay vì đá</strong>, và <strong>nhựa đường thay vì hồ</strong>.</p>
+<p><sup class="text-amber-400 font-bold mr-1">4</sup>Lại nói rằng: Nào! chúng ta hãy xây một cái thành và dựng lên một cái tháp chót cao tận trời; ta hãy <em>làm cho rạng danh mình</em>, e khi bị tản lạc khắp trên mặt đất.</p>
+<p><sup class="text-amber-400 font-bold mr-1">5</sup><strong>Đức Giê-hô-va</strong> bèn ngự xuống đặng xem cái thành và cái tháp của con cái loài người xây nên.</p>
+<p><sup class="text-amber-400 font-bold mr-1">6</sup>Đức Giê-hô-va phán rằng: Nầy, chúng nó chỉ có một thứ dân, và cũng một thứ tiếng; và kia là điều chúng nó mới khởi làm; bây giờ chẳng còn chi ngăn chúng nó làm điều mình đã quyết định được.</p>
+<p><sup class="text-amber-400 font-bold mr-1">7</sup>Thôi! chúng ta hãy xuống, làm lộn xộn tiếng nói của chúng nó, cho đến nỗi chúng nó nghe không được tiếng nói của nhau.</p>
+<p><sup class="text-amber-400 font-bold mr-1">8</sup>Rồi từ đó, Đức Giê-hô-va làm cho loài người tản lạc khắp trên mặt đất, và họ thôi không xây cất thành nữa.</p>
+<p><sup class="text-amber-400 font-bold mr-1">9</sup>Bởi cớ đó, người ta đặt tên thành là <strong>Ba-bên</strong>, vì tại đó Đức Giê-hô-va làm lộn xộn tiếng nói của cả thế gian, và từ đó Ngài làm cho loài người tản lạc khắp trên mặt đất.</p>
+<div class="mt-4 p-4 rounded-2xl bg-sky-950/60 border border-sky-400/30 text-sky-100 text-xs sm:text-sm">
+<p class="font-bold text-sky-300 mb-1">✝️ Sự ứng nghiệm trong Tân Ước — Lễ Ngũ Tuần (Công Vụ Các Sứ Đồ 2:1-11):</p>
+<p>Tại tháp Ba-bên, sự kiêu ngạo của con người khiến ngôn ngữ bị chia rẽ. Nhưng vào ngày Lễ Ngũ Tuần, Đức Thánh Linh giáng lâm, ban cho các môn đồ nói được nhiều thứ tiếng khác nhau để mọi dân tộc đều nghe và hiểu những sự cao trọng của Đức Chúa Trời — hiệp nhất muôn dân trong Cứu Chúa Giê-xu Christ!</p>
+</div>
+</div>
+<div class="p-4 border-t border-amber-500/20 flex justify-end bg-stone-900/60">
+<button onclick="closeModal('bible-modal')" class="btn-gold px-5 py-2 rounded-xl text-white text-sm font-semibold">Đóng lại</button>
+</div>
+</div>
+</div>
+<div id="language-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+<div class="glass-panel rounded-3xl max-w-xl w-full flex flex-col overflow-hidden border border-sky-400/40 shadow-2xl">
+<div class="p-5 border-b border-sky-500/25 flex items-center justify-between bg-sky-950/40">
+<div>
+<span class="text-xs font-bold text-sky-300 uppercase tracking-wider">Tương Tác Chương 2 • Sáng Thế Ký 11:7</span>
+<h3 class="font-serif-title text-xl font-bold text-white">Sự Lộn Xộn Tiếng Nói Tại Ba-bên</h3>
+</div>
+<button onclick="closeModal('language-modal')" class="w-9 h-9 rounded-full bg-stone-800 hover:bg-stone-700 text-amber-200 flex items-center justify-center font-bold">✕</button>
+</div>
+<div class="p-5 space-y-4 overflow-y-auto max-h-[75vh]">
+<p class="text-xs sm:text-sm text-amber-100/90">
+Trước đây, tất cả thợ xây đều nói cùng một thứ tiếng khi gọi nhau lấy vật liệu. Nay Đức Giê-hô-va đã làm lộn xộn tiếng nói của họ! Hãy giúp nhận diện <strong>khẩu lệnh xây dựng gốc</strong> tương ứng với các ngôn ngữ mới xuất hiện:
+</p>
+<div id="lang-match-container" class="space-y-2.5"></div>
+<div id="lang-match-result" class="hidden p-3.5 rounded-2xl bg-emerald-950/70 border border-emerald-400/40 text-emerald-200 text-xs sm:text-sm">
+<strong>🎉 Hoàn thành!</strong> Bạn đã trải nghiệm sự bối rối của các thợ xây khi người này xin <em>"gạch"</em> mà người kia nghe không hiểu! Bởi không thể giao tiếp, công trình đành đình trệ.
+</div>
+</div>
+<div class="p-4 border-t border-sky-500/20 flex justify-between items-center bg-stone-900/60">
+<span id="lang-score-text" class="text-xs text-sky-300 font-semibold">Đã ghép đúng: 0 / 3</span>
+<button onclick="closeModal('language-modal')" class="btn-gold px-5 py-2 rounded-xl text-white text-sm font-semibold">Tiếp tục khám phá</button>
+</div>
+</div>
+</div>
+<div id="quiz-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+<div class="glass-panel rounded-3xl max-w-xl w-full flex flex-col overflow-hidden border border-amber-400/40 shadow-2xl">
+<div class="p-5 border-b border-amber-500/25 flex items-center justify-between bg-amber-950/40">
+<div>
+<span class="text-xs font-bold text-amber-400 uppercase tracking-wider">Ôn Tập Lời Chúa</span>
+<h3 class="font-serif-title text-xl font-bold text-white">Thử Thách Kiến Thức (5 Câu)</h3>
+</div>
+<button onclick="closeModal('quiz-modal')" class="w-9 h-9 rounded-full bg-stone-800 hover:bg-stone-700 text-amber-200 flex items-center justify-center font-bold">✕</button>
+</div>
+<div id="quiz-body" class="p-5 sm:p-6 overflow-y-auto max-h-[75vh] space-y-4"></div>
+<div class="p-4 border-t border-amber-500/20 flex justify-between items-center bg-stone-900/60">
+<span id="quiz-progress-label" class="text-xs text-amber-300 font-semibold">Câu 1 / 5</span>
+<div class="flex gap-2">
+<button id="btn-quiz-restart" onclick="initQuiz()" class="hidden px-4 py-2 rounded-xl bg-stone-700 hover:bg-stone-600 text-white text-xs font-semibold">Làm lại</button>
+<button id="btn-quiz-next" onclick="nextQuizQuestion()" class="hidden btn-gold px-5 py-2 rounded-xl text-white text-xs font-semibold">Câu tiếp theo →</button>
+</div>
+</div>
+</div>
+</div>
+<div id="lesson-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+<div class="glass-panel rounded-3xl max-w-2xl w-full flex flex-col overflow-hidden border border-amber-400/40 shadow-2xl">
+<div class="p-5 border-b border-amber-500/25 flex items-center justify-between bg-amber-950/40">
+<div>
+<span class="text-xs font-bold text-amber-400 uppercase tracking-wider">Suy Ngẫm Lời Chúa • Chương 3</span>
+<h3 class="font-serif-title text-xl sm:text-2xl font-bold text-white">Từ Ba-bên Đến Lễ Ngũ Tuần</h3>
+</div>
+<button onclick="closeModal('lesson-modal')" class="w-9 h-9 rounded-full bg-stone-800 hover:bg-stone-700 text-amber-200 flex items-center justify-center font-bold">✕</button>
+</div>
+<div class="p-5 sm:p-6 overflow-y-auto max-h-[75vh] space-y-4 text-sm text-amber-50/95 leading-relaxed">
+<div class="p-4 rounded-2xl bg-amber-900/30 border border-amber-500/30">
+<h4 class="font-bold text-amber-300 text-base mb-1">1. Mạng Lệnh Ban Đầu vs. Sự Tự Tôn Của Loài Người</h4>
+<p>Sau cơn nước lụt, Đức Chúa Trời ban phước cho Nô-ê và các con trai người: <em>"Hãy sanh sản, thêm nhiều, làm cho đầy dẫy đất"</em> (Sáng Thế Ký 9:1). Tuy nhiên, tại đồng bằng Si-nê-a, loài người lại sợ bị tản lạc và muốn xây tháp chót cao tận trời để <strong>"làm cho rạng danh mình"</strong> (Sáng Thế Ký 11:4).</p>
+</div>
+<div class="p-4 rounded-2xl bg-orange-900/30 border border-orange-500/30">
+<h4 class="font-bold text-orange-300 text-base mb-1">2. Quyền Tể Trị Của Đức Giê-hô-va</h4>
+<p>Dù con người xây tháp vươn cao, Kinh Thánh chép <em>"Đức Giê-hô-va bèn ngự xuống đặng xem"</em> (câu 5) — cho thấy sự nhỏ bé của công trình loài người trước Đấng Tạo Hóa. Bằng cách làm lộn xộn tiếng nói, Chúa đã ngăn chặn sự hiệp một trong tội lỗi và thực hiện ý định tản lạc loài người ra khắp mặt đất.</p>
+</div>
+<div class="p-4 rounded-2xl bg-sky-950/50 border border-sky-500/30">
+<h4 class="font-bold text-sky-300 text-base mb-1">3. Sự Hiệp Nhất Thật Trong Đấng Christ (Lễ Ngũ Tuần)</h4>
+<p>Tại Ba-bên, con người hiệp một trong tội lỗi và kiêu ngạo nên bị phân rẽ. Nhưng trong Tân Ước (Công Vụ Các Sứ Đồ 2:1-11), Đức Thánh Linh giáng lâm ban ơn tiếng lạ để người thuộc muôn dân nước cùng nghe và hiểu các kỳ công của Đức Chúa Trời — sự hiệp một thật chỉ trọn vẹn khi quy phục Đấng Tạo Hóa.</p>
+</div>
+</div>
+<div class="p-4 border-t border-amber-500/20 flex flex-wrap justify-between items-center gap-2 bg-stone-900/60">
+<button onclick="closeModal('lesson-modal'); openModal('quiz-modal');" class="px-4 py-2 rounded-xl bg-sky-800 hover:bg-sky-700 text-white text-xs sm:text-sm font-semibold">
+Làm bài Đố Vui 5 Câu →
+</button>
+<div class="flex items-center gap-2">
+<a href="giaoduc.html" class="px-3.5 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs sm:text-sm font-semibold border border-amber-500/30 flex items-center gap-1.5 transition" style="text-decoration: none;">
+<span>←</span><span>Về Game Giáo Dục</span>
+</a>
+<button onclick="closeModal('lesson-modal'); resetFullGame();" class="px-3.5 py-2 rounded-xl bg-rose-900/85 hover:bg-rose-800 text-rose-100 text-xs sm:text-sm font-semibold border border-rose-400/35 flex items-center gap-1.5 transition">
+<span>🔄</span><span>Chơi lại từ đầu</span>
+</button>
+<button onclick="closeModal('lesson-modal')" class="btn-gold px-4 py-2 rounded-xl text-white text-xs sm:text-sm font-semibold">Hoàn tất</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+// ==========================================
+// 1. HỆ THỐNG ÂM THANH TỔNG HỢP (WEB AUDIO API)
+// ==========================================
+const SoundEngine = {
+ctx: null,
+enabled: true,
+init() {
+if (!this.ctx) {
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+if (AudioCtx) this.ctx = new AudioCtx();
+}
+if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+},
+playBrick() {
+if (!this.enabled) return;
+this.init();
+if (!this.ctx) return;
+const now = this.ctx.currentTime;
+const osc = this.ctx.createOscillator();
+const gain = this.ctx.createGain();
+osc.type = 'triangle';
+osc.frequency.setValueAtTime(160, now);
+osc.frequency.exponentialRampToValueAtTime(55, now + 0.14);
+gain.gain.setValueAtTime(0.35, now);
+gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+osc.connect(gain);
+gain.connect(this.ctx.destination);
+osc.start(now);
+osc.stop(now + 0.16);
+},
+playHeavenlyBeam() {
+if (!this.enabled) return;
+this.init();
+if (!this.ctx) return;
+const now = this.ctx.currentTime;
+const freqs = [523.25, 659.25, 783.99, 987.77];
+freqs.forEach((f, idx) => {
+const osc = this.ctx.createOscillator();
+const gain = this.ctx.createGain();
+osc.type = 'sine';
+osc.frequency.setValueAtTime(f, now + idx * 0.08);
+gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+gain.gain.linearRampToValueAtTime(0.12, now + idx * 0.08 + 0.25);
+gain.gain.exponentialRampToValueAtTime(0.001, now + 2.2);
+osc.connect(gain);
+gain.connect(this.ctx.destination);
+osc.start(now + idx * 0.08);
+osc.stop(now + 2.3);
+});
+},
+playSuccess() {
+if (!this.enabled) return;
+this.init();
+if (!this.ctx) return;
+const now = this.ctx.currentTime;
+const notes = [523.25, 659.25, 783.99];
+notes.forEach((freq, i) => {
+const osc = this.ctx.createOscillator();
+const gain = this.ctx.createGain();
+osc.type = 'sine';
+osc.frequency.setValueAtTime(freq, now + i * 0.09);
+gain.gain.setValueAtTime(0.18, now + i * 0.09);
+gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.09 + 0.35);
+osc.connect(gain);
+gain.connect(this.ctx.destination);
+osc.start(now + i * 0.09);
+osc.stop(now + i * 0.09 + 0.36);
+});
+},
+playClick() {
+if (!this.enabled) return;
+this.init();
+if (!this.ctx) return;
+const now = this.ctx.currentTime;
+const osc = this.ctx.createOscillator();
+const gain = this.ctx.createGain();
+osc.type = 'sine';
+osc.frequency.setValueAtTime(440, now);
+gain.gain.setValueAtTime(0.08, now);
+gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+osc.connect(gain);
+gain.connect(this.ctx.destination);
+osc.start(now);
+osc.stop(now + 0.07);
+},
+playReset() {
+if (!this.enabled) return;
+this.init();
+if (!this.ctx) return;
+const now = this.ctx.currentTime;
+const notes = [392.00, 523.25, 659.25];
+notes.forEach((freq, i) => {
+const osc = this.ctx.createOscillator();
+const gain = this.ctx.createGain();
+osc.type = 'triangle';
+osc.frequency.setValueAtTime(freq, now + i * 0.08);
+gain.gain.setValueAtTime(0.14, now + i * 0.08);
+gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.28);
+osc.connect(gain);
+gain.connect(this.ctx.destination);
+osc.start(now + i * 0.08);
+osc.stop(now + i * 0.08 + 0.3);
+});
+}
+};
+// ==========================================
+// 2. DỮ LIỆU NỘI DUNG KINH THÁNH & TRẮC NGHIỆM (GIỮ NGUYÊN 100%)
+// ==========================================
+const CHAPTER_DATA = {
+1: {
+badge: "Chương 1 • Sáng Thế Ký 11:1-4",
+title: "Đồng Bằng Si-nê-a & Sự Hiệp Một Kiêu Ngạo",
+desc: `Loài người chung một thứ tiếng, dừng chân tại đồng bằng <strong>Si-nê-a</strong>, dùng <strong>gạch</strong> và <strong>nhựa đường</strong> xây thành, tháp cao tận trời để <em>"làm cho rạng danh mình"</em>.`,
+theology: `<strong>💡 Ý nghĩa:</strong> Thay vì làm đầy dẫy đất (Sáng 9:1), loài người hiệp lại tôn vinh danh mình, trái ý Đức Chúa Trời.`
+},
+2: {
+badge: "Chương 2 • Sáng Thế Ký 11:5-7",
+title: "Đức Giê-hô-va Ngự Xuống & Lộn Xộn Tiếng Nói",
+desc: `<strong>Đức Giê-hô-va</strong> ngự xuống xem tháp và làm lộn xộn tiếng nói khiến họ nghe không hiểu nhau; công trình lập tức rơi vào hỗn loạn và đình trệ.`,
+theology: `<strong>💡 Ý nghĩa:</strong> Sự hiệp một ngoài ý muốn Chúa không thể bền vững; không ai dùng sức riêng để vươn tới thiên đàng.`
+},
+3: {
+badge: "Chương 3 • Sáng Thế Ký 11:8-9",
+title: "Sự Tản Lạc Khắp Mặt Đất & Bài Học",
+desc: `<strong>Đức Giê-hô-va</strong> làm loài người tản lạc khắp mặt đất và đặt tên thành là <strong>Ba-bên</strong> (<em>lộn xộn</em>), vì tại đó Ngài làm lộn xộn tiếng nói cả thế gian.`,
+theology: `<strong>💡 Lễ Ngũ Tuần (Công Vụ 2):</strong> Tại Ba-bên ngôn ngữ phân rẽ vì kiêu ngạo; trong Đấng Christ, Đức Thánh Linh hiệp nhất mọi dân tộc tôn cao Danh Chúa!`
+}
+};
+const QUIZ_QUESTIONS = [
+{
+q: "Câu 1: Loài người đã dừng chân ở đồng bằng thuộc xứ nào để xây thành và tháp? (Sáng Thế Ký 11:2)",
+options: ["Xứ Ca-na-an", "Xứ Si-nê-a", "Xứ Ê-díp-tô", "Xứ Gô-sen"],
+correct: 1,
+explanation: "Sáng Thế Ký 11:2 chép: 'Nhưng khi dời qua phương đông, họ gặp một đồng bằng trong xứ Si-nê-a bèn ở đó.'"
+},
+{
+q: "Câu 2: Người ta đã dùng những vật liệu gì để xây dựng Tháp Babel? (Sáng Thế Ký 11:3)",
+options: [
+"Đá đẽo và vôi trắng",
+"Gỗ bá hương và đồng đỏ",
+"Gạch thay vì đá, và nhựa đường thay vì hồ",
+"Đất sét tươi và rơm khô"
+],
+correct: 2,
+explanation: "Sáng Thế Ký 11:3 chép: 'Họ dùng gạch thay vì đá, và nhựa đường thay vì hồ.' Tại vùng đồng bằng Lưỡng Hà ít đá tự nhiên nên người dân nung gạch và dùng hắc ín (nhựa đường) làm chất kết dính."
+},
+{
+q: "Câu 3: Động cơ thật sự đằng sau việc loài người xây tháp chót cao tận trời là gì? (Sáng Thế Ký 11:4)",
+options: [
+"Để làm đền thờ thờ phượng Đức Giê-hô-va",
+"Để tránh một cơn nước lụt thứ hai",
+"Để làm cho rạng danh mình, e khi bị tản lạc khắp trên mặt đất",
+"Để quan sát các vì sao trên trời"
+],
+correct: 2,
+explanation: "Sáng Thế Ký 11:4 chép: 'ta hãy làm cho rạng danh mình, e khi bị tản lạc khắp trên mặt đất.' Đây là thái độ kiêu ngạo, tự tôn và trái với mạng lệnh Chúa trong Sáng Thế Ký 9:1."
+},
+{
+q: "Câu 4: Vì sao thành đó được đặt tên là 'Ba-bên'? (Sáng Thế Ký 11:9)",
+options: [
+"Vì có nghĩa là 'Cổng Trời' vĩ đại",
+"Vì tại đó Đức Giê-hô-va làm lộn xộn tiếng nói của cả thế gian",
+"Vì tên của vị vua cai trị đồng bằng",
+"Vì tháp được xây bằng gạch nung đỏ"
+],
+correct: 1,
+explanation: "Sáng Thế Ký 11:9 chép: 'Bởi cớ đó, người ta đặt tên thành là Ba-bên, vì tại đó Đức Giê-hô-va làm lộn xộn tiếng nói của cả thế gian.'"
+},
+{
+q: "Câu 5: Sự kiện nào trong Tân Ước cho thấy Đức Chúa Trời hiệp nhất lại các ngôn ngữ trong Đấng Christ?",
+options: [
+"Lễ Vượt Qua tại Giê-ru-sa-lem",
+"Lễ Ngũ Tuần khi Đức Thánh Linh giáng lâm (Công Vụ Các Sứ Đồ 2)",
+"Phép lạ hóa bánh ra nhiều",
+"Bài giảng trên núi"
+],
+correct: 1,
+explanation: "Trong Công Vụ Các Sứ Đồ 2, vào ngày Lễ Ngũ Tuần, Đức Thánh Linh ban cho các môn đồ nói các thứ tiếng khác nhau để mọi dân tộc đều nghe và hiểu sự cao trọng của Đức Chúa Trời."
+}
+];
+const LANG_PAIRS = [
+{ id: 'brick', foreign: "« L'bēnāh! » (Tiếng Hê-bơ-rơ cổ)", meaning: "Hãy đem gạch nung tới đây!" },
+{ id: 'tar', foreign: "« Kupru! » (Tiếng Ác-cát)", meaning: "Đổ nhựa đường làm hồ kết dính!" },
+{ id: 'stop', foreign: "« Ti esti touto? » (Tiếng Hy Lạp)", meaning: "Anh nói gì vậy? Tôi không hiểu!" }
+];
+// ==========================================
+// 3. TRẠNG THÁI GAME & ĐIỀU KHIỂN UI
+// ==========================================
+let currentChapter = 1;
+let towerTiersBuilt = 2;
+const MAX_TIERS = 7;
+let divineInterventionTriggered = false;
+let matchedLangIds = new Set();
+let narrativeCollapsed = true;
+let voiceEnabled = true;
+let currentVoiceAudio = null;
+let currentVoiceTrack = 'ch1';
+let voicePlayToken = 0;
+let introVoiceHooked = false;
+function stopVoice() {
+voicePlayToken++;
+if (currentVoiceAudio) {
+try { currentVoiceAudio.pause(); currentVoiceAudio.src = ''; } catch {}
+currentVoiceAudio = null;
+}
+}
+function playVoice(trackName, retryOnAutoplayBlock = false) {
+currentVoiceTrack = trackName;
+if (!voiceEnabled) return;
+stopVoice();
+const token = voicePlayToken;
+const audio = new Audio(`Voise/babel/${trackName}.mp3`);
+audio.playbackRate = 1;
+currentVoiceAudio = audio;
+audio.onended = () => {
+if (token === voicePlayToken) {
+currentVoiceAudio = null;
+if (trackName === 'ch3' && currentChapter === 3) {
+const qm = document.getElementById('quiz-modal');
+if (qm && qm.classList.contains('hidden')) openModal('quiz-modal');
+}
+}
+};
+audio.onerror = () => { if (token === voicePlayToken) currentVoiceAudio = null; };
+audio.play().catch(() => {
+if (token === voicePlayToken) {
+currentVoiceAudio = null;
+if (retryOnAutoplayBlock && !introVoiceHooked) {
+introVoiceHooked = true;
+const resumeIntro = () => {
+window.removeEventListener('pointerdown', resumeIntro);
+window.removeEventListener('keydown', resumeIntro);
+setTimeout(() => {
+if (voiceEnabled && !currentVoiceAudio && currentVoiceTrack === trackName) playVoice(trackName, false);
+}, 0);
+};
+window.addEventListener('pointerdown', resumeIntro, { once: true });
+window.addEventListener('keydown', resumeIntro, { once: true });
+}
+}
+});
+}
+function toggleVoice() {
+voiceEnabled = !voiceEnabled;
+const icon = document.getElementById('voice-icon');
+if (voiceEnabled) {
+if (icon) icon.textContent = '🎙️';
+playVoice(currentVoiceTrack);
+} else {
+if (icon) icon.textContent = '🔇';
+stopVoice();
+}
+}
+function showToast(msg, duration = 3200) {
+const box = document.getElementById('toast-box');
+const content = document.getElementById('toast-content');
+content.innerHTML = msg;
+box.classList.remove('opacity-0', '-translate-y-2');
+box.classList.add('opacity-100', 'translate-y-0');
+clearTimeout(window._toastTimer);
+window._toastTimer = setTimeout(() => {
+box.classList.remove('opacity-100', 'translate-y-0');
+box.classList.add('opacity-0', '-translate-y-2');
+}, duration);
+}
+function openModal(id) {
+SoundEngine.playClick();
+const el = document.getElementById(id);
+el.classList.remove('hidden');
+el.classList.add('flex');
+if (id === 'quiz-modal') initQuiz();
+if (id === 'language-modal') renderLanguageMatch();
+}
+function closeModal(id) {
+SoundEngine.playClick();
+const el = document.getElementById(id);
+el.classList.add('hidden');
+el.classList.remove('flex');
+}
+function toggleNarrativeBody() {
+narrativeCollapsed = !narrativeCollapsed;
+const body = document.getElementById('narrative-body');
+const btn = document.getElementById('btn-collapse-story');
+const panel = document.getElementById('narrative-panel');
+if (narrativeCollapsed) {
+body.classList.add('hidden');
+btn.textContent = 'Xem tóm tắt';
+if (panel) { panel.classList.remove('lg:max-w-md'); panel.classList.add('lg:max-w-sm'); }
+} else {
+body.classList.remove('hidden');
+btn.textContent = 'Thu gọn';
+if (panel) { panel.classList.remove('lg:max-w-sm'); panel.classList.add('lg:max-w-md'); }
+}
+}
+function collapseNarrativeIfOpen() {
+if (!narrativeCollapsed) toggleNarrativeBody();
+}
+function switchChapter(ch) {
+SoundEngine.playClick();
+currentChapter = ch;
+[1, 2, 3].forEach(i => {
+const tab = document.getElementById(`tab-ch${i}`);
+tab.className = (i === ch)
+? "chapter-tab flex-1 sm:flex-initial px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold transition-all bg-amber-600 text-white shadow"
+: "chapter-tab flex-1 sm:flex-initial px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold transition-all text-amber-200/75 hover:text-white";
+});
+const data = CHAPTER_DATA[ch];
+document.getElementById('chapter-badge').textContent = data.badge;
+document.getElementById('chapter-title').textContent = data.title;
+document.getElementById('chapter-desc').innerHTML = data.desc;
+document.getElementById('chapter-theology').innerHTML = data.theology;
+document.getElementById('progress-indicator').textContent = `Giai đoạn ${ch} / 3`;
+document.getElementById('btn-prev-ch').disabled = (ch === 1);
+document.getElementById('btn-next-ch').textContent = (ch === 3) ? "Làm Đố Vui 🏆" : "Chương tiếp theo →";
+applyChapter3DState(ch);
+renderChapterControls(ch);
+playVoice(`ch${ch}`);
+}
+function prevChapter() { if (currentChapter > 1) switchChapter(currentChapter - 1); }
+function nextChapter() {
+if (currentChapter < 3) switchChapter(currentChapter + 1);
+else openModal('quiz-modal');
+}
+function renderChapterControls(ch) {
+const container = document.getElementById('chapter-controls');
+if (ch === 1) {
+const isFull = towerTiersBuilt >= MAX_TIERS;
+container.innerHTML = `
+<div class="flex items-center justify-between text-xs text-amber-200 mb-0.5">
+<span>Tiến độ xây Tháp Babel:</span>
+<span class="font-bold text-amber-400">${towerTiersBuilt} / ${MAX_TIERS} tầng</span>
+</div>
+<div class="w-full h-2 bg-stone-800 rounded-full overflow-hidden mb-1">
+<div class="h-full bg-gradient-to-r from-amber-500 to-orange-500 transition-all duration-300" style="width: ${(towerTiersBuilt / MAX_TIERS) * 100}%"></div>
+</div>
+<button onclick="buildNextTier()" ${isFull ? 'disabled' : ''} class="btn-gold w-full py-2 sm:py-2.5 px-4 rounded-xl text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg">
+<span>🧱</span><span>${isFull ? 'Đã xây xong 7 tầng tháp!' : 'Đúc gạch & Xây tầng tiếp theo'}</span>
+</button>
+<button onclick="focusOnKilns()" class="w-full py-1.5 sm:py-2 px-3 rounded-xl bg-stone-800/80 hover:bg-stone-700 text-amber-200 text-xs font-semibold border border-amber-500/25 transition">
+🔥 Quan sát lò nung gạch & hồ nhựa đường
+</button>
+`;
+} else if (ch === 2) {
+container.innerHTML = `
+<button onclick="triggerDivineLight()" class="btn-gold pulse-glow w-full py-2 sm:py-2.5 px-4 rounded-xl text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg">
+<span>✨</span><span>Đức Giê-hô-va Ngự Xuống Xem Tháp</span>
+</button>
+<button onclick="openModal('language-modal')" class="w-full py-2 px-3 rounded-xl bg-sky-800/85 hover:bg-sky-700 text-sky-100 text-xs sm:text-sm font-semibold border border-sky-400/40 transition flex items-center justify-center gap-2">
+<span>🗣️</span><span>Quan sát & Giải mã sự lộn xộn ngôn ngữ</span>
+</button>
+`;
+} else if (ch === 3) {
+container.innerHTML = `
+<button onclick="openModal('lesson-modal')" class="btn-gold w-full py-2 sm:py-2.5 px-4 rounded-xl text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg">
+<span>📜</span><span>Khám phá bài học Kinh Thánh tổng kết</span>
+</button>
+<button onclick="openModal('quiz-modal')" class="w-full py-2 px-3 rounded-xl bg-emerald-800/85 hover:bg-emerald-700 text-emerald-100 text-xs sm:text-sm font-semibold border border-emerald-400/40 transition flex items-center justify-center gap-2">
+<span>🏆</span><span>Thử thách Kiến thức Kinh Thánh (5 câu)</span>
+</button>
+<button onclick="resetFullGame()" class="w-full py-1.5 sm:py-2 px-3 rounded-xl bg-rose-950/80 hover:bg-rose-800 text-rose-100 text-xs font-semibold border border-rose-400/35 transition flex items-center justify-center gap-1.5">
+<span>🔄</span><span>Chơi lại từ đầu hành trình</span>
+</button>
+`;
+}
+}
+// ==========================================
+// 4. MINI-GAME GHÉP NGÔN NGỮ (CHƯƠNG 2)
+// ==========================================
+let selectedForeignId = null;
+function renderLanguageMatch() {
+const container = document.getElementById('lang-match-container');
+selectedForeignId = null;
+const shuffledMeanings = [...LANG_PAIRS].sort(() => Math.random() - 0.5);
+container.innerHTML = LANG_PAIRS.map((item, idx) => {
+const meaningItem = shuffledMeanings[idx];
+const isMatchedF = matchedLangIds.has(item.id);
+const isMatchedM = matchedLangIds.has(meaningItem.id);
+return `
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+<button id="f-btn-${item.id}" onclick="selectForeign('${item.id}')" ${isMatchedF ? 'disabled' : ''}
+class="p-3 rounded-xl text-left text-xs sm:text-sm font-semibold border transition ${isMatchedF ? 'bg-emerald-900/50 border-emerald-500/50 text-emerald-300 opacity-75' : 'bg-stone-800/90 border-amber-500/30 text-amber-200 hover:border-amber-400'}">
+${isMatchedF ? '✅ ' : '💬 '} ${item.foreign}
+</button>
+<button id="m-btn-${meaningItem.id}" onclick="selectMeaning('${meaningItem.id}')" ${isMatchedM ? 'disabled' : ''}
+class="p-3 rounded-xl text-left text-xs sm:text-sm font-medium border transition ${isMatchedM ? 'bg-emerald-900/50 border-emerald-500/50 text-emerald-300 opacity-75' : 'bg-sky-950/70 border-sky-500/30 text-sky-100 hover:border-sky-400'}">
+${isMatchedM ? '✅ ' : '🧱 '} ${meaningItem.meaning}
+</button>
+</div>
+`;
+}).join('');
+updateLangScoreUI();
+}
+function selectForeign(id) {
+SoundEngine.playClick();
+selectedForeignId = id;
+LANG_PAIRS.forEach(p => {
+const btn = document.getElementById(`f-btn-${p.id}`);
+if (btn && !matchedLangIds.has(p.id)) btn.classList.remove('ring-2', 'ring-amber-400', 'bg-amber-900/60');
+});
+const active = document.getElementById(`f-btn-${id}`);
+if (active) active.classList.add('ring-2', 'ring-amber-400', 'bg-amber-900/60');
+}
+function selectMeaning(id) {
+if (!selectedForeignId) {
+showToast("Hãy chọn một câu thoại ngoại ngữ ở cột bên trái trước!");
+return;
+}
+if (selectedForeignId === id) {
+SoundEngine.playSuccess();
+matchedLangIds.add(id);
+selectedForeignId = null;
+renderLanguageMatch();
+} else {
+SoundEngine.playBrick();
+showToast("❌ Không khớp! Người thợ xây nghe không hiểu ý nhau.");
+}
+}
+function updateLangScoreUI() {
+document.getElementById('lang-score-text').textContent = `Đã ghép đúng: ${matchedLangIds.size} / ${LANG_PAIRS.length}`;
+if (matchedLangIds.size === LANG_PAIRS.length) document.getElementById('lang-match-result').classList.remove('hidden');
+}
+// ==========================================
+// 5. HỆ THỐNG ĐỐ VUI KINH THÁNH 5 CÂU
+// ==========================================
+let quizIndex = 0, quizScore = 0, quizAnswered = false;
+function initQuiz() { quizIndex = 0; quizScore = 0; renderQuizQuestion(); }
+function renderQuizQuestion() {
+quizAnswered = false;
+const qObj = QUIZ_QUESTIONS[quizIndex];
+document.getElementById('quiz-progress-label').textContent = `Câu ${quizIndex + 1} / ${QUIZ_QUESTIONS.length}`;
+document.getElementById('btn-quiz-next').classList.add('hidden');
+document.getElementById('btn-quiz-restart').classList.add('hidden');
+document.getElementById('quiz-body').innerHTML = `
+<h4 class="font-bold text-base sm:text-lg text-amber-200 leading-snug">${qObj.q}</h4>
+<div class="space-y-2.5 mt-3">
+${qObj.options.map((opt, idx) => `
+<button onclick="answerQuiz(${idx})" id="q-opt-${idx}"
+class="w-full p-3.5 rounded-2xl text-left text-xs sm:text-sm font-medium bg-stone-800/90 hover:bg-stone-700 border border-amber-500/25 text-amber-50 transition flex items-center gap-3">
+<span class="w-6 h-6 rounded-full bg-amber-500/20 text-amber-300 flex items-center justify-center font-bold text-xs shrink-0">${String.fromCharCode(65 + idx)}</span>
+<span>${opt}</span>
+</button>
+`).join('')}
+</div>
+<div id="quiz-explanation" class="hidden mt-4 p-4 rounded-2xl text-xs sm:text-sm leading-relaxed"></div>
+`;
+}
+function answerQuiz(selectedIdx) {
+if (quizAnswered) return;
+quizAnswered = true;
+const qObj = QUIZ_QUESTIONS[quizIndex];
+const isCorrect = (selectedIdx === qObj.correct);
+if (isCorrect) { quizScore++; SoundEngine.playSuccess(); } else { SoundEngine.playBrick(); }
+qObj.options.forEach((_, idx) => {
+const btn = document.getElementById(`q-opt-${idx}`);
+btn.disabled = true;
+if (idx === qObj.correct) {
+btn.className = "w-full p-3.5 rounded-2xl text-left text-xs sm:text-sm font-semibold bg-emerald-900/75 border border-emerald-400 text-emerald-100 flex items-center gap-3";
+} else if (idx === selectedIdx && !isCorrect) {
+btn.className = "w-full p-3.5 rounded-2xl text-left text-xs sm:text-sm font-semibold bg-red-950/75 border border-red-400 text-red-200 flex items-center gap-3";
+} else {
+btn.classList.add('opacity-50');
+}
+});
+const expEl = document.getElementById('quiz-explanation');
+expEl.classList.remove('hidden');
+expEl.className = `mt-4 p-4 rounded-2xl text-xs sm:text-sm leading-relaxed border ${isCorrect ? 'bg-emerald-950/70 border-emerald-500/40 text-emerald-200' : 'bg-amber-950/70 border-amber-500/40 text-amber-200'}`;
+expEl.innerHTML = `<strong>${isCorrect ? '✅ Chính xác!' : '📖 Chưa chính xác!'}</strong> ${qObj.explanation}`;
+const nextBtn = document.getElementById('btn-quiz-next');
+nextBtn.classList.remove('hidden');
+nextBtn.textContent = (quizIndex < QUIZ_QUESTIONS.length - 1) ? "Câu tiếp theo →" : "Xem kết quả 🏆";
+}
+function nextQuizQuestion() {
+SoundEngine.playClick();
+if (quizIndex < QUIZ_QUESTIONS.length - 1) { quizIndex++; renderQuizQuestion(); }
+else showQuizSummary();
+}
+function showQuizSummary() {
+SoundEngine.playSuccess();
+document.getElementById('btn-quiz-next').classList.add('hidden');
+document.getElementById('btn-quiz-restart').classList.remove('hidden');
+document.getElementById('quiz-progress-label').textContent = "Hoàn thành bài ôn tập";
+document.getElementById('quiz-body').innerHTML = `
+<div class="text-center py-4 space-y-3">
+<div class="w-16 h-16 mx-auto rounded-full bg-amber-500/20 border-2 border-amber-400 flex items-center justify-center text-3xl">🏆</div>
+<h4 class="font-serif-title text-2xl font-bold text-amber-300">Bạn đạt ${quizScore} / ${QUIZ_QUESTIONS.length} điểm!</h4>
+<p class="text-sm text-amber-100/90 max-w-md mx-auto leading-relaxed">
+Cảm ơn bạn đã cùng khám phá câu chuyện <strong>Tháp Babel (Sáng Thế Ký 11:1-9)</strong>. Nguyện Lời Chúa luôn nhắc nhở chúng ta sống khiêm nhường, vâng phục ý muốn Đức Chúa Trời và tôn cao Danh Ngài!
+</p>
+<div class="pt-2 flex flex-wrap justify-center gap-2">
+<a href="giaoduc.html" class="px-5 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs sm:text-sm font-semibold border border-amber-500/30 inline-flex items-center gap-2 transition" style="text-decoration: none;">
+<span>←</span><span>Về Game Giáo Dục</span>
+</a>
+<button onclick="closeModal('quiz-modal'); resetFullGame();" class="btn-gold px-5 py-2.5 rounded-xl text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 shadow-lg">
+<span>🔄</span><span>Chơi lại từ đầu hành trình 3D</span>
+</button>
+</div>
+</div>
+`;
+}
+// ==========================================
+// 6. CẢNH QUAN 3D PBR ĐIỆN ẢNH (THREE.JS)
+// ==========================================
+let scene, camera, renderer;
+let hemiLight, sunLight, rimLight, divineLight, divineBeamMesh;
+let skyDomeMat;
+let towerGroup, tierMeshes = [], scaffoldingGroup;
+let workers = [], kilns = [], smokeParticles = [], palmTrees = [];
+let cows = [], sheepList = [], birds = [], fishList = [], frogs = [];
+let cloudGroup, waterTexSet;
+// Cache Geometry & Material dùng chung để tối ưu FPS & RAM
+const GEO = {};
+const MAT = {};
+const TEX = {};
+const camState = {
+theta: 0.65, phi: 1.05, radius: 36,
+targetTheta: 0.65, targetPhi: 1.05, targetRadius: 36,
+lookAt: new THREE.Vector3(0, 5.5, 0),
+targetLookAt: new THREE.Vector3(0, 5.5, 0),
+isDragging: false, prevX: 0, prevY: 0, pinchDist: 0
+};
+// Bảng màu bầu trời chuyển sắc & ánh sáng 3 chương
+const SKY_THEMES = {
+1: { zenith: 0x3b76a8, mid: 0xd99b52, horizon: 0xedd19b, fog: 0xe6c184, sunColor: 0xffe4ad, sunInt: 1.45, rimColor: 0xffc680, hemiSky: 0xfff3d6, hemiGnd: 0x7a4828 },
+2: { zenith: 0x102347, mid: 0x2c4b70, horizon: 0x5c7da3, fog: 0x4c6b8f, sunColor: 0x9ec5ff, sunInt: 0.95, rimColor: 0xfde68a, hemiSky: 0xcbdfff, hemiGnd: 0x3a4759 },
+3: { zenith: 0x3e2a54, mid: 0xc26d4a, horizon: 0xf2a46b, fog: 0xdf9261, sunColor: 0xffb380, sunInt: 1.35, rimColor: 0xffd2a6, hemiSky: 0xffd4b8, hemiGnd: 0x633926 }
+};
+const curSkyZenith = new THREE.Color(SKY_THEMES[1].zenith);
+const curSkyMid = new THREE.Color(SKY_THEMES[1].mid);
+const curSkyHoriz = new THREE.Color(SKY_THEMES[1].horizon);
+const tgtSkyZenith = new THREE.Color(SKY_THEMES[1].zenith);
+const tgtSkyMid = new THREE.Color(SKY_THEMES[1].mid);
+const tgtSkyHoriz = new THREE.Color(SKY_THEMES[1].horizon);
+const tgtFogColor = new THREE.Color(SKY_THEMES[1].fog);
+const tgtSunColor = new THREE.Color(SKY_THEMES[1].sunColor);
+const tgtRimColor = new THREE.Color(SKY_THEMES[1].rimColor);
+const tgtHemiSky = new THREE.Color(SKY_THEMES[1].hemiSky);
+const tgtHemiGnd = new THREE.Color(SKY_THEMES[1].hemiGnd);
+// ==========================================
+// 6.1. HÀM TẠO CHẤT LIỆU VẬT LÝ PBR TỰ ĐỘNG (<canvas>)
+// ==========================================
+function createPBRTex(type, baseHex, repX = 1, repY = 1) {
+const key = `${type}_${baseHex}_${repX}_${repY}`;
+if (TEX[key]) return TEX[key];
+const size = 256;
+const cMap = document.createElement('canvas');
+const cBump = document.createElement('canvas');
+const cRough = document.createElement('canvas');
+cMap.width = cBump.width = cRough.width = size;
+cMap.height = cBump.height = cRough.height = size;
+const gM = cMap.getContext('2d');
+const gB = cBump.getContext('2d');
+const gR = cRough.getContext('2d');
+const col = new THREE.Color(baseHex);
+const r0 = Math.round(col.r * 255), g0 = Math.round(col.g * 255), b0 = Math.round(col.b * 255);
+gM.fillStyle = `rgb(${r0},${g0},${b0})`;
+gM.fillRect(0, 0, size, size);
+gB.fillStyle = '#808080';
+gB.fillRect(0, 0, size, size);
+gR.fillStyle = '#d0d0d0';
+gR.fillRect(0, 0, size, size);
+if (type === 'sand') {
+// Vân gợn sóng gió sa mạc + hạt cát nhám cao
+for (let y = 0; y < size; y += 2) {
+const wave = Math.sin(y * 0.12) * 14 + Math.cos(y * 0.05) * 8;
+const v = Math.max(0, Math.min(255, 128 + wave * 2.2));
+gB.fillStyle = `rgb(${v},${v},${v})`;
+gB.fillRect(0, y, size, 2);
+gM.fillStyle = wave > 0 ? 'rgba(255,240,200,0.08)' : 'rgba(90,50,20,0.08)';
+gM.fillRect(0, y, size, 2);
+}
+for (let i = 0; i < 2400; i++) {
+const x = Math.random() * size, y = Math.random() * size;
+const d = (Math.random() - 0.5) * 40;
+gM.fillStyle = d > 0 ? 'rgba(255,245,220,0.18)' : 'rgba(80,45,15,0.18)';
+gM.fillRect(x, y, 2, 2);
+const rv = 215 + Math.floor(Math.random() * 40);
+gR.fillStyle = `rgb(${rv},${rv},${rv})`;
+gR.fillRect(x, y, 2, 2);
+}
+} else if (type === 'brick') {
+// Gạch nung Lưỡng Hà kết dính bằng nhựa đường sẫm
+const rows = 8, cols = 4;
+const bh = size / rows, bw = size / cols;
+gB.fillStyle = '#252525'; gB.fillRect(0, 0, size, size);
+gR.fillStyle = '#606060'; gR.fillRect(0, 0, size, size);
+gM.fillStyle = '#231b18'; gM.fillRect(0, 0, size, size); // mạch nhựa đường
+for (let r = 0; r < rows; r++) {
+const off = (r % 2) * (bw * 0.5);
+for (let c = -1; c <= cols; c++) {
+const x = c * bw + off + 2, y = r * bh + 2, w = bw - 4, h = bh - 4;
+const shade = (Math.random() - 0.5) * 32;
+gM.fillStyle = `rgb(${Math.min(255, Math.max(0, r0 + shade))},${Math.min(255, Math.max(0, g0 + shade * 0.7))},${Math.min(255, Math.max(0, b0 + shade * 0.5))})`;
+gM.fillRect(x, y, w, h);
+const bv = 180 + Math.floor(Math.random() * 55);
+gB.fillStyle = `rgb(${bv},${bv},${bv})`;
+gB.fillRect(x, y, w, h);
+const rv = 215 + Math.floor(Math.random() * 35);
+gR.fillStyle = `rgb(${rv},${rv},${rv})`;
+gR.fillRect(x, y, w, h);
+}
+}
+} else if (type === 'water') {
+// Gợn sóng mặt nước sông Ơ-phơ-rát phản chiếu cao
+gR.fillStyle = '#262626'; gR.fillRect(0, 0, size, size);
+for (let i = 0; i < 65; i++) {
+const y = (i / 65) * size;
+const a = 0.08 + Math.random() * 0.12;
+gM.fillStyle = `rgba(180, 235, 255, ${a})`;
+gM.fillRect(0, y, size, 2);
+const bv = 110 + Math.floor(Math.sin(i * 0.7) * 60 + 60);
+gB.fillStyle = `rgb(${bv},${bv},${bv})`;
+gB.fillRect(0, y, size, 3);
+}
+} else if (type === 'fabric') {
+// Vân sợi dệt vải lanh nổi nhẹ
+gR.fillStyle = '#c8c8c8'; gR.fillRect(0, 0, size, size);
+for (let i = 0; i < size; i += 4) {
+gM.fillStyle = 'rgba(255,255,255,0.06)';
+gM.fillRect(i, 0, 2, size);
+gM.fillStyle = 'rgba(0,0,0,0.07)';
+gM.fillRect(0, i, size, 2);
+gB.fillStyle = '#a8a8a8';
+gB.fillRect(i, 0, 2, size);
+gB.fillRect(0, i, size, 2);
+}
+} else if (type === 'gold') {
+// Kim loại vàng/đồng bóng loáng
+gR.fillStyle = '#363636'; gR.fillRect(0, 0, size, size);
+for (let i = 0; i < 120; i++) {
+gM.fillStyle = 'rgba(255,250,210,0.12)';
+gM.fillRect(0, Math.random() * size, size, 1);
+}
+} else if (type === 'bark') {
+// Vỏ cây cọ phân đốt sần sùi
+gR.fillStyle = '#e0e0e0'; gR.fillRect(0, 0, size, size);
+for (let y = 0; y < size; y += 16) {
+gM.fillStyle = 'rgba(40,20,10,0.28)';
+gM.fillRect(0, y, size, 4);
+gB.fillStyle = '#303030';
+gB.fillRect(0, y, size, 4);
+}
+} else if (type === 'skin') {
+// Da người: sắc tố hồng ấm ở gò má + lỗ chân lông li ti
+const grad = gM.createRadialGradient(size * 0.5, size * 0.55, 8, size * 0.5, size * 0.55, size * 0.45);
+grad.addColorStop(0, 'rgba(235, 115, 95, 0.28)');
+grad.addColorStop(1, 'rgba(235, 115, 95, 0)');
+gM.fillStyle = grad;
+gM.fillRect(0, 0, size, size);
+gR.fillStyle = '#909090'; gR.fillRect(0, 0, size, size);
+for (let i = 0; i < 1200; i++) {
+const x = Math.random() * size, y = Math.random() * size;
+gB.fillStyle = 'rgba(90,90,90,0.35)';
+gB.fillRect(x, y, 1, 1);
+}
+} else if (type === 'fur_cow') {
+// Mảng lông bò loang nâu trắng tự nhiên
+gM.fillStyle = '#f3ead8'; gM.fillRect(0, 0, size, size);
+gM.fillStyle = '#5c331c';
+for (let i = 0; i < 9; i++) {
+gM.beginPath();
+gM.ellipse(Math.random() * size, Math.random() * size, 24 + Math.random() * 28, 16 + Math.random() * 22, Math.random() * Math.PI, 0, Math.PI * 2);
+gM.fill();
+}
+} else if (type === 'fur_sheep') {
+// Lông cừu xoăn bông xù
+gM.fillStyle = '#f5efe2'; gM.fillRect(0, 0, size, size);
+for (let i = 0; i < 180; i++) {
+const x = Math.random() * size, y = Math.random() * size, rad = 4 + Math.random() * 7;
+gM.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.4)' : 'rgba(180,165,140,0.22)';
+gM.beginPath(); gM.arc(x, y, rad, 0, Math.PI * 2); gM.fill();
+gB.fillStyle = Math.random() > 0.5 ? '#c8c8c8' : '#707070';
+gB.beginPath(); gB.arc(x, y, rad, 0, Math.PI * 2); gB.fill();
+}
+}
+const mk = (cv, isColor) => {
+const t = new THREE.CanvasTexture(cv);
+t.wrapS = t.wrapT = THREE.RepeatWrapping;
+t.repeat.set(repX, repY);
+if (isColor) t.encoding = THREE.sRGBEncoding;
+return t;
+};
+const res = { map: mk(cMap, true), bumpMap: mk(cBump, false), roughnessMap: mk(cRough, false) };
+TEX[key] = res;
+return res;
+}
+// Hàm tính độ cao địa hình nhấp nhô tự nhiên (phẳng vùng chân tháp, trũng lòng sông, đồi cát xa)
+function getTerrainHeight(x, z) {
+const r = Math.hypot(x, z);
+const riverZ = 19.5 + Math.sin(x * 0.045) * 3.5;
+const distRiver = Math.abs(z - riverZ);
+let h = 0;
+if (r > 17) {
+const blend = Math.min(1, (r - 17) / 22);
+h += (Math.sin(x * 0.06) * Math.cos(z * 0.06) * 1.8 + Math.sin(x * 0.13 + z * 0.09) * 0.65) * blend;
+if (r > 42) h += Math.sin(x * 0.04 - z * 0.03) * 2.2 * Math.min(1, (r - 42) / 30);
+}
+if (distRiver < 6.2) {
+const t = 1 - distRiver / 6.2;
+h -= t * t * 1.15;
+}
+return h;
+}
+function initThreeJS() {
+const container = document.getElementById('canvas-container');
+scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(SKY_THEMES[1].fog, 0.0078);
+camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 320);
+// Renderer chuẩn điện ảnh: ACESFilmicToneMapping, sRGBEncoding, PCFSoftShadowMap, DPR <= 2
+renderer = new THREE.WebGLRenderer({ antialias:!window.__IS_MOBILE_PERF__, powerPreference: "high-performance" });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,window.__IS_MOBILE_PERF__?1.25:2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.06;
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = (window.__IS_MOBILE_PERF__?THREE.PCFShadowMap:THREE.PCFSoftShadowMap);
+container.appendChild(renderer.domElement);
+setupLights();
+buildSkyDome();
+buildEnvironment();
+buildTowerOfBabel();
+buildKilnsAndTarPits();
+buildWorkers();
+buildAnimals();
+setupCameraControls(renderer.domElement);
+window.addEventListener('resize', onWindowResize);
+}
+// ==========================================
+// 6.2. HỆ THỐNG ÁNH SÁNG 3 ĐIỂM & BẦU TRỜI CHUYỂN SẮC
+// ==========================================
+function setupLights() {
+// 1. Ánh sáng môi trường bán cầu (Bầu trời dịu + phản xạ ấm mặt đất)
+hemiLight = new THREE.HemisphereLight(SKY_THEMES[1].hemiSky, SKY_THEMES[1].hemiGnd, 0.72);
+scene.add(hemiLight);
+// 2. Ánh sáng chính (góc nghiêng ~40 độ, đổ bóng mềm 2048x2048, bias chống sọc bóng)
+sunLight = new THREE.DirectionalLight(SKY_THEMES[1].sunColor, SKY_THEMES[1].sunInt);
+sunLight.position.set(32, 34, 24);
+sunLight.castShadow = true;
+sunLight.shadow.mapSize.set(window.__IS_MOBILE_PERF__?1024:2048,window.__IS_MOBILE_PERF__?1024:2048);
+sunLight.shadow.bias = -0.0005;
+sunLight.shadow.normalBias = 0.02;
+sunLight.shadow.camera.near = 5;
+sunLight.shadow.camera.far = 115;
+const d = 34;
+sunLight.shadow.camera.left = -d;
+sunLight.shadow.camera.right = d;
+sunLight.shadow.camera.top = d;
+sunLight.shadow.camera.bottom = -d;
+scene.add(sunLight);
+// 3. Rim Light (ánh sáng phụ ngược sáng tách viền nhân vật & tháp)
+rimLight = new THREE.DirectionalLight(SKY_THEMES[1].rimColor, 0.62);
+rimLight.position.set(-28, 16, -26);
+scene.add(rimLight);
+// Ánh sáng thiên thượng (Chương 2)
+divineLight = new THREE.PointLight(0xfffbeb, 0, 48);
+divineLight.position.set(0, 22, 0);
+scene.add(divineLight);
+const beamGeo = new THREE.CylinderGeometry(1.2, 6.8, 38, 32, 1, true);
+const beamMat = new THREE.MeshBasicMaterial({
+color: 0xfef08a, transparent: true, opacity: 0.0,
+side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending
+});
+divineBeamMesh = new THREE.Mesh(beamGeo, beamMat);
+divineBeamMesh.position.set(0, 18, 0);
+scene.add(divineBeamMesh);
+}
+function buildSkyDome() {
+const skyGeo = new THREE.SphereGeometry(175, 32, 20);
+skyDomeMat = new THREE.ShaderMaterial({
+side: THREE.BackSide,
+depthWrite: false,
+uniforms: {
+uZenith: { value: curSkyZenith },
+uMid: { value: curSkyMid },
+uHorizon: { value: curSkyHoriz }
+},
+vertexShader: `
+varying vec3 vWorldPos;
+void main() {
+vec4 wp = modelMatrix * vec4(position, 1.0);
+vWorldPos = wp.xyz;
+gl_Position = projectionMatrix * viewMatrix * wp;
+}
+`,
+fragmentShader: `
+uniform vec3 uZenith;
+uniform vec3 uMid;
+uniform vec3 uHorizon;
+varying vec3 vWorldPos;
+void main() {
+float h = normalize(vWorldPos).y;
+vec3 col = mix(uHorizon, uMid, smoothstep(-0.02, 0.25, h));
+col = mix(col, uZenith, smoothstep(0.22, 0.85, h));
+gl_FragColor = vec4(col, 1.0);
+}
+`
+});
+scene.add(new THREE.Mesh(skyGeo, skyDomeMat));
+}
+// ==========================================
+// 6.3. ĐỊA HÌNH, SÔNG Ơ-PHƠ-RÁT, CÂY CỐI & THẢM CỎ INSTANCEDMESH
+// ==========================================
+function buildEnvironment() {
+// Địa hình nhấp nhô tự nhiên với vân cát PBR
+const groundGeo = new THREE.PlaneGeometry(240, 240, 88, 88);
+groundGeo.rotateX(-Math.PI / 2);
+const pos = groundGeo.attributes.position;
+for (let i = 0; i < pos.count; i++) {
+const x = pos.getX(i), z = pos.getZ(i);
+pos.setY(i, getTerrainHeight(x, z));
+}
+groundGeo.computeVertexNormals();
+const sandTex = createPBRTex('sand', 0xd6a468, 18, 18);
+const groundMat = new THREE.MeshStandardMaterial({
+map: sandTex.map, bumpMap: sandTex.bumpMap, bumpScale: 0.35,
+roughnessMap: sandTex.roughnessMap, roughness: 0.92, metalness: 0.02
+});
+const ground = new THREE.Mesh(groundGeo, groundMat);
+ground.receiveShadow = true;
+scene.add(ground);
+// Sông Ơ-phơ-rát uốn lượn với mặt nước phản chiếu & gợn sóng động
+const riverPts = [];
+for (let x = -85; x <= 85; x += 8) {
+riverPts.push(new THREE.Vector3(x, -0.22, 19.5 + Math.sin(x * 0.045) * 3.5));
+}
+const riverCurve = new THREE.CatmullRomCurve3(riverPts);
+const shapePts = riverCurve.getPoints(72);
+const riverGeo = new THREE.BufferGeometry();
+const verts = [], uvs = [];
+const rw = 4.4;
+for (let i = 0; i < shapePts.length - 1; i++) {
+const p1 = shapePts[i], p2 = shapePts[i + 1];
+const dir = new THREE.Vector3().subVectors(p2, p1).normalize();
+const perp = new THREE.Vector3(-dir.z, 0, dir.x).multiplyScalar(rw);
+const v1 = p1.clone().add(perp), v2 = p1.clone().sub(perp);
+const v3 = p2.clone().add(perp), v4 = p2.clone().sub(perp);
+verts.push(v1.x, v1.y, v1.z, v2.x, v2.y, v2.z, v3.x, v3.y, v3.z);
+verts.push(v2.x, v2.y, v2.z, v4.x, v4.y, v4.z, v3.x, v3.y, v3.z);
+const u1 = i / 6, u2 = (i + 1) / 6;
+uvs.push(u1, 0, u1, 1, u2, 0, u1, 1, u2, 1, u2, 0);
+}
+riverGeo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+riverGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+riverGeo.computeVertexNormals();
+waterTexSet = createPBRTex('water', 0x246b8c, 1, 1);
+const riverMat = new THREE.MeshStandardMaterial({
+map: waterTexSet.map, bumpMap: waterTexSet.bumpMap, bumpScale: 0.14,
+roughnessMap: waterTexSet.roughnessMap, roughness: 0.15, metalness: 0.35
+});
+const riverMesh = new THREE.Mesh(riverGeo, riverMat);
+riverMesh.receiveShadow = true;
+scene.add(riverMesh);
+// Cây cọ Lưỡng Hà thân cong hữu cơ (CatmullRomCurve3 + TubeGeometry)
+const palmPositions = [
+[-24, 13.5], [-17, 25.5], [-8, 14.5], [10, 14], [19, 25], [29, 13], [-33, 23], [36, 22], [24, -14], [-22, -16]
+];
+palmPositions.forEach(([x, z], idx) => createPalmTree(x, z, idx));
+// Thảm cỏ, lau sậy ven sông & hoa dại dùng InstancedMesh tối ưu FPS
+buildFoliageInstanced();
+// Đám mây mềm trôi trên bầu trời
+cloudGroup = new THREE.Group();
+const cloudMat = new THREE.MeshStandardMaterial({
+color: 0xfff8eb, roughness: 0.92, transparent: true, opacity: 0.8
+});
+const puffGeo = new THREE.DodecahedronGeometry(1.9, 1);
+for (let c = 0; c < 10; c++) {
+const singleCloud = new THREE.Group();
+for (let b = 0; b < 4; b++) {
+const puff = new THREE.Mesh(puffGeo, cloudMat);
+puff.scale.setScalar(0.8 + Math.random() * 0.55);
+puff.position.set(b * 1.6, Math.random() * 0.5, Math.random() * 1.1);
+singleCloud.add(puff);
+}
+const ang = (c / 10) * Math.PI * 2;
+singleCloud.position.set(Math.cos(ang) * 44, 25 + (c % 3) * 3.2, Math.sin(ang) * 44);
+cloudGroup.add(singleCloud);
+}
+scene.add(cloudGroup);
+}
+function createPalmTree(x, z, idx) {
+const tree = new THREE.Group();
+if (!MAT.bark) {
+const bTex = createPBRTex('bark', 0x6b4423, 1, 4);
+MAT.bark = new THREE.MeshStandardMaterial({
+map: bTex.map, bumpMap: bTex.bumpMap, bumpScale: 0.18, roughness: 0.9
+});
+MAT.palmLeaf = new THREE.MeshStandardMaterial({ color: 0x3f7d32, roughness: 0.68, side: THREE.DoubleSide });
+}
+const leanX = (Math.random() - 0.5) * 1.1;
+const leanZ = (Math.random() - 0.5) * 1.1;
+const h = 4.2 + (idx % 3) * 0.6;
+const curve = new THREE.CatmullRomCurve3([
+new THREE.Vector3(0, 0, 0),
+new THREE.Vector3(leanX * 0.35, h * 0.45, leanZ * 0.35),
+new THREE.Vector3(leanX, h, leanZ)
+]);
+const trunk = new THREE.Mesh(new THREE.TubeGeometry(curve, 10, 0.22, 8, false), MAT.bark);
+trunk.castShadow = true;
+tree.add(trunk);
+// Tán lá phân tầng đung đưa theo gió
+const crown = new THREE.Group();
+crown.position.set(leanX, h, leanZ);
+if (!GEO.palmFrond) {
+const fGeo = new THREE.PlaneGeometry(0.65, 2.5, 4, 8);
+const p = fGeo.attributes.position;
+for (let i = 0; i < p.count; i++) {
+const py = p.getY(i) + 1.25; // 0..2.5
+const px = p.getX(i);
+const taper = Math.sin((py / 2.5) * Math.PI);
+p.setX(i, px * taper);
+p.setY(i, py);
+p.setZ(i, -0.18 * py * py); // cong rủ tự nhiên
+}
+fGeo.computeVertexNormals();
+GEO.palmFrond = fGeo;
+}
+for (let tier = 0; tier < 2; tier++) {
+const count = tier === 0 ? 7 : 5;
+for (let i = 0; i < count; i++) {
+const leaf = new THREE.Mesh(GEO.palmFrond, MAT.palmLeaf);
+leaf.rotation.order = 'YXZ';
+leaf.rotation.y = (i / count) * Math.PI * 2 + tier * 0.4;
+leaf.rotation.x = tier === 0 ? 1.15 : 0.72;
+leaf.castShadow = true;
+crown.add(leaf);
+}
+}
+tree.add(crown);
+tree.position.set(x, getTerrainHeight(x, z), z);
+scene.add(tree);
+palmTrees.push({ group: tree, crown, phase: idx * 0.9 });
+}
+function buildFoliageInstanced() {
+const dummy = new THREE.Object3D();
+const cTmp = new THREE.Color();
+// 1. Thảm cỏ (InstancedMesh 420 cụm)
+const grassGeo = new THREE.ConeGeometry(0.14, 0.65, 4);
+grassGeo.translate(0, 0.32, 0);
+const grassMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 });
+const grassCount = 420;
+const grassInst = new THREE.InstancedMesh(grassGeo, grassMat, grassCount);
+let gi = 0;
+for (let i = 0; i < grassCount * 2 && gi < grassCount; i++) {
+const ang = Math.random() * Math.PI * 2;
+const rad = 14 + Math.random() * 34;
+const x = Math.cos(ang) * rad, z = Math.sin(ang) * rad;
+const riverZ = 19.5 + Math.sin(x * 0.045) * 3.5;
+if (Math.abs(z - riverZ) < 4.5) continue;
+dummy.position.set(x, getTerrainHeight(x, z) - 0.03, z);
+dummy.rotation.set((Math.random() - 0.5) * 0.25, Math.random() * Math.PI, (Math.random() - 0.5) * 0.25);
+const s = 0.7 + Math.random() * 0.85;
+dummy.scale.set(s, s, s);
+dummy.updateMatrix();
+grassInst.setMatrixAt(gi, dummy.matrix);
+cTmp.setHSL(0.22 + Math.random() * 0.08, 0.45, 0.32 + Math.random() * 0.16);
+grassInst.setColorAt(gi, cTmp);
+gi++;
+}
+grassInst.count = gi;
+grassInst.instanceMatrix.needsUpdate = true;
+if (grassInst.instanceColor) grassInst.instanceColor.needsUpdate = true;
+scene.add(grassInst);
+// 2. Lau sậy ven sông Ơ-phơ-rát (InstancedMesh 120 cây)
+const reedGeo = new THREE.CylinderGeometry(0.03, 0.05, 1.35, 5);
+reedGeo.translate(0, 0.67, 0);
+const reedMat = new THREE.MeshStandardMaterial({ color: 0x6b8e3d, roughness: 0.8 });
+const reedCount = 120;
+const reedInst = new THREE.InstancedMesh(reedGeo, reedMat, reedCount);
+for (let i = 0; i < reedCount; i++) {
+const x = (Math.random() - 0.5) * 90;
+const side = Math.random() > 0.5 ? 1 : -1;
+const riverZ = 19.5 + Math.sin(x * 0.045) * 3.5;
+const z = riverZ + side * (4.3 + Math.random() * 1.8);
+dummy.position.set(x, getTerrainHeight(x, z) - 0.05, z);
+dummy.rotation.set((Math.random() - 0.5) * 0.22, Math.random() * Math.PI, (Math.random() - 0.5) * 0.22);
+dummy.scale.setScalar(0.8 + Math.random() * 0.6);
+dummy.updateMatrix();
+reedInst.setMatrixAt(i, dummy.matrix);
+}
+reedInst.instanceMatrix.needsUpdate = true;
+scene.add(reedInst);
+// 3. Hoa dại đồng bằng (InstancedMesh 90 bông)
+const flowerGeo = new THREE.DodecahedronGeometry(0.11, 0);
+const flowerMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 });
+const flowerCount = 90;
+const flowerInst = new THREE.InstancedMesh(flowerGeo, flowerMat, flowerCount);
+const fColors = [0xfef08a, 0xfb923c, 0xfda4af, 0xffffff];
+for (let i = 0; i < flowerCount; i++) {
+const ang = Math.random() * Math.PI * 2;
+const rad = 13 + Math.random() * 24;
+const x = Math.cos(ang) * rad, z = Math.sin(ang) * rad;
+dummy.position.set(x, getTerrainHeight(x, z) + 0.16, z);
+dummy.rotation.set(0, Math.random() * Math.PI, 0);
+dummy.scale.setScalar(0.8 + Math.random() * 0.6);
+dummy.updateMatrix();
+flowerInst.setMatrixAt(i, dummy.matrix);
+cTmp.setHex(fColors[i % fColors.length]);
+flowerInst.setColorAt(i, cTmp);
+}
+flowerInst.instanceMatrix.needsUpdate = true;
+if (flowerInst.instanceColor) flowerInst.instanceColor.needsUpdate = true;
+scene.add(flowerInst);
+}
+// ==========================================
+// 6.4. KIẾN TRÚC THÁP BABEL & LÒ NUNG GẠCH PBR
+// ==========================================
+function buildTowerOfBabel() {
+towerGroup = new THREE.Group();
+scene.add(towerGroup);
+const brickColors = [0x9c4a32, 0xa8553a, 0xb56143, 0x8f4029, 0xbd6b4b, 0xa34e35, 0xc77754];
+const tarTex = createPBRTex('sand', 0x201917, 4, 1);
+const tarMat = new THREE.MeshStandardMaterial({
+map: tarTex.map, roughness: 0.28, metalness: 0.12
+});
+const nicheMat = new THREE.MeshStandardMaterial({ color: 0x5c2618, roughness: 0.92 });
+const stepTex = createPBRTex('brick', 0xd48b59, 1, 1);
+const stepMat = new THREE.MeshStandardMaterial({
+map: stepTex.map, bumpMap: stepTex.bumpMap, bumpScale: 0.08, roughness: 0.88
+});
+const goldTex = createPBRTex('gold', 0xf5c542, 2, 1);
+const goldMat = new THREE.MeshStandardMaterial({
+map: goldTex.map, roughnessMap: goldTex.roughnessMap, metalness: 0.85, roughness: 0.2
+});
+for (let i = 0; i < MAX_TIERS; i++) {
+const tierHolder = new THREE.Group();
+const radiusTop = 8.2 - i * 0.95;
+const radiusBot = 9.0 - i * 0.95;
+const height = 2.1;
+const yPos = i * height + height / 2;
+const bTex = createPBRTex('brick', brickColors[i % brickColors.length], 6 - Math.floor(i / 2), 2);
+const mat = new THREE.MeshStandardMaterial({
+map: bTex.map, bumpMap: bTex.bumpMap, bumpScale: 0.14,
+roughnessMap: bTex.roughnessMap, roughness: 0.88
+});
+const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radiusTop, radiusBot, height, 28), mat);
+mesh.position.y = yPos;
+mesh.castShadow = true;
+mesh.receiveShadow = true;
+tierHolder.add(mesh);
+// Đường viền nhựa đường đen sẫm kết dính giữa các tầng
+const tarRing = new THREE.Mesh(new THREE.CylinderGeometry(radiusTop + 0.06, radiusTop + 0.06, 0.18, 28), tarMat);
+tarRing.position.y = yPos + height / 2;
+tierHolder.add(tarRing);
+// Hốc tường trang trí Lưỡng Hà
+const nicheCount = Math.max(8, 18 - i * 2);
+if (!GEO.niche) GEO.niche = new THREE.BoxGeometry(0.45, height * 0.65, 0.25);
+for (let n = 0; n < nicheCount; n++) {
+const a = (n / nicheCount) * Math.PI * 2;
+const niche = new THREE.Mesh(GEO.niche, nicheMat);
+const rMid = (radiusTop + radiusBot) / 2;
+niche.position.set(Math.cos(a) * rMid, yPos, Math.sin(a) * rMid);
+niche.rotation.y = -a + Math.PI / 2;
+tierHolder.add(niche);
+}
+// Bậc thang xoắn ốc
+if (!GEO.step) GEO.step = new THREE.BoxGeometry(0.9, 0.22, 0.65);
+const stepCount = 12;
+for (let s = 0; s < stepCount; s++) {
+const prog = s / stepCount;
+const angle = i * 1.1 + prog * 1.1;
+const stepY = i * height + prog * height + 0.1;
+const stepR = radiusBot + 0.35 - prog * 0.35;
+const step = new THREE.Mesh(GEO.step, stepMat);
+step.position.set(Math.cos(angle) * stepR, stepY, Math.sin(angle) * stepR);
+step.rotation.y = -angle;
+step.castShadow = true;
+tierHolder.add(step);
+}
+// Đỉnh trang trí bằng vàng/đồng ánh kim trên tầng cao nhất (tầng 7)
+if (i === MAX_TIERS - 1) {
+const crownRing = new THREE.Mesh(new THREE.TorusGeometry(radiusTop * 0.85, 0.12, 8, 28), goldMat);
+crownRing.rotation.x = Math.PI / 2;
+crownRing.position.y = yPos + height / 2 + 0.12;
+tierHolder.add(crownRing);
+}
+tierHolder.visible = (i < towerTiersBuilt);
+tierHolder.userData = { targetY: 0, animOffset: 0 };
+towerGroup.add(tierHolder);
+tierMeshes.push(tierHolder);
+}
+scaffoldingGroup = new THREE.Group();
+const woodMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.9 });
+const poleGeo = new THREE.CylinderGeometry(0.1, 0.1, 3.2, 6);
+for (let p = 0; p < 6; p++) {
+const ang = (p / 6) * Math.PI * 2;
+const pole = new THREE.Mesh(poleGeo, woodMat);
+pole.position.set(Math.cos(ang) * 5.2, 1.6, Math.sin(ang) * 5.2);
+scaffoldingGroup.add(pole);
+}
+updateScaffoldingPosition();
+towerGroup.add(scaffoldingGroup);
+}
+function updateScaffoldingPosition() {
+const topY = towerTiersBuilt * 2.1;
+const scale = Math.max(0.45, 1 - towerTiersBuilt * 0.08);
+scaffoldingGroup.position.y = topY;
+scaffoldingGroup.scale.set(scale, 1, scale);
+scaffoldingGroup.visible = (currentChapter !== 3);
+}
+function buildNextTier() {
+if (towerTiersBuilt >= MAX_TIERS) return;
+collapseNarrativeIfOpen();
+SoundEngine.playBrick();
+const tier = tierMeshes[towerTiersBuilt];
+tier.visible = true;
+tier.position.y = 4.5;
+tier.userData.animOffset = 4.5;
+towerTiersBuilt++;
+updateScaffoldingPosition();
+renderChapterControls(1);
+camState.targetLookAt.y = 4.5 + towerTiersBuilt * 0.9;
+camState.targetRadius = 34 + towerTiersBuilt * 1.4;
+if (towerTiersBuilt === MAX_TIERS) {
+showToast("🧱 Tháp đã vươn cao 7 tầng! Hãy chuyển sang Chương 2 để xem sự can thiệp của Đức Giê-hô-va.");
+} else {
+showToast(`🧱 Đã nung gạch & kết dính nhựa đường cho tầng thứ ${towerTiersBuilt}!`);
+}
+}
+function buildKilnsAndTarPits() {
+const kTex = createPBRTex('brick', 0x7c3422, 2, 2);
+const kilnMat = new THREE.MeshStandardMaterial({
+map: kTex.map, bumpMap: kTex.bumpMap, bumpScale: 0.12, roughness: 0.92
+});
+const fireMat = new THREE.MeshBasicMaterial({ color: 0xff6b1a });
+const kilnCoords = [[-13, -7], [-11, -12]];
+kilnCoords.forEach(([kx, kz]) => {
+const kGroup = new THREE.Group();
+const dome = new THREE.Mesh(new THREE.SphereGeometry(2.1, 18, 14, 0, Math.PI * 2, 0, Math.PI / 2), kilnMat);
+dome.castShadow = true; dome.receiveShadow = true;
+kGroup.add(dome);
+const chimney = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.65, 1.6, 12), kilnMat);
+chimney.position.y = 2.2;
+kGroup.add(chimney);
+const fireMouth = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.8, 0.5), fireMat);
+fireMouth.position.set(1.8, 0.4, 0);
+kGroup.add(fireMouth);
+kGroup.position.set(kx, 0, kz);
+scene.add(kGroup);
+kilns.push(kGroup);
+});
+const tarPit = new THREE.Mesh(
+new THREE.CylinderGeometry(2.4, 2.6, 0.15, 24),
+new THREE.MeshStandardMaterial({ color: 0x171413, roughness: 0.18, metalness: 0.38 })
+);
+tarPit.position.set(-14.5, 0.05, -2.5);
+scene.add(tarPit);
+const sTex = createPBRTex('brick', 0xb85237, 1, 1);
+const stackMat = new THREE.MeshStandardMaterial({ map: sTex.map, bumpMap: sTex.bumpMap, roughness: 0.88 });
+const pileGeo = new THREE.BoxGeometry(1.1, 0.65, 0.75);
+for (let b = 0; b < 6; b++) {
+const brickPile = new THREE.Mesh(pileGeo, stackMat);
+brickPile.position.set(-10.5 + (b % 3) * 1.3, 0.32, -5.5 + Math.floor(b / 3) * 1.1);
+brickPile.castShadow = true;
+scene.add(brickPile);
+}
+const smokeGeo = new THREE.DodecahedronGeometry(0.35, 0);
+const smokeMat = new THREE.MeshBasicMaterial({ color: 0x57534e, transparent: true, opacity: 0.45 });
+for (let s = 0; s < 14; s++) {
+const p = new THREE.Mesh(smokeGeo, smokeMat);
+p.position.set(-13 + (s % 2) * 2, 2.8 + (s * 0.6), -7 - (s % 2) * 5);
+p.userData = { baseY: 2.8, offset: s * 0.45 };
+scene.add(p);
+smokeParticles.push(p);
+}
+}
+// ==========================================
+// 6.5. NHÂN VẬT 3D GIẢI PHẪU LIỀN KHỐI & HỒN THẦN
+// ==========================================
+function createSculptedHeadGeo() {
+if (GEO.sculptedHead) return GEO.sculptedHead;
+// Lưới mật độ cao 48x40 để điêu khắc khuôn mặt liền khối
+const geo = new THREE.SphereGeometry(0.22, 48, 40);
+const pos = geo.attributes.position;
+for (let i = 0; i < pos.count; i++) {
+let x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+const nx = x / 0.22, ny = y / 0.22, nz = z / 0.22;
+// Kéo nhẹ chiều cao đầu & thu gọn quai hàm / cằm
+y *= 1.12;
+if (ny < -0.1) {
+const jawTaper = 1.0 - Math.min(0.38, (-ny - 0.1) * 0.42);
+x *= jawTaper;
+if (nz < 0.2) z *= (0.9 + 0.1 * jawTaper);
+}
+// Mặt trước (nz > 0.15): nắn hốc mắt, xương chân mày, sống mũi, gò má, môi & cằm
+if (nz > 0.15) {
+// Hốc mắt lõm tự nhiên hai bên
+const dEyeL = Math.hypot(nx + 0.34, ny - 0.14);
+const dEyeR = Math.hypot(nx - 0.34, ny - 0.14);
+const eyeSocket = Math.exp(-dEyeL * dEyeL * 18) + Math.exp(-dEyeR * dEyeR * 18);
+z -= eyeSocket * 0.024;
+// Xương chân mày nhô nhẹ
+const brow = Math.exp(-Math.pow((ny - 0.28) * 7, 2)) * Math.exp(-Math.pow(nx * 1.4, 2));
+z += brow * 0.015;
+// Sống mũi liền khối từ trán xuống chóp mũi
+const noseBridge = Math.exp(-Math.pow(nx * 8.5, 2)) * Math.exp(-Math.pow((ny - 0.02) * 3.2, 2));
+const noseTip = Math.exp(-Math.pow(nx * 7.0, 2)) * Math.exp(-Math.pow((ny + 0.12) * 8.5, 2));
+z += noseBridge * 0.036 + noseTip * 0.038;
+// Gò má đầy đặn
+const cheekL = Math.exp(-Math.pow((nx + 0.42) * 4, 2) - Math.pow((ny + 0.12) * 4.5, 2));
+const cheekR = Math.exp(-Math.pow((nx - 0.42) * 4, 2) - Math.pow((ny + 0.12) * 4.5, 2));
+z += (cheekL + cheekR) * 0.016;
+// Đôi môi trên & dưới
+const upperLip = Math.exp(-Math.pow(nx * 4.5, 2) - Math.pow((ny + 0.33) * 14, 2));
+const lowerLip = Math.exp(-Math.pow(nx * 4.8, 2) - Math.pow((ny + 0.41) * 14, 2));
+z += (upperLip + lowerLip) * 0.016;
+// Cằm nhô nhẹ
+const chin = Math.exp(-Math.pow(nx * 4.2, 2) - Math.pow((ny + 0.68) * 6, 2));
+z += chin * 0.018;
+}
+pos.setXYZ(i, x, y, z);
+}
+geo.computeVertexNormals();
+GEO.sculptedHead = geo;
+return geo;
+}
+function createDrapedBodyGeo() {
+if (GEO.drapedBody) return GEO.drapedBody;
+// Áo choàng vải rủ tự nhiên dùng biến dạng sóng sin lên lưới trụ
+const geo = new THREE.CylinderGeometry(0.21, 0.37, 1.08, 24, 10);
+const pos = geo.attributes.position;
+for (let i = 0; i < pos.count; i++) {
+let x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+const ang = Math.atan2(z, x);
+const t = (0.54 - y) / 1.08; // 0 ở vai -> 1 ở gấu áo
+const fold = Math.sin(ang * 7 + y * 2.2) * 0.024 * t;
+const r = Math.hypot(x, z);
+if (r > 0.01) {
+const scale = (r + fold) / r;
+x *= scale; z *= scale;
+}
+pos.setXYZ(i, x, y, z);
+}
+geo.computeVertexNormals();
+GEO.drapedBody = geo;
+return geo;
+}
+function buildWorkers() {
+const bubblesLayer = document.getElementById('bubbles-layer');
+const tunicColors = [0xd97706, 0x0284c7, 0x65a30d, 0xdc2626, 0x7c3aed, 0xea580c, 0x0d9488, 0xca8a04];
+const ch1Phrases = [
+"Cùng nung gạch nào!", "Đổ thêm nhựa đường!", "Xây cao tận trời!", "Làm rạng danh chúng ta!",
+"Một lòng một tiếng nói!", "Chuyền gạch lên tầng!", "Tháp thật vĩ đại!", "Không để bị tản lạc!"
+];
+const ch2Phrases = [
+"L'bēnāh?! (Gì cơ?)", "Kupru?! Không hiểu!", "Ti esti touto?!", "Anh nói tiếng gì vậy?",
+"Đừng đổ nhựa đường!", "Quid dicis?!", "Nghe không hiểu gì cả!", "Dừng tay lại thôi!"
+];
+const ch3Phrases = [
+"Lên đường về phương Bắc!", "Đi về hướng mặt trời mọc!", "Tản lạc khắp mặt đất!", "Rời khỏi thành Ba-bên!",
+"Về phương Nam thôi!", "Đi qua bờ sông Ơ-phơ-rát!", "Theo ý định Đức Giê-hô-va!", "Mỗi chi tộc một phương!"
+];
+const headGeo = createSculptedHeadGeo();
+const bodyGeo = createDrapedBodyGeo();
+// Vật liệu da người thật (MeshPhysicalMaterial: clearcoat + sheen + lỗ chân lông/gò má hồng)
+const skinTex = createPBRTex('skin', 0xd69668, 1, 1);
+const skinMat = new THREE.MeshPhysicalMaterial({
+map: skinTex.map, bumpMap: skinTex.bumpMap, bumpScale: 0.008,
+roughness: 0.56, clearcoat: 0.14, clearcoatRoughness: 0.42,
+sheen: new THREE.Color(0xffb899)
+});
+// Cache hình khối mắt có chiều sâu & phụ kiện
+const eyeWhiteGeo = new THREE.SphereGeometry(0.036, 12, 10);
+const irisGeo = new THREE.CircleGeometry(0.02, 12);
+const pupilGeo = new THREE.CircleGeometry(0.01, 10);
+const catchGeo = new THREE.CircleGeometry(0.005, 8);
+const lidGeo = new THREE.SphereGeometry(0.039, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.52);
+const eyeWhiteMat = new THREE.MeshStandardMaterial({ color: 0xfdfdfd, roughness: 0.15 });
+const irisMat = new THREE.MeshStandardMaterial({ color: 0x4a2c18, roughness: 0.3 });
+const pupilMat = new THREE.MeshBasicMaterial({ color: 0x09090b });
+const catchMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+const turbanTex = createPBRTex('fabric', 0xfef3c7, 2, 1);
+const turbanMat = new THREE.MeshStandardMaterial({ map: turbanTex.map, bumpMap: turbanTex.bumpMap, bumpScale: 0.04, roughness: 0.88 });
+const turbanGeo = new THREE.TorusGeometry(0.21, 0.075, 8, 16);
+const beltTex = createPBRTex('gold', 0xd99b26, 2, 1);
+const beltMat = new THREE.MeshStandardMaterial({ map: beltTex.map, metalness: 0.85, roughness: 0.2 });
+const beltGeo = new THREE.CylinderGeometry(0.26, 0.27, 0.09, 18);
+const brickTex = createPBRTex('brick', 0xb85237, 1, 1);
+const workerBrickMat = new THREE.MeshStandardMaterial({ map: brickTex.map, bumpMap: brickTex.bumpMap, roughness: 0.88 });
+const workerBrickGeo = new THREE.BoxGeometry(0.36, 0.18, 0.24);
+const armGeo = new THREE.CylinderGeometry(0.055, 0.048, 0.48, 8);
+for (let i = 0; i < 12; i++) {
+const workerGroup = new THREE.Group();
+// Thân áo choàng vải lanh dệt sợi
+const tunicHex = tunicColors[i % tunicColors.length];
+const fTex = createPBRTex('fabric', tunicHex, 2, 2);
+const bodyMat = new THREE.MeshStandardMaterial({
+map: fTex.map, bumpMap: fTex.bumpMap, bumpScale: 0.04, roughness: 0.84
+});
+const chestGroup = new THREE.Group();
+const body = new THREE.Mesh(bodyGeo, bodyMat);
+body.position.y = 0.54;
+body.castShadow = true;
+chestGroup.add(body);
+// Đai lưng ánh kim
+const belt = new THREE.Mesh(beltGeo, beltMat);
+belt.position.y = 0.62;
+chestGroup.add(belt);
+// Hai cánh tay
+const armL = new THREE.Mesh(armGeo, skinMat);
+armL.position.set(-0.24, 0.82, 0.14);
+armL.rotation.set(-0.9, 0, 0.15);
+chestGroup.add(armL);
+const armR = new THREE.Mesh(armGeo, skinMat);
+armR.position.set(0.24, 0.82, 0.14);
+armR.rotation.set(-0.9, 0, -0.15);
+chestGroup.add(armR);
+// Viên gạch vác trên tay
+const brick = new THREE.Mesh(workerBrickGeo, workerBrickMat);
+brick.position.set(0, 0.86, 0.34);
+brick.castShadow = true;
+chestGroup.add(brick);
+workerGroup.add(chestGroup);
+// Nhóm đầu điêu khắc + đôi mắt + khăn trùm đầu
+const headGroup = new THREE.Group();
+headGroup.position.y = 1.28;
+const head = new THREE.Mesh(headGeo, skinMat);
+head.castShadow = true;
+headGroup.add(head);
+// Đôi mắt có chiều sâu & mí mắt chớp ngẫu nhiên
+const eyelids = [];
+[-0.072, 0.072].forEach(ex => {
+const eyePivot = new THREE.Group();
+eyePivot.position.set(ex, 0.032, 0.175);
+const eyeball = new THREE.Mesh(eyeWhiteGeo, eyeWhiteMat);
+eyePivot.add(eyeball);
+const iris = new THREE.Mesh(irisGeo, irisMat);
+iris.position.z = 0.033;
+eyePivot.add(iris);
+const pupil = new THREE.Mesh(pupilGeo, pupilMat);
+pupil.position.z = 0.034;
+eyePivot.add(pupil);
+const catchlight = new THREE.Mesh(catchGeo, catchMat);
+catchlight.position.set(0.008, 0.009, 0.035);
+eyePivot.add(catchlight);
+const lid = new THREE.Mesh(lidGeo, skinMat);
+lid.rotation.x = -0.95; // mở mắt
+eyePivot.add(lid);
+eyelids.push(lid);
+headGroup.add(eyePivot);
+});
+const turban = new THREE.Mesh(turbanGeo, turbanMat);
+turban.rotation.x = Math.PI / 2;
+turban.position.y = 0.14;
+headGroup.add(turban);
+workerGroup.add(headGroup);
+const angle = (i / 12) * Math.PI * 2;
+const radius = 10.5 + (i % 3) * 1.6;
+workerGroup.position.set(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
+scene.add(workerGroup);
+let bubbleEl = null;
+if (i < 8) {
+bubbleEl = document.createElement('div');
+bubbleEl.className = 'speech-bubble';
+bubbleEl.textContent = ch1Phrases[i];
+bubblesLayer.appendChild(bubbleEl);
+}
+const scatterAngle = (i / 12) * Math.PI * 2 + 0.2;
+workers.push({
+mesh: workerGroup, chestGroup, headGroup, eyelids,
+armL, armR, brickMesh: brick,
+angle, radius, speed: 0.28 + (i % 3) * 0.08,
+scatterDir: new THREE.Vector3(Math.cos(scatterAngle), 0, Math.sin(scatterAngle)),
+bubble: bubbleEl,
+nextBlink: 2.5 + Math.random() * 2.5,
+blinkTimer: 0,
+phase: i * 0.85,
+phrases: { 1: ch1Phrases[i % ch1Phrases.length], 2: ch2Phrases[i % ch2Phrases.length], 3: ch3Phrases[i % ch3Phrases.length] }
+});
+}
+}
+// ==========================================
+// 6.6. CON VẬT SINH ĐỘNG (BÒ, CỪU, CHIM, CÁ, ẾCH)
+// ==========================================
+function buildAnimals() {
+// 1. Bò Lưỡng Hà (3 con) - LatheGeometry thân bo tròn + khớp cổ cúi gặm cỏ + vẫy đuôi
+const cowPts = [
+new THREE.Vector2(0.01, -0.7), new THREE.Vector2(0.32, -0.55), new THREE.Vector2(0.42, 0),
+new THREE.Vector2(0.34, 0.55), new THREE.Vector2(0.01, 0.72)
+];
+const cowBodyGeo = new THREE.LatheGeometry(cowPts, 16);
+cowBodyGeo.rotateX(Math.PI / 2);
+const cowTex = createPBRTex('fur_cow', 0xf3ead8, 1, 1);
+const cowMat = new THREE.MeshStandardMaterial({ map: cowTex.map, roughness: 0.86 });
+const hornCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.14, 0.08, 0.04), new THREE.Vector3(0.22, 0.22, 0.08)]);
+const hornGeo = new THREE.TubeGeometry(hornCurve, 6, 0.025, 6, false);
+const hornMat = new THREE.MeshStandardMaterial({ color: 0xe7dcc8, roughness: 0.5 });
+const cowLegGeo = new THREE.CylinderGeometry(0.06, 0.045, 0.55, 8);
+const tailGeo = new THREE.CylinderGeometry(0.02, 0.012, 0.45, 6);
+tailGeo.translate(0, -0.22, 0);
+[[16, -9], [20, -4], [-18, 9]].forEach(([x, z], idx) => {
+const g = new THREE.Group();
+const body = new THREE.Mesh(cowBodyGeo, cowMat);
+body.position.y = 0.65; body.castShadow = true;
+g.add(body);
+[[-0.2, 0.35], [0.2, 0.35], [-0.2, -0.35], [0.2, -0.35]].forEach(([lx, lz]) => {
+const leg = new THREE.Mesh(cowLegGeo, cowMat);
+leg.position.set(lx, 0.28, lz); leg.castShadow = true;
+g.add(leg);
+});
+const neckPivot = new THREE.Group();
+neckPivot.position.set(0, 0.72, 0.52);
+const head = new THREE.Mesh(new THREE.SphereGeometry(0.21, 12, 10), cowMat);
+head.scale.set(0.85, 0.9, 1.25); head.position.set(0, 0.08, 0.22);
+neckPivot.add(head);
+[-1, 1].forEach(s => {
+const h = new THREE.Mesh(hornGeo, hornMat);
+h.position.set(s * 0.12, 0.2, 0.18); h.scale.x = s;
+neckPivot.add(h);
+});
+g.add(neckPivot);
+const tailPivot = new THREE.Group();
+tailPivot.position.set(0, 0.78, -0.62);
+tailPivot.add(new THREE.Mesh(tailGeo, cowMat));
+g.add(tailPivot);
+g.position.set(x, getTerrainHeight(x, z), z);
+g.rotation.y = idx * 2.1;
+scene.add(g);
+cows.push({ group: g, neckPivot, tailPivot, phase: idx * 1.9 });
+});
+// 2. Đàn Cừu (5 con) - thân lông xù bo tròn + cổ cúi gặm cỏ
+const sheepTex = createPBRTex('fur_sheep', 0xf5efe2, 2, 2);
+const sheepMat = new THREE.MeshStandardMaterial({ map: sheepTex.map, bumpMap: sheepTex.bumpMap, bumpScale: 0.08, roughness: 0.95 });
+const sheepHeadMat = new THREE.MeshStandardMaterial({ color: 0x3b2c26, roughness: 0.85 });
+const sheepBodyGeo = new THREE.SphereGeometry(0.32, 14, 12);
+sheepBodyGeo.scale(0.85, 0.85, 1.25);
+const sheepLegGeo = new THREE.CylinderGeometry(0.038, 0.03, 0.34, 6);
+[[14, 7], [16.5, 9], [18, 6.5], [-19, 3], [-21, 6]].forEach(([x, z], idx) => {
+const g = new THREE.Group();
+const body = new THREE.Mesh(sheepBodyGeo, sheepMat);
+body.position.y = 0.42; body.castShadow = true;
+g.add(body);
+[[-0.14, 0.2], [0.14, 0.2], [-0.14, -0.2], [0.14, -0.2]].forEach(([lx, lz]) => {
+const leg = new THREE.Mesh(sheepLegGeo, sheepHeadMat);
+leg.position.set(lx, 0.17, lz);
+g.add(leg);
+});
+const neckPivot = new THREE.Group();
+neckPivot.position.set(0, 0.46, 0.32);
+const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), sheepHeadMat);
+head.scale.set(0.8, 0.85, 1.2); head.position.set(0, 0.04, 0.12);
+neckPivot.add(head);
+g.add(neckPivot);
+g.position.set(x, getTerrainHeight(x, z), z);
+g.rotation.y = idx * 1.4;
+scene.add(g);
+sheepList.push({ group: g, neckPivot, phase: idx * 1.3 });
+});
+// 3. Chim bay trên bầu trời (7 con) - cánh đập lệch pha
+const birdMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 });
+const birdBodyGeo = new THREE.SphereGeometry(0.11, 8, 8);
+birdBodyGeo.scale(0.7, 0.7, 1.8);
+const wingGeo = new THREE.PlaneGeometry(0.45, 0.16);
+wingGeo.translate(0.22, 0, 0);
+const wingMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.7, side: THREE.DoubleSide });
+for (let i = 0; i < 7; i++) {
+const g = new THREE.Group();
+g.add(new THREE.Mesh(birdBodyGeo, birdMat));
+const wL = new THREE.Mesh(wingGeo, wingMat);
+const wR = new THREE.Mesh(wingGeo, wingMat);
+wR.scale.x = -1;
+g.add(wL, wR);
+scene.add(g);
+birds.push({ group: g, wL, wR, radius: 14 + (i % 4) * 5, height: 15 + (i % 3) * 3.5, speed: 0.32 + i * 0.04, phase: i * 1.1 });
+}
+// 4. Cá bơi & nhảy dưới sông Ơ-phơ-rát (4 con)
+const fishPts = [new THREE.Vector2(0.01, -0.25), new THREE.Vector2(0.09, -0.05), new THREE.Vector2(0.08, 0.15), new THREE.Vector2(0.01, 0.25)];
+const fishGeo = new THREE.LatheGeometry(fishPts, 10);
+fishGeo.rotateX(Math.PI / 2);
+const fishMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.7, roughness: 0.22 });
+for (let i = 0; i < 4; i++) {
+const mesh = new THREE.Mesh(fishGeo, fishMat);
+scene.add(mesh);
+fishList.push({ mesh, baseX: -18 + i * 12, phase: i * 1.7 });
+}
+// 5. Ếch bên bờ sông (3 con) - nhảy theo chu kỳ ngẫu nhiên lệch pha
+const frogMat = new THREE.MeshStandardMaterial({ color: 0x4d7c0f, roughness: 0.55 });
+const frogGeo = new THREE.SphereGeometry(0.12, 10, 8);
+frogGeo.scale(1, 0.75, 1.25);
+[[-11, 15.2], [4, 15.8], [15, 24.2]].forEach(([x, z], idx) => {
+const g = new THREE.Group();
+const body = new THREE.Mesh(frogGeo, frogMat);
+body.position.y = 0.08;
+g.add(body);
+const baseY = getTerrainHeight(x, z);
+g.position.set(x, baseY, z);
+g.rotation.y = idx * 1.8;
+scene.add(g);
+frogs.push({ group: g, baseY, phase: idx * 2.3 });
+});
+}
+function applyChapter3DState(ch) {
+const theme = SKY_THEMES[ch];
+tgtSkyZenith.setHex(theme.zenith);
+tgtSkyMid.setHex(theme.mid);
+tgtSkyHoriz.setHex(theme.horizon);
+tgtFogColor.setHex(theme.fog);
+tgtSunColor.setHex(theme.sunColor);
+tgtRimColor.setHex(theme.rimColor);
+tgtHemiSky.setHex(theme.hemiSky);
+tgtHemiGnd.setHex(theme.hemiGnd);
+sunLight.intensity = theme.sunInt;
+updateScaffoldingPosition();
+if (ch === 1) {
+divineInterventionTriggered = false;
+camState.targetLookAt.set(0, 5.5, 0);
+camState.targetRadius = 36;
+} else if (ch === 2) {
+while (towerTiersBuilt < 5) {
+tierMeshes[towerTiersBuilt].visible = true;
+towerTiersBuilt++;
+}
+updateScaffoldingPosition();
+triggerDivineLight();
+} else if (ch === 3) {
+divineInterventionTriggered = false;
+camState.targetLookAt.set(0, 4.5, 0);
+camState.targetRadius = 46;
+camState.targetPhi = 0.92;
+}
+workers.forEach(w => {
+if (w.bubble) {
+w.bubble.textContent = w.phrases[ch];
+if (ch === 2) w.bubble.classList.add('confused');
+else w.bubble.classList.remove('confused');
+}
+});
+}
+function triggerDivineLight() {
+collapseNarrativeIfOpen();
+SoundEngine.playHeavenlyBeam();
+divineInterventionTriggered = true;
+const topY = towerTiersBuilt * 2.1;
+divineBeamMesh.position.y = topY + 14;
+divineLight.position.y = topY + 4;
+camState.targetLookAt.set(0, topY * 0.75, 0);
+camState.targetRadius = 32;
+showToast("✨ Đức Giê-hô-va ngự xuống xem tháp và làm lộn xộn tiếng nói của loài người!");
+}
+function focusOnKilns() {
+collapseNarrativeIfOpen();
+SoundEngine.playClick();
+camState.targetLookAt.set(-12.5, 1.5, -7.5);
+camState.targetRadius = 18;
+camState.targetTheta = 0.8;
+camState.targetPhi = 1.05;
+showToast("🔥 Lò nung gạch & hố nhựa đường tại đồng bằng Si-nê-a (Sáng Thế Ký 11:3)");
+}
+function resetCameraFocus() {
+SoundEngine.playClick();
+camState.targetTheta = 0.65;
+camState.targetPhi = 1.05;
+camState.targetRadius = (currentChapter === 3) ? 46 : 36;
+camState.targetLookAt.set(0, 5.5, 0);
+}
+function resetFullGame() {
+SoundEngine.playReset();
+towerTiersBuilt = 1;
+tierMeshes.forEach((tier, idx) => {
+tier.visible = (idx < towerTiersBuilt);
+tier.position.y = 0;
+tier.userData.animOffset = 0;
+});
+divineInterventionTriggered = false;
+if (divineBeamMesh) divineBeamMesh.material.opacity = 0;
+if (divineLight) divineLight.intensity = 0;
+matchedLangIds.clear();
+selectedForeignId = null;
+const langResultEl = document.getElementById('lang-match-result');
+if (langResultEl) langResultEl.classList.add('hidden');
+quizIndex = 0; quizScore = 0; quizAnswered = false;
+workers.forEach((w, i) => {
+const initialAngle = (i / workers.length) * Math.PI * 2;
+w.angle = initialAngle;
+w.mesh.position.set(Math.cos(initialAngle) * w.radius, 0, Math.sin(initialAngle) * w.radius);
+w.mesh.rotation.y = -initialAngle;
+w.brickMesh.visible = true;
+});
+collapseNarrativeIfOpen();
+switchChapter(1);
+camState.targetTheta = 0.65; camState.targetPhi = 1.05; camState.targetRadius = 36;
+camState.targetLookAt.set(0, 5.5, 0);
+showToast("🔄 Đã khởi động lại từ đầu! Mời bạn bắt đầu lại hành trình tại đồng bằng Si-nê-a.");
+}
+// ==========================================
+// 7. ĐIỀU KHIỂN CAMERA CHUỘT & CẢM ỨNG
+// ==========================================
+function setupCameraControls(dom) {
+dom.addEventListener('mousedown', e => { camState.isDragging = true; camState.prevX = e.clientX; camState.prevY = e.clientY; });
+window.addEventListener('mousemove', e => {
+if (!camState.isDragging) return;
+const dx = e.clientX - camState.prevX, dy = e.clientY - camState.prevY;
+camState.prevX = e.clientX; camState.prevY = e.clientY;
+if (dx * dx + dy * dy > 16) collapseNarrativeIfOpen();
+camState.targetTheta -= dx * 0.007;
+camState.targetPhi = Math.max(0.32, Math.min(1.42, camState.targetPhi - dy * 0.007));
+});
+window.addEventListener('mouseup', () => { camState.isDragging = false; });
+dom.addEventListener('wheel', e => {
+e.preventDefault();
+camState.targetRadius = Math.max(14, Math.min(68, camState.targetRadius + e.deltaY * 0.025));
+}, { passive: false });
+dom.addEventListener('touchstart', e => {
+if (e.touches.length === 1) {
+camState.isDragging = true; camState.prevX = e.touches[0].clientX; camState.prevY = e.touches[0].clientY;
+} else if (e.touches.length === 2) {
+camState.isDragging = false;
+camState.pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+}
+}, { passive: true });
+dom.addEventListener('touchmove', e => {
+if (e.touches.length === 1 && camState.isDragging) {
+const dx = e.touches[0].clientX - camState.prevX, dy = e.touches[0].clientY - camState.prevY;
+camState.prevX = e.touches[0].clientX; camState.prevY = e.touches[0].clientY;
+if (dx * dx + dy * dy > 16) collapseNarrativeIfOpen();
+camState.targetTheta -= dx * 0.008;
+camState.targetPhi = Math.max(0.32, Math.min(1.42, camState.targetPhi - dy * 0.008));
+} else if (e.touches.length === 2) {
+const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+camState.targetRadius = Math.max(14, Math.min(68, camState.targetRadius + (camState.pinchDist - dist) * 0.08));
+camState.pinchDist = dist;
+}
+}, { passive: true });
+dom.addEventListener('touchend', () => { camState.isDragging = false; });
+}
+function onWindowResize() {
+camera.aspect = window.innerWidth / window.innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(window.innerWidth, window.innerHeight);
+}
+// ==========================================
+// 8. VÒNG LẶP ANIMATION CHÍNH (KHÔNG TẠO OBJECT MỚI)
+// ==========================================
+const clock = new THREE.Clock();
+const tempVec = new THREE.Vector3();
+function animate() {
+requestAnimationFrame(animate);
+const dt = Math.min(clock.getDelta(), 0.1);
+const elapsed = clock.getElapsedTime();
+// Nội suy màu bầu trời chuyển sắc, sương mù & ánh sáng 3 điểm
+const lerpF = dt * 2.2;
+curSkyZenith.lerp(tgtSkyZenith, lerpF);
+curSkyMid.lerp(tgtSkyMid, lerpF);
+curSkyHoriz.lerp(tgtSkyHoriz, lerpF);
+scene.fog.color.lerp(tgtFogColor, lerpF);
+sunLight.color.lerp(tgtSunColor, lerpF);
+rimLight.color.lerp(tgtRimColor, lerpF);
+hemiLight.color.lerp(tgtHemiSky, lerpF);
+hemiLight.groundColor.lerp(tgtHemiGnd, lerpF);
+// Nội suy camera mượt mà
+camState.theta += (camState.targetTheta - camState.theta) * 0.08;
+camState.phi += (camState.targetPhi - camState.phi) * 0.08;
+camState.radius += (camState.targetRadius - camState.radius) * 0.08;
+camState.lookAt.lerp(camState.targetLookAt, 0.08);
+camera.position.x = camState.lookAt.x + camState.radius * Math.sin(camState.phi) * Math.sin(camState.theta);
+camera.position.y = camState.lookAt.y + camState.radius * Math.cos(camState.phi);
+camera.position.z = camState.lookAt.z + camState.radius * Math.sin(camState.phi) * Math.cos(camState.theta);
+camera.lookAt(camState.lookAt);
+// Hiệu ứng rơi tầng gạch
+for (let i = 0; i < tierMeshes.length; i++) {
+const tier = tierMeshes[i];
+if (tier.visible && tier.userData.animOffset > 0.001) {
+tier.userData.animOffset *= 0.85;
+tier.position.y = tier.userData.animOffset;
+}
+}
+// Hiệu ứng luồng sáng thiên thượng (Chương 2)
+const targetBeamOpacity = (currentChapter === 2 && divineInterventionTriggered) ? (0.38 + Math.sin(elapsed * 3) * 0.08) : 0;
+const targetLightIntensity = (currentChapter === 2 && divineInterventionTriggered) ? 3.2 : 0;
+divineBeamMesh.material.opacity += (targetBeamOpacity - divineBeamMesh.material.opacity) * 0.08;
+divineLight.intensity += (targetLightIntensity - divineLight.intensity) * 0.08;
+divineBeamMesh.rotation.y += dt * 0.35;
+// Dòng chảy mặt nước sông Ơ-phơ-rát
+if (waterTexSet) {
+waterTexSet.map.offset.x -= dt * 0.08;
+waterTexSet.bumpMap.offset.x -= dt * 0.11;
+}
+// Khói lò nung gạch
+for (let i = 0; i < smokeParticles.length; i++) {
+const p = smokeParticles[i];
+p.visible = (currentChapter !== 3);
+if (p.visible) {
+const cycle = (elapsed * 0.9 + p.userData.offset) % 3.5;
+p.position.y = p.userData.baseY + cycle * 1.4;
+p.scale.setScalar(0.6 + cycle * 0.35);
+}
+}
+// Tán cây cọ đung đưa theo gió & mây trôi
+for (let i = 0; i < palmTrees.length; i++) {
+const pt = palmTrees[i];
+pt.crown.rotation.z = Math.sin(elapsed * 1.4 + pt.phase) * 0.055;
+pt.crown.rotation.x = Math.cos(elapsed * 1.1 + pt.phase) * 0.04;
+}
+if (cloudGroup) cloudGroup.rotation.y += dt * 0.015;
+// Con vật sinh động (lệch pha giữa các cá thể)
+for (let i = 0; i < cows.length; i++) {
+const c = cows[i];
+c.neckPivot.rotation.x = Math.max(0, Math.sin(elapsed * 0.9 + c.phase)) * 0.55;
+c.tailPivot.rotation.z = Math.sin(elapsed * 3.5 + c.phase) * 0.32;
+}
+for (let i = 0; i < sheepList.length; i++) {
+const s = sheepList[i];
+s.neckPivot.rotation.x = Math.max(0, Math.sin(elapsed * 1.1 + s.phase)) * 0.52;
+}
+for (let i = 0; i < birds.length; i++) {
+const b = birds[i];
+const ang = elapsed * b.speed + b.phase;
+b.group.position.set(Math.cos(ang) * b.radius, b.height + Math.sin(elapsed * 1.5 + b.phase) * 0.9, Math.sin(ang) * b.radius);
+b.group.rotation.y = -ang;
+const flap = Math.sin(elapsed * 9 + b.phase) * 0.65;
+b.wL.rotation.z = flap;
+b.wR.rotation.z = -flap;
+}
+for (let i = 0; i < fishList.length; i++) {
+const f = fishList[i];
+const fx = f.baseX + Math.sin(elapsed * 0.6 + f.phase) * 4.5;
+const fz = 19.5 + Math.sin(fx * 0.045) * 3.5;
+const jump = Math.max(0, Math.sin(elapsed * 1.4 + f.phase) - 0.65) * 3.2;
+f.mesh.position.set(fx, -0.35 + jump, fz);
+f.mesh.rotation.y = Math.cos(elapsed * 0.6 + f.phase) > 0 ? Math.PI / 2 : -Math.PI / 2;
+}
+for (let i = 0; i < frogs.length; i++) {
+const fr = frogs[i];
+const hop = Math.max(0, Math.sin(elapsed * 2.2 + fr.phase) - 0.55) * 1.1;
+fr.group.position.y = fr.baseY + hop;
+}
+// Chuyển động nhân vật + vi mô (nhịp thở, gật đầu, chớp mắt 2.5-5s) + bong bóng thoại
+for (let i = 0; i < workers.length; i++) {
+const w = workers[i];
+// Nhịp thở lồng ngực & gật/nghiêng đầu nhẹ
+w.chestGroup.scale.y = 1 + Math.sin(elapsed * 2.4 + w.phase) * 0.018;
+w.headGroup.rotation.x = Math.sin(elapsed * 2.1 + w.phase) * 0.07;
+w.headGroup.rotation.z = Math.cos(elapsed * 1.5 + w.phase) * 0.04;
+// Chớp mắt ngẫu nhiên mỗi 2.5 - 5 giây
+w.nextBlink -= dt;
+if (w.nextBlink <= 0) {
+w.blinkTimer = 0.14;
+w.nextBlink = 2.5 + Math.random() * 2.5;
+}
+let lidRot = -0.95;
+if (w.blinkTimer > 0) {
+w.blinkTimer -= dt;
+lidRot = 0.05; // nhắm mắt
+}
+w.eyelids[0].rotation.x = lidRot;
+w.eyelids[1].rotation.x = lidRot;
+if (currentChapter === 1) {
+w.angle += w.speed * dt;
+const targetX = Math.cos(w.angle) * w.radius;
+const targetZ = Math.sin(w.angle) * w.radius;
+w.mesh.position.x += (targetX - w.mesh.position.x) * 0.1;
+w.mesh.position.z += (targetZ - w.mesh.position.z) * 0.1;
+w.mesh.position.y = Math.abs(Math.sin(elapsed * 7 + i)) * 0.11;
+w.mesh.rotation.y = -w.angle;
+w.brickMesh.visible = true;
+w.armL.rotation.x = -0.95; w.armR.rotation.x = -0.95;
+} else if (currentChapter === 2) {
+const targetX = Math.cos(w.angle) * w.radius;
+const targetZ = Math.sin(w.angle) * w.radius;
+w.mesh.position.x += (targetX - w.mesh.position.x) * 0.1;
+w.mesh.position.z += (targetZ - w.mesh.position.z) * 0.1;
+w.mesh.position.y = 0;
+w.mesh.rotation.y = Math.sin(elapsed * 3.5 + i * 1.7) * 1.2;
+w.brickMesh.visible = false;
+w.armL.rotation.x = -0.4 + Math.sin(elapsed * 5 + i) * 0.35;
+w.armR.rotation.x = -0.4 - Math.sin(elapsed * 5 + i) * 0.35;
+} else if (currentChapter === 3) {
+const distOut = 14 + ((elapsed * 2.2 + i * 1.5) % 26);
+const targetX = w.scatterDir.x * distOut;
+const targetZ = w.scatterDir.z * distOut;
+w.mesh.position.x += (targetX - w.mesh.position.x) * 0.05;
+w.mesh.position.z += (targetZ - w.mesh.position.z) * 0.05;
+w.mesh.position.y = getTerrainHeight(w.mesh.position.x, w.mesh.position.z) + Math.abs(Math.sin(elapsed * 6 + i)) * 0.1;
+w.mesh.rotation.y = Math.atan2(w.scatterDir.x, w.scatterDir.z);
+w.brickMesh.visible = false;
+w.armL.rotation.x = Math.sin(elapsed * 6 + i) * 0.45;
+w.armR.rotation.x = -Math.sin(elapsed * 6 + i) * 0.45;
+}
+if (w.bubble) {
+tempVec.copy(w.mesh.position);
+tempVec.y += 1.88;
+tempVec.project(camera);
+const isBehind = tempVec.z > 1;
+const x = (tempVec.x * 0.5 + 0.5) * window.innerWidth;
+const y = (-(tempVec.y * 0.5) + 0.5) * window.innerHeight;
+if (isBehind || x < 40 || x > window.innerWidth - 40 || y < 85 || y > window.innerHeight - 165) {
+w.bubble.style.opacity = '0';
+} else {
+w.bubble.style.opacity = '1';
+w.bubble.style.left = `${x}px`;
+w.bubble.style.top = `${y}px`;
+}
+}
+}
+renderer.render(scene, camera);
+}
+window.onload = function () {
+initThreeJS();
+renderChapterControls(1);
+animate();
+playVoice('ch1', true);
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="referrer" content="no-referrer">
+    <title>Đoán Tranh Kinh Thánh - 4 Chế Độ Zoom</title>
+    <script src="image-url-helper.js"></script>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter & Playfair Display -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <!-- Tone.js cho hiệu ứng âm thanh -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+        .font-serif-title {
+            font-family: 'Playfair Display', serif;
+        }
+        /* Hiệu ứng chuyển cảnh mượt mà cho ảnh khi thu nhỏ */
+        #game-image {
+            transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform-origin 0.5s ease;
+            will-change: transform, transform-origin;
+        }
+        /* Thanh cuộn tùy chỉnh cho Modal Cài đặt */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+        /* Hiệu ứng ánh sáng vàng thánh kinh */
+        .gold-glow {
+            box-shadow: 0 0 25px rgba(245, 158, 11, 0.25);
+        }
+        /* Trạng thái Focus Mode: Mở rộng khung hình tối đa trên mọi thiết bị */
+        body.focus-mode header {
+            display: none !important;
+        }
+        body.focus-mode main {
+            max-width: 100% !important;
+            padding: 0.5rem !important;
+            height: 100dvh;
+        }
+        body.focus-mode #image-column {
+            width: 100% !important;
+            height: 100%;
+            justify-content: center;
+        }
+        body.focus-mode #image-viewport {
+            aspect-ratio: auto !important;
+            height: calc(100dvh - 4.5rem) !important;
+            width: 100% !important;
+        }
+        body.focus-mode #control-panel {
+            display: none !important;
+        }
+    </style>
+  <style id="mobile-perf-patch">
+    html, body {
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, a, input, select, textarea, [role="button"] {
+      touch-action: manipulation;
+    }
+    canvas {
+      touch-action: none;
+    }
+    @media (max-width: 900px), (hover: none) and (pointer: coarse) {
+      * {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+    }
+    @media (max-width: 640px) {
+      .modal-card, .modal-content, .game-modal, [role="dialog"] {
+        max-width: calc(100vw - 16px) !important;
+        max-height: 90dvh !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
+  </style>
+  <script id="mobile-webgl-perf">
+    window.__IS_MOBILE_PERF__ = window.innerWidth <= 900 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  </script>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 select-none">
+
+    <!-- HEADER: Tiêu đề, Vòng chơi, Điểm số & Nút Cài đặt -->
+    <header class="w-full bg-slate-900/80 backdrop-blur-md border-b border-amber-500/20 px-4 py-3 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <!-- Logo & Tên Game -->
+            <a href="ketnoi.html" class="flex items-center gap-3 hover:opacity-90 transition cursor-pointer" title="Về trang kết nối">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-bold text-xl shadow-lg">
+                    <i class="fa-solid fa-cross"></i>
+                </div>
+                <div>
+                    <h1 class="font-serif-title text-lg sm:text-xl font-bold text-amber-400 tracking-wide">ĐOÁN TRANH KINH THÁNH</h1>
+                    <p class="text-xs text-slate-400 hidden sm:block">Soi góc nhỏ - Mở bức tranh lớn</p>
+                </div>
+            </a>
+
+            <!-- Bộ chọn nhanh 10 Vòng -->
+            <div class="flex items-center gap-1.5 bg-slate-950/70 p-1.5 rounded-xl border border-slate-800 overflow-x-auto max-w-full" id="round-pills">
+                <!-- Các nút vòng 1 -> 10 được render bằng JS -->
+            </div>
+
+            <!-- Các nút chức năng: Phóng to khung ảnh, Âm thanh & Cài đặt -->
+            <div class="flex items-center gap-2">
+                <button onclick="toggleFocusMode()" class="flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/30 font-medium text-sm transition" title="Phóng to ảnh & Thu gọn các nút">
+                    <i class="fa-solid fa-up-right-and-down-left-from-center"></i>
+                    <span class="hidden md:inline">Phóng to ảnh</span>
+                </button>
+                <button id="btn-sound" onclick="toggleSound()" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 transition" title="Bật/Tắt âm thanh">
+                    <i class="fa-solid fa-volume-high" id="icon-sound"></i>
+                </button>
+                <button onclick="openSettings()" class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 font-medium text-sm transition">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span class="hidden sm:inline">Cài đặt & Link Ảnh</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT: Khung hình chiếu tranh & Bảng điều khiển -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-3 sm:py-6 flex flex-col lg:flex-row gap-4 sm:gap-6 items-center justify-center">
+        
+        <!-- CỘT TRÁI: Khung hiển thị bức tranh phóng to -->
+        <div id="image-column" class="w-full lg:w-3/4 flex flex-col items-center transition-all duration-300">
+            <!-- Thanh thông tin vòng hiện tại -->
+            <div class="w-full flex items-center justify-between mb-2.5 px-1 gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="px-3 py-1 rounded-full bg-amber-500 text-slate-950 font-bold text-xs sm:text-sm shadow">
+                        Vòng <span id="current-round-num">1</span> / 10
+                    </span>
+                    <span id="zoom-badge" class="px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-xs sm:text-sm font-medium">
+                        Chế độ 1: Siêu phóng đại (8.0x)
+                    </span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="text-xs sm:text-sm text-slate-400 hidden md:flex items-center gap-2">
+                        <i class="fa-solid fa-crosshairs text-amber-400"></i>
+                        <span>Tâm điểm: <strong id="origin-display" class="text-slate-200">50% - 50%</strong></span>
+                    </div>
+                    <!-- Nút bật/tắt nhanh chế độ Tập trung ảnh -->
+                    <button onclick="toggleFocusMode()" id="btn-focus-inline" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow transition" title="Phóng to ảnh & Thu gọn các nút">
+                        <i class="fa-solid fa-expand" id="icon-focus-inline"></i>
+                        <span id="text-focus-inline">Tập trung ảnh</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Khung Viewport chứa bức ảnh -->
+            <div id="image-viewport" class="relative w-full aspect-[4/3] sm:aspect-[16/10] lg:aspect-[16/9] bg-slate-950 rounded-2xl overflow-hidden border-2 border-amber-500/40 gold-glow shadow-2xl flex items-center justify-center transition-all duration-300">
+                <!-- Ảnh chính -->
+                <img id="game-image" src="" alt="Tranh Kinh Thánh" class="w-full h-full object-contain select-none pointer-events-none" />
+                
+                <!-- Lớp phủ lưới ngắm (chỉ hiện ở chế độ 1, 2, 3 để tăng kịch tính) -->
+                <div id="viewfinder-overlay" class="absolute inset-0 pointer-events-none border-[12px] border-slate-950/40 flex items-center justify-center transition-opacity duration-500">
+                    <div class="w-8 h-8 border-2 border-amber-400/50 rounded-full flex items-center justify-center">
+                        <div class="w-1.5 h-1.5 bg-amber-400 rounded-full"></div>
+                    </div>
+                </div>
+
+                <!-- Banner Đáp Án (Chỉ hiện khi bấm nút Mở Đáp Án) -->
+                <div id="answer-banner" class="hidden absolute bottom-0 inset-x-0 bg-gradient-to-t from-slate-950 via-slate-950/90 to-transparent pt-12 pb-6 sm:pb-7 px-6 text-center transition-all duration-500 pointer-events-none">
+                    <p class="text-amber-400 text-xs font-bold uppercase tracking-widest mb-1">Đáp án chính xác</p>
+                    <h2 id="answer-title" class="font-serif-title text-xl sm:text-3xl font-bold text-white drop-shadow-md">Tên Bức Tranh</h2>
+                    <p id="answer-verse" class="text-slate-300 text-xs sm:text-base mt-1 italic">Trích dẫn Kinh Thánh</p>
+                </div>
+
+                <!-- THANH ĐIỀU KHIỂN THU GỌN NỔI (Góc dưới bên trái, kích thước nhỏ gọn không che chữ đáp án) -->
+                <div id="mini-floating-controls" class="hidden absolute bottom-2.5 left-2.5 z-20 flex items-center gap-1 bg-slate-950/85 backdrop-blur-md border border-amber-500/40 px-1.5 py-1 rounded-xl shadow-xl">
+                    <button onclick="prevRound()" id="mini-prev-round" class="w-7 h-7 flex items-center justify-center rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 transition" title="Vòng trước">
+                        <i class="fa-solid fa-chevron-left text-[11px]"></i>
+                    </button>
+                    <button id="mini-next-zoom" onclick="nextZoomStep()" class="px-2 py-1 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 disabled:opacity-50 text-slate-950 font-bold text-[11px] flex items-center gap-1 whitespace-nowrap shadow transition">
+                        <i class="fa-solid fa-magnifying-glass-minus text-[10px]"></i>
+                        <span id="mini-next-zoom-text">Mức 2</span>
+                    </button>
+                    <button onclick="revealAnswer()" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-[11px] flex items-center gap-1 whitespace-nowrap shadow transition" title="Mở Đáp Án">
+                        <i class="fa-solid fa-eye text-[10px]"></i>
+                        <span class="hidden sm:inline">Đáp án</span>
+                    </button>
+                    <button onclick="nextRound()" id="mini-next-round" class="w-7 h-7 flex items-center justify-center rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white transition" title="Vòng sau">
+                        <i class="fa-solid fa-chevron-right text-[11px]"></i>
+                    </button>
+                    <div class="w-px h-4 bg-slate-700 mx-0.5"></div>
+                    <button onclick="toggleFocusMode()" class="w-7 h-7 flex items-center justify-center rounded-lg bg-slate-800 hover:bg-rose-500/80 text-amber-300 hover:text-white transition" title="Hiện lại đầy đủ các nút">
+                        <i class="fa-solid fa-compress text-[11px]"></i>
+                    </button>
+                </div>
+
+                <!-- Thông báo lỗi tải ảnh nếu link hỏng -->
+                <div id="image-error" class="hidden absolute inset-0 bg-slate-900 flex flex-col items-center justify-center p-6 text-center">
+                    <i class="fa-solid fa-image-slash text-4xl text-rose-400 mb-3"></i>
+                    <p class="text-lg font-semibold text-white">Không thể tải hình ảnh từ đường dẫn này</p>
+                    <p class="text-sm text-slate-400 mt-1 max-w-md">Vui lòng mở mục <strong>Cài đặt & Link Ảnh</strong> để kiểm tra lại URL hoặc dán link hình ảnh khác.</p>
+                    <button onclick="openSettings()" class="mt-4 px-4 py-2 bg-amber-500 text-slate-950 font-semibold rounded-xl hover:bg-amber-400 transition">
+                        Mở Cài Đặt
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CỘT PHẢI: Bảng điều khiển 4 Chế độ Zoom & Chuyển vòng -->
+        <div id="control-panel" class="w-full lg:w-1/4 flex flex-col gap-4 bg-slate-900/90 border border-slate-800 p-4 sm:p-5 rounded-2xl shadow-xl transition-all duration-300">
+            <div>
+                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-magnifying-glass-minus text-amber-400"></i>
+                    <span>4 Chế Độ Thu Nhỏ Dần</span>
+                </h3>
+                
+                <!-- 4 Nút tương ứng 4 chế độ -->
+                <div class="grid grid-cols-2 lg:grid-cols-1 gap-2.5" id="zoom-modes-container">
+                    <button onclick="setZoomStep(0)" id="btn-step-0" class="zoom-step-btn flex items-center justify-between p-3.5 rounded-xl border text-left transition-all">
+                        <div>
+                            <div class="font-bold text-sm">Mức 1: Góc Siêu Nhỏ</div>
+                            <div class="text-xs opacity-75">Độ phóng: <span id="label-z0">8.0x</span> (100đ)</div>
+                        </div>
+                        <i class="fa-solid fa-eye text-lg"></i>
+                    </button>
+
+                    <button onclick="setZoomStep(1)" id="btn-step-1" class="zoom-step-btn flex items-center justify-between p-3.5 rounded-xl border text-left transition-all">
+                        <div>
+                            <div class="font-bold text-sm">Mức 2: Thu Nhỏ Lần 1</div>
+                            <div class="text-xs opacity-75">Độ phóng: <span id="label-z1">4.5x</span> (75đ)</div>
+                        </div>
+                        <i class="fa-solid fa-compress text-lg"></i>
+                    </button>
+
+                    <button onclick="setZoomStep(2)" id="btn-step-2" class="zoom-step-btn flex items-center justify-between p-3.5 rounded-xl border text-left transition-all">
+                        <div>
+                            <div class="font-bold text-sm">Mức 3: Thu Nhỏ Lần 2</div>
+                            <div class="text-xs opacity-75">Độ phóng: <span id="label-z2">2.2x</span> (50đ)</div>
+                        </div>
+                        <i class="fa-solid fa-expand text-lg"></i>
+                    </button>
+
+                    <button onclick="setZoomStep(3)" id="btn-step-3" class="zoom-step-btn flex items-center justify-between p-3.5 rounded-xl border text-left transition-all">
+                        <div>
+                            <div class="font-bold text-sm">Mức 4: Toàn Cảnh (1.0x)</div>
+                            <div class="text-xs opacity-75">Mở toàn bộ bức tranh</div>
+                        </div>
+                        <i class="fa-solid fa-image text-lg"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Nút hành động chính: Thu nhỏ tiếp theo -->
+            <button id="btn-next-zoom" onclick="nextZoomStep()" class="w-full py-4 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-base shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 transition transform active:scale-95">
+                <i class="fa-solid fa-magnifying-glass-minus text-lg"></i>
+                <span id="btn-next-zoom-text">THU NHỎ TIẾP (MỨC 2)</span>
+            </button>
+
+            <!-- Nút Mở Đáp Án (Mở toàn cảnh + Hiện đáp án trên hình) -->
+            <button onclick="revealAnswer()" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition">
+                <i class="fa-solid fa-eye"></i>
+                <span>Mở Đáp Án</span>
+            </button>
+
+            <hr class="border-slate-800">
+
+            <!-- Điều hướng Vòng Trước / Vòng Sau -->
+            <div class="flex items-center gap-2">
+                <button onclick="prevRound()" id="btn-prev-round" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-slate-200 font-medium text-sm flex items-center justify-center gap-1.5 transition">
+                    <i class="fa-solid fa-chevron-left"></i>
+                    <span>Vòng trước</span>
+                </button>
+                <button onclick="nextRound()" id="btn-next-round" class="flex-1 py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:pointer-events-none text-white font-medium text-sm flex items-center justify-center gap-1.5 transition">
+                    <span>Vòng sau</span>
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL CÀI ĐẶT: Dán link hình, chỉnh chế độ Zoom & Tọa độ soi -->
+    <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-5xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+            
+            <!-- Modal Header -->
+            <div class="px-6 py-4 bg-slate-800/80 border-b border-slate-700 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-sliders text-amber-400 text-xl"></i>
+                    <div>
+                        <h2 class="text-lg font-bold text-white">Cài Đặt Trò Chơi & Danh Sách 10 Vòng</h2>
+                        <p class="text-xs text-slate-400">Dán đường dẫn hình ảnh, điều chỉnh mức phóng to (Zoom) và chọn tâm điểm góc soi</p>
+                    </div>
+                </div>
+                <button onclick="closeSettings()" class="w-9 h-9 rounded-xl bg-slate-700 hover:bg-rose-500 text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6 overflow-y-auto flex-1 space-y-6">
+                
+                <!-- PHẦN 1: Tùy chỉnh thông số 4 mức độ Zoom toàn cục -->
+                <div class="bg-slate-950/60 border border-amber-500/20 rounded-xl p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <h3 class="text-sm font-bold text-amber-400 uppercase tracking-wider flex items-center gap-2">
+                            <i class="fa-solid fa-magnifying-glass-plus"></i>
+                            <span>Cấu hình tỷ lệ phóng đại 4 chế độ (Áp dụng cho cả 10 vòng)</span>
+                        </h3>
+                        <button onclick="resetDefaultZoomLevels()" class="text-xs text-slate-400 hover:text-amber-300 underline">
+                            Khôi phục mức zoom chuẩn (8x - 4.5x - 2.2x - 1x)
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                        <div class="bg-slate-900 p-3 rounded-xl border border-slate-800">
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">Chế độ 1 (Ban đầu)</label>
+                            <div class="flex items-center gap-2">
+                                <input type="number" step="0.5" min="1.5" max="20" id="cfg-z0" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-amber-400 font-bold focus:outline-none focus:border-amber-500">
+                                <span class="text-xs text-slate-400 font-bold">x</span>
+                            </div>
+                        </div>
+                        <div class="bg-slate-900 p-3 rounded-xl border border-slate-800">
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">Chế độ 2 (Thu nhỏ 1)</label>
+                            <div class="flex items-center gap-2">
+                                <input type="number" step="0.5" min="1.2" max="15" id="cfg-z1" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-amber-400 font-bold focus:outline-none focus:border-amber-500">
+                                <span class="text-xs text-slate-400 font-bold">x</span>
+                            </div>
+                        </div>
+                        <div class="bg-slate-900 p-3 rounded-xl border border-slate-800">
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">Chế độ 3 (Thu nhỏ 2)</label>
+                            <div class="flex items-center gap-2">
+                                <input type="number" step="0.2" min="1.1" max="10" id="cfg-z2" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-amber-400 font-bold focus:outline-none focus:border-amber-500">
+                                <span class="text-xs text-slate-400 font-bold">x</span>
+                            </div>
+                        </div>
+                        <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 opacity-75">
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">Chế độ 4 (Toàn cảnh)</label>
+                            <div class="flex items-center gap-2">
+                                <input type="number" value="1.0" disabled class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-emerald-400 font-bold">
+                                <span class="text-xs text-slate-400 font-bold">x</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PHẦN 2: Danh sách 10 Vòng (Link ảnh, Tên đáp án, Tọa độ X/Y) -->
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <h3 class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                            <i class="fa-solid fa-images text-amber-400"></i>
+                            <span>Danh sách 10 Bức Tranh Kinh Thánh</span>
+                        </h3>
+                        <button onclick="restoreSampleRounds()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+                            <i class="fa-solid fa-rotate-left mr-1"></i> Nạp lại bộ 10 tranh mẫu
+                        </button>
+                    </div>
+
+                    <div id="rounds-settings-list" class="space-y-4">
+                        <!-- Các form vòng 1 -> 10 được render bằng JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-6 py-4 bg-slate-800/80 border-t border-slate-700 flex flex-wrap items-center justify-between gap-3">
+                <span id="save-status-msg" class="text-xs text-emerald-400 font-medium opacity-0 transition-opacity">
+                    <i class="fa-solid fa-circle-check mr-1"></i> Đã lưu cài đặt thành công!
+                </span>
+                <div class="flex items-center gap-3 ml-auto">
+                    <button onclick="closeSettings()" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 font-medium text-sm transition">
+                        Đóng
+                    </button>
+                    <button onclick="saveSettings()" class="px-6 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-lg transition flex items-center gap-2">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span>Lưu & Áp Dụng</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CHỌN TỌA ĐỘ TRỰC QUAN (Click lên ảnh để chọn góc soi) -->
+    <div id="picker-modal" class="hidden fixed inset-0 z-[60] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-3xl w-full p-5 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <div>
+                    <h3 class="font-bold text-white text-base">Chọn Góc Phóng To Cho Vòng <span id="picker-round-label" class="text-amber-400">1</span></h3>
+                    <p class="text-xs text-slate-400">Nhấp chuột (hoặc chạm) vào vị trí chi tiết trên bức tranh mà bạn muốn phóng to ban đầu</p>
+                </div>
+                <button onclick="closePicker()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-rose-500 text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <div class="relative w-full aspect-[16/10] bg-slate-950 rounded-xl overflow-hidden border border-slate-700 cursor-crosshair flex items-center justify-center" id="picker-container" onclick="handlePickerClick(event)">
+                <img id="picker-image" src="" alt="Chọn điểm soi" class="w-full h-full object-contain pointer-events-none" />
+                <!-- Dấu chấm hồng tâm hiển thị tọa độ đang chọn -->
+                <div id="picker-crosshair" class="absolute w-10 h-10 -ml-5 -mt-5 border-2 border-amber-400 bg-amber-400/20 rounded-full pointer-events-none flex items-center justify-center shadow-lg transition-all duration-150" style="left: 50%; top: 50%;">
+                    <div class="w-2 h-2 bg-rose-500 rounded-full"></div>
+                </div>
+            </div>
+
+            <div class="mt-4 flex items-center justify-between">
+                <div class="text-sm text-slate-300">
+                    Tọa độ đã chọn: <strong id="picker-coords-text" class="text-amber-400">X: 50% | Y: 50%</strong>
+                </div>
+                <button onclick="confirmPicker()" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">
+                    Xác Nhận Góc Soi Này
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hộp thoại thông báo tùy chỉnh (Thay thế hoàn toàn alert/confirm) -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-[70] transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-800 border border-amber-500/40 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3">
+            <i id="toast-icon" class="fa-solid fa-circle-info text-amber-400 text-lg"></i>
+            <span id="toast-message" class="text-sm font-medium">Thông báo</span>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. DỮ LIỆU MẶC ĐỊNH 10 VÒNG TRANH KINH THÁNH
+        // ==========================================
+        const DEFAULT_ROUNDS = [
+            {
+                title: "Bữa Tiệc Ly (The Last Supper)",
+                verse: "Ma-thi-ơ 26:20-29 — Chúa Giê-su cùng 12 sứ đồ",
+                url: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/%C3%9Altima_Cena_-_Da_Vinci_5.jpg/1280px-%C3%9Altima_Cena_-_Da_Vinci_5.jpg",
+                originX: 48,
+                originY: 42
+            },
+            {
+                title: "Tạo Dựng A-đam (The Creation of Adam)",
+                verse: "Sáng Thế Ký 1:27 — Đức Chúa Trời dựng nên loài người",
+                url: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg/1280px-Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg",
+                originX: 53,
+                originY: 46
+            },
+            {
+                title: "Đa-vít và Gô-li-át",
+                verse: "1 Sa-mu-ên 17:49 — Chàng chăn chiên đánh bại người khổng lồ",
+                url: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Caravaggio_-_David_with_the_Head_of_Goliath-Vienna.jpg/1024px-Caravaggio_-_David_with_the_Head_of_Goliath-Vienna.jpg",
+                originX: 35,
+                originY: 65
+            },
+            {
+                title: "Đa-ni-ên Trong Hang Sư Tử",
+                verse: "Đa-ni-ên 6:22 — Thiên sứ bịt miệng các sư tử",
+                url: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Peter_Paul_Rubens_-_Daniel_in_the_Lions%27_Den_-_Google_Art_Project.jpg/1280px-Peter_Paul_Rubens_-_Daniel_in_the_Lions%27_Den_-_Google_Art_Project.jpg",
+                originX: 62,
+                originY: 58
+            },
+            {
+                title: "Sự Trở Về Của Người Con Hoang Đàng",
+                verse: "Lu-ca 15:20 — Người cha chạy ra ôm lấy con mình",
+                url: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Rembrandt_Harmensz._van_Rijn_-_The_Return_of_the_Prodigal_Son_-_Google_Art_Project.jpg/1024px-Rembrandt_Harmensz._van_Rijn_-_The_Return_of_the_Prodigal_Son_-_Google_Art_Project.jpg",
+                originX: 34,
+                originY: 52
+            },
+            {
+                title: "Tháp Ba-bên (The Tower of Babel)",
+                verse: "Sáng Thế Ký 11:4-9 — Sự lộn xộn ngôn ngữ tại Ba-bên",
+                url: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Pieter_Bruegel_the_Elder_-_The_Tower_of_Babel_%28Vienna%29_-_Google_Art_Project_-_edited.jpg/1280px-Pieter_Bruegel_the_Elder_-_The_Tower_of_Babel_%28Vienna%29_-_Google_Art_Project_-_edited.jpg",
+                originX: 46,
+                originY: 38
+            },
+            {
+                title: "Chúa Giê-su Dẹp Yên Bão Tố Trên Biển Ga-li-lê",
+                verse: "Mác 4:39 — Ngài phán với biển: Hãy yên đi, lặng đi!",
+                url: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Rembrandt_Christ_in_the_Storm_on_the_Lake_of_Galilee.jpg/1024px-Rembrandt_Christ_in_the_Storm_on_the_Lake_of_Galilee.jpg",
+                originX: 32,
+                originY: 66
+            },
+            {
+                title: "Môi-se Nhận Hai Bảng Luật Pháp",
+                verse: "Xuất Ê-díp-tô Ký 31:18 — Mười Điều Răn trên núi Si-na-i",
+                url: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Rembrandt_-_Moses_with_the_Ten_Commandments_-_Google_Art_Project.jpg/1024px-Rembrandt_-_Moses_with_the_Ten_Commandments_-_Google_Art_Project.jpg",
+                originX: 50,
+                originY: 35
+            },
+            {
+                title: "Tàu Nô-ê Sau Cơn Đại Hồng Thủy",
+                verse: "Sáng Thế Ký 8:11 — Chim bồ câu mang về lá ô-li-ve tươi",
+                url: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Edward_Hicks_-_Noah%27s_Ark_-_Google_Art_Project.jpg/1280px-Edward_Hicks_-_Noah%27s_Ark_-_Google_Art_Project.jpg",
+                originX: 28,
+                originY: 68
+            },
+            {
+                title: "Sự Phục Sinh Của Chúa Giê-su",
+                verse: "Ma-thi-ơ 28:6 — Ngài không ở đây đâu; Ngài đã sống lại rồi!",
+                url: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Carl_Bloch_-_The_Resurrection.jpg/1024px-Carl_Bloch_-_The_Resurrection.jpg",
+                originX: 50,
+                originY: 32
+            }
+        ];
+
+        // ==========================================
+        // 2. TRẠNG THÁI ỨNG DỤNG (STATE)
+        // ==========================================
+        let gameState = {
+            rounds: JSON.parse(JSON.stringify(DEFAULT_ROUNDS)),
+            zoomLevels: [8.0, 4.5, 2.2, 1.0], // 4 chế độ thu nhỏ dần
+            currentRoundIndex: 0, // 0 -> 9
+            currentZoomStep: 0,   // 0 -> 3
+            isAnswerRevealed: false, // Trạng thái hiển thị đáp án trên hình
+            isFocusMode: false,      // Trạng thái phóng to ảnh & thu gọn các nút
+            soundEnabled: true
+        };
+
+        let pickerState = {
+            roundIndex: 0,
+            tempX: 50,
+            tempY: 50
+        };
+
+        const STORAGE_KEY = 'bible_painting_zoom_game_v1';
+
+        // ==========================================
+        // 3. KHỞI TẠO & LƯU TRỮ DỮ LIỆU
+        // ==========================================
+        function loadFromStorage() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed.rounds && Array.isArray(parsed.rounds) && parsed.rounds.length === 10) {
+                        gameState.rounds = parsed.rounds;
+                    }
+                    if (parsed.zoomLevels && Array.isArray(parsed.zoomLevels) && parsed.zoomLevels.length === 4) {
+                        gameState.zoomLevels = parsed.zoomLevels;
+                    }
+                }
+            } catch (e) {
+                console.warn("Không thể đọc dữ liệu từ localStorage:", e);
+            }
+        }
+
+        function saveToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    rounds: gameState.rounds,
+                    zoomLevels: gameState.zoomLevels
+                }));
+            } catch (e) {
+                console.warn("Không thể lưu dữ liệu vào localStorage:", e);
+            }
+        }
+
+        // ==========================================
+        // 4. HIỆU ỨNG ÂM THANH (TONE.JS)
+        // ==========================================
+        function playSound(type) {
+            if (!gameState.soundEnabled || typeof Tone === 'undefined') return;
+            try {
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                const synth = new Tone.Synth({
+                    oscillator: { type: 'sine' },
+                    envelope: { attack: 0.01, decay: 0.15, sustain: 0.05, release: 0.3 }
+                }).toDestination();
+
+                if (type === 'zoom') {
+                    synth.triggerAttackRelease("E4", "16n");
+                } else if (type === 'reveal') {
+                    const poly = new Tone.PolySynth(Tone.Synth).toDestination();
+                    poly.triggerAttackRelease(["C4", "E4", "G4", "C5"], "4n");
+                } else if (type === 'round') {
+                    synth.triggerAttackRelease("G4", "16n");
+                }
+            } catch (e) {
+                // Bỏ qua lỗi audio nếu trình duyệt chặn autoplay
+            }
+        }
+
+        function toggleSound() {
+            gameState.soundEnabled = !gameState.soundEnabled;
+            const icon = document.getElementById('icon-sound');
+            if (gameState.soundEnabled) {
+                icon.className = "fa-solid fa-volume-high";
+                showToast("Đã bật hiệu ứng âm thanh");
+            } else {
+                icon.className = "fa-solid fa-volume-xmark text-slate-500";
+                showToast("Đã tắt âm thanh");
+            }
+        }
+
+        // Bật/Tắt chế độ Tập trung ảnh (Phóng to khung hình & Thu gọn các nút)
+        function toggleFocusMode() {
+            gameState.isFocusMode = !gameState.isFocusMode;
+            const body = document.body;
+            const miniControls = document.getElementById('mini-floating-controls');
+            const inlineIcon = document.getElementById('icon-focus-inline');
+            const inlineText = document.getElementById('text-focus-inline');
+
+            if (gameState.isFocusMode) {
+                body.classList.add('focus-mode');
+                miniControls.classList.remove('hidden');
+                inlineIcon.className = "fa-solid fa-compress";
+                inlineText.textContent = "Hiện đủ nút";
+                showToast("Đã phóng to ảnh & thu gọn nút điều khiển", "fa-expand");
+            } else {
+                body.classList.remove('focus-mode');
+                miniControls.classList.add('hidden');
+                inlineIcon.className = "fa-solid fa-expand";
+                inlineText.textContent = "Tập trung ảnh";
+            }
+        }
+
+        // ==========================================
+        // 5. LOGIC HIỂN THỊ TRÒ CHƠI & ZOOM 4 CHẾ ĐỘ
+        // ==========================================
+        function renderRoundPills() {
+            const container = document.getElementById('round-pills');
+            container.innerHTML = '';
+            for (let i = 0; i < 10; i++) {
+                const isActive = i === gameState.currentRoundIndex;
+                const btn = document.createElement('button');
+                btn.textContent = i + 1;
+                btn.onclick = () => selectRound(i);
+                btn.className = isActive
+                    ? "w-8 h-8 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs shadow-md transition shrink-0"
+                    : "w-8 h-8 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 font-medium text-xs transition shrink-0";
+                btn.title = `Vòng ${i + 1}: ${gameState.rounds[i].title}`;
+                container.appendChild(btn);
+            }
+        }
+
+        function updateZoomLabels() {
+            document.getElementById('label-z0').textContent = `${gameState.zoomLevels[0]}x`;
+            document.getElementById('label-z1').textContent = `${gameState.zoomLevels[1]}x`;
+            document.getElementById('label-z2').textContent = `${gameState.zoomLevels[2]}x`;
+        }
+
+        function normalizeImageUrl(rawUrl) {
+            return window.ImageUrlHelper ? window.ImageUrlHelper.normalizeImageUrl(rawUrl) : (rawUrl || '').trim();
+        }
+
+        function setImageSourceWithFallback(imgEl, rawUrl, onAllFailed, onLoaded) {
+            if (!imgEl) return;
+            if (window.ImageUrlHelper) {
+                window.ImageUrlHelper.setImageWithUniversalFallback(imgEl, rawUrl, {
+                    onSuccess: onLoaded,
+                    onError: onAllFailed,
+                });
+                return;
+            }
+            imgEl.onload = onLoaded || null;
+            imgEl.onerror = onAllFailed || null;
+            imgEl.src = (rawUrl || '').trim();
+        }
+
+        function loadCurrentRound() {
+            const round = gameState.rounds[gameState.currentRoundIndex];
+            gameState.currentZoomStep = 0;
+            gameState.isAnswerRevealed = false;
+
+            // Cập nhật tiêu đề & thông số
+            document.getElementById('current-round-num').textContent = gameState.currentRoundIndex + 1;
+            document.getElementById('origin-display').textContent = `${round.originX}% - ${round.originY}%`;
+            document.getElementById('answer-title').textContent = round.title || `Vòng ${gameState.currentRoundIndex + 1}`;
+            document.getElementById('answer-verse').textContent = round.verse || "";
+            
+            // Ẩn banner đáp án & lỗi ảnh
+            document.getElementById('answer-banner').classList.add('hidden');
+            document.getElementById('image-error').classList.add('hidden');
+
+            // Tải ảnh mới và đặt lại góc zoom ngay lập tức (tắt transition tạm thời để tránh giật góc từ vòng cũ)
+            const imgEl = document.getElementById('game-image');
+            imgEl.style.transition = 'none';
+            imgEl.style.transformOrigin = `${round.originX}% ${round.originY}%`;
+            imgEl.style.transform = `scale(${gameState.zoomLevels[0]})`;
+
+            setImageSourceWithFallback(
+                imgEl,
+                round.url,
+                () => {
+                    document.getElementById('image-error').classList.remove('hidden');
+                },
+                () => {
+                    document.getElementById('image-error').classList.add('hidden');
+                    // Bật lại hiệu ứng mượt sau khi ảnh đã vào vị trí
+                    requestAnimationFrame(() => {
+                        imgEl.style.transition = 'transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform-origin 0.5s ease';
+                    });
+                }
+            );
+
+            // Cập nhật nút điều hướng vòng (cả bảng lớn và thanh thu gọn)
+            document.getElementById('btn-prev-round').disabled = gameState.currentRoundIndex === 0;
+            document.getElementById('btn-next-round').disabled = gameState.currentRoundIndex === 9;
+            document.getElementById('mini-prev-round').disabled = gameState.currentRoundIndex === 0;
+            document.getElementById('mini-next-round').disabled = gameState.currentRoundIndex === 9;
+
+            renderRoundPills();
+            applyZoomStep(false);
+        }
+
+        function applyZoomStep(withSound = true) {
+            const step = gameState.currentZoomStep;
+            const scaleVal = gameState.zoomLevels[step];
+            const imgEl = document.getElementById('game-image');
+            const overlay = document.getElementById('viewfinder-overlay');
+            const answerBanner = document.getElementById('answer-banner');
+            const badge = document.getElementById('zoom-badge');
+            const nextBtn = document.getElementById('btn-next-zoom');
+            const nextBtnText = document.getElementById('btn-next-zoom-text');
+            const miniNextBtn = document.getElementById('mini-next-zoom');
+            const miniNextBtnText = document.getElementById('mini-next-zoom-text');
+
+            // Áp dụng tỷ lệ phóng to
+            imgEl.style.transform = `scale(${scaleVal})`;
+
+            // Cập nhật giao diện 4 nút chế độ
+            const stepNames = [
+                `Chế độ 1: Góc siêu nhỏ (${scaleVal}x)`,
+                `Chế độ 2: Thu nhỏ lần 1 (${scaleVal}x)`,
+                `Chế độ 3: Thu nhỏ lần 2 (${scaleVal}x)`,
+                `Chế độ 4: Toàn cảnh (1.0x)`
+            ];
+            badge.textContent = stepNames[step];
+
+            for (let i = 0; i < 4; i++) {
+                const btn = document.getElementById(`btn-step-${i}`);
+                if (i === step) {
+                    btn.className = "zoom-step-btn flex items-center justify-between p-3.5 rounded-xl border border-amber-400 bg-amber-500/20 text-amber-300 shadow-md transition-all";
+                } else if (i < step) {
+                    btn.className = "zoom-step-btn flex items-center justify-between p-3.5 rounded-xl border border-slate-700 bg-slate-800/40 text-slate-400 transition-all";
+                } else {
+                    btn.className = "zoom-step-btn flex items-center justify-between p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:bg-slate-800 text-slate-300 transition-all";
+                }
+            }
+
+            // Chỉ hiện đáp án nếu người chơi đã bấm nút "Mở Đáp Án"
+            if (gameState.isAnswerRevealed) {
+                answerBanner.classList.remove('hidden');
+            } else {
+                answerBanner.classList.add('hidden');
+            }
+
+            // Xử lý lưới ngắm và nút Thu nhỏ tiếp
+            if (step < 3) {
+                overlay.classList.remove('opacity-0');
+                nextBtn.disabled = false;
+                nextBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                nextBtnText.textContent = `THU NHỎ TIẾP (MỨC ${step + 2})`;
+
+                miniNextBtn.disabled = false;
+                miniNextBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                miniNextBtnText.textContent = `Mức ${step + 2}`;
+                if (withSound) playSound('zoom');
+            } else {
+                // Đã mở toàn cảnh mức 4 (nhưng chưa tự hiện đáp án)
+                overlay.classList.add('opacity-0');
+                nextBtn.disabled = true;
+                nextBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                nextBtnText.textContent = "ĐÃ MỞ TOÀN CẢNH";
+
+                miniNextBtn.disabled = true;
+                miniNextBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                miniNextBtnText.textContent = "Mức 4";
+                if (withSound && !gameState.isAnswerRevealed) playSound('zoom');
+            }
+        }
+
+        function setZoomStep(stepIndex) {
+            if (stepIndex < 0 || stepIndex > 3) return;
+            gameState.currentZoomStep = stepIndex;
+            applyZoomStep(true);
+        }
+
+        function nextZoomStep() {
+            if (gameState.currentZoomStep < 3) {
+                gameState.currentZoomStep++;
+                applyZoomStep(true);
+            }
+        }
+
+        function revealAnswer() {
+            gameState.isAnswerRevealed = true;
+            gameState.currentZoomStep = 3;
+            applyZoomStep(false);
+            playSound('reveal');
+        }
+
+        function selectRound(index) {
+            if (index < 0 || index > 9) return;
+            gameState.currentRoundIndex = index;
+            playSound('round');
+            loadCurrentRound();
+        }
+
+        function prevRound() {
+            if (gameState.currentRoundIndex > 0) {
+                selectRound(gameState.currentRoundIndex - 1);
+            }
+        }
+
+        function nextRound() {
+            if (gameState.currentRoundIndex < 9) {
+                selectRound(gameState.currentRoundIndex + 1);
+            }
+        }
+
+        // ==========================================
+        // 6. CÀI ĐẶT & CHỌN GÓC SOI TRỰC QUAN
+        // ==========================================
+        function openSettings() {
+            // Điền thông số Zoom hiện tại
+            document.getElementById('cfg-z0').value = gameState.zoomLevels[0];
+            document.getElementById('cfg-z1').value = gameState.zoomLevels[1];
+            document.getElementById('cfg-z2').value = gameState.zoomLevels[2];
+
+            renderSettingsList();
+            document.getElementById('settings-modal').classList.remove('hidden');
+        }
+
+        function closeSettings() {
+            document.getElementById('settings-modal').classList.add('hidden');
+        }
+
+        function renderSettingsList() {
+            const container = document.getElementById('rounds-settings-list');
+            container.innerHTML = '';
+
+            gameState.rounds.forEach((r, idx) => {
+                const card = document.createElement('div');
+                card.className = "bg-slate-950/70 border border-slate-800 rounded-xl p-4 flex flex-col md:flex-row gap-4 items-start";
+                const resolvedUrl = normalizeImageUrl(r.url);
+                card.innerHTML = `
+                    <div class="w-full md:w-36 aspect-[4/3] bg-slate-900 rounded-lg overflow-hidden border border-slate-700 shrink-0 relative group">
+                        <img id="preview-img-${idx}" src="${resolvedUrl}" alt="Vòng ${idx + 1}" class="w-full h-full object-cover">
+                        <span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-bold text-xs shadow">
+                            Vòng ${idx + 1}
+                        </span>
+                    </div>
+
+                    <div class="flex-1 w-full grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-medium text-slate-400 mb-1">Đường dẫn hình ảnh (URL Link)</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="inp-url-${idx}" value="${r.url}" oninput="updatePreviewImg(${idx}, this.value)" placeholder="Dán link ảnh https://..." class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-amber-500">
+                                <button type="button" onclick="openPicker(${idx})" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition" title="Mở ảnh lớn để chấm điểm phóng to">
+                                    <i class="fa-solid fa-crosshairs"></i>
+                                    <span>Chọn điểm soi</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1">Tên bức tranh (Đáp án)</label>
+                            <input type="text" id="inp-title-${idx}" value="${r.title}" placeholder="Ví dụ: Bữa Tiệc Ly" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-amber-500">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1">Câu gốc / Gợi ý Kinh Thánh</label>
+                            <input type="text" id="inp-verse-${idx}" value="${r.verse}" placeholder="Ví dụ: Ma-thi-ơ 26:20" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-amber-500">
+                        </div>
+
+                        <div class="sm:col-span-2 flex flex-wrap items-center gap-4 pt-1">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs text-slate-400">Tọa độ ngang X (%):</span>
+                                <input type="number" min="0" max="100" id="inp-x-${idx}" value="${r.originX}" class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-amber-400 font-bold text-center">
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs text-slate-400">Tọa độ dọc Y (%):</span>
+                                <input type="number" min="0" max="100" id="inp-y-${idx}" value="${r.originY}" class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-amber-400 font-bold text-center">
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+                const previewImg = document.getElementById(`preview-img-${idx}`);
+                setImageSourceWithFallback(previewImg, r.url, () => {
+                    if (previewImg) previewImg.src = 'https://placehold.co/300x225/1e293b/94a3b8?text=Loi+Anh';
+                });
+            });
+        }
+
+        function updatePreviewImg(idx, newUrl) {
+            const img = document.getElementById(`preview-img-${idx}`);
+            setImageSourceWithFallback(img, newUrl, () => {
+                if (img) img.src = 'https://placehold.co/300x225/1e293b/94a3b8?text=Loi+Anh';
+            });
+        }
+
+        function resetDefaultZoomLevels() {
+            document.getElementById('cfg-z0').value = 8.0;
+            document.getElementById('cfg-z1').value = 4.5;
+            document.getElementById('cfg-z2').value = 2.2;
+            showToast("Đã đặt lại tỷ lệ zoom chuẩn");
+        }
+
+        function restoreSampleRounds() {
+            gameState.rounds = JSON.parse(JSON.stringify(DEFAULT_ROUNDS));
+            renderSettingsList();
+            showToast("Đã khôi phục 10 bức tranh Kinh Thánh mẫu");
+        }
+
+        function saveSettings() {
+            // Đọc cấu hình 4 mức zoom
+            const z0 = parseFloat(document.getElementById('cfg-z0').value) || 8.0;
+            const z1 = parseFloat(document.getElementById('cfg-z1').value) || 4.5;
+            const z2 = parseFloat(document.getElementById('cfg-z2').value) || 2.2;
+            gameState.zoomLevels = [z0, z1, z2, 1.0];
+
+            // Đọc thông tin 10 vòng
+            for (let i = 0; i < 10; i++) {
+                const rawUrlVal = document.getElementById(`inp-url-${i}`).value.trim();
+                const urlVal = normalizeImageUrl(rawUrlVal);
+                const titleVal = document.getElementById(`inp-title-${i}`).value.trim();
+                const verseVal = document.getElementById(`inp-verse-${i}`).value.trim();
+                const xVal = Math.min(100, Math.max(0, parseInt(document.getElementById(`inp-x-${i}`).value) || 50));
+                const yVal = Math.min(100, Math.max(0, parseInt(document.getElementById(`inp-y-${i}`).value) || 50));
+
+                gameState.rounds[i] = {
+                    url: urlVal || DEFAULT_ROUNDS[i].url,
+                    title: titleVal || `Vòng ${i + 1}`,
+                    verse: verseVal,
+                    originX: xVal,
+                    originY: yVal
+                };
+            }
+
+            saveToStorage();
+            updateZoomLabels();
+            loadCurrentRound();
+
+            const msg = document.getElementById('save-status-msg');
+            msg.classList.remove('opacity-0');
+            setTimeout(() => msg.classList.add('opacity-0'), 2500);
+            showToast("Đã lưu cài đặt và cập nhật trò chơi!", "fa-circle-check");
+        }
+
+        // ==========================================
+        // 7. CÔNG CỤ CHỌN TÂM ĐIỂM ZOOM TRÊN ẢNH
+        // ==========================================
+        function openPicker(roundIdx) {
+            pickerState.roundIndex = roundIdx;
+            const currentUrl = document.getElementById(`inp-url-${roundIdx}`).value.trim();
+            const curX = parseInt(document.getElementById(`inp-x-${roundIdx}`).value) || 50;
+            const curY = parseInt(document.getElementById(`inp-y-${roundIdx}`).value) || 50;
+
+            pickerState.tempX = curX;
+            pickerState.tempY = curY;
+
+            document.getElementById('picker-round-label').textContent = roundIdx + 1;
+            setImageSourceWithFallback(document.getElementById('picker-image'), currentUrl);
+            updatePickerUI();
+            document.getElementById('picker-modal').classList.remove('hidden');
+        }
+
+        function closePicker() {
+            document.getElementById('picker-modal').classList.add('hidden');
+        }
+
+        function handlePickerClick(event) {
+            const rect = event.currentTarget.getBoundingClientRect();
+            const clickX = event.clientX - rect.left;
+            const clickY = event.clientY - rect.top;
+
+            pickerState.tempX = Math.round((clickX / rect.width) * 100);
+            pickerState.tempY = Math.round((clickY / rect.height) * 100);
+            updatePickerUI();
+        }
+
+        function updatePickerUI() {
+            const crosshair = document.getElementById('picker-crosshair');
+            crosshair.style.left = `${pickerState.tempX}%`;
+            crosshair.style.top = `${pickerState.tempY}%`;
+            document.getElementById('picker-coords-text').textContent = `X: ${pickerState.tempX}% | Y: ${pickerState.tempY}%`;
+        }
+
+        function confirmPicker() {
+            const idx = pickerState.roundIndex;
+            document.getElementById(`inp-x-${idx}`).value = pickerState.tempX;
+            document.getElementById(`inp-y-${idx}`).value = pickerState.tempY;
+            closePicker();
+            showToast(`Đã cập nhật góc soi Vòng ${idx + 1} (${pickerState.tempX}%, ${pickerState.tempY}%)`);
+        }
+
+        // ==========================================
+        // 8. THÔNG BÁO TOAST & PHÍM TẮT
+        // ==========================================
+        let toastTimeout;
+        function showToast(message, iconClass = "fa-circle-info") {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-message').textContent = message;
+            document.getElementById('toast-icon').className = `fa-solid ${iconClass} text-amber-400 text-lg`;
+
+            box.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                box.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+
+        // Hỗ trợ phím tắt tiện lợi khi điều khiển trên máy chiếu (Space/Mũi tên xuống để thu nhỏ, F để phóng to ảnh)
+        document.addEventListener('keydown', (e) => {
+            if (!document.getElementById('settings-modal').classList.contains('hidden')) return;
+            if (!document.getElementById('picker-modal').classList.contains('hidden')) return;
+
+            if (e.code === 'Space' || e.code === 'ArrowDown') {
+                e.preventDefault();
+                nextZoomStep();
+            } else if (e.code === 'ArrowRight') {
+                nextRound();
+            } else if (e.code === 'ArrowLeft') {
+                prevRound();
+            } else if (e.key === 'f' || e.key === 'F') {
+                toggleFocusMode();
+            }
+        });
+
+        // Khởi chạy ứng dụng khi tải trang xong
+        window.onload = function () {
+            loadFromStorage();
+            updateZoomLabels();
+            loadCurrentRound();
+        };
+    </script>
+</body>
+</html>

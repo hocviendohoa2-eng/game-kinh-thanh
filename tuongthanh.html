@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Tường Thành Giê-ri-cô: Nhịp Điệu Kèn Sừng</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cannon.js/0.6.2/cannon.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&family=Lora:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+body,html{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#1a110a;color:#fef3c7;font-family:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+.font-cinzel{font-family:'Lora',Georgia,'Times New Roman',serif}
+#game-canvas{display:block;width:100%;height:100%;position:absolute;inset:0;z-index:1;touch-action:none}
+#ui-layer{position:absolute;inset:0;z-index:10;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between}
+.interactive{pointer-events:auto}
+.hud-glass{background:rgba(20,13,8,.68);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(251,191,36,.32);box-shadow:0 4px 16px rgba(0,0,0,.45)}
+.rhythm-track{position:relative;width:100%;max-width:300px;height:38px;background:rgba(20,12,6,.76);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1.5px solid #d4af37;border-radius:9999px;box-shadow:0 4px 14px rgba(0,0,0,.5),inset 0 0 8px rgba(0,0,0,.75);overflow:hidden}
+.target-zone{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;border:2px solid #fde047;background:radial-gradient(circle,rgba(250,204,21,.36) 0%,rgba(250,204,21,.05) 70%);box-shadow:0 0 12px #facc15;z-index:5;transition:transform .08s ease}
+.target-zone.pulse{transform:translate(-50%,-50%) scale(1.18);background:radial-gradient(circle,rgba(255,255,255,.78) 0%,rgba(250,204,21,.22) 70%)}
+.rhythm-note{position:absolute;top:50%;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;box-shadow:0 0 8px rgba(245,158,11,.9);z-index:4}
+.note-shofar{background:linear-gradient(135deg,#fbbf24,#b45309);border:1.5px solid #fef08a;color:#fff}
+.note-shout{background:linear-gradient(135deg,#ef4444,#991b1b);border:2px solid #fecaca;color:#fff;width:31px;height:31px;font-size:.9rem;box-shadow:0 0 14px #ef4444}
+.btn-shofar{background:linear-gradient(180deg,#f59e0b 0%,#b45309 65%,#78350f 100%);border:2px solid #fef08a;box-shadow:0 3px 0 #451a03,0 6px 14px rgba(0,0,0,.45),0 0 12px rgba(245,158,11,.35);transition:all .08s ease}
+.btn-shofar:active,.btn-shofar.pressed{transform:translateY(2px);box-shadow:0 1px 0 #451a03,0 2px 6px rgba(0,0,0,.5),0 0 18px rgba(253,224,71,.9)}
+.btn-shout{background:linear-gradient(180deg,#ef4444 0%,#b91c1c 65%,#7f1d1d 100%);border:2px solid #fecaca;box-shadow:0 3px 0 #450a0a,0 6px 18px rgba(239,68,68,.7);animation:pulseShout .5s infinite alternate}
+@keyframes pulseShout{from{transform:scale(1)}to{transform:scale(1.04)}}
+@keyframes floatUp{0%{opacity:1;transform:translate(-50%,0) scale(.85)}50%{opacity:1;transform:translate(-50%,-18px) scale(1.08)}100%{opacity:0;transform:translate(-50%,-34px) scale(.95)}}
+.feedback-pop{position:absolute;left:50%;top:-26px;font-family:'Lora',Georgia,serif;font-weight:700;font-size:.95rem;text-shadow:0 2px 6px rgba(0,0,0,.95);pointer-events:none;animation:floatUp .6s ease-out forwards;white-space:nowrap}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:#1c130d}
+::-webkit-scrollbar-thumb{background:#b45309;border-radius:3px}
+@media (max-width:900px),(hover:none) and (pointer:coarse){
+  .hud-glass,.rhythm-track,#start-modal,#end-modal,#help-modal{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  .hud-glass{background:rgba(20,13,8,.84)}
+}
+@media (max-width:640px){
+  .modal-card{max-width:calc(100vw - 16px)!important;max-height:88dvh!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+}
+</style>
+<script>
+window.__IS_MOBILE_PERF__ = window.innerWidth <= 900 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+</script>
+</head>
+<body>
+<canvas id="game-canvas"></canvas>
+
+<div id="ui-layer" class="p-2 sm:p-2.5">
+  <div class="w-full max-w-3xl mx-auto flex flex-col gap-1">
+    <div class="hud-glass flex flex-wrap items-center justify-between gap-1.5 rounded-xl px-2.5 py-1.5">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <a href="giaoduc.html" class="interactive px-2 py-1 rounded-lg bg-stone-800/90 hover:bg-amber-800/80 border border-amber-500/45 text-amber-200 text-[11px] font-bold flex items-center gap-1 shrink-0" style="text-decoration:none" title="Về Thư Mục">←<span class="hidden sm:inline"> Quay về</span></a>
+        <div class="w-7 h-7 rounded-lg bg-amber-600/25 border border-amber-400 flex items-center justify-center text-amber-300 font-cinzel font-bold text-xs shrink-0" id="day-badge">1/7</div>
+        <div class="min-w-0 leading-tight">
+          <div class="text-[9px] uppercase tracking-wider text-amber-300/85 font-semibold truncate" id="rhythm-style-label">Ngày 1 • Hành Khúc</div>
+          <div class="font-cinzel font-bold text-amber-100 text-[11px] sm:text-xs truncate" id="day-title">Đi Vòng 1 Lần</div>
+        </div>
+      </div>
+
+      <div class="flex-1 min-w-[96px] max-w-[160px] mx-0.5">
+        <div class="flex justify-between text-[9px] font-semibold mb-0.5">
+          <span class="text-stone-300">Tường</span>
+          <span class="text-amber-400" id="wall-hp-text">100%</span>
+        </div>
+        <div class="w-full h-1.5 bg-stone-800 rounded-full overflow-hidden border border-stone-600">
+          <div id="wall-hp-bar" class="h-full bg-gradient-to-r from-red-600 via-amber-500 to-yellow-400 rounded-full transition-all duration-300" style="width:100%"></div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <div class="text-right leading-none">
+          <div class="text-[8px] text-stone-400 uppercase">Điểm</div>
+          <div class="font-cinzel font-bold text-xs sm:text-sm text-yellow-400" id="score-display">0</div>
+        </div>
+        <div class="text-right leading-none border-l border-stone-700 pl-1.5">
+          <div class="text-[8px] text-stone-400 uppercase">Chuỗi</div>
+          <div class="font-cinzel font-bold text-xs sm:text-sm text-amber-300" id="combo-display">x0</div>
+        </div>
+        <button id="btn-cam" class="interactive w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-stone-800/90 hover:bg-amber-800/80 border border-amber-500/45 text-amber-200 text-[11px] flex items-center justify-center" title="Đổi góc: Cận mặt / Toàn cảnh">📷</button>
+        <button id="btn-voice" class="interactive w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-stone-800/90 hover:bg-amber-800/80 border border-amber-500/45 text-amber-300 text-[11px] flex items-center justify-center" title="Giọng đọc">🎙️</button>
+        <button id="btn-restart-hud" class="interactive w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-stone-800/90 hover:bg-amber-800/80 border border-amber-500/45 text-amber-300 text-xs font-bold flex items-center justify-center" title="Chơi lại">↻</button>
+        <button id="btn-help" class="interactive w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-stone-800/90 hover:bg-stone-700 border border-amber-500/45 text-amber-300 text-[11px] font-bold flex items-center justify-center" title="Hướng dẫn">?</button>
+      </div>
+    </div>
+    <div id="scripture-banner" class="mx-auto bg-amber-950/70 border border-amber-500/30 text-amber-100 text-[10px] sm:text-[11px] px-2.5 py-0.5 rounded-full text-center max-w-md truncate">
+      Ngày 1: Đi quanh thành theo nhịp kèn sừng.
+    </div>
+  </div>
+
+  <div id="center-banner" class="pointer-events-none flex flex-col items-center justify-start mt-1 opacity-0 transition-opacity duration-300">
+    <div id="center-banner-sub" class="text-amber-300 font-semibold tracking-wider uppercase text-[10px] bg-black/60 px-2.5 py-0.5 rounded-full mb-0.5">Ngày 7</div>
+    <div id="center-banner-main" class="font-cinzel font-bold text-xl sm:text-3xl text-center text-transparent bg-clip-text bg-gradient-to-b from-yellow-200 via-amber-400 to-red-500 drop-shadow-[0_3px_10px_rgba(0,0,0,.95)] px-3">
+      HÃY LA LỚN LÊN!
+    </div>
+  </div>
+
+  <div class="w-full max-w-xl mx-auto flex flex-col items-center gap-1 pb-0.5">
+    <div class="flex items-center justify-center gap-2 w-full px-1">
+      <div class="relative flex-1 max-w-[300px] flex justify-center">
+        <div id="feedback-anchor" class="relative w-full"></div>
+        <div class="rhythm-track" id="rhythm-track">
+          <div class="target-zone flex items-center justify-center" id="target-zone">
+            <div class="w-2 h-2 rounded-full bg-yellow-200 animate-ping"></div>
+          </div>
+          <div class="absolute inset-y-0 left-1/2 w-0.5 bg-yellow-400/40 -translate-x-1/2"></div>
+          <div id="notes-container" class="w-full h-full relative"></div>
+        </div>
+      </div>
+      <button id="btn-blow" class="interactive btn-shofar px-3.5 sm:px-4 py-2 rounded-xl flex items-center justify-center gap-1.5 text-white font-cinzel font-bold text-xs tracking-wide cursor-pointer shrink-0">
+        <svg class="w-4 h-4 text-yellow-200" viewBox="0 0 64 64" fill="none"><path d="M10 46C14 48 22 46 29 38C36 30 40 16 54 10C56 15 53 26 44 37C35 48 21 54 11 51C9 50 8 47 10 46Z" fill="currentColor" stroke="#78350f" stroke-width="2.5"/></svg>
+        <span id="btn-blow-text">THỔI KÈN</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="start-modal" class="hidden fixed inset-0 z-30 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+  <div class="modal-card bg-gradient-to-b from-stone-900/95 to-stone-950 border-2 border-amber-500/70 rounded-2xl w-[92vw] max-w-md p-5 text-center shadow-2xl flex flex-col gap-3">
+    <div>
+      <div class="inline-block px-3 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[10px] font-bold tracking-widest uppercase mb-1.5">Giô-suê 6:1–20</div>
+      <h1 class="font-cinzel font-bold text-2xl sm:text-3xl text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-500">TƯỜNG THÀNH GIÊ-RI-CÔ</h1>
+    </div>
+    <p class="text-stone-200 text-xs sm:text-sm leading-relaxed">Đi quanh thành 6 ngày theo nhịp kèn sừng. Đến <strong class="text-amber-300">ngày thứ 7</strong>, cả dân la lớn làm vách thành sụp đổ!</p>
+    <div class="flex gap-2">
+      <a href="giaoduc.html" class="interactive w-1/3 py-2.5 rounded-xl bg-stone-800 border border-stone-600 font-bold text-xs text-stone-100 flex items-center justify-center" style="text-decoration:none">← Quay về</a>
+      <button id="btn-start-game" class="interactive w-2/3 py-2.5 rounded-xl btn-shofar font-cinzel font-bold text-sm text-white cursor-pointer">BẮT ĐẦU</button>
+    </div>
+  </div>
+</div>
+
+<div id="end-modal" class="hidden fixed inset-0 z-30 bg-black/82 backdrop-blur-md flex items-center justify-center p-3">
+  <div class="modal-card bg-gradient-to-b from-stone-900 to-stone-950 border-2 border-yellow-400 rounded-2xl max-w-sm w-full p-5 text-center shadow-2xl">
+    <div class="w-12 h-12 mx-auto mb-2 rounded-full bg-yellow-500/20 border-2 border-yellow-400 flex items-center justify-center text-2xl">🎺</div>
+    <div class="text-[10px] uppercase tracking-widest text-yellow-400 font-bold mb-0.5">Giô-suê 6:20</div>
+    <h2 class="font-cinzel font-bold text-xl sm:text-2xl text-white mb-2">TƯỜNG THÀNH SỤP ĐỔ!</h2>
+    <p class="text-stone-300 text-xs italic mb-4">“Dân sự la lên, các thầy tế lễ thổi kèn... vách thành liền sập xuống.”</p>
+    <div class="grid grid-cols-3 gap-2 bg-stone-900 border border-stone-700 rounded-xl p-3 mb-4">
+      <div><div class="text-[9px] text-stone-400 uppercase">Điểm</div><div class="font-cinzel font-bold text-lg text-yellow-400" id="final-score">0</div></div>
+      <div><div class="text-[9px] text-stone-400 uppercase">Chuỗi</div><div class="font-cinzel font-bold text-lg text-amber-400" id="final-combo">0</div></div>
+      <div><div class="text-[9px] text-stone-400 uppercase">Đúng</div><div class="font-cinzel font-bold text-lg text-emerald-400" id="final-accuracy">100%</div></div>
+    </div>
+    <div class="flex gap-2">
+      <a href="giaoduc.html" class="interactive w-1/3 py-2.5 rounded-xl bg-stone-800 border border-stone-600 font-bold text-xs text-stone-200 flex items-center justify-center" style="text-decoration:none">← Quay về</a>
+      <button id="btn-restart-game" class="interactive w-2/3 py-2.5 rounded-xl btn-shofar font-cinzel font-bold text-sm text-white cursor-pointer">CHƠI LẠI</button>
+    </div>
+  </div>
+</div>
+
+<div id="help-modal" class="hidden fixed inset-0 z-30 bg-black/78 backdrop-blur-sm flex items-center justify-center p-3">
+  <div class="modal-card bg-stone-900 border border-amber-500/60 rounded-2xl max-w-sm w-full p-5 text-stone-200 shadow-2xl">
+    <div class="flex justify-between items-center mb-3">
+      <h3 class="font-cinzel font-bold text-lg text-amber-400">Giô-suê 6:1–20</h3>
+      <button id="btn-close-help" class="interactive w-7 h-7 rounded-full bg-stone-800 text-stone-300 font-bold">✕</button>
+    </div>
+    <div class="space-y-2 text-xs leading-relaxed">
+      <p><strong class="text-amber-300">Ngày 1–6:</strong> Bảy thầy tế lễ thổi kèn sừng chiên đi trước Hòm Giao Ước quanh thành mỗi ngày 1 vòng.</p>
+      <p><strong class="text-amber-300">Ngày 7:</strong> Đoàn quân dừng lại, thổi kèn và đồng thanh la lớn làm vách thành sụp đổ.</p>
+      <p><strong class="text-amber-300">Điều khiển:</strong> Bấm <strong>SPACE</strong> / nút Thổi Kèn khi nốt vào vòng tròn vàng. Kéo màn hình để xoay 3D, bấm 📷 để xem cận mặt nhân vật.</p>
+    </div>
+    <button id="btn-resume-help" class="interactive mt-4 w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-500 font-bold text-xs text-white">TIẾP TỤC</button>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+const IS_MOB = !!window.__IS_MOBILE_PERF__;
+const $ = id => document.getElementById(id);
+
+class ShofarAudioEngine {
+  constructor() {
+    this.initialized = false; this.instruments = {};
+    this.shofarSynth = this.choirPad = this.lyreSynth = this.drumSynth = this.warSnare = this.collapseNoise = null;
+  }
+  async init() {
+    try {
+      if (Tone.context && Tone.context.state !== 'running') await Tone.start();
+      if (this.initialized) return;
+      const reverb = new Tone.Reverb({ decay: 2.8, wet: 0.36 }).toDestination();
+      await reverb.generate();
+      const hornFilter = new Tone.Filter({ frequency: 950, type: 'lowpass', Q: 1 }).connect(reverb);
+      const hornSynth = new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'fatsawtooth', count: 3, spread: 12 }, envelope: { attack: 0.05, decay: 0.25, sustain: 0.7, release: 0.55 } }).connect(hornFilter);
+      hornSynth.volume.value = -5;
+      const trumpetFilter = new Tone.Filter({ frequency: 2400, type: 'lowpass', Q: 1.2 }).connect(reverb);
+      const trumpetSynth = new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'sawtooth' }, envelope: { attack: 0.03, decay: 0.2, sustain: 0.6, release: 0.4 } }).connect(trumpetFilter);
+      trumpetSynth.volume.value = -8;
+      const shofarVib = new Tone.Vibrato(4.6, 0.08).connect(reverb);
+      const shofarFilter = new Tone.Filter({ frequency: 1450, type: 'lowpass', Q: 1.6 }).connect(shofarVib);
+      const shofarSynth = new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'sawtooth' }, envelope: { attack: 0.045, decay: 0.22, sustain: 0.55, release: 0.55 } }).connect(shofarFilter);
+      shofarSynth.volume.value = -8;
+      this.shofarSynth = shofarSynth;
+      this.instruments = { french_horn: hornSynth, trumpet: trumpetSynth, shofar: shofarSynth };
+      const padFilter = new Tone.Filter({ frequency: 1100, type: 'lowpass' }).connect(reverb);
+      this.choirPad = new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'fatsawtooth', count: 2, spread: 18 }, envelope: { attack: 0.25, decay: 0.4, sustain: 0.75, release: 0.8 } }).connect(padFilter);
+      this.choirPad.volume.value = -16;
+      const stringFilter = new Tone.Filter({ frequency: 1800, type: 'lowpass' }).connect(reverb);
+      this.lyreSynth = new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'sawtooth' }, envelope: { attack: 0.008, decay: 0.16, sustain: 0.05, release: 0.18 } }).connect(stringFilter);
+      this.lyreSynth.volume.value = -13;
+      this.drumSynth = new Tone.MembraneSynth({ pitchDecay: 0.055, octaves: 4.5, oscillator: { type: 'sine' }, envelope: { attack: 0.004, decay: 0.25, sustain: 0, release: 0.12 } }).toDestination();
+      this.drumSynth.volume.value = -6;
+      const snareFilter = new Tone.Filter(1900, 'bandpass').connect(reverb);
+      this.warSnare = new Tone.NoiseSynth({ noise: { type: 'white' }, envelope: { attack: 0.003, decay: 0.09, sustain: 0, release: 0.05 } }).connect(snareFilter);
+      this.warSnare.volume.value = -13;
+      this.collapseNoise = new Tone.NoiseSynth({ noise: { type: 'brown' }, envelope: { attack: 0.04, decay: 2.8, sustain: 0.25, release: 1.8 } }).connect(reverb);
+      this.collapseNoise.volume.value = -1;
+      this.initialized = true;
+    } catch (e) {}
+  }
+  playBeat(dayIdx = 0, beatStep = 0) {
+    if (!this.initialized) return;
+    const cfg = DAYS_CONFIG[dayIdx] || DAYS_CONFIG[0], hb = (60 / cfg.bpm) * 0.5;
+    if (this.choirPad && beatStep % 4 === 0) this.choirPad.triggerAttackRelease(VICTORY_BG_CHORDS[Math.floor(beatStep / 4) % 4], '2n');
+    const dn = cfg.drumPattern[beatStep % cfg.drumPattern.length];
+    if (this.drumSynth && dn) {
+      this.drumSynth.triggerAttackRelease(dn, '8n');
+      if (dayIdx >= 2 && beatStep % 4 === 3) this.drumSynth.triggerAttackRelease(dn, '16n', `+${hb.toFixed(3)}`);
+    }
+    if (this.warSnare) {
+      if (beatStep % 2 === 1 || dayIdx >= 4) this.warSnare.triggerAttackRelease('16n');
+      if (dayIdx >= 4 && beatStep % 2 === 0) this.warSnare.triggerAttackRelease('32n', `+${hb.toFixed(3)}`);
+    }
+    if (this.lyreSynth) {
+      const o1 = cfg.ostinato[(beatStep * 2) % cfg.ostinato.length], o2 = cfg.ostinato[(beatStep * 2 + 1) % cfg.ostinato.length];
+      if (o1) this.lyreSynth.triggerAttackRelease(o1, '16n');
+      if (o2) this.lyreSynth.triggerAttackRelease(o2, '16n', `+${hb.toFixed(3)}`);
+    }
+  }
+  playShofar(q = 'perfect', isShout = false, dayIdx = 0, noteIdx = 0) {
+    if (!this.initialized) return;
+    const cfg = DAYS_CONFIG[dayIdx] || DAYS_CONFIG[0];
+    const horn = this.instruments.french_horn, tr = this.instruments.trumpet, sh = this.shofarSynth;
+    if (!horn || !tr || !sh) return;
+    const ch = cfg.melody[noteIdx % cfg.melody.length];
+    if (isShout) {
+      const sc = cfg.shoutChords ? cfg.shoutChords[noteIdx % cfg.shoutChords.length] : ['D3','A3','D4','F4','A4'];
+      horn.triggerAttackRelease(sc.slice(0,3), '2n'); tr.triggerAttackRelease(sc.slice(1), '2n'); sh.triggerAttackRelease(sc.slice(1), '2n');
+      if (this.drumSynth) this.drumSynth.triggerAttackRelease('D1', '4n');
+      if (this.warSnare) this.warSnare.triggerAttackRelease('8n');
+    } else if (q === 'perfect') {
+      horn.triggerAttackRelease(ch, '4n'); tr.triggerAttackRelease([ch[ch.length-1]], '4n'); sh.triggerAttackRelease([ch[ch.length-1]], '4n');
+    } else if (q === 'good') {
+      horn.triggerAttackRelease(ch.slice(0, Math.max(1, ch.length-1)), '8n'); sh.triggerAttackRelease([ch[ch.length-1]], '8n');
+    } else horn.triggerAttackRelease(['C#3'], '16n');
+  }
+  playCollapse() {
+    if (!this.initialized) return;
+    if (this.collapseNoise) this.collapseNoise.triggerAttackRelease('3.0');
+    if (this.drumSynth) this.drumSynth.triggerAttackRelease('E1', '2n');
+    if (this.instruments.french_horn) this.instruments.french_horn.triggerAttackRelease(['E2','B2','E3','G3','B3'], '1n');
+    if (this.instruments.trumpet) this.instruments.trumpet.triggerAttackRelease(['E4','G4','B4','E5'], '1n');
+    if (this.shofarSynth) this.shofarSynth.triggerAttackRelease(['E4','B4','E5'], '1n');
+  }
+}
+const audio = new ShofarAudioEngine();
+
+const VICTORY_BG_CHORDS = [['E3','B3','E4'],['C3','G3','C4'],['D3','A3','D4'],['E3','B3','G4']];
+const V_PAT = [1.6,1.2,1.6,1.2,1.6,2.0];
+const V_MEL = [['E3','B3','E4'],['G3','D4','G4'],['B3','E4','B4'],['C3','G3','C5'],['D3','A3','D5'],['E3','B3','E4','B4']];
+const V_DRUM = ['E2','E2','B1','E2','C2','G1','D2','A1'];
+const V_OST = ['E3','B3','E4','B3','E3','B3','G3','B3','C3','G3','C4','G3','C3','G3','E3','G3','D3','A3','D4','A3','D3','A3','F#3','A3','E3','B3','E4','B3','E3','B3','G3','B3'];
+
+const DAYS_CONFIG = [
+  { day:1, noteIcon:'🎺', rhythmName:'Ngày 1 • Hành Khúc', title:'Đi Vòng 1 Lần', scripture:'Ngày 1: Kèn đồng và trống trận vang dội quanh thành.', bpm:88, pattern:V_PAT, drumPattern:V_DRUM, ostinato:V_OST, melody:V_MEL, isDay7:false },
+  { day:2, noteIcon:'🎺', rhythmName:'Ngày 2 • Kèn Đồng', title:'Đi Vòng 1 Lần', scripture:'Ngày 2: Tiếng kèn sừng chiên ngân vang không ngừng.', bpm:92, pattern:V_PAT, drumPattern:V_DRUM, ostinato:V_OST, melody:V_MEL, isDay7:false },
+  { day:3, noteIcon:'🎺', rhythmName:'Ngày 3 • Hợp Tấu', title:'Đi Vòng 1 Lần', scripture:'Ngày 3: Khí thế hành quân quanh Giê-ri-cô càng mạnh mẽ.', bpm:96, pattern:V_PAT, drumPattern:V_DRUM, ostinato:V_OST, melody:V_MEL, isDay7:false },
+  { day:4, noteIcon:'🎺', rhythmName:'Ngày 4 • Xung Trận', title:'Đi Vòng 1 Lần', scripture:'Ngày 4: Giai điệu khải hoàn vang cao trên nền trống đôi.', bpm:100, pattern:V_PAT, drumPattern:V_DRUM, ostinato:V_OST, melody:V_MEL, isDay7:false },
+  { day:5, noteIcon:'🎺', rhythmName:'Ngày 5 • Dậy Sóng', title:'Đi Vòng 1 Lần', scripture:'Ngày 5: Tiếng trống và kèn vang rền quanh vách thành.', bpm:104, pattern:V_PAT, drumPattern:V_DRUM, ostinato:V_OST, melody:V_MEL, isDay7:false },
+  { day:6, noteIcon:'🎺', rhythmName:'Ngày 6 • Cao Trào', title:'Đi Vòng 1 Lần', scripture:'Ngày 6: Cao trào đức tin trước giờ phút quyết định!', bpm:108, pattern:V_PAT, drumPattern:V_DRUM, ostinato:V_OST, melody:V_MEL, isDay7:false },
+  { day:7, noteIcon:'🔥', rhythmName:'Ngày 7 • La Lớn!', title:'Sập Tường Thành!', scripture:'Ngày 7: Dừng lại, hướng vào thành và đồng thanh LA LỚN!', bpm:112, pattern:V_PAT, drumPattern:V_DRUM, ostinato:V_OST, melody:V_MEL, shoutChords:[['E3','B3','E4','G4','B4'],['C3','G3','C4','E4','G4'],['D3','A3','D4','F#4','A4'],['E3','B3','E4','G4','B4','E5']], isDay7:true }
+];
+
+const state = {
+  isPlaying:false, isPaused:false, isCollapsed:false, notesActive:false, currentDayIdx:0,
+  score:0, combo:0, maxCombo:0, totalHits:0, totalNotesSpawned:0, wallHP:100, maxWallHP:100,
+  marchAngle:0, marchSpeed:0.35, notes:[], nextNoteId:1, spawnTimer:0,
+  notesSpawnedInDay:0, notesResolvedInDay:0, melodyHitIndex:0, beatStep:0, beatTimer:0,
+  cameraShake:0, cinematicCollapseTimer:0, shockwaves:[], camMode:0
+};
+let collapseTimeouts = [];
+
+// ==========================================
+// PBR TEXTURES & ENVIRONMENT MAP
+// ==========================================
+function prng(seed){ let s = seed>>>0; return ()=>((s=(s*1664525+1013904223)>>>0)/4294967296); }
+function mkTex(size, draw, rx=1, ry=1, isColor=true){
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  draw(c.getContext('2d'), size);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry);
+  if (isColor) t.encoding = THREE.sRGBEncoding;
+  t.anisotropy = IS_MOB ? 2 : 4;
+  return t;
+}
+function brickPBR(base, mortar, light, cracked){
+  const ts = IS_MOB ? 128 : 256, r = prng(cracked ? 91 : 33);
+  const map = mkTex(ts, (ctx, s) => {
+    ctx.fillStyle = mortar; ctx.fillRect(0, 0, s, s);
+    const rows = 4, cols = 4, rh = s / rows, cw = s / cols;
+    for (let y = 0; y < rows; y++) {
+      const off = (y % 2) * (cw * 0.5);
+      for (let x = -1; x <= cols; x++) {
+        const bx = x * cw + off + 2, by = y * rh + 2;
+        ctx.fillStyle = r() > 0.5 ? base : light;
+        ctx.fillRect(bx, by, cw - 4, rh - 4);
+        ctx.fillStyle = 'rgba(0,0,0,0.08)';
+        for (let k = 0; k < 5; k++) ctx.fillRect(bx + r() * (cw - 8), by + r() * (rh - 8), 3 + r() * 5, 2 + r() * 4);
+      }
+    }
+    if (cracked) {
+      ctx.strokeStyle = '#241307'; ctx.lineWidth = 2.6;
+      for (let i = 0; i < 6; i++) {
+        let cx = r() * s, cy = r() * s; ctx.beginPath(); ctx.moveTo(cx, cy);
+        for (let j = 0; j < 5; j++) { cx += (r() - 0.5) * 44; cy += (r() - 0.5) * 34; ctx.lineTo(cx, cy); }
+        ctx.stroke();
+      }
+    }
+  }, 1, 1, true);
+  const bump = mkTex(ts, (ctx, s) => {
+    ctx.fillStyle = '#404040'; ctx.fillRect(0, 0, s, s);
+    const rows = 4, cols = 4, rh = s / rows, cw = s / cols;
+    for (let y = 0; y < rows; y++) {
+      const off = (y % 2) * (cw * 0.5);
+      for (let x = -1; x <= cols; x++) { ctx.fillStyle = '#c8c8c8'; ctx.fillRect(x * cw + off + 2, y * rh + 2, cw - 4, rh - 4); }
+    }
+    if (cracked) { ctx.strokeStyle = '#181818'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, s*0.3); ctx.lineTo(s*0.5, s*0.55); ctx.lineTo(s, s*0.72); ctx.stroke(); }
+  }, 1, 1, false);
+  return { map, bump };
+}
+function sandPBR(){
+  const ts = IS_MOB ? 128 : 256, r = prng(19);
+  const map = mkTex(ts, (ctx, s) => {
+    ctx.fillStyle = '#d8aa72'; ctx.fillRect(0, 0, s, s);
+    for (let y = 0; y < s; y += 6) {
+      ctx.fillStyle = y % 12 === 0 ? 'rgba(255,236,195,0.12)' : 'rgba(130,82,36,0.1)';
+      ctx.fillRect(0, y, s, 3);
+    }
+    for (let i = 0; i < 650; i++) {
+      ctx.fillStyle = i % 2 ? '#e8c492' : '#b8824b'; ctx.globalAlpha = 0.22;
+      ctx.fillRect(r() * s, r() * s, 2 + r() * 3, 1.5 + r() * 2);
+    }
+  }, 16, 16, true);
+  return { map };
+}
+function skinPBR(){
+  const r = prng(61);
+  return mkTex(64, (ctx, s) => {
+    ctx.fillStyle = '#e5b186'; ctx.fillRect(0, 0, s, s);
+    for (let i = 0; i < 120; i++) { ctx.fillStyle = i % 2 ? '#efc29c' : '#d29768'; ctx.globalAlpha = 0.14; ctx.fillRect(r()*s, r()*s, 3, 3); }
+  }, 1, 1, true);
+}
+function linenPBR(base, line){
+  return mkTex(128, (ctx, s) => {
+    ctx.fillStyle = base; ctx.fillRect(0, 0, s, s);
+    ctx.strokeStyle = line; ctx.globalAlpha = 0.2;
+    for (let i = 0; i < s; i += 4) { ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i,s); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0,i); ctx.lineTo(s,i); ctx.stroke(); }
+  }, 2, 2, true);
+}
+
+const wallPBR = brickPBR('#cc965c', '#8a6035', '#dda86f', false);
+const towerPBR = brickPBR('#a8723d', '#6e4925', '#be864f', false);
+const crackPBR = brickPBR('#7c4d26', '#331c0b', '#935c2f', true);
+const sandTex = sandPBR();
+const skinTex = skinPBR();
+const robeTex = linenPBR('#f8f4ec', '#cbbba0');
+const tunicTex = linenPBR('#8c3818', '#4a1b08');
+
+// ==========================================
+// THREE.JS SCENE, SKY DOME & ENV MAP
+// ==========================================
+const canvas = $('game-canvas');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !IS_MOB, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOB ? 1.25 : 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = IS_MOB ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.06;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xdc9f58);
+scene.fog = new THREE.FogExp2(0xdc9f58, 0.0085);
+
+(function buildEnv(){
+  if (!THREE.PMREMGenerator) return;
+  const pm = new THREE.PMREMGenerator(renderer), es = new THREE.Scene();
+  es.add(new THREE.HemisphereLight(0xfff1cc, 0x7c4e24, 1.5));
+  const sun = new THREE.Mesh(new THREE.SphereGeometry(2, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffe49e }));
+  sun.position.set(10, 10, 6); es.add(sun);
+  scene.environment = pm.fromScene(es, 0.04).texture;
+  pm.dispose();
+})();
+
+// Sky Dome sa mạc vàng rực, chuyển sang cam-đỏ hùng tráng vào Ngày 7
+const skyU = {
+  uTop: { value: new THREE.Color(0x4b7cb5) },
+  uMid: { value: new THREE.Color(0xd09f6b) },
+  uHor: { value: new THREE.Color(0xf2cb8e) },
+  uSun: { value: new THREE.Vector3(0.55, 0.36, 0.75).normalize() },
+  uSunCol: { value: new THREE.Color(0xfff6d1) }
+};
+const skyDome = new THREE.Mesh(
+  new THREE.SphereGeometry(160, 20, 14),
+  new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, uniforms: skyU,
+    vertexShader: 'varying vec3 vD; void main(){ vD=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+    fragmentShader: 'uniform vec3 uTop,uMid,uHor,uSun,uSunCol; varying vec3 vD; void main(){ vec3 d=normalize(vD); float h=clamp(d.y*0.5+0.5,0.0,1.0); vec3 c=mix(uHor,uMid,smoothstep(0.46,0.68,h)); c=mix(c,uTop,smoothstep(0.65,0.98,h)); float s=max(dot(d,normalize(uSun)),0.0); c+=uSunCol*(pow(s,42.0)*0.85+pow(s,7.0)*0.2); gl_FragColor=vec4(c,1.0); }'
+  })
+);
+scene.add(skyDome);
+
+const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 320);
+const camOrbit = { radius: 31, theta: 0.48, phi: 1.04, target: new THREE.Vector3(0, 2.2, 0) };
+let camGoalR = 31, camGoalPhi = 1.04;
+
+function updateCameraPosition(dt = 0.016) {
+  if (state.isCollapsed && state.cinematicCollapseTimer > 0) {
+    state.cinematicCollapseTimer -= dt;
+    camOrbit.theta += dt * 0.42;
+    camOrbit.phi = THREE.MathUtils.lerp(camOrbit.phi, 1.12, dt * 1.5);
+    camOrbit.radius = THREE.MathUtils.lerp(camOrbit.radius, 30, dt * 1.4);
+    camOrbit.target.set(0, THREE.MathUtils.lerp(camOrbit.target.y, 1.8, dt * 1.5), 0);
+  } else if (state.camMode === 1 && marchers.length > 1) {
+    // Chế độ Cận Mặt: bám sát đoàn thầy tế lễ & Hòm Giao Ước để thấy rõ mặt nhân vật!
+    const lead = marchers[1].group; // priest 0
+    const lx = lead.position.x, lz = lead.position.z;
+    const tx = lx * 0.96, tz = lz * 0.96;
+    camOrbit.target.x = THREE.MathUtils.lerp(camOrbit.target.x, tx, Math.min(1, dt * 6));
+    camOrbit.target.y = THREE.MathUtils.lerp(camOrbit.target.y, 1.45, Math.min(1, dt * 6));
+    camOrbit.target.z = THREE.MathUtils.lerp(camOrbit.target.z, tz, Math.min(1, dt * 6));
+    const frontA = state.marchAngle + marchers[1].angleOffset + 0.24;
+    const fx = Math.cos(frontA) * (marchRadius + 0.3), fz = Math.sin(frontA) * (marchRadius + 0.3);
+    camera.position.lerp(new THREE.Vector3(fx, 2.15, fz), Math.min(1, dt * 5));
+    camera.lookAt(camOrbit.target);
+    return;
+  } else {
+    camOrbit.target.x = THREE.MathUtils.lerp(camOrbit.target.x, 0, Math.min(1, dt * 4));
+    camOrbit.target.y = THREE.MathUtils.lerp(camOrbit.target.y, 2.2, Math.min(1, dt * 4));
+    camOrbit.target.z = THREE.MathUtils.lerp(camOrbit.target.z, 0, Math.min(1, dt * 4));
+    camOrbit.radius = THREE.MathUtils.lerp(camOrbit.radius, camGoalR, Math.min(1, dt * 4));
+    camOrbit.phi = THREE.MathUtils.lerp(camOrbit.phi, camGoalPhi, Math.min(1, dt * 4));
+  }
+  const x = camOrbit.target.x + camOrbit.radius * Math.sin(camOrbit.phi) * Math.sin(camOrbit.theta);
+  const y = camOrbit.target.y + camOrbit.radius * Math.cos(camOrbit.phi);
+  const z = camOrbit.target.z + camOrbit.radius * Math.sin(camOrbit.phi) * Math.cos(camOrbit.theta);
+  camera.position.set(x, Math.max(2.4, y), z);
+  if (state.cameraShake > 0) {
+    camera.position.x += (Math.random() - 0.5) * state.cameraShake;
+    camera.position.y += (Math.random() - 0.5) * state.cameraShake;
+    camera.position.z += (Math.random() - 0.5) * state.cameraShake;
+    state.cameraShake *= 0.91;
+    if (state.cameraShake < 0.015) state.cameraShake = 0;
+  }
+  camera.lookAt(camOrbit.target);
+}
+
+let isDragging = false, prevPointer = { x: 0, y: 0 };
+canvas.addEventListener('mousedown', e => { isDragging = true; prevPointer = { x: e.clientX, y: e.clientY }; });
+window.addEventListener('mouseup', () => isDragging = false);
+window.addEventListener('mousemove', e => {
+  if (!isDragging || state.camMode === 1) return;
+  camOrbit.theta -= (e.clientX - prevPointer.x) * 0.007;
+  camGoalPhi = camOrbit.phi = Math.max(0.35, Math.min(1.42, camOrbit.phi - (e.clientY - prevPointer.y) * 0.007));
+  prevPointer = { x: e.clientX, y: e.clientY };
+});
+canvas.addEventListener('touchstart', e => { if (e.touches.length === 1) { isDragging = true; prevPointer = { x: e.touches[0].clientX, y: e.touches[0].clientY }; } }, { passive: true });
+window.addEventListener('touchend', () => isDragging = false);
+window.addEventListener('touchmove', e => {
+  if (!isDragging || e.touches.length !== 1 || state.camMode === 1) return;
+  camOrbit.theta -= (e.touches[0].clientX - prevPointer.x) * 0.008;
+  camGoalPhi = camOrbit.phi = Math.max(0.35, Math.min(1.42, camOrbit.phi - (e.touches[0].clientY - prevPointer.y) * 0.008));
+  prevPointer = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+}, { passive: true });
+
+// Lighting
+const hemiLight = new THREE.HemisphereLight(0xfff4d6, 0x8a5628, 0.78);
+scene.add(hemiLight);
+const dirLight = new THREE.DirectionalLight(0xffe1a3, 1.7);
+dirLight.position.set(28, 42, 24); dirLight.castShadow = true;
+const shSz = IS_MOB ? 512 : 1024;
+dirLight.shadow.mapSize.set(shSz, shSz);
+dirLight.shadow.camera.near = 5; dirLight.shadow.camera.far = 110;
+dirLight.shadow.camera.left = -28; dirLight.shadow.camera.right = 28;
+dirLight.shadow.camera.top = 28; dirLight.shadow.camera.bottom = -28;
+dirLight.shadow.bias = -0.0006;
+scene.add(dirLight);
+
+// ==========================================
+// CANNON.JS & BỐI CẢNH SA MẠC + THÀNH CỔ
+// ==========================================
+const world = new CANNON.World();
+world.gravity.set(0, -24, 0);
+world.broadphase = new CANNON.NaiveBroadphase();
+world.solver.iterations = IS_MOB ? 7 : 10;
+
+const stonePhysMat = new CANNON.Material('stone'), groundPhysMat = new CANNON.Material('ground');
+world.addContactMaterial(new CANNON.ContactMaterial(stonePhysMat, groundPhysMat, { friction: 0.78, restitution: 0.14 }));
+world.addContactMaterial(new CANNON.ContactMaterial(stonePhysMat, stonePhysMat, { friction: 0.65, restitution: 0.12 }));
+
+const groundBody = new CANNON.Body({ mass: 0, material: groundPhysMat, shape: new CANNON.Plane() });
+groundBody.quaternion.setFromAxisAngle(new CANNON.Vec3(1, 0, 0), -Math.PI / 2);
+world.addBody(groundBody);
+
+const groundMesh = new THREE.Mesh(
+  new THREE.CircleGeometry(150, 48),
+  new THREE.MeshStandardMaterial({ map: sandTex.map, color: 0xd8a86e, roughness: 0.94, metalness: 0.02 })
+);
+groundMesh.rotation.x = -Math.PI / 2; groundMesh.receiveShadow = true; scene.add(groundMesh);
+
+const pathMesh = new THREE.Mesh(
+  new THREE.RingGeometry(15.2, 19.8, 56),
+  new THREE.MeshStandardMaterial({ map: sandTex.map, color: 0xb6844c, roughness: 0.96, side: THREE.DoubleSide })
+);
+pathMesh.rotation.x = -Math.PI / 2; pathMesh.position.y = 0.02; pathMesh.receiveShadow = true; scene.add(pathMesh);
+
+// Dãy đồi đá sa mạc xa & ốc đảo tạo chiều sâu
+(function buildDesertHorizon(){
+  const hillMat = new THREE.MeshStandardMaterial({ color: 0xb88452, roughness: 0.98 });
+  const r = prng(404);
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2, dist = 62 + r() * 24;
+    const h = new THREE.Mesh(new THREE.ConeGeometry(16 + r() * 14, 12 + r() * 18, 7), hillMat);
+    h.position.set(Math.cos(a) * dist, 3 + r() * 2, Math.sin(a) * dist);
+    h.scale.set(1.4, 0.7, 1.1); scene.add(h);
+  }
+  const rockM = new THREE.MeshStandardMaterial({ map: wallPBR.map, color: 0xa67c52, roughness: 0.95 });
+  const rockG = new THREE.DodecahedronGeometry(0.9, 0);
+  for (let i = 0; i < (IS_MOB ? 12 : 20); i++) {
+    const a = r() * Math.PI * 2, dist = 23 + r() * 18;
+    const rk = new THREE.Mesh(rockG, rockM);
+    rk.position.set(Math.cos(a) * dist, 0.3, Math.sin(a) * dist);
+    rk.scale.set(0.8 + r() * 1.4, 0.4 + r() * 0.6, 0.8 + r() * 1.2);
+    rk.receiveShadow = true; scene.add(rk);
+  }
+})();
+
+// Thành Giê-ri-cô bên trong tường
+(function buildInnerCity(){
+  const ic = new THREE.Group();
+  const wMats = [0xdfb98b, 0xd4a46e, 0xe7c89e].map(c => new THREE.MeshStandardMaterial({ map: wallPBR.map, color: c, roughness: 0.9 }));
+  const roofM = new THREE.MeshStandardMaterial({ color: 0xb9824a, roughness: 0.95 });
+  const doorM = new THREE.MeshStandardMaterial({ color: 0x452812, roughness: 0.9 });
+  const trunkM = new THREE.MeshStandardMaterial({ color: 0x6b4423, roughness: 0.95 });
+  const palmM = new THREE.MeshStandardMaterial({ color: 0x3b7a38, roughness: 0.8, side: THREE.DoubleSide });
+  const oliveM = new THREE.MeshStandardMaterial({ color: 0x4d8242, roughness: 0.85 });
+  const r = prng(202);
+  const addHouse = (x,z,w,h,d,ry,two) => {
+    const hs = new THREE.Group(), m = wMats[Math.floor(r()*wMats.length)];
+    const body = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), m);
+    body.position.y = h/2; body.castShadow = !IS_MOB; body.receiveShadow = true; hs.add(body);
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(w+0.14,0.18,d+0.14), roofM); roof.position.y = h+0.08; hs.add(roof);
+    const door = new THREE.Mesh(new THREE.BoxGeometry(w*0.28,h*0.48,0.08), doorM); door.position.set(0,h*0.24,d/2+0.02); hs.add(door);
+    const wg = new THREE.BoxGeometry(w*0.16,h*0.18,0.08);
+    [-0.25,0.25].forEach(ox => { const win = new THREE.Mesh(wg, doorM); win.position.set(ox*w,h*0.68,d/2+0.02); hs.add(win); });
+    if (two) {
+      const up = new THREE.Mesh(new THREE.BoxGeometry(w*0.65,h*0.65,d*0.65), m);
+      up.position.y = h + h*0.325; up.castShadow = !IS_MOB; hs.add(up);
+      const ur = new THREE.Mesh(new THREE.BoxGeometry(w*0.7,0.14,d*0.7), roofM); ur.position.y = h + h*0.65 + 0.06; hs.add(ur);
+    }
+    hs.position.set(x,0,z); hs.rotation.y = ry; ic.add(hs);
+  };
+  const palmFrondG = new THREE.ConeGeometry(0.32, 1.5, 5);
+  const addPalm = (x,z,h) => {
+    const t = new THREE.Group();
+    const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.18,h,7), trunkM); tr.position.y = h/2; tr.castShadow = !IS_MOB; t.add(tr);
+    for (let f = 0; f < 6; f++) {
+      const a = (f/6)*Math.PI*2, fr = new THREE.Mesh(palmFrondG, palmM);
+      fr.position.set(Math.cos(a)*0.56, h+0.05, Math.sin(a)*0.56);
+      fr.rotation.z = -Math.cos(a)*1.15; fr.rotation.x = Math.sin(a)*1.15; t.add(fr);
+    }
+    t.position.set(x,0,z); ic.add(t);
+  };
+  const oliveG = new THREE.DodecahedronGeometry(0.82, 1);
+  const addOlive = (x,z,s) => {
+    const t = new THREE.Group();
+    const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.12*s,0.18*s,1.3*s,7), trunkM); tr.position.y = 0.65*s; t.add(tr);
+    const c1 = new THREE.Mesh(oliveG, oliveM); c1.position.set(0,1.62*s,0); c1.scale.setScalar(s); t.add(c1);
+    const c2 = new THREE.Mesh(oliveG, oliveM); c2.position.set(0.38*s,1.42*s,0.22*s); c2.scale.setScalar(s*0.72); t.add(c2);
+    t.position.set(x,0,z); ic.add(t);
+  };
+  [[0,0,2.8,2.3,2.4,0.3,true],[-4.2,-2.6,2.2,1.8,1.9,0.7,false],[4.1,-2.9,2.3,1.9,2.0,-0.5,true],[-4.5,2.8,2.1,1.7,1.8,1.2,false],[4.3,2.6,2.2,1.8,1.9,-1.1,false],[0.2,-5.4,2.4,1.8,1.8,0.1,false],[-0.4,5.2,2.3,1.9,1.8,3.0,true],[-6.8,0.1,1.9,1.6,1.7,1.6,false],[6.7,-0.2,2.0,1.7,1.8,-1.5,false]].forEach(h => addHouse(...h));
+  [[-2.2,-4.5,3.4],[2.5,-4.7,3.1],[-2.6,4.3,3.5],[2.7,4.4,3.0],[-5.8,-4.2,2.9],[5.9,4.1,3.2]].forEach(p => addPalm(...p));
+  [[-2.3,0.6,1.05],[2.4,-0.5,1.1],[5.6,-4.4,0.95],[-5.7,4.5,1.0],[0.1,2.7,0.9]].forEach(o => addOlive(...o));
+  scene.add(ic);
+})();
+
+// ==========================================
+// TƯỜNG THÀNH GIÊ-RI-CÔ (PBR GẠCH ĐÁ)
+// ==========================================
+const wallBricks = [], dustParticles = [];
+const wallRadius = 11.2, segments = 24, layers = 6;
+const brickMaterials = [0xcf985e, 0xbc8348, 0xdba66d].map(c => new THREE.MeshStandardMaterial({ map: wallPBR.map, bumpMap: wallPBR.bump, bumpScale: 0.06, color: c, roughness: 0.88 }));
+const crackedMaterial = new THREE.MeshStandardMaterial({ map: crackPBR.map, bumpMap: crackPBR.bump, bumpScale: 0.1, color: 0x855228, roughness: 0.96 });
+const towerMaterial = new THREE.MeshStandardMaterial({ map: towerPBR.map, bumpMap: towerPBR.bump, bumpScale: 0.07, color: 0xa66f3a, roughness: 0.86 });
+
+function buildJerichoWall(){
+  wallBricks.forEach(b => { scene.remove(b.mesh); world.removeBody(b.body); });
+  wallBricks.length = 0;
+  const bh = 0.98, bd = 1.45, bw = ((2 * Math.PI * wallRadius) / segments) * 0.95;
+  const bGeo = new THREE.BoxGeometry(bd, bh * 0.96, bw);
+  const bShape = new CANNON.Box(new CANNON.Vec3(bd / 2, (bh * 0.96) / 2, bw / 2));
+
+  for (let l = 0; l < layers; l++) {
+    const y = bh / 2 + l * bh, off = (l % 2) * (Math.PI / segments);
+    for (let i = 0; i < segments; i++) {
+      const a = (i / segments) * Math.PI * 2 + off, x = Math.cos(a) * wallRadius, z = Math.sin(a) * wallRadius;
+      const bm = brickMaterials[(i + l) % 3], mesh = new THREE.Mesh(bGeo, bm);
+      mesh.position.set(x, y, z); mesh.rotation.y = -a;
+      mesh.castShadow = !IS_MOB || l >= 3; mesh.receiveShadow = true; scene.add(mesh);
+      const body = new CANNON.Body({ mass: 0, material: stonePhysMat, shape: bShape, position: new CANNON.Vec3(x, y, z) });
+      body.quaternion.setFromAxisAngle(new CANNON.Vec3(0, 1, 0), -a); world.addBody(body);
+      wallBricks.push({ mesh, body, baseMat: bm, angle: a, layer: l, fallen: false });
+    }
+  }
+  const tH = 1.45;
+  for (let t = 0; t < 4; t++) {
+    const a = (t / 4) * Math.PI * 2 + Math.PI / 4, x = Math.cos(a) * (wallRadius + 0.35), z = Math.sin(a) * (wallRadius + 0.35);
+    for (let tl = 0; tl < 5; tl++) {
+      const ty = tH / 2 + tl * tH, sz = tl === 4 ? 2.65 : 2.3;
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(sz, tH * 0.96, sz), towerMaterial);
+      mesh.position.set(x, ty, z); mesh.rotation.y = -a; mesh.castShadow = true; mesh.receiveShadow = true; scene.add(mesh);
+      const body = new CANNON.Body({ mass: 0, material: stonePhysMat, shape: new CANNON.Box(new CANNON.Vec3(sz/2, (tH*0.96)/2, sz/2)), position: new CANNON.Vec3(x, ty, z) });
+      body.quaternion.setFromAxisAngle(new CANNON.Vec3(0, 1, 0), -a); world.addBody(body);
+      wallBricks.push({ mesh, body, baseMat: towerMaterial, angle: a, layer: tl + 1, fallen: false, isTower: true });
+    }
+  }
+}
+
+const dustGeo = new THREE.DodecahedronGeometry(0.45, 0);
+const dustBaseMat = new THREE.MeshBasicMaterial({ color: 0xe6be8a, transparent: true, opacity: 0.65 });
+function spawnDustBurst(pos, count = 4){
+  const n = IS_MOB ? Math.max(1, count - 1) : count;
+  for (let i = 0; i < n; i++) {
+    const p = new THREE.Mesh(dustGeo, dustBaseMat.clone());
+    p.position.set(pos.x + (Math.random()-0.5)*1.5, Math.max(0.4, pos.y + (Math.random()-0.5)*1.1), pos.z + (Math.random()-0.5)*1.5);
+    p.scale.setScalar(0.6 + Math.random() * 1.1); scene.add(p);
+    dustParticles.push({ mesh: p, vel: new THREE.Vector3((Math.random()-0.5)*3.5, 1.2+Math.random()*2.5, (Math.random()-0.5)*3.5), life: 1 });
+  }
+}
+buildJerichoWall();
+
+// ==========================================
+// ĐOÀN HÀNH QUÂN: NHÂN VẬT RÕ MẶT & HÒM GIAO ƯỚC
+// ==========================================
+const marchers = [], marchRadius = 17.5;
+const pSkinM = new THREE.MeshStandardMaterial({ map: skinTex, color: 0xf2c8a3, roughness: 0.5, metalness: 0.02 });
+const pHairM = new THREE.MeshStandardMaterial({ color: 0x331d10, roughness: 0.78 });
+const pEyeWM = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2 });
+const pIrisM = new THREE.MeshStandardMaterial({ color: 0x2b170b, roughness: 0.18 });
+const pGlintM = new THREE.MeshBasicMaterial({ color: 0xffffff });
+const pLipM = new THREE.MeshStandardMaterial({ color: 0xb46958, roughness: 0.45 });
+const pSandalM = new THREE.MeshStandardMaterial({ color: 0x4b2f1a, roughness: 0.88 });
+const pHornM = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xd97706, emissiveIntensity: 0.22, roughness: 0.32, metalness: 0.18 });
+
+const pTorsoG = new THREE.CylinderGeometry(0.21, 0.3, 1.12, 10);
+const pBeltG = new THREE.CylinderGeometry(0.24, 0.25, 0.16, 10);
+const pHeadG = new THREE.SphereGeometry(0.19, 14, 12);
+const pEyeG = new THREE.SphereGeometry(0.022, 8, 6);
+const pIrisG = new THREE.SphereGeometry(0.013, 6, 6);
+const pArmG = new THREE.CylinderGeometry(0.055, 0.068, 0.48, 7);
+const pHandG = new THREE.SphereGeometry(0.055, 8, 6);
+const pFootG = new THREE.BoxGeometry(0.1, 0.07, 0.22);
+
+function createPersonMesh(bodyMat, accentMat, hasShofar = false, hasShield = false){
+  const person = new THREE.Group();
+  const torso = new THREE.Mesh(pTorsoG, bodyMat); torso.position.y = 0.62; torso.castShadow = true; person.add(torso);
+  const belt = new THREE.Mesh(pBeltG, accentMat); belt.position.y = 0.72; person.add(belt);
+
+  // Chân đi dép da
+  [-0.1, 0.1].forEach(fx => {
+    const f = new THREE.Mesh(pFootG, pSandalM); f.position.set(fx, 0.035, 0.05); person.add(f);
+  });
+
+  // Tay & vai
+  [-1, 1].forEach(s => {
+    const arm = new THREE.Mesh(pArmG, bodyMat);
+    arm.position.set(s * 0.26, 0.94, hasShofar ? 0.1 : 0.02);
+    arm.rotation.z = s * 0.24;
+    if (hasShofar) arm.rotation.x = -0.95;
+    person.add(arm);
+    const hand = new THREE.Mesh(pHandG, pSkinM);
+    hand.position.set(s * (hasShofar ? 0.12 : 0.31), hasShofar ? 1.18 : 0.7, hasShofar ? 0.28 : 0.03);
+    person.add(hand);
+  });
+
+  // Đầu & khuôn mặt rõ nét (mắt, mống mắt, điểm sáng, lông mày, mũi, môi, râu)
+  const head = new THREE.Mesh(pHeadG, pSkinM);
+  head.scale.set(0.92, 1.08, 0.96); head.position.y = 1.36; head.castShadow = true; person.add(head);
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.072, 6), pSkinM);
+  nose.position.set(0, 1.35, 0.195); nose.rotation.x = 0.28; person.add(nose);
+  [-1, 1].forEach(s => {
+    const ew = new THREE.Mesh(pEyeG, pEyeWM); ew.scale.set(1.2, 0.72, 0.65); ew.position.set(s * 0.062, 1.39, 0.162); person.add(ew);
+    const ir = new THREE.Mesh(pIrisG, pIrisM); ir.position.set(s * 0.062, 1.39, 0.175); person.add(ir);
+    const gl = new THREE.Mesh(new THREE.SphereGeometry(0.005, 5, 5), pGlintM); gl.position.set(s * 0.062 + 0.006, 1.395, 0.184); person.add(gl);
+    const br = new THREE.Mesh(new THREE.BoxGeometry(0.056, 0.012, 0.016), pHairM); br.position.set(s * 0.062, 1.425, 0.168); br.rotation.z = s * -0.08; person.add(br);
+  });
+  const lip = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.014, 0.02), pLipM); lip.position.set(0, 1.29, 0.172); person.add(lip);
+  const beard = new THREE.Mesh(new THREE.SphereGeometry(0.138, 10, 8), pHairM);
+  beard.scale.set(0.84, 0.8, 0.76); beard.position.set(0, 1.24, 0.065); person.add(beard);
+
+  // Khăn trùm đầu (thầy tế lễ) hoặc mũ đồng (binh lính)
+  if (hasShield) {
+    const helm = new THREE.Mesh(new THREE.SphereGeometry(0.195, 10, 8, 0, Math.PI*2, 0, Math.PI*0.56), accentMat);
+    helm.position.y = 1.38; person.add(helm);
+    const shield = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.055, 12), accentMat);
+    shield.rotation.z = Math.PI / 2; shield.position.set(0.34, 0.78, 0.12); person.add(shield);
+  } else {
+    const turban = new THREE.Mesh(new THREE.TorusGeometry(0.165, 0.048, 8, 16), bodyMat);
+    turban.rotation.x = Math.PI / 2; turban.position.y = 1.48; person.add(turban);
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.165, 10, 8), bodyMat);
+    cap.scale.set(1, 0.65, 1); cap.position.y = 1.50; person.add(cap);
+  }
+  if (hasShofar) {
+    const shofar = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.56, 8), pHornM);
+    shofar.position.set(0, 1.34, 0.36); shofar.rotation.x = Math.PI / 2.5;
+    person.add(shofar); person.userData.shofar = shofar;
+  }
+  return person;
+}
+
+(function buildProcession(){
+  const arkGroup = new THREE.Group();
+  const goldMat = new THREE.MeshStandardMaterial({ color: 0xffd54f, metalness: 0.85, roughness: 0.2, emissive: 0x664400, emissiveIntensity: 0.28 });
+  const robeMat = new THREE.MeshStandardMaterial({ map: robeTex, color: 0xfaf7f0, roughness: 0.76 });
+  const sashMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.6 });
+  const chest = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.76, 1.72), goldMat); chest.position.y = 1.45; chest.castShadow = true; arkGroup.add(chest);
+  const lid = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.12, 1.82), goldMat); lid.position.y = 1.88; arkGroup.add(lid);
+  // Hai tượng Chê-ru-bim dang cánh bằng vàng
+  [-0.55, 0.55].forEach(cz => {
+    const ch = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 0.32, 8), goldMat); ch.position.set(0, 2.08, cz); arkGroup.add(ch);
+    const wing = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.16, 0.56), goldMat); wing.position.set(0, 2.24, cz * 0.52); wing.rotation.x = cz > 0 ? 0.35 : -0.35; arkGroup.add(wing);
+  });
+  const poleGeo = new THREE.CylinderGeometry(0.05, 0.05, 3.5, 8); poleGeo.rotateX(Math.PI / 2);
+  [-0.64, 0.64].forEach(px => { const pole = new THREE.Mesh(poleGeo, goldMat); pole.position.set(px, 1.35, 0); arkGroup.add(pole); });
+  const arkLight = new THREE.PointLight(0xffdf5d, 1.6, 9); arkLight.position.set(0, 2.4, 0); arkGroup.add(arkLight);
+  [[-0.64,1.1],[0.64,1.1],[-0.64,-1.1],[0.64,-1.1]].forEach(([cx,cz]) => { const p = createPersonMesh(robeMat, sashMat, false); p.position.set(cx, 0, cz); arkGroup.add(p); });
+  scene.add(arkGroup); marchers.push({ group: arkGroup, angleOffset: 0, radiusOffset: 0, isArk: true });
+
+  const priestSash = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.62 });
+  for (let p = 0; p < 7; p++) {
+    const pr = createPersonMesh(robeMat, priestSash, true); scene.add(pr);
+    marchers.push({ group: pr, angleOffset: 0.16 + Math.floor(p/2) * 0.09, radiusOffset: p === 6 ? 0 : (p%2===0 ? -0.65 : 0.65), isPriest: true });
+  }
+  const wTunic = new THREE.MeshStandardMaterial({ map: tunicTex, color: 0x8d3b1b, roughness: 0.82 });
+  const shieldM = new THREE.MeshStandardMaterial({ color: 0xc27b26, metalness: 0.65, roughness: 0.34 });
+  for (let w = 0; w < 14; w++) {
+    const front = w < 6, idx = front ? w : w - 6;
+    const wr = createPersonMesh(wTunic, shieldM, false, true); scene.add(wr);
+    marchers.push({ group: wr, angleOffset: front ? 0.48 + Math.floor(idx/2)*0.08 : -0.16 - Math.floor(idx/2)*0.08, radiusOffset: idx%2===0 ? -0.85 : 0.85, isPriest: false });
+  }
+})();
+
+const swGeo = new THREE.RingGeometry(16.8, 17.4, 42);
+function spawnShockwave(isShout = false){
+  const ring = new THREE.Mesh(swGeo, new THREE.MeshBasicMaterial({ color: isShout ? 0xef4444 : 0xfacc15, side: THREE.DoubleSide, transparent: true, opacity: 0.85 }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = 1.2; scene.add(ring);
+  state.shockwaves.push({ mesh: ring, scale: 1, opacity: 0.85 });
+}
+
+// ==========================================
+// VẬT LÝ PHÁ HUỶ TƯỜNG THÀNH
+// ==========================================
+function damageWall(amount, isShout = false){
+  if (!DAYS_CONFIG[state.currentDayIdx].isDay7) return;
+  state.wallHP = Math.max(0, state.wallHP - amount); updateWallHUD();
+  const hpRatio = state.wallHP / state.maxWallHP;
+  const standing = wallBricks.filter(b => !b.fallen);
+  standing.forEach(b => { if (hpRatio < 0.88 && Math.random() < 0.2) b.mesh.material = crackedMaterial; });
+  const dropCount = isShout ? 10 : (amount >= 3 ? 4 : 3);
+  const topDown = standing.filter(b => b.layer >= 1).sort((a,b) => (b.layer - a.layer) + (Math.random() - 0.5) * 1.6);
+  for (let i = 0; i < Math.min(dropCount, topDown.length); i++) activateBrickPhysics(topDown[i], isShout ? 5.2 : 2.8, true);
+  if (state.wallHP <= 0 && !state.isCollapsed) triggerFullCollapse();
+}
+function activateBrickPhysics(brick, strength = 2.8, withDust = false){
+  if (brick.fallen) return;
+  brick.fallen = true; brick.mesh.material = crackedMaterial;
+  brick.body.type = CANNON.Body.DYNAMIC; brick.body.mass = brick.isTower ? 4.5 : 2.2;
+  brick.body.linearDamping = 0.05; brick.body.angularDamping = 0.08;
+  brick.body.updateMassProperties(); brick.body.updateBoundingRadius(); brick.body.wakeUp();
+  const rDir = Math.random() < 0.68 ? 1 : -0.85, sa = brick.angle + (Math.random()-0.5)*0.35;
+  const push = strength * (0.55 + Math.random()*0.85);
+  brick.body.velocity.set(Math.cos(sa)*push*rDir, 0.8+Math.random()*1.8, Math.sin(sa)*push*rDir);
+  brick.body.angularVelocity.set((Math.random()-0.5)*6, (Math.random()-0.5)*4.5, (Math.random()-0.5)*6);
+  if (withDust) spawnDustBurst(brick.mesh.position, 3);
+}
+function triggerFullCollapse(){
+  if (state.isCollapsed) return;
+  state.isCollapsed = true; state.isPlaying = false; state.wallHP = 0; updateWallHUD();
+  state.cameraShake = 2.1; state.cinematicCollapseTimer = 5.2; state.camMode = 0;
+  audio.playCollapse(); notesContainer.innerHTML = ''; state.notes = [];
+  collapseTimeouts.forEach(clearTimeout); collapseTimeouts = [];
+  wallBricks.forEach(b => {
+    if (b.fallen) return;
+    const delay = ((b.angle + Math.PI) / (Math.PI * 2)) * 750 + b.layer * 55;
+    collapseTimeouts.push(setTimeout(() => {
+      activateBrickPhysics(b, b.isTower ? 5.6 : 4, Math.random() < 0.5);
+      if (Math.random() < 0.2) state.cameraShake = Math.max(state.cameraShake, 0.75);
+    }, delay));
+  });
+  showCenterBanner('TƯỜNG THÀNH SỤP ĐỔ!', 'Giô-suê 6:20 • Chiến Thắng', 4600);
+  playVoice('victory');
+  collapseTimeouts.push(setTimeout(showVictoryModal, 5200));
+}
+
+// ==========================================
+// HỆ THỐNG NHỊP ĐIỆU & GIAO DIỆN
+// ==========================================
+const notesContainer = $('notes-container'), targetZone = $('target-zone'), feedbackAnchor = $('feedback-anchor');
+const btnBlow = $('btn-blow'), btnBlowText = $('btn-blow-text');
+const dayBadge = $('day-badge'), rhythmStyleLabel = $('rhythm-style-label'), dayTitle = $('day-title');
+const scriptureBanner = $('scripture-banner'), wallHpBar = $('wall-hp-bar'), wallHpText = $('wall-hp-text');
+const scoreDisplay = $('score-display'), comboDisplay = $('combo-display');
+const centerBanner = $('center-banner'), centerBannerSub = $('center-banner-sub'), centerBannerMain = $('center-banner-main');
+
+let bannerTimeout = null;
+function showCenterBanner(main, sub, dur = 2000){
+  centerBannerMain.textContent = main; centerBannerSub.textContent = sub; centerBanner.style.opacity = '1';
+  clearTimeout(bannerTimeout); bannerTimeout = setTimeout(() => centerBanner.style.opacity = '0', dur);
+}
+function spawnFeedback(txt, cls){
+  const el = document.createElement('div'); el.className = `feedback-pop ${cls}`; el.textContent = txt;
+  feedbackAnchor.appendChild(el); setTimeout(() => el.remove(), 620);
+}
+function updateWallHUD(){
+  const pct = Math.max(0, Math.round((state.wallHP / state.maxWallHP) * 100));
+  wallHpBar.style.width = pct + '%'; wallHpText.textContent = pct + '%';
+}
+function updateScoreHUD(){
+  scoreDisplay.textContent = state.score.toLocaleString('vi-VN');
+  comboDisplay.textContent = 'x' + state.combo;
+}
+function setupDay(dayIdx){
+  state.currentDayIdx = dayIdx; const cfg = DAYS_CONFIG[dayIdx];
+  state.notesSpawnedInDay = state.notesResolvedInDay = state.melodyHitIndex = state.beatStep = 0;
+  state.spawnTimer = 0.7;
+  dayBadge.textContent = `${cfg.day}/7`; rhythmStyleLabel.textContent = cfg.rhythmName;
+  dayTitle.textContent = cfg.title; scriptureBanner.textContent = cfg.scripture;
+  if (cfg.isDay7) {
+    skyU.uTop.value.setHex(0x612a22); skyU.uMid.value.setHex(0xc45e32); skyU.uHor.value.setHex(0xf6aa5c);
+    scene.fog.color.setHex(0xc46b3e);
+    btnBlow.classList.remove('btn-shofar'); btnBlow.classList.add('btn-shout'); btnBlowText.textContent = 'LA LỚN!';
+    state.marchSpeed = 0;
+    showCenterBanner('NGÀY THỨ BẢY!', 'Đồng thanh LA LỚN đánh sập tường!', 2800);
+    playVoice('day7');
+  } else {
+    skyU.uTop.value.setHex(0x4b7cb5); skyU.uMid.value.setHex(0xd09f6b); skyU.uHor.value.setHex(0xf2cb8e);
+    scene.fog.color.setHex(0xdc9f58);
+    btnBlow.classList.add('btn-shofar'); btnBlow.classList.remove('btn-shout'); btnBlowText.textContent = 'THỔI KÈN';
+    state.marchSpeed = 0.38 + dayIdx * 0.05;
+    showCenterBanner(`NGÀY ${cfg.day}`, cfg.rhythmName, 1800);
+  }
+}
+function spawnNote(isShout = false){
+  const cfg = DAYS_CONFIG[state.currentDayIdx] || DAYS_CONFIG[0];
+  const el = document.createElement('div');
+  el.className = `rhythm-note ${isShout ? 'note-shout' : 'note-shofar'}`;
+  el.textContent = isShout ? '🔥' : cfg.noteIcon; el.style.left = '96%';
+  notesContainer.appendChild(el);
+  state.notes.push({ id: state.nextNoteId++, progress: 0, speed: isShout ? 0.46 : 0.36 + state.currentDayIdx * 0.022, isShout, resolved: false, el });
+  state.notesSpawnedInDay++; state.totalNotesSpawned++;
+}
+function handleAction(){
+  if (!state.isPlaying || state.isPaused || state.isCollapsed) return;
+  btnBlow.classList.add('pressed'); targetZone.classList.add('pulse');
+  setTimeout(() => { btnBlow.classList.remove('pressed'); targetZone.classList.remove('pulse'); }, 100);
+  marchers.forEach(m => {
+    if (m.isPriest && m.group.userData.shofar) {
+      m.group.userData.shofar.rotation.x = Math.PI / 4;
+      setTimeout(() => { if (m.group.userData.shofar) m.group.userData.shofar.rotation.x = Math.PI / 2.5; }, 220);
+    }
+  });
+  let best = null, bestD = Infinity;
+  for (const n of state.notes) { if (n.resolved) continue; const d = Math.abs(n.progress - 0.5); if (d < bestD) { bestD = d; best = n; } }
+  if (best && bestD <= 0.16) {
+    best.resolved = true; best.el.remove();
+    state.notesResolvedInDay++; state.totalHits++; state.combo++;
+    state.maxCombo = Math.max(state.maxCombo, state.combo);
+    const perf = bestD <= 0.065;
+    state.score += Math.round((perf ? 150 : 90) * (1 + Math.floor(state.combo / 5) * 0.25));
+    const mi = state.melodyHitIndex++, is7 = DAYS_CONFIG[state.currentDayIdx].isDay7;
+    if (best.isShout) {
+      audio.playShofar('perfect', true, state.currentDayIdx, mi); spawnShockwave(true);
+      spawnFeedback('LA LỚN!', 'text-red-400'); state.cameraShake = 0.6; damageWall(perf ? 18 : 14, true);
+    } else if (perf) {
+      audio.playShofar('perfect', false, state.currentDayIdx, mi); spawnShockwave(false);
+      spawnFeedback('HOÀN HẢO!', 'text-yellow-300'); state.cameraShake = 0.22; damageWall(is7 ? 5.5 : 0, false);
+    } else {
+      audio.playShofar('good', false, state.currentDayIdx, mi); spawnShockwave(false);
+      spawnFeedback('CHUẨN!', 'text-amber-300'); state.cameraShake = 0.12; damageWall(is7 ? 3.5 : 0, false);
+    }
+    updateScoreHUD();
+  } else {
+    audio.playShofar('miss', false, state.currentDayIdx, state.melodyHitIndex);
+    state.combo = 0; updateScoreHUD(); spawnFeedback('LỆCH!', 'text-stone-400');
+  }
+}
+function showVictoryModal(){
+  $('final-score').textContent = state.score.toLocaleString('vi-VN');
+  $('final-combo').textContent = 'x' + state.maxCombo;
+  $('final-accuracy').textContent = (state.totalNotesSpawned > 0 ? Math.min(100, Math.round((state.totalHits / state.totalNotesSpawned) * 100)) : 100) + '%';
+  $('end-modal').classList.remove('hidden');
+}
+function startNewGame(){
+  $('start-modal').classList.add('hidden'); $('end-modal').classList.add('hidden'); $('help-modal').classList.add('hidden');
+  collapseTimeouts.forEach(clearTimeout); collapseTimeouts = [];
+  audio.init();
+  Object.assign(state, { isPlaying:true, isPaused:false, isCollapsed:false, notesActive:false, score:0, combo:0, maxCombo:0, totalHits:0, totalNotesSpawned:0, wallHP:100, marchAngle:0, notes:[], melodyHitIndex:0, beatStep:0, cinematicCollapseTimer:0, camMode:0 });
+  notesContainer.innerHTML = '';
+  camOrbit.radius = camGoalR = 31; camOrbit.theta = 0.48; camOrbit.phi = camGoalPhi = 1.04; camOrbit.target.set(0, 2.2, 0);
+  buildJerichoWall(); updateWallHUD(); updateScoreHUD(); setupDay(0);
+  playVoice('intro', () => { state.notesActive = true; });
+}
+
+$('btn-start-game').addEventListener('click', startNewGame);
+$('btn-restart-game').addEventListener('click', startNewGame);
+$('btn-restart-hud').addEventListener('click', startNewGame);
+$('btn-cam').addEventListener('click', e => {
+  state.camMode = state.camMode === 0 ? 1 : 0;
+  e.currentTarget.textContent = state.camMode === 1 ? '🏛️' : '📷';
+  showCenterBanner(state.camMode === 1 ? 'CẬN MẶT' : 'TOÀN CẢNH', state.camMode === 1 ? 'Đoàn thầy tế lễ & Hòm Giao Ước' : 'Thành Giê-ri-cô 3D', 1200);
+});
+btnBlow.addEventListener('mousedown', e => { e.preventDefault(); handleAction(); });
+btnBlow.addEventListener('touchstart', e => { e.preventDefault(); handleAction(); }, { passive: false });
+window.addEventListener('keydown', e => {
+  if (e.code === 'Space') {
+    if (!$('start-modal').classList.contains('hidden')) { e.preventDefault(); startNewGame(); return; }
+    e.preventDefault(); handleAction();
+  }
+});
+$('btn-help').addEventListener('click', () => { state.isPaused = true; $('help-modal').classList.remove('hidden'); });
+$('btn-close-help').addEventListener('click', () => { $('help-modal').classList.add('hidden'); state.isPaused = false; });
+$('btn-resume-help').addEventListener('click', () => { $('help-modal').classList.add('hidden'); state.isPaused = false; });
+window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+
+let lastTime = performance.now();
+function animate(now){
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, (now - lastTime) / 1000); lastTime = now;
+  world.step(1 / 60, dt, 3);
+  for (let i = 0; i < wallBricks.length; i++) {
+    const b = wallBricks[i];
+    if (b.fallen) { b.mesh.position.copy(b.body.position); b.mesh.quaternion.copy(b.body.quaternion); }
+  }
+  for (let i = dustParticles.length - 1; i >= 0; i--) {
+    const p = dustParticles[i]; p.life -= dt * 0.9;
+    p.mesh.position.addScaledVector(p.vel, dt);
+    p.mesh.material.opacity = Math.max(0, p.life * 0.65);
+    p.mesh.scale.multiplyScalar(1 + dt * 0.8);
+    if (p.life <= 0) { scene.remove(p.mesh); dustParticles.splice(i, 1); }
+  }
+  for (let i = state.shockwaves.length - 1; i >= 0; i--) {
+    const sw = state.shockwaves[i]; sw.scale -= dt * 0.55; sw.opacity -= dt * 0.95;
+    sw.mesh.scale.set(sw.scale, sw.scale, 1); sw.mesh.material.opacity = Math.max(0, sw.opacity);
+    if (sw.opacity <= 0 || sw.scale <= 0.45) { scene.remove(sw.mesh); state.shockwaves.splice(i, 1); }
+  }
+  const is7 = state.isPlaying && DAYS_CONFIG[state.currentDayIdx]?.isDay7;
+  state.marchAngle += (state.isPlaying && !state.isPaused ? (is7 ? 0 : state.marchSpeed) : 0.14) * dt;
+  for (let i = 0; i < marchers.length; i++) {
+    const m = marchers[i], a = state.marchAngle + m.angleOffset, r = marchRadius + m.radiusOffset;
+    const mx = Math.cos(a) * r, mz = Math.sin(a) * r;
+    m.group.position.set(mx, is7 ? 0 : Math.abs(Math.sin(state.marchAngle * 14 + i)) * 0.11, mz);
+    m.group.rotation.y = is7 ? Math.atan2(-mx, -mz) : -a;
+  }
+  if (state.isPlaying && !state.isPaused && !state.isCollapsed && state.notesActive) {
+    const cfg = DAYS_CONFIG[state.currentDayIdx], bi = 60 / cfg.bpm;
+    state.beatTimer += dt;
+    if (state.beatTimer >= bi) { state.beatTimer -= bi; audio.playBeat(state.currentDayIdx, state.beatStep++); }
+    if (state.notesSpawnedInDay < cfg.pattern.length) {
+      state.spawnTimer -= dt;
+      if (state.spawnTimer <= 0) { const mult = cfg.pattern[state.notesSpawnedInDay]; spawnNote(cfg.isDay7); state.spawnTimer = bi * mult; }
+    }
+    for (let i = state.notes.length - 1; i >= 0; i--) {
+      const n = state.notes[i]; if (n.resolved) { state.notes.splice(i, 1); continue; }
+      n.progress += n.speed * dt; n.el.style.left = (96 - n.progress * 92) + '%';
+      if (n.progress > 0.68) {
+        n.resolved = true; n.el.remove(); state.notes.splice(i, 1); state.notesResolvedInDay++;
+        state.combo = 0; updateScoreHUD(); spawnFeedback('BỎ LỠ!', 'text-red-400');
+      }
+    }
+    if (state.notesSpawnedInDay >= cfg.pattern.length && state.notesResolvedInDay >= cfg.pattern.length) {
+      if (state.currentDayIdx < DAYS_CONFIG.length - 1) setupDay(state.currentDayIdx + 1);
+      else triggerFullCollapse();
+    }
+  }
+  updateCameraPosition(dt);
+  renderer.render(scene, camera);
+}
+
+let voiceEnabled = true, voiceAudio = null, voiceToken = 0, pendingVoice = null, lastVoiceTrack = 'intro';
+function stopVoice(){ voiceToken++; if (voiceAudio) { try { voiceAudio.pause(); voiceAudio.src = ''; } catch (e) {} voiceAudio = null; } }
+function playVoice(track, onEnd){
+  lastVoiceTrack = track; if (!voiceEnabled) { if (onEnd) onEnd(); return; }
+  stopVoice(); pendingVoice = null;
+  const tk = voiceToken, a = new Audio('Voise/tuongthanh/' + track + '.mp3'); voiceAudio = a;
+  const done = () => { if (tk !== voiceToken) return; voiceAudio = null; if (onEnd) onEnd(); };
+  a.onended = done; a.onerror = done;
+  a.play().catch(() => { if (tk === voiceToken) { voiceAudio = null; pendingVoice = { track, onEnd }; } });
+}
+['pointerdown','keydown','touchstart'].forEach(ev => window.addEventListener(ev, () => {
+  audio.init(); if (pendingVoice) { const p = pendingVoice; pendingVoice = null; playVoice(p.track, p.onEnd); }
+}, { capture: true }));
+$('btn-voice').addEventListener('click', e => {
+  voiceEnabled = !voiceEnabled; e.currentTarget.textContent = voiceEnabled ? '🎙️' : '🔇';
+  if (voiceEnabled) playVoice(lastVoiceTrack, () => { state.notesActive = true; });
+  else { stopVoice(); pendingVoice = null; state.notesActive = true; }
+});
+window.onload = function(){ startNewGame(); animate(performance.now()); };
+})();
+</script>
+</body>
+</html>

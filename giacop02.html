@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
+<title>Hành Trình Gia-cốp (Phần 2) • Sáng Thế Ký 29–33</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#0c1220;font-family:'Be Vietnam Pro','Segoe UI','Roboto',system-ui,-apple-system,sans-serif;color:#f5f0e8;overscroll-behavior:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+button,a{touch-action:manipulation}
+#canvas-container{position:fixed;inset:0;width:100%;height:100%;z-index:1;cursor:pointer}
+#canvas-container canvas{display:block;width:100%!important;height:100%!important;touch-action:none}
+.font-serif-title{font-family:'Noto Serif','Georgia','Times New Roman',serif;line-height:1.36}
+.glass-panel{background:rgba(13,18,30,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(234,184,76,.26);box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.btn-gold{background:linear-gradient(135deg,#eab338,#c97d12);color:#1a1106;box-shadow:0 4px 12px rgba(201,125,18,.38);transition:transform .14s,filter .14s}
+.btn-gold:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.btn-gold:active{transform:scale(.96)}
+.btn-glass{background:rgba(28,37,54,.82);border:1px solid rgba(255,255,255,.16);color:#f1f5f9;transition:background .15s,transform .12s}
+.btn-glass:hover{background:rgba(48,60,82,.9)}
+.btn-glass:active{transform:scale(.95)}
+.dpad-btn{width:44px;height:44px;border-radius:12px;background:rgba(13,18,30,.75);border:1px solid rgba(234,184,76,.32);color:#f7d582;display:flex;align-items:center;justify-content:center;font-size:18px;touch-action:none}
+.dpad-btn:active{background:rgba(234,179,56,.42);transform:scale(.93)}
+@keyframes pulseSoft{0%,100%{box-shadow:0 0 0 0 rgba(234,179,56,.5)}50%{box-shadow:0 0 0 10px rgba(234,179,56,0)}}
+.animate-pulse-gold{animation:pulseSoft 2s infinite}
+@media (max-width:900px),(hover:none) and (pointer:coarse){
+.glass-panel,#start-screen,#scene-modal,#victory-modal{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
+@media (max-width:640px){
+#scene-modal>div,#victory-modal>div,#start-screen>div{max-width:calc(100vw - 16px)!important;max-height:90dvh!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+}
+</style>
+<script>window.__IS_MOBILE_PERF__=window.innerWidth<=900||(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches);</script>
+</head>
+<body>
+<div id="canvas-container"></div>
+<div id="ui-layer" class="fixed inset-0 z-10 pointer-events-none flex flex-col justify-between p-2.5 sm:p-4">
+<div id="hud-top" class="hidden flex items-start justify-between gap-2 w-full">
+<div class="glass-panel rounded-2xl px-3 py-2 max-w-[270px] sm:max-w-xs pointer-events-auto transition-all">
+<div class="flex items-center justify-between gap-2">
+<div class="flex items-center gap-1.5 min-w-0">
+<span id="hud-round-badge" class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px] font-bold uppercase tracking-wider whitespace-nowrap">Vòng 1 • Cảnh 1/3</span>
+<span id="hud-scripture" class="text-[10px] text-slate-300 truncate">Sáng Thế Ký 29</span>
+</div>
+<button id="btn-toggle-hud" class="text-amber-300 hover:text-amber-200 text-xs px-1.5 py-0.5 rounded-md bg-slate-800/70" title="Thu gọn / Mở rộng">▲</button>
+</div>
+<h2 id="hud-scene-title" class="font-serif-title text-sm sm:text-base font-bold text-amber-100 mt-1">Giếng Nước Ha-ran</h2>
+<div id="hud-details" class="mt-1 space-y-1.5">
+<p id="hud-objective" class="text-[11px] sm:text-xs text-slate-200 leading-relaxed">Tiến đến giếng nước và lăn tảng đá.</p>
+<div id="hud-progress-wrap" class="hidden" style="font-variant-numeric:tabular-nums">
+<div class="flex justify-between text-[10px] text-amber-300 font-medium mb-0.5">
+<span id="hud-progress-label">Tiến độ</span><span id="hud-progress-text">0%</span>
+</div>
+<div class="w-full h-1.5 bg-slate-800/90 rounded-full overflow-hidden border border-slate-700">
+<div id="hud-progress-bar" class="h-full bg-gradient-to-r from-amber-400 to-yellow-300 transition-all duration-300" style="width:0%"></div>
+</div>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
+<a href="giaoduc.html" class="btn-glass rounded-xl px-2.5 py-2 text-xs font-semibold flex items-center gap-1.5 shadow-lg no-underline" title="Về trang Giáo Dục"><span>🏠</span><span class="hidden sm:inline">Giáo Dục</span></a>
+<button id="btn-scenes" class="btn-glass rounded-xl px-2.5 py-2 text-xs font-semibold flex items-center gap-1.5 shadow-lg"><span>📜</span><span class="hidden sm:inline">Phân Cảnh</span></button>
+<button id="btn-sound" class="btn-glass rounded-xl px-2.5 py-2 text-xs font-semibold shadow-lg" title="Bật/Tắt Âm Thanh & Giọng Đọc">🔊</button>
+</div>
+</div>
+<div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-30 pointer-events-none opacity-0 transition-opacity duration-300">
+<div id="toast-text" class="glass-panel rounded-full px-4 py-1.5 text-xs sm:text-sm font-medium text-amber-200 whitespace-nowrap">Thông báo</div>
+</div>
+<div id="wrestle-hud" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-20 w-[90%] max-w-md pointer-events-auto">
+<div class="glass-panel rounded-2xl p-3 text-center">
+<div class="flex justify-between items-center text-xs font-semibold text-amber-200 mb-1.5" style="font-variant-numeric:tabular-nums">
+<span>🌙 Đêm Vật Lộn Tại Phê-ni-ên</span><span id="wrestle-pct">0%</span>
+</div>
+<div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden border border-amber-500/40 mb-2">
+<div id="wrestle-bar" class="h-full bg-gradient-to-r from-indigo-400 via-amber-400 to-yellow-200 transition-all duration-100" style="width:0%"></div>
+</div>
+<p class="text-[11px] text-slate-300 leading-relaxed">Nhấn liên tục nút <b>Bám Chặt</b> hoặc phím <b>SPACE</b> cho đến khi rạng đông!</p>
+</div>
+</div>
+<div class="w-full flex flex-col items-center gap-2 mt-auto">
+<div id="dialogue-box" class="hidden glass-panel rounded-2xl px-4 py-2.5 max-w-2xl w-full pointer-events-auto cursor-pointer border-amber-400/40">
+<div class="flex items-start justify-between gap-3">
+<div class="min-w-0">
+<div id="dialogue-speaker" class="text-[11px] font-bold uppercase tracking-wider text-amber-300 mb-0.5">Người Kể Chuyện</div>
+<p id="dialogue-text" class="text-xs sm:text-sm text-slate-100 leading-relaxed">...</p>
+</div>
+<button id="btn-dialogue-next" class="btn-gold rounded-xl px-3 py-1.5 text-xs font-bold whitespace-nowrap self-end shrink-0">Tiếp ▸</button>
+</div>
+</div>
+<div id="touch-controls" class="hidden w-full flex items-end justify-between gap-2 pb-1">
+<div class="sm:hidden grid grid-cols-3 gap-1 pointer-events-auto">
+<div></div><button class="dpad-btn" data-dir="up">▲</button><div></div>
+<button class="dpad-btn" data-dir="left">◀</button><button class="dpad-btn" data-dir="down">▼</button><button class="dpad-btn" data-dir="right">▶</button>
+</div>
+<div class="hidden sm:flex items-center gap-2 text-[11px] text-slate-200/85 bg-slate-950/60 px-3 py-1.5 rounded-full border border-white/10">
+<span>🖱️ Click đất để đi</span><span>•</span><span>Kéo chuột xoay góc nhìn</span><span>•</span><span>WASD / Space</span>
+</div>
+<button id="btn-action" class="btn-gold animate-pulse-gold rounded-2xl px-5 py-3 text-sm font-bold pointer-events-auto flex items-center gap-2 shadow-xl">✨ Tương tác</button>
+</div>
+</div>
+</div>
+<div id="start-screen" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/72 backdrop-blur-sm">
+<div class="glass-panel rounded-3xl max-w-2xl w-full p-6 sm:p-8 text-center">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-semibold uppercase tracking-widest mb-3">Trò Chơi Tương Tác • Sáng Thế Ký 29–33</div>
+<h1 class="font-serif-title text-3xl sm:text-5xl font-bold text-amber-200 mb-3">Hành Trình Gia-cốp</h1>
+<p class="text-sm sm:text-base text-slate-200 leading-relaxed mb-6">Trải nghiệm cuộc đời đầy thử thách, đức tin và sự biến đổi của tổ phụ <b class="text-amber-300">Gia-cốp (Y-sơ-ra-ên)</b> qua 2 vòng chơi sống động:</p>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left mb-6">
+<div class="bg-slate-900/75 border border-amber-500/25 rounded-2xl p-3.5">
+<div class="text-amber-400 font-bold text-xs uppercase mb-1">Vòng 1 • 3 Phân Cảnh</div>
+<div class="font-semibold text-sm text-white mb-1">20 Năm Với Cậu La-ban</div>
+<p class="text-xs text-slate-300 leading-relaxed">Giếng nước Ha-ran, 14 năm cưới Lê-a & Ra-chên, gây dựng gia sản và dẫn gia đình trở về.</p>
+</div>
+<div class="bg-slate-900/75 border border-amber-500/25 rounded-2xl p-3.5">
+<div class="text-amber-400 font-bold text-xs uppercase mb-1">Vòng 2 • 2 Phân Cảnh</div>
+<div class="font-semibold text-sm text-white mb-1">Phê-ni-ên & Ê-sau</div>
+<p class="text-xs text-slate-300 leading-relaxed">Vật lộn suốt đêm với Thiên Sứ, đổi tên Y-sơ-ra-ên và hòa giải cùng Ê-sau.</p>
+</div>
+</div>
+<div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+<button id="btn-start-game" class="btn-gold rounded-2xl px-8 py-3.5 text-base font-bold w-full sm:w-auto">▶ Bắt Đầu Hành Trình</button>
+<button id="btn-start-scenes" class="btn-glass rounded-2xl px-6 py-3.5 text-sm font-semibold w-full sm:w-auto">📜 Chọn Phân Cảnh</button>
+<a href="giaoduc.html" class="btn-glass rounded-2xl px-6 py-3.5 text-sm font-semibold w-full sm:w-auto no-underline flex items-center justify-center gap-1.5">🏠 Về Giáo Dục</a>
+</div>
+</div>
+</div>
+<div id="scene-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+<div class="glass-panel rounded-3xl max-w-xl w-full p-5 sm:p-6 max-h-[88vh] flex flex-col">
+<div class="flex items-center justify-between mb-4">
+<div>
+<h3 class="font-serif-title text-xl sm:text-2xl font-bold text-amber-200">Chọn Phân Cảnh</h3>
+<p class="text-xs text-slate-300">Nhảy trực tiếp đến bất kỳ chặng đường nào của Gia-cốp</p>
+</div>
+<button id="btn-close-scenes" class="btn-glass rounded-xl px-3 py-1.5 text-sm font-bold">✕</button>
+</div>
+<div id="scene-list" class="space-y-2.5 overflow-y-auto pr-1"></div>
+</div>
+</div>
+<div id="victory-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
+<div class="glass-panel rounded-3xl max-w-xl w-full p-6 sm:p-8 text-center">
+<div class="text-5xl mb-3">🌅🤝✨</div>
+<div class="text-xs font-bold uppercase tracking-widest text-amber-400 mb-1">Hoàn Thành Hành Trình</div>
+<h2 class="font-serif-title text-3xl sm:text-4xl font-bold text-amber-200 mb-3">Y-sơ-ra-ên — Đắc Thắng & Hòa Giải</h2>
+<p class="text-sm sm:text-base text-slate-200 leading-relaxed mb-6">Sau 20 năm lao động vất vả tại nhà cậu La-ban và đêm vật lộn thiêng liêng bên sông Gia-bốc tại Phê-ni-ên, Gia-cốp được đổi tên thành <span class="text-amber-300 font-medium">Y-sơ-ra-ên</span>. Trong ánh bình minh dịu êm, ông đã khiêm nhường cúi lạy, ôm chầm lấy anh mình là Ê-sau trong nước mắt và hóa giải mọi hận thù năm xưa.</p>
+<div class="flex flex-col sm:flex-row justify-center gap-3">
+<button id="btn-replay" class="btn-gold rounded-2xl px-6 py-3 text-sm font-bold">🔄 Chơi Lại Từ Đầu</button>
+<button id="btn-victory-scenes" class="btn-glass rounded-2xl px-6 py-3 text-sm font-semibold">📜 Chọn Phân Cảnh Khác</button>
+<a href="giaoduc.html" class="btn-glass rounded-2xl px-6 py-3 text-sm font-semibold no-underline flex items-center justify-center gap-1.5">🏠 Về Giáo Dục</a>
+</div>
+</div>
+</div>
+<script>
+const IS_MOBILE=!!window.__IS_MOBILE_PERF__,TEX_SZ=IS_MOBILE?256:512;
+const VoicePlayer={
+enabled:true,currentAudio:null,
+play(fn){if(!this.enabled||!fn)return;this.stop();try{const a=new Audio(`Voise/giacop02/${fn}`);a.volume=0.92;this.currentAudio=a;a.play().catch(()=>{});}catch(e){}},
+stop(){if(this.currentAudio){try{this.currentAudio.pause();this.currentAudio.currentTime=0;}catch(e){}this.currentAudio=null;}}
+};
+const SoundFX={
+enabled:true,synth:null,musicSynth:null,musicLoop:null,currentMood:null,
+init(){
+if(!window.Tone||this.synth)return;
+try{
+this.synth=new Tone.PolySynth(Tone.Synth,{oscillator:{type:'triangle'},envelope:{attack:.02,decay:.22,sustain:.15,release:.65}}).toDestination();this.synth.volume.value=-12;
+this.musicSynth=new Tone.PolySynth(Tone.Synth,{oscillator:{type:'sine'},envelope:{attack:.45,decay:.8,sustain:.35,release:1.8}}).toDestination();this.musicSynth.volume.value=-24;
+}catch(e){}
+},
+unlock(){if(window.Tone&&Tone.context&&Tone.context.state!=='running')Tone.start().catch(()=>{});this.init();},
+setMusicMood(mood){
+if(this.currentMood===mood&&this.musicLoop)return;this.currentMood=mood;if(!this.enabled)return;this.unlock();if(!window.Tone||!this.musicSynth)return;
+if(this.musicLoop){this.musicLoop.stop();this.musicLoop.dispose();this.musicLoop=null;}
+const P={pastoral:['C4','E4','G4','A4','G4','E4','D4','G4'],night:['A2','E3','C4','B3','A2','E3','G3','E3'],dawn:['F4','A4','C5','G4','F4','C5','D5','C5']};
+const notes=P[mood]||P.pastoral;let step=0;
+this.musicLoop=new Tone.Loop(time=>{if(!this.enabled||!this.musicSynth)return;try{this.musicSynth.triggerAttackRelease(notes[step%notes.length],'2n',time);}catch(e){}step++;},'1n').start(0);
+Tone.Transport.bpm.value=mood==='night'?62:76;if(Tone.Transport.state!=='started')Tone.Transport.start();
+},
+stopMusic(){if(this.musicLoop)this.musicLoop.stop();},
+playChime(notes=['C5','E5']){if(!this.enabled)return;this.unlock();if(!this.synth)return;const now=Tone.now();notes.forEach((n,i)=>{try{this.synth.triggerAttackRelease(n,'8n',now+i*.09);}catch(e){}});},
+playBlessing(){this.playChime(['C4','E4','G4','B4','C5']);},
+playThud(){if(!this.enabled)return;this.unlock();if(!this.synth)return;try{this.synth.triggerAttackRelease('C2','16n');}catch(e){}}
+};
+const SCENES=[
+{id:'1-1',round:'Vòng 1 • Cảnh 1/3',scripture:'Sáng Thế Ký 29:1–14',title:'Giếng Nước Ha-ran & Gặp Ra-chên',shortDesc:'Gia-cốp đến Ha-ran, lăn tảng đá lớn khỏi miệng giếng để cho bầy chiên của Ra-chên uống nước.',objective:'Đi đến giếng nước giữa sân và nhấn nút Tương tác để lăn tảng đá nặng.'},
+{id:'1-2',round:'Vòng 1 • Cảnh 2/3',scripture:'Sáng Thế Ký 29:15–30',title:'14 Năm Lao Động & Đêm Tân Hôn',shortDesc:'Gia-cốp chăn chiên 7 năm để cưới Ra-chên, nhưng bị cậu La-ban tráo chị Lê-a và phải làm thêm 7 năm.',objective:'Lùa 5 con chiên vào chuồng gỗ để hoàn thành 7 năm lao động đầu tiên.'},
+{id:'1-3',round:'Vòng 1 • Cảnh 3/3',scripture:'Sáng Thế Ký 30–31',title:'Gia Sản Lớn & Trở Về Quê Hương',shortDesc:'Sau 20 năm, Gia-cốp có 11 con trai, 1 con gái cùng đàn gia súc lớn rồi dẫn gia đình rời Ha-ran.',objective:'Thu gom 6 con chiên sọc/đốm (chạm gần hoặc bấm Tương tác), sau đó đi qua Cổng Khởi Hành.'},
+{id:'2-1',round:'Vòng 2 • Cảnh 1/2',scripture:'Sáng Thế Ký 32:22–32',title:'Đêm Vật Lộn Tại Phê-ni-ên',shortDesc:'Một mình bên sông Gia-bốc, Gia-cốp vật lộn suốt đêm với Thiên Sứ đến khi trật khớp hông và nhận tên Y-sơ-ra-ên.',objective:'Tiến lại gần Đấng Sáng Chói bên sông Gia-bốc và nhấn liên tục để bám chặt tới rạng đông.'},
+{id:'2-2',round:'Vòng 2 • Cảnh 2/2',scripture:'Sáng Thế Ký 33:1–11',title:'Bình Minh Hòa Giải Với Ê-sau',shortDesc:'Gia-cốp (Y-sơ-ra-ên) đi trước vợ con và gia súc, cúi lạy khiêm nhường về phía trước rồi ôm chầm lấy Ê-sau.',objective:'Tiến về phía Ê-sau, dừng tại 3 vòng sáng để cúi lạy hòa giải rồi gặp anh mình.'}
+];
+let scene,camera,renderer,clock,worldGroup,ambientLight,hemiLight,sunLight,skyDome,MAX_ANISO=1,rafId=null;
+const raycaster=new THREE.Raycaster(),pointerNDC=new THREE.Vector2(),groundPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+const state={
+started:false,currentSceneIdx:0,player:null,playerPos:new THREE.Vector3(),playerRot:Math.PI,isLimping:false,walkCycle:0,
+keys:{up:false,down:false,left:false,right:false},moveTarget:null,moveMarker:null,
+camYaw:0,camPitch:.44,camDist:16,isDragging:false,dragMoved:false,pointerDownPos:{x:0,y:0},lastPointerPos:{x:0,y:0},
+dialogueQueue:[],dialogueCallback:null,dialogueActive:false,particles:[],data:{}
+};
+const PBR={};
+function heightToNormal(hc,str=2.0){
+const w=hc.width,h=hc.height,src=hc.getContext('2d').getImageData(0,0,w,h).data;
+const out=document.createElement('canvas');out.width=w;out.height=h;
+const oc=out.getContext('2d'),img=oc.createImageData(w,h),od=img.data;
+const at=(x,y)=>src[((y+h)%h*w+(x+w)%w)*4]/255;
+for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+const dx=(at(x+1,y-1)+2*at(x+1,y)+at(x+1,y+1))-(at(x-1,y-1)+2*at(x-1,y)+at(x-1,y+1));
+const dy=(at(x-1,y+1)+2*at(x,y+1)+at(x+1,y+1))-(at(x-1,y-1)+2*at(x,y-1)+at(x+1,y-1));
+const nx=-dx*str,ny=-dy*str,nz=1,len=Math.hypot(nx,ny,nz),idx=(y*w+x)*4;
+od[idx]=(nx/len*.5+.5)*255;od[idx+1]=(ny/len*.5+.5)*255;od[idx+2]=(nz/len*.5+.5)*255;od[idx+3]=255;
+}
+oc.putImageData(img,0,0);return out;
+}
+function mkTex(cv,isCol,rep=1){const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);t.anisotropy=MAX_ANISO;if(isCol)t.encoding=THREE.sRGBEncoding;return t;}
+function mkCv(sz=TEX_SZ){const c=document.createElement('canvas');c.width=c.height=sz;return c;}
+function buildPBR(type,rep=1){
+const S=TEX_SZ,cC=mkCv(S),cH=mkCv(S),cR=mkCv(S),ctx=cC.getContext('2d'),hctx=cH.getContext('2d'),rctx=cR.getContext('2d');
+if(type==='sand'){
+ctx.fillStyle='#b38652';ctx.fillRect(0,0,S,S);hctx.fillStyle='#808080';hctx.fillRect(0,0,S,S);rctx.fillStyle='#eeeeee';rctx.fillRect(0,0,S,S);
+for(let y=0;y<S;y+=3){const wv=Math.sin(y*.11)*.5+Math.cos(y*.04)*.5;ctx.fillStyle=wv>0?`rgba(225,186,128,${wv*.12})`:`rgba(105,68,32,${-wv*.14})`;ctx.fillRect(0,y,S,3);const hv=(128+wv*40)|0;hctx.fillStyle=`rgb(${hv},${hv},${hv})`;hctx.fillRect(0,y,S,3);}
+for(let i=0;i<(IS_MOBILE?1000:2600);i++){const x=Math.random()*S,y=Math.random()*S,dk=Math.random()>.45;ctx.fillStyle=dk?'rgba(90,56,26,.18)':'rgba(240,214,172,.16)';ctx.fillRect(x,y,2,2);hctx.fillStyle=dk?'rgba(65,65,65,.2)':'rgba(220,220,220,.18)';hctx.fillRect(x,y,2,2);}
+}else if(type==='grass'){
+ctx.fillStyle='#556f34';ctx.fillRect(0,0,S,S);hctx.fillStyle='#787878';hctx.fillRect(0,0,S,S);rctx.fillStyle='#f0f0f0';rctx.fillRect(0,0,S,S);
+for(let i=0;i<(IS_MOBILE?120:240);i++){const x=Math.random()*S,y=Math.random()*S,r=5+Math.random()*(S*.06);ctx.fillStyle=Math.random()>.45?'rgba(64,86,36,.22)':'rgba(128,108,68,.16)';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();}
+for(let i=0;i<(IS_MOBILE?900:2200);i++){const x=Math.random()*S,y=Math.random()*S;ctx.fillStyle=Math.random()>.5?'rgba(130,158,74,.22)':'rgba(38,54,22,.22)';ctx.fillRect(x,y,2,4);hctx.fillStyle=Math.random()>.5?'rgba(200,200,200,.2)':'rgba(60,60,60,.2)';hctx.fillRect(x,y,2,3);}
+}else if(type==='night'){
+ctx.fillStyle='#242e40';ctx.fillRect(0,0,S,S);hctx.fillStyle='#7a7a7a';hctx.fillRect(0,0,S,S);rctx.fillStyle='#eaeaea';rctx.fillRect(0,0,S,S);
+for(let i=0;i<(IS_MOBILE?500:1200);i++){const x=Math.random()*S,y=Math.random()*S,r=1+Math.random()*4;ctx.fillStyle=Math.random()>.5?'rgba(64,80,106,.2)':'rgba(18,24,36,.25)';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();hctx.fillStyle=Math.random()>.5?'rgba(180,180,180,.18)':'rgba(55,55,55,.2)';hctx.fillRect(x,y,3,3);}
+}else if(type==='stone'){
+ctx.fillStyle='#746d63';ctx.fillRect(0,0,S,S);hctx.fillStyle='#777';hctx.fillRect(0,0,S,S);rctx.fillStyle='#efefef';rctx.fillRect(0,0,S,S);
+for(let y=0;y<S;y+=6){ctx.fillStyle=Math.random()>.5?'rgba(42,36,30,.14)':'rgba(182,172,156,.1)';ctx.fillRect(0,y,S,4+Math.random()*3);}
+for(let i=0;i<(IS_MOBILE?600:1500);i++){const x=Math.random()*S,y=Math.random()*S,r=1+Math.random()*(S*.018),dk=Math.random()>.5;ctx.fillStyle=dk?'rgba(38,32,26,.22)':'rgba(202,190,172,.15)';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();hctx.fillStyle=dk?'rgba(45,45,45,.24)':'rgba(215,215,215,.2)';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();}
+}else if(type==='bark'){
+ctx.fillStyle='#5c3d22';ctx.fillRect(0,0,S,S);hctx.fillStyle='#686868';hctx.fillRect(0,0,S,S);rctx.fillStyle='#e8e8e8';rctx.fillRect(0,0,S,S);
+for(let i=0;i<(IS_MOBILE?70:140);i++){const x=Math.random()*S,w=2+Math.random()*(S*.02),dk=Math.random()>.45;ctx.fillStyle=dk?'rgba(28,16,8,.42)':'rgba(128,88,52,.28)';ctx.fillRect(x,0,w,S);hctx.fillStyle=dk?'#262626':'#cfcfcf';hctx.fillRect(x,0,w,S);}
+}else if(type==='fabric'){
+ctx.fillStyle='#cfc7ba';ctx.fillRect(0,0,S,S);hctx.fillStyle='#808080';hctx.fillRect(0,0,S,S);rctx.fillStyle='#e2e2e2';rctx.fillRect(0,0,S,S);
+for(let i=0;i<(IS_MOBILE?700:1800);i++){const x=Math.random()*S,y=Math.random()*S,l=4+Math.random()*14,h=Math.random()>.5;ctx.fillStyle=Math.random()>.5?'rgba(255,250,240,.06)':'rgba(55,44,32,.05)';hctx.fillStyle=Math.random()>.5?'rgba(155,155,155,.2)':'rgba(105,105,105,.2)';if(h){ctx.fillRect(x,y,l,1);hctx.fillRect(x,y,l,1);}else{ctx.fillRect(x,y,1,l);hctx.fillRect(x,y,1,l);}}
+for(let i=0;i<8;i++){const x=(i/8)*S,g=ctx.createLinearGradient(x,0,x+S/8,0);g.addColorStop(0,'rgba(20,14,10,.09)');g.addColorStop(.5,'rgba(255,250,240,.05)');g.addColorStop(1,'rgba(20,14,10,.09)');ctx.fillStyle=g;ctx.fillRect(x,0,S/8,S);}
+}
+const nC=heightToNormal(cH,type==='fabric'?.8:type==='bark'?2.6:2.0);
+return{map:mkTex(cC,true,rep),normalMap:mkTex(nC,false,rep),roughnessMap:mkTex(cR,false,rep)};
+}
+function initTextures(){
+PBR.sand=buildPBR('sand',16);PBR.grass=buildPBR('grass',14);PBR.night=buildPBR('night',14);
+PBR.stone=buildPBR('stone',4);PBR.bark=buildPBR('bark',2);PBR.fabric=buildPBR('fabric',1.5);
+}
+function createSkyDome(tHex,mHex,bHex){
+const m=new THREE.ShaderMaterial({
+side:THREE.BackSide,depthWrite:false,
+uniforms:{uT:{value:new THREE.Color(tHex)},uM:{value:new THREE.Color(mHex)},uB:{value:new THREE.Color(bHex)}},
+vertexShader:'varying vec3 vD;void main(){vD=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+fragmentShader:'uniform vec3 uT,uM,uB;varying vec3 vD;void main(){float y=clamp(vD.y,-0.25,1.);vec3 c=y>=0.?mix(uM,uT,pow(y,.62)):mix(uM,uB,clamp(-y*4.,0.,1.));gl_FragColor=vec4(c,1.);}'
+});
+return new THREE.Mesh(new THREE.SphereGeometry(110,20,12),m);
+}
+function setSky(t,m,b){
+if(!skyDome){skyDome=createSkyDome(t,m,b);scene.add(skyDome);}
+else{skyDome.material.uniforms.uT.value.setHex(t);skyDome.material.uniforms.uM.value.setHex(m);skyDome.material.uniforms.uB.value.setHex(b);}
+}
+function createCharacter({tunicColor=0xb45309,cloakColor=0x5c341a,skinColor=0xd8a67c,hairColor=0x2c1e14,headscarfColor=null,scale=1,hasStaff=false,hasWings=false,isGlowing=false,hasBeard=false}){
+const group=new THREE.Group();group.rotation.order='YXZ';
+const matSkin=new THREE.MeshStandardMaterial({color:skinColor,roughness:.58});
+const matTunic=new THREE.MeshStandardMaterial({color:tunicColor,map:PBR.fabric.map,normalMap:PBR.fabric.normalMap,normalScale:new THREE.Vector2(.55,.55),roughness:.92,emissive:isGlowing?tunicColor:0,emissiveIntensity:isGlowing?.32:0});
+const matCloak=new THREE.MeshStandardMaterial({color:cloakColor,map:PBR.fabric.map,normalMap:PBR.fabric.normalMap,normalScale:new THREE.Vector2(.6,.6),roughness:.94,emissive:isGlowing?cloakColor:0,emissiveIntensity:isGlowing?.24:0});
+const matDark=new THREE.MeshStandardMaterial({color:0x362214,roughness:.9});
+const matHair=new THREE.MeshStandardMaterial({color:hairColor,roughness:.88});
+const legGeo=new THREE.CylinderGeometry(.11,.095,.76,8),footGeo=new THREE.BoxGeometry(.19,.1,.32);
+const leftLeg=new THREE.Group();leftLeg.position.set(-.17,.8,0);
+const lm=new THREE.Mesh(legGeo,matSkin);lm.position.y=-.38;lm.castShadow=true;
+const lf=new THREE.Mesh(footGeo,matDark);lf.position.set(0,-.75,.06);leftLeg.add(lm,lf);
+const rightLeg=new THREE.Group();rightLeg.position.set(.17,.8,0);
+const rm=new THREE.Mesh(legGeo,matSkin);rm.position.y=-.38;rm.castShadow=true;
+const rf=new THREE.Mesh(footGeo,matDark);rf.position.set(0,-.75,.06);rightLeg.add(rm,rf);
+group.add(leftLeg,rightLeg);
+const skirt=new THREE.Mesh(new THREE.CylinderGeometry(.3,.48,.82,14),matTunic);skirt.position.y=.62;skirt.castShadow=true;skirt.receiveShadow=true;group.add(skirt);
+const upperBody=new THREE.Group();upperBody.position.set(0,.95,0);group.add(upperBody);
+const torso=new THREE.Mesh(new THREE.CylinderGeometry(.31,.3,.82,14),matTunic);torso.position.y=.42;torso.castShadow=true;torso.receiveShadow=true;upperBody.add(torso);
+const belt=new THREE.Mesh(new THREE.TorusGeometry(.315,.045,8,18),matCloak);belt.rotation.x=Math.PI/2;belt.position.y=.08;upperBody.add(belt);
+const shawl=new THREE.Mesh(new THREE.TorusGeometry(.27,.08,8,18),matCloak);shawl.rotation.x=Math.PI/2;shawl.scale.set(1.16,.84,1.0);shawl.position.set(0,.81,-.02);upperBody.add(shawl);
+const backCloak=new THREE.Mesh(new THREE.CylinderGeometry(.33,.4,.72,12,1,true,Math.PI*.55,Math.PI*.9),matCloak);
+backCloak.position.set(0,.46,-.04);backCloak.castShadow=true;upperBody.add(backCloak);
+const armGeo=new THREE.CylinderGeometry(.1,.085,.66,8),handGeo=new THREE.SphereGeometry(.09,8,8);
+const leftArm=new THREE.Group();leftArm.position.set(-.4,.76,0);
+const lam=new THREE.Mesh(armGeo,matTunic);lam.position.y=-.3;lam.castShadow=true;
+const lh=new THREE.Mesh(handGeo,matSkin);lh.position.y=-.64;leftArm.add(lam,lh);
+const rightArm=new THREE.Group();rightArm.position.set(.4,.76,0);
+const ram=new THREE.Mesh(armGeo,matTunic);ram.position.y=-.3;ram.castShadow=true;
+const rh=new THREE.Mesh(handGeo,matSkin);rh.position.y=-.64;rightArm.add(ram,rh);
+upperBody.add(leftArm,rightArm);
+const neck=new THREE.Mesh(new THREE.CylinderGeometry(.11,.13,.24,10),matSkin);neck.position.y=.93;upperBody.add(neck);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.285,18,16),matSkin);head.position.y=1.22;head.scale.set(.94,1.08,.98);head.castShadow=true;upperBody.add(head);
+const sclMat=new THREE.MeshStandardMaterial({color:0xf4eee4,roughness:.3});
+const irMat=new THREE.MeshStandardMaterial({color:0x4b2e1a,roughness:.2});
+const puMat=new THREE.MeshBasicMaterial({color:0x160e0a}),glMat=new THREE.MeshBasicMaterial({color:0xffffff});
+[-.098,.098].forEach(ex=>{
+const eg=new THREE.Group();eg.position.set(ex,1.26,.245);
+const scl=new THREE.Mesh(new THREE.SphereGeometry(.04,8,8),sclMat);scl.scale.set(1.25,.78,.55);eg.add(scl);
+const ir=new THREE.Mesh(new THREE.SphereGeometry(.023,8,8),irMat);ir.position.set(0,-.002,.018);eg.add(ir);
+const pu=new THREE.Mesh(new THREE.SphereGeometry(.012,6,6),puMat);pu.position.set(0,-.002,.03);eg.add(pu);
+const gl=new THREE.Mesh(new THREE.SphereGeometry(.0065,6,6),glMat);gl.position.set(.008,.006,.036);eg.add(gl);
+upperBody.add(eg);
+const br=new THREE.Mesh(new THREE.BoxGeometry(.08,.018,.025),matHair);br.position.set(ex,1.325,.252);br.rotation.z=ex<0?.1:-.1;upperBody.add(br);
+});
+const nose=new THREE.Mesh(new THREE.ConeGeometry(.04,.11,6),matSkin);nose.rotation.x=Math.PI*.45;nose.position.set(0,1.2,.29);upperBody.add(nose);
+const mouth=new THREE.Mesh(new THREE.TorusGeometry(.046,.012,6,10,Math.PI),new THREE.MeshStandardMaterial({color:0xb27060,roughness:.58}));
+mouth.position.set(0,1.105,.25);mouth.rotation.z=Math.PI;mouth.scale.set(1.15,.5,.8);upperBody.add(mouth);
+if(hasBeard){
+[-.04,.04].forEach(mx=>{const ms=new THREE.Mesh(new THREE.BoxGeometry(.065,.026,.04),matHair);ms.position.set(mx,1.13,.258);ms.rotation.z=mx<0?.2:-.2;upperBody.add(ms);});
+const beard=new THREE.Mesh(new THREE.SphereGeometry(.2,12,10),matHair);beard.scale.set(.92,.95,.72);beard.position.set(0,1.03,.13);upperBody.add(beard);
+}
+if(headscarfColor!==null){
+const scarfMat=new THREE.MeshStandardMaterial({color:headscarfColor,map:PBR.fabric.map,roughness:.88,emissive:isGlowing?headscarfColor:0,emissiveIntensity:isGlowing?.26:0});
+const cap=new THREE.Mesh(new THREE.SphereGeometry(.31,14,12,0,Math.PI*2,0,Math.PI*.55),scarfMat);cap.position.set(0,1.265,-.03);cap.rotation.x=-.28;upperBody.add(cap);
+const cord=new THREE.Mesh(new THREE.TorusGeometry(.28,.03,6,18),matDark);cord.rotation.x=Math.PI/2-.24;cord.position.set(0,1.375,-.02);upperBody.add(cord);
+const drape=new THREE.Mesh(new THREE.CylinderGeometry(.25,.35,.52,12,1,true,Math.PI*.35,Math.PI*1.3),scarfMat);drape.position.set(0,1.02,-.08);upperBody.add(drape);
+}else{
+const hair=new THREE.Mesh(new THREE.SphereGeometry(.3,12,10,0,Math.PI*2,0,Math.PI*.54),matHair);hair.position.set(0,1.265,-.03);hair.rotation.x=-.28;upperBody.add(hair);
+}
+if(hasStaff){
+const staffMat=new THREE.MeshStandardMaterial({color:0x5c3a21,map:PBR.bark.map,normalMap:PBR.bark.normalMap,roughness:.9});
+const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.035,.04,2.35,8),staffMat);shaft.position.set(.18,-.1,.25);shaft.rotation.x=.08;
+const crook=new THREE.Mesh(new THREE.TorusGeometry(.14,.032,6,12,Math.PI*1.15),staffMat);crook.position.set(.18,1.07,.38);crook.rotation.y=Math.PI/2;
+rightArm.add(shaft,crook);
+}
+if(hasWings){
+const wingMat=new THREE.MeshStandardMaterial({color:0xfef3c7,emissive:0xfde68a,emissiveIntensity:.52,roughness:.4,side:THREE.DoubleSide});
+[-1,1].forEach(side=>{
+const wg=new THREE.Group();wg.position.set(side*.36,.78,-.28);
+for(let k=0;k<3;k++){
+const f=new THREE.Mesh(new THREE.BoxGeometry(.95+k*.22,.42-k*.07,.05),wingMat);
+f.position.set(side*(.55+k*.14),.35-k*.38,-.06*k);f.rotation.z=side*(.35-k*.22);f.rotation.y=-side*.32;wg.add(f);
+}
+upperBody.add(wg);
+});
+const halo=new THREE.Mesh(new THREE.TorusGeometry(.38,.038,8,24),new THREE.MeshBasicMaterial({color:0xfef08a}));
+halo.rotation.x=Math.PI/2;halo.position.y=1.78;upperBody.add(halo);
+}
+group.scale.setScalar(scale);
+group.userData={leftLeg,rightLeg,leftArm,rightArm,upperBody};
+return group;
+}
+function createSheep(type='white'){
+const g=new THREE.Group(),wc=type==='gold'?0xdcb35c:type==='speckled'?0xcac1b4:type==='brown'?0x805d3e:0xe2dcd2;
+const wm=new THREE.MeshStandardMaterial({color:wc,map:PBR.fabric.map,roughness:.95}),dm=new THREE.MeshStandardMaterial({color:0x342922,roughness:.9});
+const mb=new THREE.Mesh(new THREE.SphereGeometry(.55,10,10),wm);mb.scale.set(.88,.78,1.25);mb.position.y=.72;mb.castShadow=true;g.add(mb);
+const t1=new THREE.Mesh(new THREE.SphereGeometry(.38,8,8),wm);t1.position.set(0,.85,.25);
+const t2=new THREE.Mesh(new THREE.SphereGeometry(.35,8,8),wm);t2.position.set(0,.82,-.32);g.add(t1,t2);
+if(type==='speckled'){
+const p1=new THREE.Mesh(new THREE.SphereGeometry(.36,8,8),dm);p1.scale.set(1.05,.65,.55);p1.position.set(0,.78,.12);
+const p2=new THREE.Mesh(new THREE.SphereGeometry(.32,8,8),dm);p2.scale.set(1.05,.6,.5);p2.position.set(0,.72,-.35);g.add(p1,p2);
+}
+const hd=new THREE.Mesh(new THREE.SphereGeometry(.24,10,8),dm);hd.scale.set(.9,.9,1.2);hd.position.set(0,.92,.76);hd.castShadow=true;
+const eg=new THREE.BoxGeometry(.22,.08,.1),le=new THREE.Mesh(eg,dm),re=new THREE.Mesh(eg,dm);
+le.position.set(-.22,.98,.7);le.rotation.z=.35;re.position.set(.22,.98,.7);re.rotation.z=-.35;g.add(hd,le,re);
+const lg=new THREE.CylinderGeometry(.065,.055,.5,6);
+[[-.24,.38],[.24,.38],[-.24,-.38],[.24,-.38]].forEach(([x,z])=>{const l=new THREE.Mesh(lg,dm);l.position.set(x,.25,z);l.castShadow=true;g.add(l);});
+return g;
+}
+function createPalmTree(x,z,scale=1){
+const g=new THREE.Group(),tm=new THREE.MeshStandardMaterial({color:0x664326,map:PBR.bark.map,normalMap:PBR.bark.normalMap,roughness:.94}),lm=new THREE.MeshStandardMaterial({color:0x366424,roughness:.86,side:THREE.DoubleSide});
+const tr=new THREE.Mesh(new THREE.CylinderGeometry(.2,.42,5.2,8),tm);tr.position.y=2.6;tr.rotation.z=.06;tr.castShadow=true;g.add(tr);
+for(let i=0;i<8;i++){const lf=new THREE.Mesh(new THREE.ConeGeometry(.52,3.1,4),lm),a=(i/8)*Math.PI*2;lf.position.set(Math.cos(a)*1.25,5.1,Math.sin(a)*1.25);lf.rotation.z=-Math.cos(a)*1.18;lf.rotation.x=Math.sin(a)*1.18;lf.castShadow=true;g.add(lf);}
+g.position.set(x,0,z);g.scale.setScalar(scale);return g;
+}
+function createTent(x,z,color=0x753619,rotY=0){
+const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({color,map:PBR.fabric.map,normalMap:PBR.fabric.normalMap,roughness:.95,side:THREE.DoubleSide});
+const roof=new THREE.Mesh(new THREE.ConeGeometry(3.4,2.8,4),m);roof.position.y=1.4;roof.rotation.y=Math.PI/4;roof.castShadow=true;roof.receiveShadow=true;g.add(roof);
+const dr=new THREE.Mesh(new THREE.PlaneGeometry(1.15,1.55),new THREE.MeshBasicMaterial({color:0x171310,side:THREE.DoubleSide}));
+dr.position.set(0,.78,2.15);dr.rotation.x=-.35;g.add(dr);g.position.set(x,0,z);g.rotation.y=rotY;return g;
+}
+function createGlowRing(x,z,r=2.4,col=0xe6a228){
+const m=new THREE.Mesh(new THREE.RingGeometry(r-.22,r,32),new THREE.MeshBasicMaterial({color:col,side:THREE.DoubleSide,transparent:true,opacity:.82}));
+m.rotation.x=-Math.PI/2;m.position.set(x,.06,z);return m;
+}
+function addEnvironmentDecor(theme='desert'){
+const hc=theme==='night'?0x161d2e:theme==='pasture'?0x56683e:theme==='dawn'?0x8a5f42:0x966e46;
+const hm=new THREE.MeshStandardMaterial({color:hc,roughness:.98});
+const rm=new THREE.MeshStandardMaterial({color:theme==='night'?0x30394a:0x73685a,map:PBR.stone.map,normalMap:PBR.stone.normalMap,roughness:.95});
+const sm=new THREE.MeshStandardMaterial({color:theme==='night'?0x1d3124:0x455d2c,roughness:.94});
+for(let i=0;i<(IS_MOBILE?10:14);i++){
+const a=(i/(IS_MOBILE?10:14))*Math.PI*2+.15,dist=54+(i%3)*8,hx=Math.cos(a)*dist,hz=Math.sin(a)*dist;
+if(hz>14&&Math.abs(hx)<32)continue;
+const rad=12+(i%4)*4,h=6+(i%3)*3.5;
+const hill=new THREE.Mesh(new THREE.SphereGeometry(rad,14,10),hm);hill.scale.set(1.5,h/rad,.9);hill.position.set(hx,-1.2,hz);worldGroup.add(hill);
+}
+for(let i=0;i<(IS_MOBILE?12:18);i++){
+const a=(i/(IS_MOBILE?12:18))*Math.PI*2+.3,dist=19+(i%4)*4.5,rx=Math.cos(a)*dist,rz=Math.sin(a)*dist;
+const rk=new THREE.Mesh(new THREE.DodecahedronGeometry(.65+(i%3)*.35,0),rm);
+rk.position.set(rx,.35,rz);rk.scale.set(1.3,.7,1.1);rk.rotation.set(i,i*.7,0);rk.castShadow=!IS_MOBILE;rk.receiveShadow=true;worldGroup.add(rk);
+if(i%2===0){const sh=new THREE.Mesh(new THREE.DodecahedronGeometry(.55,1),sm);sh.position.set(rx+1.1,.32,rz-.8);sh.scale.set(1.2,.65,1.2);worldGroup.add(sh);}
+}
+}
+function spawnBurst(pos,color=0xfbbf24,count=14){
+const geo=new THREE.SphereGeometry(.12,6,6),mat=new THREE.MeshBasicMaterial({color}),n=IS_MOBILE?Math.min(count,10):count;
+for(let i=0;i<n;i++){const p=new THREE.Mesh(geo,mat);p.position.set(pos.x,pos.y+1,pos.z);worldGroup.add(p);state.particles.push({mesh:p,vel:new THREE.Vector3((Math.random()-.5)*6,2+Math.random()*5,(Math.random()-.5)*6),life:1});}
+}
+const UI={
+toastTimer:null,
+setObjective(t){document.getElementById('hud-objective').textContent=t;},
+setProgress(pct,label=null){
+const w=document.getElementById('hud-progress-wrap');if(pct===null){w.classList.add('hidden');return;}
+w.classList.remove('hidden');const c=Math.max(0,Math.min(100,Math.round(pct)));
+document.getElementById('hud-progress-bar').style.width=c+'%';document.getElementById('hud-progress-text').textContent=label||(c+'%');
+},
+setActionText(t){document.getElementById('btn-action').textContent=t;},
+showToast(msg){const b=document.getElementById('toast-box');document.getElementById('toast-text').textContent=msg;b.style.opacity='1';clearTimeout(this.toastTimer);this.toastTimer=setTimeout(()=>b.style.opacity='0',2400);},
+showDialogue(lines,cb=null){state.dialogueQueue=lines.slice();state.dialogueCallback=cb;state.dialogueActive=true;document.getElementById('dialogue-box').classList.remove('hidden');this.nextDialogue();},
+nextDialogue(){
+if(state.dialogueQueue.length===0){state.dialogueActive=false;VoicePlayer.stop();document.getElementById('dialogue-box').classList.add('hidden');if(state.dialogueCallback){const cb=state.dialogueCallback;state.dialogueCallback=null;cb();}return;}
+const it=state.dialogueQueue.shift();document.getElementById('dialogue-speaker').textContent=it.speaker;document.getElementById('dialogue-text').textContent=it.text;
+if(typeof it.onStart==='function')it.onStart();if(it.voice)VoicePlayer.play(it.voice);else VoicePlayer.stop();
+}
+};
+function clearWorld(){
+while(worldGroup.children.length>0)worldGroup.remove(worldGroup.children[0]);
+VoicePlayer.stop();state.particles=[];state.data={};state.isLimping=false;state.moveTarget=null;
+document.getElementById('wrestle-hud').classList.add('hidden');
+state.moveMarker=createGlowRing(0,0,.75,0x34d399);state.moveMarker.visible=false;worldGroup.add(state.moveMarker);
+}
+function addGround(type='sand',size=140){
+let m;
+if(type==='grass')m=new THREE.MeshStandardMaterial({map:PBR.grass.map,normalMap:PBR.grass.normalMap,roughnessMap:PBR.grass.roughnessMap,roughness:.96});
+else if(type==='night')m=new THREE.MeshStandardMaterial({map:PBR.night.map,normalMap:PBR.night.normalMap,roughnessMap:PBR.night.roughnessMap,roughness:.96});
+else m=new THREE.MeshStandardMaterial({color:typeof type==='number'?type:0xffffff,map:PBR.sand.map,normalMap:PBR.sand.normalMap,roughnessMap:PBR.sand.roughnessMap,roughness:.96});
+const g=new THREE.Mesh(new THREE.PlaneGeometry(size,size),m);g.rotation.x=-Math.PI/2;g.receiveShadow=true;worldGroup.add(g);return g;
+}
+function spawnJacob(x=0,z=10,rotY=Math.PI){
+state.player=createCharacter({tunicColor:0x914e22,cloakColor:0x452815,headscarfColor:0xdfd3be,hasStaff:true,hasBeard:true});
+state.playerPos.set(x,0,z);state.playerRot=rotY;state.player.position.copy(state.playerPos);state.player.rotation.y=rotY;worldGroup.add(state.player);
+}
+function loadScene(idx){
+state.currentSceneIdx=idx;const meta=SCENES[idx];clearWorld();
+document.getElementById('hud-top').classList.remove('hidden');document.getElementById('touch-controls').classList.remove('hidden');
+document.getElementById('hud-round-badge').textContent=meta.round;document.getElementById('hud-scripture').textContent=meta.scripture;document.getElementById('hud-scene-title').textContent=meta.title;
+UI.setObjective(meta.objective);UI.setProgress(0);UI.setActionText('✨ Tương tác');
+state.camYaw=0;state.camPitch=.44;state.camDist=16;
+if(meta.id==='1-1'){SoundFX.setMusicMood('pastoral');buildScene_1_1();}
+else if(meta.id==='1-2'){SoundFX.setMusicMood('pastoral');buildScene_1_2();}
+else if(meta.id==='1-3'){SoundFX.setMusicMood('pastoral');buildScene_1_3();}
+else if(meta.id==='2-1'){SoundFX.setMusicMood('night');buildScene_2_1();}
+else{SoundFX.setMusicMood('dawn');buildScene_2_2();}
+}
+function buildScene_1_1(){
+scene.background=new THREE.Color(0x7ca2bc);scene.fog=new THREE.FogExp2(0xb8a085,.011);setSky(0x4c7ba6,0xa8b8c4,0xbc9f7b);
+sunLight.color.setHex(0xffe6bd);sunLight.intensity=.92;sunLight.position.set(22,28,16);ambientLight.intensity=.36;hemiLight.intensity=.38;
+addGround('sand');addEnvironmentDecor('desert');spawnJacob(0,11,Math.PI);
+const wellWall=new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.4,1.3,16),new THREE.MeshStandardMaterial({color:0x82786c,map:PBR.stone.map,normalMap:PBR.stone.normalMap,roughness:.95}));
+wellWall.position.y=.65;wellWall.castShadow=true;wellWall.receiveShadow=true;
+const water=new THREE.Mesh(new THREE.CircleGeometry(1.78,24),new THREE.MeshStandardMaterial({color:0x137ba8,roughness:.18,metalness:.3}));
+water.rotation.x=-Math.PI/2;water.position.y=1.31;worldGroup.add(wellWall,water);
+const boulder=new THREE.Mesh(new THREE.DodecahedronGeometry(1.45,0),new THREE.MeshStandardMaterial({color:0x665e54,map:PBR.stone.map,normalMap:PBR.stone.normalMap,roughness:.95}));
+boulder.position.set(0,1.65,0);boulder.castShadow=true;worldGroup.add(boulder);
+const ring=createGlowRing(0,0,3.6,0xd99b26);worldGroup.add(ring);
+const rachel=createCharacter({tunicColor:0x387494,cloakColor:0xd4c9b8,headscarfColor:0xdfd8cc,scale:.94});rachel.position.set(-4.5,0,-2.5);rachel.rotation.y=.9;worldGroup.add(rachel);
+const laban=createCharacter({tunicColor:0x682a1a,cloakColor:0x381d13,headscarfColor:0xb88c52,hasBeard:true,scale:1.04});laban.position.set(8,0,-9);laban.rotation.y=-.6;worldGroup.add(laban);
+worldGroup.add(createTent(11,-12,0x753118,-.5));worldGroup.add(createTent(-12,-11,0x5e361f,.6));
+[[-10,4],[12,3],[-14,-4],[15,-4],[0,-16]].forEach(([x,z])=>worldGroup.add(createPalmTree(x,z,.9+Math.random()*.3)));
+[[-6.5,-1],[-5.8,-4.5],[-7.5,-3.2]].forEach(([x,z])=>{const s=createSheep('white');s.position.set(x,0,z);s.rotation.y=.8;worldGroup.add(s);});
+state.data={boulder,ring,rachel,laban,stage:0,labanWalking:false};UI.setActionText('🪨 Lăn Tảng Đá');UI.setProgress(0,'0/2');
+UI.showDialogue([
+{speaker:'Người Kể Chuyện',text:'Gia-cốp chạy trốn đến đất Ha-ran. Tại giếng nước đầu làng, ông thấy cô em út xinh đẹp Ra-chên đang dẫn bầy chiên của cậu La-ban tới.',voice:'s1_1_1.mp3'},
+{speaker:'Gia-cốp',text:'Tảng đá đậy miệng giếng quá nặng đối với các mục đồng khác. Hãy tiến lại giếng và dùng sức lăn tảng đá đi!',voice:'s1_1_2.mp3'}
+]);
+}
+function buildScene_1_2(){
+scene.background=new THREE.Color(0xba8052);scene.fog=new THREE.FogExp2(0xb8855b,.01);setSky(0x526b96,0xc28a58,0x755034);
+sunLight.color.setHex(0xffd7b2);sunLight.intensity=.9;sunLight.position.set(-25,18,-15);ambientLight.intensity=.34;hemiLight.intensity=.36;
+addGround('grass');addEnvironmentDecor('pasture');spawnJacob(0,12,Math.PI);
+const penPos=new THREE.Vector3(0,0,-10),fm=new THREE.MeshStandardMaterial({color:0x5e381d,map:PBR.bark.map,normalMap:PBR.bark.normalMap,roughness:.95});
+[[0,-14,10,.3],[-5,-10,.3,8],[5,-10,.3,8]].forEach(([x,z,w,d])=>{const p=new THREE.Mesh(new THREE.BoxGeometry(w,1.2,d),fm);p.position.set(x,.6,z);p.castShadow=true;worldGroup.add(p);});
+worldGroup.add(createGlowRing(0,-10,4.2,0xd9a726));worldGroup.add(createTent(12,-10,0x702323,-.7));
+const leftTent=createTent(-12,-10,0x2556b8,.7);leftTent.visible=false;worldGroup.add(leftTent);
+const laban=createCharacter({tunicColor:0x682a1a,cloakColor:0x381d13,headscarfColor:0xb88c52,hasBeard:true});laban.position.set(11.8,0,-7.5);laban.rotation.y=-.6;worldGroup.add(laban);
+const leah=createCharacter({tunicColor:0xcf4588,cloakColor:0xecd5e1,headscarfColor:0xebd0de,scale:.94});leah.position.set(13.5,0,-7.5);leah.rotation.y=-.7;worldGroup.add(leah);
+const rachel=createCharacter({tunicColor:0x387494,cloakColor:0xd4c9b8,headscarfColor:0xdfd8cc,scale:.94});rachel.position.set(-11,0,-8);rachel.rotation.y=.8;worldGroup.add(rachel);
+const sheepList=[];
+function spawnHerd(type){sheepList.forEach(s=>worldGroup.remove(s.mesh));sheepList.length=0;[[-9,4],[9,5],[-7,-2],[8,-1],[0,4]].forEach(([x,z])=>{const m=createSheep(type);m.position.set(x,0,z);worldGroup.add(m);sheepList.push({mesh:m,inPen:false});});}
+spawnHerd('white');
+state.data={phase:1,penPos,sheepList,spawnHerd,inPenCount:0,leftTent,leah,rachel};UI.setActionText('🐑 Gọi Chiên Về Chuồng');UI.setProgress(0,'0/5 chiên (7 năm đầu)');
+UI.showDialogue([
+{speaker:'Gia-cốp',text:'Vì yêu Ra-chên, tôi bằng lòng làm công 7 năm cho cậu La-ban để cưới nàng. Bảy năm ấy đối với tôi chỉ như vài ngày!',voice:'s1_2_1.mp3'},
+{speaker:'Hướng dẫn',text:'Hãy tiến lại gần đàn chiên để lùa chúng vào chuồng gỗ phía trước (hoặc nhấn Tương tác khi đứng gần).',voice:'s1_2_2.mp3'}
+]);
+}
+function buildScene_1_3(){
+scene.background=new THREE.Color(0x749db8);scene.fog=new THREE.FogExp2(0x98b0be,.01);setSky(0x47739c,0x9fb6c4,0xae9472);
+sunLight.color.setHex(0xffebd0);sunLight.intensity=.92;sunLight.position.set(15,28,10);ambientLight.intensity=.36;hemiLight.intensity=.38;
+addGround('sand');addEnvironmentDecor('desert');spawnJacob(0,14,Math.PI);
+const gatePos=new THREE.Vector3(0,0,-16),pm=new THREE.MeshStandardMaterial({color:0xb08038,map:PBR.stone.map,normalMap:PBR.stone.normalMap,roughness:.88});
+const lp=new THREE.Mesh(new THREE.BoxGeometry(1,5,1),pm);lp.position.set(-3.5,2.5,-16);lp.castShadow=true;
+const rp=new THREE.Mesh(new THREE.BoxGeometry(1,5,1),pm);rp.position.set(3.5,2.5,-16);rp.castShadow=true;
+const ar=new THREE.Mesh(new THREE.BoxGeometry(8,.8,1.2),pm);ar.position.set(0,5.2,-16);ar.castShadow=true;worldGroup.add(lp,rp,ar);
+const gateRing=createGlowRing(0,-16,3.8,0x34d399);gateRing.visible=false;worldGroup.add(gateRing);
+const family=[];
+[0x3b7ea1,0x7b4c8c,0x993d3d,0x3d734b,0xa88232,0xa65a2e,0x9c4d73].forEach((c,i)=>{
+const m=createCharacter({tunicColor:c,cloakColor:0x4a3d33,headscarfColor:i<2?0xe0d6c2:null,scale:i<2?.92:.65});
+m.position.set(-3+i*1.1,0,16.5+(i%2)*1.2);worldGroup.add(m);family.push(m);
+});
+const targets=[];
+[[-10,6],[10,4],[-11,-5],[11,-6],[-4,-1],[5,-9]].forEach(([x,z])=>{const m=createSheep('speckled');m.position.set(x,0,z);const r=createGlowRing(x,z,1.4,0xeab308);worldGroup.add(m,r);targets.push({mesh:m,ring:r,collected:false});});
+state.data={targets,collected:0,target:6,family,gatePos,gateRing,readyToLeave:false,done:false};UI.setActionText('🐑 Gom Đàn Chiên');UI.setProgress(0,'0/6 đàn chiên');
+UI.showDialogue([
+{speaker:'Người Kể Chuyện',text:'Sau 20 năm lao động tại nhà cậu La-ban, Đức Chúa Trời ban phước cho Gia-cốp có 11 con trai, 1 con gái và đàn gia súc sọc, đốm đông đảo.',voice:'s1_3_1.mp3'},
+{speaker:'Gia-cốp',text:'Đã đến lúc trở về quê hương Ca-na-an! Hãy thu gom 6 đàn chiên sọc/đốm rồi dẫn cả gia đình đi qua Cổng Khởi Hành.',voice:'s1_3_2.mp3'}
+]);
+}
+function buildScene_2_1(){
+scene.background=new THREE.Color(0x0b1021);scene.fog=new THREE.FogExp2(0x0b1021,.016);setSky(0x070d1f,0x16223d,0x0c0b12);
+sunLight.color.setHex(0x7080d6);sunLight.intensity=.52;sunLight.position.set(0,15,-25);ambientLight.intensity=.28;hemiLight.intensity=.3;
+addGround('night');addEnvironmentDecor('night');
+const river=new THREE.Mesh(new THREE.PlaneGeometry(140,10),new THREE.MeshStandardMaterial({color:0x1b365a,roughness:.22,metalness:.45}));
+river.rotation.x=-Math.PI/2;river.position.set(0,.04,-12);worldGroup.add(river);
+const sg=new THREE.BufferGeometry(),sp=[];for(let i=0;i<(IS_MOBILE?140:260);i++)sp.push((Math.random()-.5)*120,14+Math.random()*32,(Math.random()-.5)*120);
+sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));worldGroup.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xe2e8f0,size:.34})));
+spawnJacob(0,9,Math.PI);
+const angel=createCharacter({tunicColor:0xf5e8be,cloakColor:0xeed27a,headscarfColor:0xf8f3e6,hasWings:true,isGlowing:true,scale:1.15});
+angel.position.set(0,0,-2);worldGroup.add(angel);
+const angelLight=new THREE.PointLight(0xf6df88,1.7,18);angelLight.position.set(0,3,-2);worldGroup.add(angelLight);
+const wrestleRing=createGlowRing(0,-2,3.2,0xf6df88);worldGroup.add(wrestleRing);
+state.data={angel,angelLight,wrestleRing,wrestling:false,progress:0,hipTouched:false,completed:false};UI.setActionText('⚡ Bám Chặt!');UI.setProgress(0,'Chưa bắt đầu');
+UI.showDialogue([
+{speaker:'Người Kể Chuyện',text:'Đêm trước ngày tái ngộ Ê-sau, Gia-cốp đưa gia đình qua sông Gia-bốc rồi ở lại một mình trong đêm tối.',voice:'s2_1_1.mp3'},
+{speaker:'Đấng Bí Ẩn (Thiên Sứ)',text:'Hãy tiến lại gần bên bờ sông. Ngươi sẽ phải vật lộn suốt đêm cho đến khi rạng đông!',voice:'s2_1_2.mp3'}
+]);
+}
+function buildScene_2_2(){
+scene.background=new THREE.Color(0xbd7d56);scene.fog=new THREE.FogExp2(0xb8825e,.012);setSky(0x3b4d78,0xb86e54,0xc48a54);
+sunLight.color.setHex(0xffd2a8);sunLight.intensity=.86;sunLight.position.set(12,16,-32);ambientLight.intensity=.32;hemiLight.intensity=.36;
+addGround(0xbc966b);addEnvironmentDecor('dawn');
+const road=new THREE.Mesh(new THREE.PlaneGeometry(5.5,48),new THREE.MeshStandardMaterial({color:0x846240,map:PBR.sand.map,normalMap:PBR.sand.normalMap,roughness:.98}));
+road.rotation.x=-Math.PI/2;road.position.set(0,.02,5);road.receiveShadow=true;worldGroup.add(road);
+spawnJacob(0,15,Math.PI);state.isLimping=true;
+[{x:-3.2,z:20.5,t:0x8c5a3c,c:0xd4c3ae,s:0xe0d6c2},{x:3.2,z:20.5,t:0x6b7042,c:0xd4c3ae,s:0xe0d6c2},{x:-1.8,z:23,t:0x7b4c8c,c:0xd9ccb8,s:0xdbd0df},{x:1.8,z:24.8,t:0x3b7ea1,c:0xd9cfc1,s:0xdfd8cc}].forEach(w=>{const wf=createCharacter({tunicColor:w.t,cloakColor:w.c,headscarfColor:w.s,scale:.93});wf.position.set(w.x,0,w.z);wf.rotation.y=Math.PI;worldGroup.add(wf);});
+[[-4.5,21.2,0x993d3d],[-2.1,21.3,0x3d734b],[2.2,21.4,0xa88232],[4.5,21.2,0xa65a2e],[-3,23.6,0x4f6d8a],[-.5,23.8,0x7d5a3b],[.8,25.5,0x5c4f8a]].forEach(([x,z,c])=>{const ch=createCharacter({tunicColor:c,cloakColor:0x4a3d33,scale:.62});ch.position.set(x,0,z);ch.rotation.y=Math.PI;worldGroup.add(ch);});
+[[-7.5,19.5,'white'],[-9.2,21,'speckled'],[-6.5,22.8,'brown'],[-8.4,24.2,'white'],[-5.2,25.5,'speckled'],[7.2,19.8,'speckled'],[8.8,21.5,'white'],[6.4,23,'brown'],[8.2,24.6,'white'],[5.4,25.8,'speckled']].forEach(([x,z,tp])=>{const s=createSheep(tp);s.position.set(x,0,z);s.rotation.y=Math.PI+(Math.random()-.5)*.5;worldGroup.add(s);});
+[[-12,12],[13,10],[-14,-4],[14,-6],[-11,24],[12,23]].forEach(([x,z])=>worldGroup.add(createPalmTree(x,z,.95+Math.random()*.25)));
+const sunOrb=new THREE.Mesh(new THREE.SphereGeometry(4.5,16,16),new THREE.MeshBasicMaterial({color:0xf2ca80}));sunOrb.position.set(0,9,-56);worldGroup.add(sunOrb);
+const checkpoints=[{pos:new THREE.Vector3(0,0,8),done:false,ring:createGlowRing(0,8,2.2,0xd99b26)},{pos:new THREE.Vector3(0,0,1.5),done:false,ring:createGlowRing(0,1.5,2.2,0xd99b26)},{pos:new THREE.Vector3(0,0,-5),done:false,ring:createGlowRing(0,-5,2.2,0xd99b26)}];
+checkpoints.forEach(cp=>worldGroup.add(cp.ring));
+const esau=createCharacter({tunicColor:0x7c231b,cloakColor:0x36110d,hairColor:0x6b2814,hasBeard:true,scale:1.12});esau.position.set(0,0,-14);worldGroup.add(esau);
+for(let i=-3;i<=3;i++){if(i===0)continue;const s=createCharacter({tunicColor:0x68241d,cloakColor:0x28221e,hasBeard:true,scale:.98});s.position.set(i*2.6,0,-18-Math.abs(i)*.6);worldGroup.add(s);}
+state.data={checkpoints,bowsDone:0,bowTimer:0,esau,esauRunning:false,reconciled:false};UI.setActionText('🙇 Cúi Lạy Hòa Giải');UI.setProgress(0,'0/3 lần cúi lạy');
+UI.showDialogue([
+{speaker:'Người Kể Chuyện',text:'Mặt trời mọc khi Y-sơ-ra-ên đi qua Phê-ni-ên, chân ông khập khiễng vì khớp hông đã bị trật. Phía sau ông là các người vợ, đàn con và bầy gia súc; phía trước là Ê-sau dẫn 400 người tiến lại!',voice:'s2_2_1.mp3'},
+{speaker:'Y-sơ-ra-ên (Gia-cốp)',text:'Ta sẽ bước lên trước vợ con, khiêm nhường cúi lạy anh mình về phía trước tại 3 điểm sáng trên đường để cầu xin sự hòa giải.',voice:'s2_2_2.mp3'}
+]);
+}
+function triggerAction(){
+SoundFX.unlock();if(state.dialogueActive){UI.nextDialogue();return;}if(!state.started)return;
+const id=SCENES[state.currentSceneIdx].id,d=state.data;
+if(id==='1-1'){
+if(d.stage===0){
+if(state.playerPos.length()<4.5){d.stage=1;d.boulder.position.set(3.2,1,-1.2);d.ring.position.set(d.rachel.position.x,.06,d.rachel.position.z);SoundFX.playThud();VoicePlayer.play('s1_1_boulder.mp3');spawnBurst(new THREE.Vector3(0,1,0),0x38bdf8,16);UI.setProgress(50,'1/2');UI.setObjective('Tảng đá đã lăn đi! Hãy tiến lại gần Ra-chên để trò chuyện.');UI.setActionText('💬 Trò Chuyện Với Ra-chên');UI.showToast('Bạn đã lăn tảng đá khỏi miệng giếng!');}
+else UI.showToast('Hãy bước lại gần giếng nước trước!');
+}else if(d.stage===1){
+if(state.playerPos.distanceTo(d.rachel.position)<4.8){
+d.stage=2;SoundFX.playBlessing();UI.setProgress(100,'2/2');
+UI.showDialogue([{speaker:'Ra-chên',text:'Cảm ơn anh đã giúp em cho bầy chiên uống nước! Anh là cháu của cha em, ông La-ban sao?',voice:'s1_1_3.mp3'},{speaker:'Cậu La-ban',text:'Chào mừng cháu Gia-cốp đến nhà cậu! Cháu hãy ở lại đây làm công, cậu sẽ trả công xứng đáng cho cháu.',voice:'s1_1_4.mp3',onStart:()=>{d.labanWalking=true;}}],()=>loadScene(1));
+}else UI.showToast('Hãy bước lại gần Ra-chên (vòng sáng vàng)!');
+}
+}else if(id==='1-2'){
+let pulled=false;d.sheepList.forEach(s=>{if(!s.inPen&&state.playerPos.distanceTo(s.mesh.position)<6){s.mesh.position.lerp(d.penPos,.6);pulled=true;}});
+if(pulled){SoundFX.playChime(['D5','F#5']);UI.showToast('Đàn chiên đang chạy về chuồng!');}else UI.showToast('Hãy tiến lại gần những con chiên để lùa vào chuồng!');
+}else if(id==='1-3'){
+let found=false;d.targets.forEach(t=>{if(!t.collected&&state.playerPos.distanceTo(t.mesh.position)<4.5){collectSpeckledSheep(t);found=true;}});
+if(!found&&!d.readyToLeave)UI.showToast('Hãy tiến lại gần các con chiên sọc/đốm có vòng sáng!');
+}else if(id==='2-1'){
+if(d.completed)return;
+if(!d.wrestling){
+if(state.playerPos.distanceTo(d.angel.position)<4.8){d.wrestling=true;d.wrestleRing.visible=false;document.getElementById('wrestle-hud').classList.remove('hidden');SoundFX.playThud();VoicePlayer.play('s2_1_start.mp3');UI.showToast('Cuộc vật lộn bắt đầu! Hãy nhấn liên tục Bám Chặt / SPACE!');}
+else UI.showToast('Hãy bước lại gần Đấng Sáng Chói bên sông Gia-bốc!');
+}else{
+d.progress=Math.min(100,d.progress+9);SoundFX.playChime(['E4','G4']);spawnBurst(state.playerPos,0xfef08a,5);
+if(d.progress>=55&&!d.hipTouched){d.hipTouched=true;state.isLimping=true;SoundFX.playThud();VoicePlayer.play('s2_1_hip.mp3');UI.showToast('Đấng ấy đánh vào khớp hông Gia-cốp, nhưng ông vẫn không buông!');}
+if(d.progress>=100){
+d.completed=true;document.getElementById('wrestle-hud').classList.add('hidden');SoundFX.playBlessing();spawnBurst(d.angel.position,0xfef08a,24);
+scene.background.setHex(0x634b66);setSky(0x2d3258,0x8a5b66,0xb87654);sunLight.color.setHex(0xffd7a8);sunLight.intensity=.85;UI.setProgress(100,'Rạng Đông');
+UI.showDialogue([{speaker:'Thiên Sứ của Chúa',text:'Trời đã rạng đông, hãy buông Ta ra! — Gia-cốp đáp: "Nếu Ngài không chúc phước cho tôi, tôi sẽ không buông Ngài đâu!"',voice:'s2_1_3.mp3'},{speaker:'Thiên Sứ của Chúa',text:'Tên ngươi sẽ không còn gọi là Gia-cốp nữa, nhưng là Y-SƠ-RA-ÊN, vì ngươi đã vật lộn cùng Đức Chúa Trời và với loài người, và đã đắc thắng!',voice:'s2_1_4.mp3'}],()=>loadScene(4));
+}
+}
+}else if(id==='2-2'){
+if(d.reconciled)return;let bowed=false;
+d.checkpoints.forEach(cp=>{
+if(!cp.done&&state.playerPos.distanceTo(cp.pos)<3.5){
+cp.done=true;cp.ring.visible=false;d.bowsDone++;bowed=true;SoundFX.playChime(['C5','G5']);spawnBurst(cp.pos,0xfbbf24,14);
+UI.setProgress((d.bowsDone/3)*100,`${d.bowsDone}/3 lần cúi lạy`);UI.showToast(`Y-sơ-ra-ên cúi lạy khiêm nhường (${d.bowsDone}/3)`);
+state.moveTarget=null;if(state.moveMarker)state.moveMarker.visible=false;
+const ang=Math.atan2(d.esau.position.x-state.playerPos.x,d.esau.position.z-state.playerPos.z);state.playerRot=ang;state.player.rotation.y=ang;d.bowTimer=.85;
+if(d.bowsDone>=3){d.esauRunning=true;VoicePlayer.play('s2_2_esau_run.mp3');UI.setObjective('Ê-sau đang chạy đến gặp bạn!');}
+}
+});
+if(!bowed&&!d.esauRunning)UI.showToast('Hãy bước vào vòng tròn ánh sáng trên đường để cúi lạy!');
+}
+}
+function collectSpeckledSheep(t){
+const d=state.data;t.collected=true;t.ring.visible=false;t.mesh.visible=false;d.collected++;
+SoundFX.playChime(['E5','G5']);spawnBurst(t.mesh.position,0xfbbf24,12);UI.setProgress((d.collected/d.target)*100,`${d.collected}/${d.target} đàn chiên`);
+if(d.collected>=d.target){d.readyToLeave=true;d.gateRing.visible=true;SoundFX.playBlessing();VoicePlayer.play('s1_3_gate.mp3');UI.setObjective('Đã đủ gia sản! Hãy dẫn gia đình đi qua Cổng Khởi Hành (phía Bắc) để về Ca-na-an.');UI.showToast('Cổng Khởi Hành đã mở! Hãy tiến về phía cổng sáng!');}
+}
+function updateGame(dt){
+if(!state.started||!state.player)return;const meta=SCENES[state.currentSceneIdx],d=state.data;
+let mx=0,mz=0;
+if(!state.dialogueActive&&!(meta.id==='2-1'&&d.wrestling)){if(state.keys.up)mz-=1;if(state.keys.down)mz+=1;if(state.keys.left)mx-=1;if(state.keys.right)mx+=1;}
+let moving=false;const speed=state.isLimping?6.2:9.2;
+if(mx!==0||mz!==0){
+state.moveTarget=null;if(state.moveMarker)state.moveMarker.visible=false;
+const wa=Math.atan2(mx,mz)+state.camYaw;state.playerPos.x+=Math.sin(wa)*speed*dt;state.playerPos.z+=Math.cos(wa)*speed*dt;state.playerRot=wa;moving=true;
+}else if(state.moveTarget&&!state.dialogueActive&&!(meta.id==='2-1'&&d.wrestling)){
+const dx=state.moveTarget.x-state.playerPos.x,dz=state.moveTarget.z-state.playerPos.z,dist=Math.hypot(dx,dz);
+if(dist>.45){const st=Math.min(dist,speed*dt);state.playerPos.x+=(dx/dist)*st;state.playerPos.z+=(dz/dist)*st;state.playerRot=Math.atan2(dx,dz);moving=true;}
+else{state.moveTarget=null;if(state.moveMarker)state.moveMarker.visible=false;}
+}
+state.playerPos.x=Math.max(-24,Math.min(24,state.playerPos.x));state.playerPos.z=Math.max(-22,Math.min(24,state.playerPos.z));
+state.player.position.x=state.playerPos.x;state.player.position.z=state.playerPos.z;
+let diff=state.playerRot-state.player.rotation.y;while(diff>Math.PI)diff-=Math.PI*2;while(diff<-Math.PI)diff+=Math.PI*2;state.player.rotation.y+=diff*Math.min(1,dt*10);
+const lb=state.player.userData;
+if(moving){
+state.walkCycle+=dt*(state.isLimping?7.5:10);const sw=Math.sin(state.walkCycle)*.55;
+lb.leftLeg.rotation.x=sw;lb.rightLeg.rotation.x=state.isLimping?sw*.35:-sw;lb.leftArm.rotation.x=-sw*.6;lb.rightArm.rotation.x=sw*.6;
+state.player.position.y=Math.abs(Math.sin(state.walkCycle))*(state.isLimping?.22:.1);
+}else{lb.leftLeg.rotation.x*=.85;lb.rightLeg.rotation.x*=.85;lb.leftArm.rotation.x*=.85;lb.rightArm.rotation.x*=.85;state.player.position.y*=.85;}
+if(lb.upperBody){if(d.bowTimer&&d.bowTimer>0){d.bowTimer=Math.max(0,d.bowTimer-dt);const ba=Math.sin((1-d.bowTimer/.85)*Math.PI)*1.05;lb.upperBody.rotation.x=ba;lb.leftArm.rotation.x=-ba*.35;lb.rightArm.rotation.x=-ba*.35;}else lb.upperBody.rotation.x*=.82;}
+if(meta.id==='1-1'&&d.labanWalking&&d.laban){
+const toT=new THREE.Vector3(-2.2,0,-2).sub(d.laban.position).setY(0),dist=toT.length(),ll=d.laban.userData;
+if(dist>.2){toT.normalize();d.laban.position.addScaledVector(toT,4.8*dt);d.laban.rotation.y=Math.atan2(toT.x,toT.z);const sw=Math.sin(performance.now()*.012)*.5;ll.leftLeg.rotation.x=sw;ll.rightLeg.rotation.x=-sw;ll.leftArm.rotation.x=-sw*.5;ll.rightArm.rotation.x=sw*.5;}
+else{d.labanWalking=false;ll.leftLeg.rotation.x=ll.rightLeg.rotation.x=ll.leftArm.rotation.x=ll.rightArm.rotation.x=0;}
+}
+if(meta.id==='1-2'&&d.sheepList){
+d.sheepList.forEach(s=>{
+if(s.inPen)return;
+if(state.playerPos.distanceTo(s.mesh.position)<3.6){
+const away=new THREE.Vector3().subVectors(s.mesh.position,state.playerPos).setY(0).normalize(),toP=new THREE.Vector3().subVectors(d.penPos,s.mesh.position).setY(0).normalize();
+const dir=away.multiplyScalar(.55).add(toP.multiplyScalar(.65)).normalize();s.mesh.position.addScaledVector(dir,5.5*dt);s.mesh.rotation.y=Math.atan2(dir.x,dir.z);
+}
+if(s.mesh.position.distanceTo(d.penPos)<4.2){
+s.inPen=true;d.inPenCount++;SoundFX.playChime(['C5','E5']);spawnBurst(s.mesh.position,0x34d399,10);
+UI.setProgress((d.inPenCount/5)*100,`${d.inPenCount}/5 chiên (${d.phase===1?'7 năm đầu':'7 năm sau'})`);
+if(d.inPenCount>=5){
+if(d.phase===1){
+d.phase=2;d.inPenCount=0;SoundFX.playThud();
+UI.showDialogue([
+{speaker:'Người Kể Chuyện',text:'7 năm đã trôi qua! Nhưng đến đêm tân hôn, cậu La-ban lén tráo cô chị là Lê-a thay cho Ra-chên.',voice:'s1_2_3.mp3',onStart:()=>{if(d.leftTent)d.leftTent.visible=true;if(d.rachel){d.rachel.visible=true;d.rachel.position.set(13.5,0,-7.5);d.rachel.rotation.y=-.7;}if(d.leah){d.leah.position.set(-9.5,0,-7.5);d.leah.rotation.y=.6;}state.playerPos.set(-11,0,-6.5);state.playerRot=.5;state.camYaw=-.35;}},
+{speaker:'Cậu La-ban',text:'Ở xứ này không có lệ gả em trước chị. Hãy làm thêm 7 năm nữa, cậu sẽ gả luôn Ra-chên cho cháu!',voice:'s1_2_4.mp3'},
+{speaker:'Gia-cốp',text:'Vì yêu Ra-chên, tôi chấp nhận chăn chiên thêm 7 năm nữa!',voice:'s1_2_5.mp3'}
+],()=>{state.camYaw=0;d.spawnHerd('gold');UI.setObjective('Lùa 5 con chiên vàng vào chuồng để hoàn thành 7 năm thứ hai cưới Ra-chên.');UI.setProgress(0,'0/5 chiên (7 năm sau)');});
+}else{
+SoundFX.playBlessing();
+UI.showDialogue([{speaker:'Người Kể Chuyện',text:'Gia-cốp đã hoàn thành trọn vẹn 14 năm lao động để cưới cả Lê-a và Ra-chên. Ông tiếp tục làm thêm 6 năm nữa để gây dựng gia sản riêng.',voice:'s1_2_6.mp3',onStart:()=>{if(d.rachel){d.rachel.visible=true;d.rachel.position.set(-8.2,0,-7.5);d.rachel.rotation.y=.6;}state.playerPos.set(-11,0,-6.5);state.playerRot=.5;state.camYaw=-.35;}}],()=>loadScene(2));
+}
+}
+}
+});
+}else if(meta.id==='1-3'&&!d.done){
+d.targets.forEach(t=>{if(!t.collected&&state.playerPos.distanceTo(t.mesh.position)<2.2)collectSpeckledSheep(t);});
+d.family.forEach((m,i)=>{const tp=new THREE.Vector3(state.playerPos.x+(i-3)*1.15,0,state.playerPos.z+2.8+(i%2)*1.1);if(m.position.distanceTo(tp)>.6){m.position.lerp(tp,dt*2.4);m.rotation.y=Math.atan2(tp.x-m.position.x,tp.z-m.position.z);}});
+if(d.readyToLeave&&state.playerPos.distanceTo(d.gatePos)<3.8){d.done=true;SoundFX.playBlessing();UI.showDialogue([{speaker:'Người Kể Chuyện',text:'Sau 20 năm tại Ha-ran, Gia-cốp dẫn gia đình cùng gia sản lớn trở về quê hương. Nhưng thử thách lớn nhất đang chờ đợi ông trước ngày gặp lại anh trai Ê-sau...',voice:'s1_3_3.mp3'}],()=>loadScene(3));}
+}else if(meta.id==='2-1'&&d.wrestling&&!d.completed){
+d.progress=Math.max(0,d.progress-11*dt);const pct=Math.round(d.progress);
+document.getElementById('wrestle-bar').style.width=pct+'%';document.getElementById('wrestle-pct').textContent=pct+'%';UI.setProgress(pct,`${pct}%`);
+const t=performance.now()*.015;state.playerPos.x=Math.sin(t)*.4;state.playerPos.z=-.3+Math.cos(t*1.3)*.25;d.angel.position.x=-Math.sin(t)*.35;d.angel.position.z=-1.9-Math.cos(t*1.3)*.25;
+}else if(meta.id==='2-2'&&d.esauRunning&&!d.reconciled){
+const toJ=new THREE.Vector3().subVectors(state.playerPos,d.esau.position).setY(0),dist=toJ.length();
+if(dist>1.7){toJ.normalize();d.esau.position.addScaledVector(toJ,9.5*dt);d.esau.rotation.y=Math.atan2(toJ.x,toJ.z);const el=d.esau.userData,rs=Math.sin(performance.now()*.016)*.7;el.leftLeg.rotation.x=rs;el.rightLeg.rotation.x=-rs;el.leftArm.rotation.x=-rs;el.rightArm.rotation.x=rs;}
+else{
+d.reconciled=true;SoundFX.playBlessing();spawnBurst(state.playerPos,0xfbbf24,26);
+UI.showDialogue([{speaker:'Ê-sau',text:'Em trai của anh! (Ê-sau chạy đến ôm chầm lấy cổ Gia-cốp, hôn ông và cả hai cùng khóc nức nở).',voice:'s2_2_3.mp3'},{speaker:'Y-sơ-ra-ên (Gia-cốp)',text:'Thấy mặt anh khác nào thấy mặt Đức Chúa Trời, vì anh đã vui lòng tiếp rước em! Mọi hận thù xưa nay đã hoàn toàn được hóa giải.',voice:'s2_2_4.mp3'}],()=>{document.getElementById('victory-modal').classList.remove('hidden');VoicePlayer.play('victory.mp3');});
+}
+}
+for(let i=state.particles.length-1;i>=0;i--){const p=state.particles[i];p.life-=dt*1.3;p.vel.y-=9.8*dt;p.mesh.position.addScaledVector(p.vel,dt);p.mesh.scale.setScalar(Math.max(.01,p.life));if(p.life<=0){worldGroup.remove(p.mesh);state.particles.splice(i,1);}}
+camera.position.lerp(new THREE.Vector3(state.playerPos.x+Math.sin(state.camYaw)*Math.cos(state.camPitch)*state.camDist,state.playerPos.y+Math.sin(state.camPitch)*state.camDist+2.2,state.playerPos.z+Math.cos(state.camYaw)*Math.cos(state.camPitch)*state.camDist),Math.min(1,dt*6));
+camera.lookAt(state.playerPos.x,state.playerPos.y+1.4,state.playerPos.z);
+}
+function initThree(){
+const mount=document.getElementById('canvas-container'),w=mount.clientWidth||window.innerWidth,h=mount.clientHeight||window.innerHeight;
+scene=new THREE.Scene();scene.background=new THREE.Color(0x7ca2bc);scene.fog=new THREE.FogExp2(0xb8a085,.011);
+camera=new THREE.PerspectiveCamera(50,w/h,.1,220);camera.position.set(0,10,18);camera.lookAt(0,1,0);
+renderer=new THREE.WebGLRenderer({antialias:!IS_MOBILE,powerPreference:'high-performance'});
+renderer.setSize(w,h);renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOBILE?1.25:1.75));
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=0.84;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=IS_MOBILE?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
+mount.appendChild(renderer.domElement);
+MAX_ANISO=Math.min(4,renderer.capabilities.getMaxAnisotropy()||1);
+initTextures();setSky(0x4c7ba6,0xa8b8c4,0xbc9f7b);
+clock=new THREE.Clock();worldGroup=new THREE.Group();scene.add(worldGroup);
+ambientLight=new THREE.AmbientLight(0xffffff,.34);scene.add(ambientLight);
+hemiLight=new THREE.HemisphereLight(0xf5e2c4,0x3b332b,.36);scene.add(hemiLight);
+sunLight=new THREE.DirectionalLight(0xffe6bd,.9);sunLight.position.set(20,28,15);sunLight.castShadow=true;
+sunLight.shadow.mapSize.set(IS_MOBILE?1024:1536,IS_MOBILE?1024:1536);
+sunLight.shadow.camera.near=1;sunLight.shadow.camera.far=90;const ds=28;Object.assign(sunLight.shadow.camera,{left:-ds,right:ds,top:ds,bottom:-ds});sunLight.shadow.bias=-.0005;scene.add(sunLight);
+addGround('sand');addEnvironmentDecor('desert');worldGroup.add(createTent(0,-3,0x753118,.2));worldGroup.add(createPalmTree(-7,-5,1.1));worldGroup.add(createPalmTree(8,-4,.95));worldGroup.add(createPalmTree(-9,6,.9));
+window.addEventListener('resize',()=>{const nw=mount.clientWidth||window.innerWidth,nh=mount.clientHeight||window.innerHeight;camera.aspect=nw/nh;camera.updateProjectionMatrix();renderer.setSize(nw,nh);});
+}
+function bindInputs(){
+window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='w'||k==='arrowup')state.keys.up=true;if(k==='s'||k==='arrowdown')state.keys.down=true;if(k==='a'||k==='arrowleft')state.keys.left=true;if(k==='d'||k==='arrowright')state.keys.right=true;if(k===' '||k==='e'||k==='enter'){if(state.started){e.preventDefault();triggerAction();}}});
+window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='w'||k==='arrowup')state.keys.up=false;if(k==='s'||k==='arrowdown')state.keys.down=false;if(k==='a'||k==='arrowleft')state.keys.left=false;if(k==='d'||k==='arrowright')state.keys.right=false;});
+const dom=renderer.domElement;
+function pDown(x,y){state.isDragging=true;state.dragMoved=false;state.pointerDownPos={x,y};state.lastPointerPos={x,y};}
+function pMove(x,y){if(!state.isDragging)return;const dx=x-state.lastPointerPos.x,dy=y-state.lastPointerPos.y;if(Math.hypot(x-state.pointerDownPos.x,y-state.pointerDownPos.y)>8)state.dragMoved=true;if(state.dragMoved){state.camYaw-=dx*.0065;state.camPitch=Math.max(.18,Math.min(1.1,state.camPitch+dy*.005));}state.lastPointerPos={x,y};}
+function pUp(x,y){
+if(!state.isDragging)return;state.isDragging=false;
+if(!state.dragMoved&&state.started&&!state.dialogueActive){
+const r=dom.getBoundingClientRect();pointerNDC.x=((x-r.left)/r.width)*2-1;pointerNDC.y=-((y-r.top)/r.height)*2+1;
+raycaster.setFromCamera(pointerNDC,camera);const hit=new THREE.Vector3();
+if(raycaster.ray.intersectPlane(groundPlane,hit)){hit.x=Math.max(-24,Math.min(24,hit.x));hit.z=Math.max(-22,Math.min(24,hit.z));state.moveTarget=hit;if(state.moveMarker){state.moveMarker.position.set(hit.x,.07,hit.z);state.moveMarker.visible=true;}}
+}
+}
+dom.addEventListener('mousedown',e=>pDown(e.clientX,e.clientY));window.addEventListener('mousemove',e=>pMove(e.clientX,e.clientY));window.addEventListener('mouseup',e=>pUp(e.clientX,e.clientY));
+dom.addEventListener('wheel',e=>{state.camDist=Math.max(9,Math.min(28,state.camDist+e.deltaY*.01));},{passive:true});
+dom.addEventListener('touchstart',e=>{if(e.touches.length===1)pDown(e.touches[0].clientX,e.touches[0].clientY);},{passive:true});
+dom.addEventListener('touchmove',e=>{if(e.touches.length===1)pMove(e.touches[0].clientX,e.touches[0].clientY);},{passive:true});
+dom.addEventListener('touchend',e=>{if(e.changedTouches.length===1)pUp(e.changedTouches[0].clientX,e.changedTouches[0].clientY);},{passive:true});
+document.querySelectorAll('.dpad-btn').forEach(btn=>{
+const dir=btn.dataset.dir,on=e=>{e.preventDefault();state.keys[dir]=true;},off=e=>{e.preventDefault();state.keys[dir]=false;};
+btn.addEventListener('touchstart',on,{passive:false});btn.addEventListener('touchend',off,{passive:false});btn.addEventListener('mousedown',on);btn.addEventListener('mouseup',off);btn.addEventListener('mouseleave',off);
+});
+document.getElementById('btn-action').addEventListener('click',triggerAction);
+document.getElementById('dialogue-box').addEventListener('click',()=>UI.nextDialogue());
+document.getElementById('btn-toggle-hud').addEventListener('click',()=>{const h=document.getElementById('hud-details').classList.toggle('hidden');document.getElementById('btn-toggle-hud').textContent=h?'▼':'▲';});
+document.getElementById('btn-sound').addEventListener('click',()=>{const n=!SoundFX.enabled;SoundFX.enabled=n;VoicePlayer.enabled=n;if(!n){SoundFX.stopMusic();VoicePlayer.stop();}else if(state.started)SoundFX.setMusicMood(SoundFX.currentMood||'pastoral');document.getElementById('btn-sound').textContent=n?'🔊':'🔇';UI.showToast(n?'Đã bật âm thanh & giọng đọc':'Đã tắt âm thanh & giọng đọc');});
+document.getElementById('btn-start-game').addEventListener('click',()=>{SoundFX.unlock();document.getElementById('start-screen').classList.add('hidden');state.started=true;loadScene(0);});
+function openSceneSelector(){
+const list=document.getElementById('scene-list');list.innerHTML='';
+SCENES.forEach((sc,idx)=>{
+const b=document.createElement('button');b.className='w-full text-left bg-slate-900/80 hover:bg-slate-800 border border-amber-500/25 rounded-2xl p-3 transition flex items-start justify-between gap-3';
+b.innerHTML=`<div><div class="text-[11px] font-bold text-amber-400 uppercase">${sc.round} • ${sc.scripture}</div><div class="font-semibold text-sm text-white mt-0.5">${sc.title}</div><div class="text-xs text-slate-300 mt-0.5">${sc.shortDesc}</div></div><span class="text-amber-300 text-sm font-bold self-center">▶</span>`;
+b.addEventListener('click',()=>{SoundFX.unlock();document.getElementById('scene-modal').classList.add('hidden');document.getElementById('start-screen').classList.add('hidden');document.getElementById('victory-modal').classList.add('hidden');state.started=true;loadScene(idx);});
+list.appendChild(b);
+});
+document.getElementById('scene-modal').classList.remove('hidden');
+}
+document.getElementById('btn-scenes').addEventListener('click',openSceneSelector);document.getElementById('btn-start-scenes').addEventListener('click',openSceneSelector);document.getElementById('btn-victory-scenes').addEventListener('click',openSceneSelector);
+document.getElementById('btn-close-scenes').addEventListener('click',()=>document.getElementById('scene-modal').classList.add('hidden'));
+document.getElementById('btn-replay').addEventListener('click',()=>{document.getElementById('victory-modal').classList.add('hidden');state.started=true;loadScene(0);});
+}
+function animate(){
+if(document.hidden){rafId=null;return;}rafId=requestAnimationFrame(animate);
+const dt=Math.min(.05,clock.getDelta());
+if(state.started)updateGame(dt);
+else{const t=performance.now()*.00025;camera.position.set(Math.sin(t)*18,9,Math.cos(t)*18);camera.lookAt(0,1.5,-2);}
+renderer.render(scene,camera);
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&rafId===null&&renderer){clock.getDelta();animate();}});
+window.addEventListener('load',()=>{try{initThree();bindInputs();animate();}catch(err){console.error('Init error:',err);}});
+</script>
+</body>
+</html>
