@@ -1661,6 +1661,160 @@
     });
   }
 
+  function initSelfAccountModal() {
+    const backdrop = document.getElementById('accountModalBackdrop');
+    const openBtn = document.getElementById('openAccountModalBtn');
+    const closeBtn = document.getElementById('closeAccountModalBtn');
+    const form = document.getElementById('selfAccountForm');
+    const usernameInput = document.getElementById('selfUsernameInput');
+    const phoneInput = document.getElementById('selfPhoneInput');
+    const emailInput = document.getElementById('selfEmailInput');
+    const newPassInput = document.getElementById('selfNewPasswordInput');
+    const errorEl = document.getElementById('selfAccountError');
+    const saveBtn = document.getElementById('selfAccountSaveBtn');
+    const logoutBtn = document.getElementById('selfLogoutBtn');
+    const activityList = document.getElementById('selfActivityList');
+
+    if (!backdrop || !openBtn) return;
+
+    async function loadMyActivity() {
+      if (!activityList) return;
+      const me = state.currentUser;
+      if (!me || !isSupabaseConfigured() || !me.id || me.id >= 1000000000000) {
+        activityList.innerHTML = '<li>Chưa có lịch sử trên Supabase.</li>';
+        return;
+      }
+      activityList.innerHTML = '<li>Đang tải...</li>';
+      try {
+        const rows = await supabaseRequest(
+          `game_activity_logs?member_id=eq.${encodeURIComponent(me.id)}&select=game_key,event_type,detail,created_at&order=created_at.desc&limit=15`,
+          { method: 'GET' }
+        );
+        if (!Array.isArray(rows) || rows.length === 0) {
+          activityList.innerHTML = '<li>Chưa có hoạt động nào.</li>';
+          return;
+        }
+        const labels = {
+          login: 'Đăng nhập',
+          register: 'Đăng ký',
+          enter_game: 'Vào game',
+          update_data: 'Cập nhật',
+          blocked_access: 'Bị chặn',
+        };
+        activityList.innerHTML = rows
+          .map((r) => {
+            const label = labels[r.event_type] || r.event_type;
+            const game = r.game_key && r.game_key !== 'index' ? ` • ${escapeHtml(r.game_key)}` : '';
+            const time = escapeHtml(formatDateTimeVi(r.created_at));
+            return `<li><span><strong>${escapeHtml(label)}</strong>${game}</span><small>${time}</small></li>`;
+          })
+          .join('');
+      } catch (_) {
+        activityList.innerHTML = '<li>Không tải được lịch sử lúc này.</li>';
+      }
+    }
+
+    function openModal() {
+      const me = state.currentUser;
+      if (!me) {
+        showLampRegistrationScreen();
+        showToast('💡 Vui lòng đăng nhập để quản lý tài khoản của bạn.');
+        return;
+      }
+      if (errorEl) errorEl.textContent = '';
+      if (usernameInput) usernameInput.value = me.fullName || '';
+      if (phoneInput) phoneInput.value = me.phone || '';
+      if (emailInput) emailInput.value = me.email || '';
+      if (newPassInput) {
+        newPassInput.value = '';
+        newPassInput.type = 'password';
+      }
+      backdrop.classList.remove('hidden');
+      loadMyActivity();
+    }
+
+    openBtn.addEventListener('click', openModal);
+    if (closeBtn) closeBtn.addEventListener('click', () => backdrop.classList.add('hidden'));
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) backdrop.classList.add('hidden');
+    });
+
+    if (form) {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const me = state.currentUser;
+        if (!me) return;
+        if (errorEl) errorEl.textContent = '';
+
+        const phone = phoneInput ? phoneInput.value.trim() : '';
+        const email = emailInput ? emailInput.value.trim() : '';
+        const newPass = newPassInput ? newPassInput.value : '';
+
+        const cleanedPhone = phone.replace(/[\s.-]/g, '');
+        if (!/^(\+84|0)\d{8,10}$/.test(cleanedPhone)) {
+          if (errorEl) errorEl.textContent = 'Số điện thoại không hợp lệ (9–11 số, bắt đầu bằng 0 hoặc +84).';
+          return;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          if (errorEl) errorEl.textContent = 'Địa chỉ Email không hợp lệ.';
+          return;
+        }
+        if (newPass && newPass.length < 4) {
+          if (errorEl) errorEl.textContent = 'Mật khẩu mới phải có ít nhất 4 ký tự.';
+          return;
+        }
+
+        if (saveBtn) saveBtn.disabled = true;
+        try {
+          const payload = { phone, email };
+          let newHash = null;
+          if (newPass) {
+            newHash = await hashPassword(newPass);
+            payload.password_hash = newHash;
+          }
+
+          if (isSupabaseConfigured() && me.id && me.id < 1000000000000) {
+            await supabaseRequest(
+              `${encodeURIComponent(getSupabaseConfig().table)}?id=eq.${encodeURIComponent(me.id)}`,
+              {
+                method: 'PATCH',
+                headers: { Prefer: 'return=minimal' },
+                body: JSON.stringify(payload),
+              }
+            );
+          }
+
+          me.phone = phone;
+          me.email = email;
+          if (newHash) me.passwordHash = newHash;
+          state.currentUser = Object.assign({}, me);
+          const idx = state.registeredMembers.findIndex((m) => String(m.id) === String(me.id));
+          if (idx >= 0) {
+            state.registeredMembers[idx] = Object.assign({}, state.registeredMembers[idx], payload);
+          }
+          saveStoredData();
+          if (newPassInput) newPassInput.value = '';
+          showToast('💾 Đã cập nhật thông tin tài khoản của bạn!');
+          backdrop.classList.add('hidden');
+        } catch (_) {
+          if (errorEl) errorEl.textContent = 'Không lưu được thay đổi lên Supabase. Vui lòng thử lại.';
+        } finally {
+          if (saveBtn) saveBtn.disabled = false;
+        }
+      });
+    }
+
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', () => {
+        state.currentUser = null;
+        saveStoredData();
+        backdrop.classList.add('hidden');
+        showLampRegistrationScreen();
+        showToast('👋 Đã đăng xuất.');
+      });
+    }
+  }
+
   // ========================================================================
   // 8. TWO GAME FOLDERS NAVIGATION ("GAME KẾT NỐI" & "GAME GIÁO DỤC")
   // ========================================================================
@@ -2473,6 +2627,7 @@
     initLamps();
     initRegistrationHandlers();
     initMembersModal();
+    initSelfAccountModal();
     initFolderNavigation();
 
     if (window.location.hash === '#hub' && state.currentUser && dom.gameHubScreen) {

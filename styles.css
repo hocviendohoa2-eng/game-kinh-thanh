@@ -2708,3 +2708,151 @@ body {
     font-size: 0.72rem !important;
   }
 }
+
+/* ==========================================================================
+   COMPACT HUB ACTION BUTTONS & SELF-SERVICE ACCOUNT MODAL
+   ========================================================================== */
+.hub-compact-actions {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem !important;
+  padding: 0.5rem !important;
+  width: 100%;
+  max-width: 440px;
+}
+
+.hub-compact-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0.56rem 0.45rem !important;
+  font-size: 0.8rem !important;
+  font-weight: 700;
+  border-radius: 10px !important;
+  white-space: nowrap;
+  min-width: 0;
+  text-align: center;
+}
+
+.account-open-btn {
+  border-color: rgba(255, 209, 102, 0.45) !important;
+  color: #fff3c4 !important;
+}
+
+.account-modal-window {
+  max-width: 480px;
+  width: 94vw;
+}
+
+.account-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.account-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.72rem;
+}
+
+.account-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+
+.account-field label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.account-field .admin-input {
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  border-radius: 10px;
+}
+
+.account-field .admin-input[readonly] {
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+
+.account-field .input-wrapper .admin-input {
+  padding-right: 2.8rem;
+}
+
+.account-actions-row {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 0.55rem;
+  margin-top: 0.2rem;
+}
+
+.account-save-btn {
+  margin-top: 0 !important;
+  padding: 0.72rem 0.9rem !important;
+  font-size: 0.88rem !important;
+  border-radius: 10px !important;
+}
+
+.account-logout-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.72rem 0.8rem !important;
+  font-size: 0.86rem !important;
+  border-radius: 10px !important;
+}
+
+.account-history-box {
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 0.75rem 0.85rem;
+}
+
+.account-history-box h3 {
+  font-size: 0.84rem;
+  color: var(--accent-gold);
+  margin-bottom: 0.5rem;
+}
+
+.account-activity-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+  max-height: 150px;
+  overflow-y: auto;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.account-activity-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.28rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.account-activity-list li:last-child {
+  border-bottom: none;
+}
+
+@media (max-width: 640px) {
+  .hub-compact-actions {
+    gap: 0.35rem !important;
+    padding: 0.4rem !important;
+    margin: 0 auto;
+  }
+
+  .hub-compact-btn {
+    padding: 0.5rem 0.28rem !important;
+    font-size: 0.72rem !important;
+    gap: 0.2rem;
+  }
+}
