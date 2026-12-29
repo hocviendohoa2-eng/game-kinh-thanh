@@ -24,31 +24,31 @@ canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}
 button,a{touch-action:manipulation}
 #hud-layer{position:fixed;inset:0;z-index:10;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:max(env(safe-area-inset-top,10px),10px) max(env(safe-area-inset-right,10px),10px) max(env(safe-area-inset-bottom,10px),10px) max(env(safe-area-inset-left,10px),10px)}
 .interactive{pointer-events:auto}
-#top-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:var(--bg-glass);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--border-glass);border-radius:14px;padding:7px 11px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
-#scene-badge{display:flex;align-items:center;gap:8px;font-family:var(--font-serif);font-weight:700;font-size:.94rem;color:var(--gold);line-height:1.35}
-.scene-pill-group{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-.scene-btn,.audio-btn{min-width:42px;min-height:36px;padding:5px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:var(--text-muted);font-family:var(--font-ui);font-size:.78rem;font-weight:600;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;line-height:1.25;transition:background .18s,color .18s}
+#top-bar{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:5px;background:rgba(16,12,9,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--border-glass);border-radius:12px;padding:4px 8px;box-shadow:0 4px 14px rgba(0,0,0,.38)}
+#scene-badge{display:flex;align-items:center;gap:5px;font-family:var(--font-serif);font-weight:700;font-size:.82rem;color:var(--gold);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.scene-pill-group{display:flex;align-items:center;gap:3px;flex-wrap:nowrap;flex-shrink:0}
+.scene-btn,.audio-btn{min-width:30px;min-height:30px;padding:3px 7px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.07);color:var(--text-muted);font-family:var(--font-ui);font-size:.72rem;font-weight:600;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:3px;line-height:1.2;transition:background .18s,color .18s;white-space:nowrap}
 .scene-btn:hover{background:rgba(234,184,76,.18);color:#fff}
 .scene-btn.active{background:linear-gradient(135deg,var(--gold),var(--gold-deep));color:#1a1207;border-color:#f5d57e;box-shadow:0 0 10px rgba(234,184,76,.35)}
 .audio-btn{border-color:var(--border-glass);background:rgba(234,184,76,.12);color:var(--gold)}
 .audio-btn.muted{opacity:.65;color:var(--text-muted);border-color:rgba(255,255,255,.15);background:rgba(255,255,255,.06)}
 #center-toast{display:none}
 #bottom-panel-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
-#story-panel{width:100%;max-width:680px;background:var(--bg-glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--border-glass);border-radius:16px;padding:12px 15px;box-shadow:0 12px 30px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:9px}
-.story-header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.story-title{font-family:var(--font-serif);font-size:.98rem;font-weight:700;color:var(--gold);line-height:1.38}
-.story-ref{font-size:.75rem;color:var(--text-muted);background:rgba(255,255,255,.08);padding:3px 8px;border-radius:8px;white-space:nowrap;line-height:1.3}
-.story-text{font-size:.87rem;line-height:1.54;color:var(--text-main)}
-.progress-wrap{width:100%;display:none;flex-direction:column;gap:4px;font-variant-numeric:tabular-nums}
+#story-panel{width:100%;max-width:640px;background:rgba(16,12,9,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--border-glass);border-radius:13px;padding:7px 10px;box-shadow:0 8px 22px rgba(0,0,0,.48);display:flex;flex-direction:column;gap:5px}
+.story-header{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:nowrap}
+.story-title{font-family:var(--font-serif);font-size:.82rem;font-weight:700;color:var(--gold);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.story-ref{display:none}
+.story-text{font-size:.76rem;line-height:1.35;color:var(--text-main)}
+.progress-wrap{width:100%;display:none;flex-direction:column;gap:2px;font-variant-numeric:tabular-nums}
 .progress-wrap.visible{display:flex}
-.progress-label{display:flex;justify-content:space-between;font-size:.78rem;font-weight:600;color:var(--gold);line-height:1.3}
-.progress-track{width:100%;height:11px;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden;border:1px solid rgba(234,184,76,.26)}
+.progress-label{display:flex;justify-content:space-between;font-size:.7rem;font-weight:600;color:var(--gold);line-height:1.2}
+.progress-track{width:100%;height:7px;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden;border:1px solid rgba(234,184,76,.26)}
 .progress-fill{height:100%;width:0%;background:linear-gradient(90deg,#e08b18,#f5cf5b);border-radius:999px;transition:width .15s ease-out}
-.action-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.btn-primary{min-height:42px;padding:9px 16px;border-radius:11px;border:none;background:linear-gradient(135deg,#efc24e,#c88218);color:#1a1105;font-family:var(--font-ui);font-size:.88rem;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(200,130,24,.38);flex:1 1 auto;max-width:340px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;line-height:1.3}
+.action-row{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+.btn-primary{min-height:34px;padding:6px 12px;border-radius:9px;border:none;background:linear-gradient(135deg,#efc24e,#c88218);color:#1a1105;font-family:var(--font-ui);font-size:.78rem;font-weight:700;cursor:pointer;box-shadow:0 3px 10px rgba(200,130,24,.35);flex:1 1 auto;max-width:300px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;line-height:1.2}
 .btn-primary:hover{filter:brightness(1.07)}
 .btn-primary:active{transform:scale(.97)}
-.btn-secondary{min-height:42px;padding:9px 13px;border-radius:11px;border:1px solid var(--border-glass);background:rgba(255,255,255,.08);color:var(--text-main);font-family:var(--font-ui);font-size:.84rem;font-weight:600;cursor:pointer;flex:1 1 auto;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;line-height:1.3}
+.btn-secondary{min-height:32px;padding:5px 9px;border-radius:8px;border:1px solid var(--border-glass);background:rgba(255,255,255,.08);color:var(--text-main);font-family:var(--font-ui);font-size:.74rem;font-weight:600;cursor:pointer;flex:1 1 auto;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;line-height:1.2}
 .btn-secondary:hover{background:rgba(234,184,76,.18);border-color:var(--gold)}
 .btn-secondary.done{background:rgba(52,211,153,.2);border-color:var(--accent-green);color:#a7f3d0}
 #runner-controls{display:none;width:100%;max-width:680px;justify-content:space-between;align-items:center;gap:12px;padding:0 4px}
@@ -71,11 +71,14 @@ button,a{touch-action:manipulation}
 #top-bar,#story-panel,#start-overlay{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 }
 @media (max-width:768px){
-#hud-layer{padding:7px}#top-bar{padding:6px 8px;border-radius:12px}
-#scene-badge{font-size:.84rem;width:100%;justify-content:space-between}
-.scene-btn,.audio-btn{min-width:40px;min-height:36px;padding:4px 7px;font-size:.73rem}
-#story-panel{padding:10px 12px;border-radius:14px;gap:7px}
-.story-title{font-size:.9rem}.story-text{font-size:.81rem;line-height:1.5}
+#hud-layer{padding:6px}#top-bar{padding:4px 6px;border-radius:10px}
+#scene-badge{font-size:.76rem}
+#voice-text,#audio-text,.home-label,.scene-word{display:none}
+.scene-btn,.audio-btn{min-width:28px;min-height:28px;padding:3px 6px;font-size:.7rem}
+#story-panel{padding:6px 9px;border-radius:11px;gap:4px}
+.story-title{font-size:.78rem}.story-text{font-size:.72rem;line-height:1.3}
+.touch-steer-btn{width:56px;height:44px;font-size:1.2rem;border-radius:12px}
+.runner-hint{display:none}
 .start-title{font-size:1.45rem}.scene-preview-list{grid-template-columns:1fr}
 }
 </style>
@@ -100,13 +103,13 @@ button,a{touch-action:manipulation}
 </div>
 <div id="hud-layer">
 <div id="top-bar" class="interactive">
-<div id="scene-badge"><span id="current-scene-label">Cảnh 1: Bát Canh Đậu Đỏ</span></div>
+<div id="scene-badge"><span id="current-scene-label">Cảnh 1</span></div>
 <div class="scene-pill-group">
-<a href="giaoduc.html" class="scene-btn" title="Quay về trang Giáo Dục">🏠 Giáo Dục</a>
-<button class="scene-btn active" data-scene="1">Cảnh 1</button>
-<button class="scene-btn" data-scene="2">Cảnh 2</button>
-<button class="scene-btn" data-scene="3">Cảnh 3</button>
-<button class="scene-btn" data-scene="4">Cảnh 4</button>
+<a href="giaoduc.html" class="scene-btn" title="Quay về trang Giáo Dục">🏠<span class="home-label"> Giáo Dục</span></a>
+<button class="scene-btn active" data-scene="1"><span class="scene-word">Cảnh </span>1</button>
+<button class="scene-btn" data-scene="2"><span class="scene-word">Cảnh </span>2</button>
+<button class="scene-btn" data-scene="3"><span class="scene-word">Cảnh </span>3</button>
+<button class="scene-btn" data-scene="4"><span class="scene-word">Cảnh </span>4</button>
 <button id="btn-voice-toggle" class="audio-btn" title="Bật/Tắt Giọng Đọc Edge TTS"><span id="voice-icon">🗣️</span><span id="voice-text">Giọng đọc</span></button>
 <button id="btn-audio-toggle" class="audio-btn" title="Bật/Tắt Âm Thanh &amp; Nhạc Nền"><span id="audio-icon">🔊</span><span id="audio-text">Âm thanh</span></button>
 </div>
@@ -120,10 +123,10 @@ button,a{touch-action:manipulation}
 </div>
 <div id="story-panel" class="interactive">
 <div class="story-header">
-<div id="story-title" class="story-title">Cảnh 1: Bát Canh Đậu Đỏ &amp; Quyền Trưởng Nam</div>
-<div id="story-ref" class="story-ref">Sáng Thế Ký 25:29-34</div>
+<div id="story-title" class="story-title">Cảnh 1: Canh Đậu Đỏ</div>
+<div id="story-ref" class="story-ref"></div>
 </div>
-<div id="story-text" class="story-text">Chào mừng bạn đến với trại lều của Y-sác. Hãy khuấy nồi canh đậu đỏ thật thơm ngon khi Ê-sau vừa đi săn về!</div>
+<div id="story-text" class="story-text">Khuấy nồi canh đậu đỏ khi Ê-sau đi săn về.</div>
 <div id="progress-wrap" class="progress-wrap">
 <div class="progress-label"><span id="progress-title">Hương thơm canh đậu đỏ</span><span id="progress-value">0%</span></div>
 <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
@@ -665,22 +668,22 @@ gameState.stewProgress = 0; gameState.scene1Step = 0; gameState.servingAnim = 0;
 function renderScene1UI() {
 const title = document.getElementById('story-title'), ref = document.getElementById('story-ref'), text = document.getElementById('story-text');
 const progWrap = document.getElementById('progress-wrap'), actionRow = document.getElementById('action-row');
-actionRow.innerHTML = ''; title.textContent = 'Cảnh 1: Bát Canh Đậu Đỏ & Quyền Trưởng Nam'; ref.textContent = 'Sáng Thế Ký 25:29-34';
+actionRow.innerHTML = ''; title.textContent = 'Cảnh 1: Canh Đậu Đỏ'; ref.textContent = '';
 if (gameState.scene1Step === 0) {
-text.textContent = 'Ê-sau vừa đi săn về trông vô cùng mệt lả và đói khát. Hãy nhấn liên tục hoặc nhấn giữ nút để khuấy nồi canh đậu đỏ tỏa hương thơm ngào ngạt!';
-progWrap.classList.add('visible'); document.getElementById('progress-title').textContent = 'Hương thơm canh đậu đỏ';
+text.textContent = 'Ê-sau đi săn về đói lả. Nhấn giữ để khuấy nồi canh!';
+progWrap.classList.add('visible'); document.getElementById('progress-title').textContent = 'Hương canh';
 document.getElementById('progress-value').textContent = `${Math.round(gameState.stewProgress)}%`;
 document.getElementById('progress-fill').style.width = `${gameState.stewProgress}%`;
-const btn = document.createElement('button'); btn.className = 'btn-primary'; btn.textContent = '🍲 Khuấy Canh Đậu Đỏ (Nhấn / Giữ)';
+const btn = document.createElement('button'); btn.className = 'btn-primary'; btn.textContent = '🍲 Khuấy Canh';
 const st = () => { sound.unlock(); gameState.stirring = true; gameState.stewProgress = Math.min(100, gameState.stewProgress + 8); sound.playBubble(); updateScene1ProgressUI(); };
 const sp = () => { gameState.stirring = false; };
 btn.addEventListener('pointerdown', st); btn.addEventListener('pointerup', sp); btn.addEventListener('pointerleave', sp);
 actionRow.appendChild(btn);
 } else if (gameState.scene1Step === 1) {
 progWrap.classList.remove('visible');
-text.textContent = 'Ê-sau van nài: "Xin cho anh ăn món đỏ đỏ kia, vì anh mệt lả rồi!" — Gia-cốp hãy múc bát canh đưa cho anh!';
+text.textContent = 'Ê-sau xin ăn. Múc canh đổi quyền trưởng nam!';
 sound.playVoice('s1_cooked');
-const btn = document.createElement('button'); btn.className = 'btn-primary'; btn.textContent = '🥣 Múc Canh Đưa Cho Anh & Đổi Quyền Trưởng Nam';
+const btn = document.createElement('button'); btn.className = 'btn-primary'; btn.textContent = '🥣 Đưa Canh Cho Anh';
 btn.onclick = () => {
 sound.unlock(); sound.playPour(); gameState.scene1Step = 2; gameState.servingAnim = 0; sceneRefs.stewBowl.visible = true;
 activeGroup.updateMatrixWorld(true); sceneRefs.bowlTarget = sceneRefs.stewBowl.getWorldPosition(new THREE.Vector3());
@@ -689,11 +692,11 @@ controls.enabled = false; controls.minDistance = 0.5; renderScene1UI();
 };
 actionRow.appendChild(btn);
 } else if (gameState.scene1Step === 2) {
-progWrap.classList.remove('visible'); text.textContent = 'Gia-cốp đang múc bát canh đậu đỏ nóng hổi trao tận tay cho anh Ê-sau...';
+progWrap.classList.remove('visible'); text.textContent = 'Đang trao bát canh cho Ê-sau...';
 } else {
-progWrap.classList.remove('visible'); text.textContent = 'Ê-sau nhận lấy bát canh và thề nhượng lại quyền trưởng nam cho Gia-cốp để lấy bánh và canh đậu đỏ.';
+progWrap.classList.remove('visible'); text.textContent = 'Ê-sau nhượng quyền trưởng nam để lấy canh đậu đỏ.';
 sound.playVoice('s1_done');
-const btn = document.createElement('button'); btn.className = 'btn-primary'; btn.textContent = 'Tiếp Tục Sang Cảnh 2 ➔';
+const btn = document.createElement('button'); btn.className = 'btn-primary'; btn.textContent = 'Sang Cảnh 2 ➔';
 btn.onclick = () => { sound.playClick(); loadScene(2, true); }; actionRow.appendChild(btn);
 }
 }
@@ -754,11 +757,11 @@ sound.playVoice('s2_intro'); renderScene2UI();
 function renderScene2UI() {
 const title = document.getElementById('story-title'), ref = document.getElementById('story-ref'), text = document.getElementById('story-text'), actionRow = document.getElementById('action-row');
 document.getElementById('progress-wrap').classList.remove('visible'); actionRow.innerHTML = '';
-title.textContent = 'Cảnh 2: Mưu Kế Cải Trang & Lời Chúc Phước'; ref.textContent = 'Sáng Thế Ký 27:1-29';
+title.textContent = 'Cảnh 2: Lời Chúc Phước'; ref.textContent = '';
 if (gameState.scene2Step === 0) {
-text.textContent = 'Mẹ Rê-bê-ca dặn Gia-cốp hoàn thành 3 bước cải trang thành anh Ê-sau để nhận lời chúc phước từ cha Y-sác bị lòa mắt:';
+text.textContent = 'Cải trang thành Ê-sau qua 3 bước:';
 const d = gameState.disguise, doneCount = [d.robe, d.goatskin, d.meat].filter(Boolean).length;
-[{ key: 'robe', label: '1. Khoác Áo Ê-sau' }, { key: 'goatskin', label: '2. Quấn Da Dê Con' }, { key: 'meat', label: '3. Bưng Mâm Thịt Ngon' }].forEach(st => {
+[{ key: 'robe', label: '1. Áo' }, { key: 'goatskin', label: '2. Da dê' }, { key: 'meat', label: '3. Thịt ngon' }].forEach(st => {
 const btn = document.createElement('button'); btn.className = 'btn-secondary' + (d[st.key] ? ' done' : ''); btn.textContent = (d[st.key] ? '✓ ' : '') + st.label;
 btn.onclick = () => {
 sound.unlock(); if (!d[st.key]) {
@@ -772,20 +775,20 @@ renderScene2UI();
 actionRow.appendChild(btn);
 });
 if (doneCount === 3) {
-const btnGo = document.createElement('button'); btnGo.className = 'btn-primary'; btnGo.textContent = 'Tiến Đến Cha Y-sác ➔';
+const btnGo = document.createElement('button'); btnGo.className = 'btn-primary'; btnGo.textContent = 'Đến Cha Y-sác ➔';
 btnGo.onclick = () => { sound.unlock(); sound.playClick(); sceneRefs.jacob.position.set(0.35, 0, -0.2); gameState.scene2Step = 1; renderScene2UI(); };
 actionRow.appendChild(btnGo);
 }
 } else if (gameState.scene2Step === 1) {
-text.textContent = 'Cha Y-sác rờ tay Gia-cốp rồi hỏi: "Tiếng nói là tiếng Gia-cốp, nhưng tay lại là tay Ê-sau... Con có thật là Ê-sau, con trưởng của cha không?"';
+text.textContent = 'Y-sác hỏi: "Con có thật là Ê-sau không?"';
 sound.playVoice('s2_ask');
-const btn = document.createElement('button'); btn.className = 'btn-primary'; btn.textContent = '"Thưa cha, con chính là Ê-sau!"';
+const btn = document.createElement('button'); btn.className = 'btn-primary'; btn.textContent = '"Thưa cha, con là Ê-sau!"';
 btn.onclick = () => { sound.unlock(); sound.playBlessing(); gameState.scene2Step = 2; renderScene2UI(); };
 actionRow.appendChild(btn);
 } else {
-text.textContent = 'Cha Y-sác ngửi mùi áo rồi chúc phước cho Gia-cốp được sương móc trên trời, đất đai màu mỡ và làm chủ các dân tộc.';
+text.textContent = 'Y-sác chúc phước cho Gia-cốp được giàu có và làm chủ.';
 sound.playVoice('s2_blessed');
-const btn = document.createElement('button'); btn.className = 'btn-primary'; btn.textContent = 'Tiếp Tục Sang Cảnh 3 ➔';
+const btn = document.createElement('button'); btn.className = 'btn-primary'; btn.textContent = 'Sang Cảnh 3 ➔';
 btn.onclick = () => { sound.playClick(); loadScene(3, true); }; actionRow.appendChild(btn);
 }
 }
@@ -836,12 +839,12 @@ sceneRefs = { jacob, esau, tripRock };
 setCameraView(new THREE.Vector3(0, 4.6, 10.2), new THREE.Vector3(0, 1.2, -2)); renderScene3UI();
 }
 function renderScene3UI() {
-document.getElementById('story-title').textContent = 'Cảnh 3: Cuộc Bỏ Trốn Sang Pha-đan A-ram';
-document.getElementById('story-ref').textContent = 'Sáng Thế Ký 28:1-10';
-document.getElementById('story-text').textContent = 'Ê-sau ôm hận đuổi theo! Hãy điều khiển Gia-cốp né tảng đá, bụi gai và thu thập ánh sáng tiếp sức để đến vùng đất Bê-tên.';
+document.getElementById('story-title').textContent = 'Cảnh 3: Bỏ Trốn';
+document.getElementById('story-ref').textContent = '';
+document.getElementById('story-text').textContent = 'Né đá và bụi gai để chạy đến Bê-tên!';
 sound.playVoice('s3_intro');
 document.getElementById('progress-wrap').classList.add('visible');
-document.getElementById('progress-title').textContent = 'Quãng đường đến Bê-tên';
+document.getElementById('progress-title').textContent = 'Đến Bê-tên';
 document.getElementById('progress-value').textContent = '0%'; document.getElementById('progress-fill').style.width = '0%';
 document.getElementById('runner-controls').classList.add('visible'); document.getElementById('action-row').innerHTML = '';
 }
@@ -929,21 +932,21 @@ gameState.scene4Phase = 0; gameState.pillarRiseAnim = 0; renderScene4UI();
 function renderScene4UI() {
 const title = document.getElementById('story-title'), ref = document.getElementById('story-ref'), text = document.getElementById('story-text'), actionRow = document.getElementById('action-row');
 document.getElementById('progress-wrap').classList.remove('visible'); actionRow.innerHTML = '';
-title.textContent = 'Cảnh 4: Giấc Mơ Chiếc Thang Tại Bê-tên'; ref.textContent = 'Sáng Thế Ký 28:11-22';
+title.textContent = 'Cảnh 4: Giấc Mơ Bê-tên'; ref.textContent = '';
 const ph = gameState.scene4Phase;
 if (ph === 0) {
-text.textContent = 'Mặt trời đã lặn trên đồi đá hoang vắng. Gia-cốp dừng chân nghỉ đêm dưới bầu trời đầy sao.'; sound.playVoice('s4_intro');
-const btn = document.createElement('button'); btn.className = 'btn-primary'; btn.textContent = '🪨 Đặt Hòn Đá Làm Gối & Nghỉ Ngơi';
+text.textContent = 'Đêm xuống, Gia-cốp nghỉ chân trên đồi đá.'; sound.playVoice('s4_intro');
+const btn = document.createElement('button'); btn.className = 'btn-primary'; btn.textContent = '🪨 Gối Đá & Nghỉ';
 btn.onclick = () => { sound.unlock(); sound.playClick(); sceneRefs.jacob.position.set(0.1, 0.35, 1.1); sceneRefs.jacob.rotation.set(-Math.PI / 2, 0, 0); gameState.scene4Phase = 1; renderScene4UI(); };
 actionRow.appendChild(btn);
 } else if (ph === 1) {
-text.textContent = 'Gia-cốp chìm vào giấc ngủ sâu... Bỗng bầu trời đêm mở ra một khải tượng kỳ diệu!'; sound.playVoice('s4_sleep');
-const btn = document.createElement('button'); btn.className = 'btn-primary'; btn.textContent = '✨ Mở Ra Giấc Mơ Chiếc Thang';
+text.textContent = 'Bầu trời mở ra một khải tượng kỳ diệu!'; sound.playVoice('s4_sleep');
+const btn = document.createElement('button'); btn.className = 'btn-primary'; btn.textContent = '✨ Mở Giấc Mơ';
 btn.onclick = () => { sound.unlock(); sound.playBlessing(); sceneRefs.ladderGroup.visible = true; fillLight.intensity = 2.6; setCameraView(new THREE.Vector3(0.5, 5.5, 13.5), new THREE.Vector3(0, 5.0, -3.5)); gameState.scene4Phase = 2; renderScene4UI(); };
 actionRow.appendChild(btn);
 } else if (ph === 2) {
-text.textContent = 'Đức Chúa Trời lập giao ước: "Đất ngươi đang nằm đây, Ta sẽ ban cho ngươi và dòng dõi ngươi. Nầy, Ta ở cùng ngươi, ngươi đi đâu sẽ gìn giữ đó."'; sound.playVoice('s4_dream');
-const btn = document.createElement('button'); btn.className = 'btn-primary'; btn.textContent = '🌅 Thức Dậy Lúc Bình Minh';
+text.textContent = 'Chúa hứa: "Ta ở cùng và gìn giữ ngươi."'; sound.playVoice('s4_dream');
+const btn = document.createElement('button'); btn.className = 'btn-primary'; btn.textContent = '🌅 Bình Minh';
 btn.onclick = () => {
 sound.unlock(); sound.playClick(); sceneRefs.ladderGroup.visible = false; sceneRefs.starMesh.visible = false;
 scene.background = new THREE.Color(0xc88d5c); scene.fog = new THREE.FogExp2(0xc88d5c, 0.018);
@@ -956,25 +959,25 @@ setCameraView(new THREE.Vector3(0.6, 3.8, 8.6), new THREE.Vector3(0, 1.4, 0)); g
 };
 actionRow.appendChild(btn);
 } else if (ph === 3) {
-text.textContent = 'Gia-cốp thức dậy và thốt lên: "Thật Đức Giê-hô-va hiện có tại nơi đây! Nơi này thật là Nhà của Đức Chúa Trời!"'; sound.playVoice('s4_dawn');
-const btn = document.createElement('button'); btn.className = 'btn-primary'; btn.textContent = '🗿 Dựng Hòn Đá Làm Trụ Thờ Hùng Vĩ';
+text.textContent = '"Nơi này thật là Nhà của Đức Chúa Trời!"'; sound.playVoice('s4_dawn');
+const btn = document.createElement('button'); btn.className = 'btn-primary'; btn.textContent = '🗿 Dựng Trụ Thờ';
 btn.onclick = () => { sound.unlock(); sound.playPillarRaise(); sceneRefs.pillowStone.visible = false; sceneRefs.monumentGroup.visible = true; sceneRefs.monumentGroup.scale.set(1, 0.05, 1); gameState.pillarRiseAnim = 0.05; setCameraView(new THREE.Vector3(1.2, 4.6, 10.6), new THREE.Vector3(0, 2.2, 0)); gameState.scene4Phase = 4; renderScene4UI(); };
 actionRow.appendChild(btn);
 } else if (ph === 4) {
-text.textContent = 'Hãy xức dầu lên đỉnh trụ thờ hùng vĩ và đặt tên nơi thiêng liêng này là Bê-tên (Nhà của Đức Chúa Trời).'; sound.playVoice('s4_pillar');
-const btn = document.createElement('button'); btn.className = 'btn-primary'; btn.textContent = '🏺 Xức Dầu & Đặt Tên Bê-tên';
+text.textContent = 'Xức dầu và đặt tên nơi này là Bê-tên.'; sound.playVoice('s4_pillar');
+const btn = document.createElement('button'); btn.className = 'btn-primary'; btn.textContent = '🏺 Xức Dầu Bê-tên';
 btn.onclick = () => { sound.unlock(); sound.playBlessing(); sceneRefs.oilCapGroup.visible = true; sceneRefs.pillarMat.emissive.setHex(0x6b440c); gameState.scene4Phase = 5; renderScene4UI(); };
 actionRow.appendChild(btn);
 } else {
-text.textContent = '“Nầy, Ta ở cùng ngươi, ngươi đi đâu, sẽ gìn giữ đó, và đem ngươi về xứ nầy; vì Ta không bao giờ bỏ ngươi cho đến khi Ta làm xong những điều Ta đã hứa cùng ngươi.” — Sáng Thế Ký 28:15'; sound.playVoice('s4_end');
-const b1 = document.createElement('a'); b1.href = 'giacop02.html'; b1.className = 'btn-primary'; b1.textContent = 'Tiếp Tục Phần 2 ➔';
-const b2 = document.createElement('a'); b2.href = 'giaoduc.html'; b2.className = 'btn-secondary'; b2.textContent = '🏠 Về trang Giáo Dục';
+text.textContent = '"Ta ở cùng và không bao giờ bỏ ngươi."'; sound.playVoice('s4_end');
+const b1 = document.createElement('a'); b1.href = 'giacop02.html'; b1.className = 'btn-primary'; b1.textContent = 'Phần 2 ➔';
+const b2 = document.createElement('a'); b2.href = 'giaoduc.html'; b2.className = 'btn-secondary'; b2.textContent = '🏠 Giáo Dục';
 actionRow.appendChild(b1); actionRow.appendChild(b2);
 }
 }
 
 /* === 6. CHUYỂN CẢNH & ANIMATION LOOP === */
-const sceneNames = { 1: 'Cảnh 1: Bát Canh Đậu Đỏ', 2: 'Cảnh 2: Lời Chúc Phước', 3: 'Cảnh 3: Bỏ Trốn Sang Pha-đan A-ram', 4: 'Cảnh 4: Giấc Mơ Bê-tên' };
+const sceneNames = { 1: 'Cảnh 1', 2: 'Cảnh 2', 3: 'Cảnh 3', 4: 'Cảnh 4' };
 function loadScene(num) {
 sound.stopSpeech(); sound.setSceneMood(num); gameState.currentScene = num; gameState.stirring = false; gameState.runner.active = false;
 controls.enabled = true; controls.minDistance = 4; controls.maxDistance = 26;

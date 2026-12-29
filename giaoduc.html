@@ -478,6 +478,44 @@
       border-radius: 999px;
     }
 
+    /* Biblical Era / Period Groups */
+    .era-group + .era-group {
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px dashed rgba(255, 255, 255, 0.1);
+    }
+
+    .era-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.7rem;
+    }
+
+    .era-title {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #f8fafc;
+      letter-spacing: 0.01em;
+    }
+
+    .era-meta {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: rgba(255, 209, 102, 0.9);
+      background: rgba(255, 209, 102, 0.1);
+      border: 1px solid rgba(255, 209, 102, 0.25);
+      padding: 0.18rem 0.62rem;
+      border-radius: 999px;
+    }
+
+    .era-grid {
+      gap: 0.68rem 0.9rem;
+    }
+
     /* 3-Column Pill Plaque Grid */
     .poster-columns-grid {
       display: grid;
@@ -620,7 +658,9 @@
   <!-- Top Utility Bar -->
   <header class="top-bar">
     <a class="brand-logo" href="index.html#hub" style="text-decoration: none;" title="Quay lại Sảnh Game">
-      <span class="cross-icon">✝</span>
+      <span class="cross-icon" aria-hidden="true">
+        <img src="gamekt.png" alt="Logo Ánh Sáng Lời Chúa" />
+      </span>
       <div class="brand-text">
         <span class="brand-title">ÁNH SÁNG LỜI CHÚA</span>
         <span class="brand-subtitle">Thư Mục 02 • Game Giáo Dục</span>
@@ -662,475 +702,547 @@
                 🤝 Game Kết Nối (13)
               </a>
               <a href="giaoduc.html" class="folder-tab-btn active" style="text-decoration: none;">
-                📖 Game Giáo Dục (48)
+                📖 Game Giáo Dục (61)
               </a>
             </div>
           </div>
         </div>
 
         <!-- 3-COLUMN GAME PILL LAYOUT -->
-        <section class="bible-poster-board" id="biblePosterBoard" aria-label="Danh sách 47 câu chuyện Kinh Thánh">
+        <section class="bible-poster-board" id="biblePosterBoard" aria-label="Danh sách 61 câu chuyện Kinh Thánh theo giai đoạn lịch sử">
           <div class="testament-section">
             <div class="testament-header">
-              <h2 class="testament-title">📜 Phần 1: Cựu Ước</h2>
-              <span class="testament-count">32 game • Sáng Thế Ký → Giô-na</span>
+              <h2 class="testament-title">📜 Phần 1: Cựu Ước — 6 Giai Đoạn Lịch Sử</h2>
+              <span class="testament-count">35 game • Sáng Thế Ký → Ê-xơ-tê</span>
             </div>
-            <div class="poster-columns-grid">
-            <div class="poster-column">
-              <a href="7ngayST.html" class="poster-pill pill-tone-0">
+            <div class="era-group">
+              <div class="era-header">
+                <h3 class="era-title">🌱 1. Thời Kỳ Sáng Thế &amp; Tiền Sử</h3>
+                <span class="era-meta">5 game • Sáng Thế Ký 1–11</span>
+              </div>
+              <div class="poster-columns-grid era-grid">
+                <a href="7ngayST.html" class="poster-pill pill-tone-0">
                 <span class="poster-pill-emoji">🌍</span>
                 <span class="poster-pill-text">
                   <span class="poster-pill-title">Bảy Ngày Sáng Tạo</span>
                   <span class="poster-pill-sub">Đấng Tạo Hóa Toàn Năng</span>
                 </span>
               </a>
-              <a href="vuon.html" class="poster-pill pill-tone-2">
+                <a href="vuon.html" class="poster-pill pill-tone-2">
                 <span class="poster-pill-emoji">🌿</span>
                 <span class="poster-pill-text">
                   <span class="poster-pill-title">Vườn Địa Đàng</span>
                   <span class="poster-pill-sub">Sự Sống Trong Vườn Ê-đen</span>
                 </span>
               </a>
-              <a href="cain-aben.html" class="poster-pill pill-tone-4">
+                <a href="cain-aben.html" class="poster-pill pill-tone-4">
                 <span class="poster-pill-emoji">🌾</span>
                 <span class="poster-pill-text">
                   <span class="poster-pill-title">Hai Bàn Thờ: Cain &amp; A-bên</span>
                   <span class="poster-pill-sub">Hành Trình 3D • Sáng Thế Ký 4</span>
                 </span>
               </a>
-              <a href="noe.html" class="poster-pill pill-tone-3">
+                <a href="noe.html" class="poster-pill pill-tone-3">
                 <span class="poster-pill-emoji">🚢</span>
                 <span class="poster-pill-text">
                   <span class="poster-pill-title">Con Tàu Nô-ê</span>
                   <span class="poster-pill-sub">Đức Tin &amp; Giao Ước Cầu Vồng</span>
                 </span>
               </a>
-              <a href="babel.html" class="poster-pill pill-tone-4">
+                <a href="babel.html" class="poster-pill pill-tone-4">
                 <span class="poster-pill-emoji">🏛️</span>
                 <span class="poster-pill-text">
                   <span class="poster-pill-title">Tháp Babel</span>
                   <span class="poster-pill-sub">Bài Học Khiêm Nhường</span>
                 </span>
               </a>
-              <a href="sodom.html" class="poster-pill pill-tone-1">
-                <span class="poster-pill-emoji">🔥</span>
-                <span class="poster-pill-text">
-                  <span class="poster-pill-title">Sô-đôm &amp; Gô-mô-rơ</span>
-                  <span class="poster-pill-sub">Cuộc Đào Thoát Khỏi Cơn Thịnh Nộ</span>
-                </span>
-              </a>
-              <a href="giacop01.html" class="poster-pill pill-tone-4">
-                <span class="poster-pill-emoji">🍲</span>
-                <span class="poster-pill-text">
-                  <span class="poster-pill-title">Hành Trình Gia-cốp</span>
-                  <span class="poster-pill-sub">Sáng Thế Ký 25–28 • Đậu Đỏ, Chúc Phước, Bê-tên</span>
-                </span>
-              </a>
-              <a href="giacop02.html" class="poster-pill pill-tone-4">
-                <span class="poster-pill-emoji">🐑</span>
-                <span class="poster-pill-text">
-                  <span class="poster-pill-title">Hành Trình Gia-cốp (Phần 2)</span>
-                  <span class="poster-pill-sub">Sáng Thế Ký 29–33 • Ha-ran, Phê-ni-ên & Hòa Giải</span>
-                </span>
-              </a>
-              <a href="giosepnho.html" class="poster-pill pill-tone-4">
-                <span class="poster-pill-emoji">🧥</span>
-                <span class="poster-pill-text">
-                  <span class="poster-pill-title">Giô-sép: Áo Choàng Nhiều Màu</span>
-                  <span class="poster-pill-sub">Hành Trình 3D • Sáng Thế Ký 37</span>
-                </span>
-              </a>
-              <a href="gioseplon.html" class="poster-pill pill-tone-4">
-                <span class="poster-pill-emoji">👑</span>
-                <span class="poster-pill-text">
-                  <span class="poster-pill-title">Giô-sép: Ngục Tối Đến Ngai Vàng</span>
-                  <span class="poster-pill-sub">Phần 2 • Sáng Thế Ký 39–45</span>
-                </span>
-              </a>
+              </div>
             </div>
-            <div class="poster-column">
-              <a href="mose.html" class="poster-pill pill-tone-6">
-                <span class="poster-pill-emoji">🧺</span>
-                <span class="poster-pill-text">
-                  <span class="poster-pill-title">Mô-se: Hành Trình Sông Nin</span>
-                  <span class="poster-pill-sub">3 Vòng 3D • Giỏ Sậy đến Ma-đi-an</span>
-                </span>
-              </a>
-              <a href="mose02.html" class="poster-pill pill-tone-6">
-                <span class="poster-pill-emoji">🔥</span>
-                <span class="poster-pill-text">
-                  <span class="poster-pill-title">Mô-se Phần 2: Bụi Gai &amp; Pharaoh</span>
-                  <span class="poster-pill-sub">3D Kể Chuyện • Midian, Horeb, Ai Cập</span>
-                </span>
-              </a>
-              <a href="10taihoa.html" class="poster-pill pill-tone-1">
-                <span class="poster-pill-emoji">📜</span>
-                <span class="poster-pill-text">
-                  <span class="poster-pill-title">10 Tai Họa</span>
-                  <span class="poster-pill-sub">Quyền Năng Giải Cứu</span>
-                </span>
-              </a>
-              <a href="rebien.html" class="poster-pill pill-tone-5">
-                <span class="poster-pill-emoji">🌊</span>
-                <span class="poster-pill-text">
-                  <span class="poster-pill-title">Vượt Biển Đỏ</span>
-                  <span class="poster-pill-sub">Mở Lối Giữa Biển Sâu</span>
-                </span>
-              </a>
-              <a href="mosesinai.html" class="poster-pill pill-tone-6">
-                <span class="poster-pill-emoji">🏜️</span>
-                <span class="poster-pill-text">
-                  <span class="poster-pill-title">Hành Trình Sa Mạc Sinai</span>
-                  <span class="poster-pill-sub">4 Phép Lạ 3D • Marah, Chim Cút, Manna, Đá Rephidim</span>
-                </span>
-              </a>
-              <a href="10dieuran.html" class="poster-pill pill-tone-6">
-                <span class="poster-pill-emoji">⛰️</span>
-                <span class="poster-pill-text">
-                  <span class="poster-pill-title">Mười Điều Răn</span>
-                  <span class="poster-pill-sub">Hành Trình Núi Si-na-i</span>
-                </span>
-              </a>
-              <a href="12thamtu.html" class="poster-pill pill-tone-0">
-                <span class="poster-pill-emoji">🍇</span>
-                <span class="poster-pill-text">
-                  <span class="poster-pill-title">12 Thám Tử Xứ Ca-na-an</span>
-                  <span class="poster-pill-sub">Đức Tin Giữa Xứ Người Khổng Lồ</span>
-                </span>
-              </a>
-              <a href="mosecuoi.html" class="poster-pill pill-tone-6">
-                <span class="poster-pill-emoji">🌅</span>
-                <span class="poster-pill-text">
-                  <span class="poster-pill-title">Hành Trình Cuối Của Mô-se</span>
-                  <span class="poster-pill-sub">Núi Nebo 3D • Kadesh, Jordan, Giô-suê, Canaan</span>
-                </span>
-              </a>
-              <a href="tuongthanh.html" class="poster-pill pill-tone-6">
-                <span class="poster-pill-emoji">🎺</span>
-                <span class="poster-pill-text">
-                  <span class="poster-pill-title">Tường Thành Giê-ri-cô</span>
-                  <span class="poster-pill-sub">Đức Tin Chiến Thắng Thành Lũy</span>
-                </span>
-              </a>
-              <a href="giosue01.html" class="poster-pill pill-tone-6">
-                <span class="poster-pill-emoji">☀️</span>
-                <span class="poster-pill-text">
-                  <span class="poster-pill-title">Giô-suê: Mặt Trời Ngừng Trôi</span>
-                  <span class="poster-pill-sub">Chiến Dịch Ca-na-an 3D • Giô-suê 9–12</span>
-                </span>
-              </a>
-            </div>
-            <div class="poster-column">
-              <a href="giosue02.html" class="poster-pill pill-tone-6">
-                <span class="poster-pill-emoji">🗺️</span>
-                <span class="poster-pill-text">
-                  <span class="poster-pill-title">Giô-suê: Phân Chia Đất Hứa</span>
-                  <span class="poster-pill-sub">Chia Đất &amp; Giao Ước Si-chem • Giô-suê 13–24</span>
-                </span>
-              </a>
-              <a href="samson.html" class="poster-pill pill-tone-2">
-                <span class="poster-pill-emoji">🦁</span>
-                <span class="poster-pill-text">
-                  <span class="poster-pill-title">Sam-sôn: Sức Mạnh Lời Hứa</span>
-                  <span class="poster-pill-sub">Lời Nguyện Na-xi-rê &amp; Đền Đa-gôn</span>
-                </span>
-              </a>
-              <a href="ruto.html" class="poster-pill pill-tone-4">
-                <span class="poster-pill-emoji">🌾</span>
-                <span class="poster-pill-text">
-                  <span class="poster-pill-title">Hành Trình Của Ru-tơ</span>
-                  <span class="poster-pill-sub">Trung Tín &amp; Ân Điển • Sách Ru-tơ 1–4</span>
-                </span>
-              </a>
-              <a href="davitdan.html" class="poster-pill pill-tone-2">
-                <span class="poster-pill-emoji">🎶</span>
-                <span class="poster-pill-text">
-                  <span class="poster-pill-title">Đa-vít Gảy Đàn Hạc</span>
-                  <span class="poster-pill-sub">Âm Nhạc Ngợi Khen &amp; Bình An</span>
-                </span>
-              </a>
-              <a href="david.html" class="poster-pill pill-tone-5">
-                <span class="poster-pill-emoji">🪨</span>
-                <span class="poster-pill-text">
-                  <span class="poster-pill-title">David và Goliath</span>
-                  <span class="poster-pill-sub">Lòng Can Đảm Trong Danh Chúa</span>
-                </span>
-              </a>
-              <a href="salamon.html" class="poster-pill pill-tone-1">
-                <span class="poster-pill-emoji">⚖️</span>
-                <span class="poster-pill-text">
-                  <span class="poster-pill-title">Vua Sa-lô-môn Phân Xử</span>
-                  <span class="poster-pill-sub">Cán Cân Công Lý 3D</span>
-                </span>
-              </a>
-              <a href="salomon2.html" class="poster-pill pill-tone-1">
-                <span class="poster-pill-emoji">🏛️</span>
-                <span class="poster-pill-text">
-                  <span class="poster-pill-title">Vinh Quang Sa-lô-môn</span>
-                  <span class="poster-pill-sub">Đền Thờ &amp; Nữ Hoàng Sê-ba</span>
-                </span>
-              </a>
-              <a href="eli.html" class="poster-pill pill-tone-5">
-                <span class="poster-pill-emoji">🔥</span>
-                <span class="poster-pill-text">
-                  <span class="poster-pill-title">Hành Trình Tiên Tri Ê-li</span>
-                  <span class="poster-pill-sub">4 Chặng • 1 &amp; 2 Các Vua</span>
-                </span>
-              </a>
-              <a href="naaman.html" class="poster-pill pill-tone-6">
-                <span class="poster-pill-emoji">🌊</span>
-                <span class="poster-pill-text">
-                  <span class="poster-pill-title">Na-a-man Được Chữa Lành</span>
-                  <span class="poster-pill-sub">7 Lần Trầm Mình • II Các Vua 5</span>
-                </span>
-              </a>
-              <a href="exote01.html" class="poster-pill pill-tone-4">
-                <span class="poster-pill-emoji">👑</span>
-                <span class="poster-pill-text">
-                  <span class="poster-pill-title">Vương Miện &amp; Đức Tin (Phần 1)</span>
-                  <span class="poster-pill-sub">3 Vòng • Sách Ê-xơ-tê</span>
-                </span>
-              </a>
-              <a href="exote02.html" class="poster-pill pill-tone-4">
-                <span class="poster-pill-emoji">📜</span>
-                <span class="poster-pill-text">
-                  <span class="poster-pill-title">Vương Miện &amp; Đức Tin (Phần 2)</span>
-                  <span class="poster-pill-sub">4 Vòng • Ê-xơ-tê 5–9</span>
-                </span>
-              </a>
-              <a href="danien01.html" class="poster-pill pill-tone-4">
-                <span class="poster-pill-emoji">🦁</span>
-                <span class="poster-pill-text">
-                  <span class="poster-pill-title">Đa-ni-ên: Đức Tin Ba-by-lôn</span>
-                  <span class="poster-pill-sub">4 Chương 3D • Sách Đa-ni-ên</span>
-                </span>
-              </a>
-              <a href="danien02.html" class="poster-pill pill-tone-4">
-                <span class="poster-pill-emoji">🔥</span>
-                <span class="poster-pill-text">
-                  <span class="poster-pill-title">Đa-ni-ên: Lò Lửa &amp; Khải Tượng</span>
-                  <span class="poster-pill-sub">4 Chương 3D • Đa-ni-ên 3–12</span>
-                </span>
-              </a>
-              <a href="giona.html" class="poster-pill pill-tone-6">
-                <span class="poster-pill-emoji">🐋</span>
-                <span class="poster-pill-text">
-                  <span class="poster-pill-title">Hành Trình Giô-na</span>
-                  <span class="poster-pill-sub">Sự Vâng Phục &amp; Thương Xót</span>
-                </span>
-              </a>
-              <a href="giop.html" class="poster-pill pill-tone-4">
+            <div class="era-group">
+              <div class="era-header">
+                <h3 class="era-title">⛺ 2. Thời Kỳ Các Tổ Phụ</h3>
+                <span class="era-meta">6 game • Sáng Thế Ký 12–50 &amp; Gióp</span>
+              </div>
+              <div class="poster-columns-grid era-grid">
+                <a href="giop.html" class="poster-pill pill-tone-4">
                 <span class="poster-pill-emoji">🌪️</span>
                 <span class="poster-pill-text">
                   <span class="poster-pill-title">Hành Trình Của Gióp</span>
                   <span class="poster-pill-sub">7 Bối Cảnh • Sách Gióp</span>
                 </span>
               </a>
+                <a href="sodom.html" class="poster-pill pill-tone-1">
+                <span class="poster-pill-emoji">🔥</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Sô-đôm &amp; Gô-mô-rơ</span>
+                  <span class="poster-pill-sub">Cuộc Đào Thoát Khỏi Cơn Thịnh Nộ</span>
+                </span>
+              </a>
+                <a href="giacop01.html" class="poster-pill pill-tone-4">
+                <span class="poster-pill-emoji">🍲</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Hành Trình Gia-cốp</span>
+                  <span class="poster-pill-sub">Sáng Thế Ký 25–28 • Đậu Đỏ, Chúc Phước, Bê-tên</span>
+                </span>
+              </a>
+                <a href="giacop02.html" class="poster-pill pill-tone-4">
+                <span class="poster-pill-emoji">🐑</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Hành Trình Gia-cốp (Phần 2)</span>
+                  <span class="poster-pill-sub">Sáng Thế Ký 29–33 • Ha-ran, Phê-ni-ên & Hòa Giải</span>
+                </span>
+              </a>
+                <a href="giosepnho.html" class="poster-pill pill-tone-4">
+                <span class="poster-pill-emoji">🧥</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Giô-sép: Áo Choàng Nhiều Màu</span>
+                  <span class="poster-pill-sub">Hành Trình 3D • Sáng Thế Ký 37</span>
+                </span>
+              </a>
+                <a href="gioseplon.html" class="poster-pill pill-tone-4">
+                <span class="poster-pill-emoji">👑</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Giô-sép: Ngục Tối Đến Ngai Vàng</span>
+                  <span class="poster-pill-sub">Phần 2 • Sáng Thế Ký 39–45</span>
+                </span>
+              </a>
+              </div>
             </div>
+            <div class="era-group">
+              <div class="era-header">
+                <h3 class="era-title">🔥 3. Thời Kỳ Xuất Hành &amp; Sa Mạc</h3>
+                <span class="era-meta">8 game • Xuất Ê-díp-tô Ký → Phục Truyền</span>
+              </div>
+              <div class="poster-columns-grid era-grid">
+                <a href="mose.html" class="poster-pill pill-tone-6">
+                <span class="poster-pill-emoji">🧺</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Mô-se: Hành Trình Sông Nin</span>
+                  <span class="poster-pill-sub">3 Vòng 3D • Giỏ Sậy đến Ma-đi-an</span>
+                </span>
+              </a>
+                <a href="mose02.html" class="poster-pill pill-tone-6">
+                <span class="poster-pill-emoji">🔥</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Mô-se Phần 2: Bụi Gai &amp; Pharaoh</span>
+                  <span class="poster-pill-sub">3D Kể Chuyện • Midian, Horeb, Ai Cập</span>
+                </span>
+              </a>
+                <a href="10taihoa.html" class="poster-pill pill-tone-1">
+                <span class="poster-pill-emoji">📜</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">10 Tai Họa</span>
+                  <span class="poster-pill-sub">Quyền Năng Giải Cứu</span>
+                </span>
+              </a>
+                <a href="rebien.html" class="poster-pill pill-tone-5">
+                <span class="poster-pill-emoji">🌊</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Vượt Biển Đỏ</span>
+                  <span class="poster-pill-sub">Mở Lối Giữa Biển Sâu</span>
+                </span>
+              </a>
+                <a href="mosesinai.html" class="poster-pill pill-tone-6">
+                <span class="poster-pill-emoji">🏜️</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Hành Trình Sa Mạc Sinai</span>
+                  <span class="poster-pill-sub">4 Phép Lạ 3D • Marah, Chim Cút, Manna, Đá Rephidim</span>
+                </span>
+              </a>
+                <a href="10dieuran.html" class="poster-pill pill-tone-6">
+                <span class="poster-pill-emoji">⛰️</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Mười Điều Răn</span>
+                  <span class="poster-pill-sub">Hành Trình Núi Si-na-i</span>
+                </span>
+              </a>
+                <a href="12thamtu.html" class="poster-pill pill-tone-0">
+                <span class="poster-pill-emoji">🍇</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">12 Thám Tử Xứ Ca-na-an</span>
+                  <span class="poster-pill-sub">Đức Tin Giữa Xứ Người Khổng Lồ</span>
+                </span>
+              </a>
+                <a href="mosecuoi.html" class="poster-pill pill-tone-6">
+                <span class="poster-pill-emoji">🌅</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Hành Trình Cuối Của Mô-se</span>
+                  <span class="poster-pill-sub">Núi Nebo 3D • Kadesh, Jordan, Giô-suê, Canaan</span>
+                </span>
+              </a>
+              </div>
+            </div>
+            <div class="era-group">
+              <div class="era-header">
+                <h3 class="era-title">⚔️ 4. Thời Kỳ Chinh Phục Ca-na-an &amp; Các Quan Xét</h3>
+                <span class="era-meta">5 game • Giô-suê, Ru-tơ &amp; Các Quan Xét</span>
+              </div>
+              <div class="poster-columns-grid era-grid">
+                <a href="tuongthanh.html" class="poster-pill pill-tone-6">
+                <span class="poster-pill-emoji">🎺</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Tường Thành Giê-ri-cô</span>
+                  <span class="poster-pill-sub">Đức Tin Chiến Thắng Thành Lũy</span>
+                </span>
+              </a>
+                <a href="giosue01.html" class="poster-pill pill-tone-6">
+                <span class="poster-pill-emoji">☀️</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Giô-suê: Mặt Trời Ngừng Trôi</span>
+                  <span class="poster-pill-sub">Chiến Dịch Ca-na-an 3D • Giô-suê 9–12</span>
+                </span>
+              </a>
+                <a href="giosue02.html" class="poster-pill pill-tone-6">
+                <span class="poster-pill-emoji">🗺️</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Giô-suê: Phân Chia Đất Hứa</span>
+                  <span class="poster-pill-sub">Chia Đất &amp; Giao Ước Si-chem • Giô-suê 13–24</span>
+                </span>
+              </a>
+                <a href="ruto.html" class="poster-pill pill-tone-4">
+                <span class="poster-pill-emoji">🌾</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Hành Trình Của Ru-tơ</span>
+                  <span class="poster-pill-sub">Trung Tín &amp; Ân Điển • Sách Ru-tơ 1–4</span>
+                </span>
+              </a>
+                <a href="samson.html" class="poster-pill pill-tone-2">
+                <span class="poster-pill-emoji">🦁</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Sam-sôn: Sức Mạnh Lời Hứa</span>
+                  <span class="poster-pill-sub">Lời Nguyện Na-xi-rê &amp; Đền Đa-gôn</span>
+                </span>
+              </a>
+              </div>
+            </div>
+            <div class="era-group">
+              <div class="era-header">
+                <h3 class="era-title">👑 5. Thời Kỳ Vương Quốc Thống Nhất &amp; Chia Cắt</h3>
+                <span class="era-meta">7 game • 1 Sa-mu-ên → 2 Các Vua &amp; Giô-na</span>
+              </div>
+              <div class="poster-columns-grid era-grid">
+                <a href="davitdan.html" class="poster-pill pill-tone-2">
+                <span class="poster-pill-emoji">🎶</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Đa-vít Gảy Đàn Hạc</span>
+                  <span class="poster-pill-sub">Âm Nhạc Ngợi Khen &amp; Bình An</span>
+                </span>
+              </a>
+                <a href="david.html" class="poster-pill pill-tone-5">
+                <span class="poster-pill-emoji">🪨</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">David và Goliath</span>
+                  <span class="poster-pill-sub">Lòng Can Đảm Trong Danh Chúa</span>
+                </span>
+              </a>
+                <a href="salamon.html" class="poster-pill pill-tone-1">
+                <span class="poster-pill-emoji">⚖️</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Vua Sa-lô-môn Phân Xử</span>
+                  <span class="poster-pill-sub">Cán Cân Công Lý 3D</span>
+                </span>
+              </a>
+                <a href="salomon2.html" class="poster-pill pill-tone-1">
+                <span class="poster-pill-emoji">🏛️</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Vinh Quang Sa-lô-môn</span>
+                  <span class="poster-pill-sub">Đền Thờ &amp; Nữ Hoàng Sê-ba</span>
+                </span>
+              </a>
+                <a href="eli.html" class="poster-pill pill-tone-5">
+                <span class="poster-pill-emoji">🔥</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Hành Trình Tiên Tri Ê-li</span>
+                  <span class="poster-pill-sub">4 Chặng • 1 &amp; 2 Các Vua</span>
+                </span>
+              </a>
+                <a href="naaman.html" class="poster-pill pill-tone-6">
+                <span class="poster-pill-emoji">🌊</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Na-a-man Được Chữa Lành</span>
+                  <span class="poster-pill-sub">7 Lần Trầm Mình • II Các Vua 5</span>
+                </span>
+              </a>
+                <a href="giona.html" class="poster-pill pill-tone-6">
+                <span class="poster-pill-emoji">🐋</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Hành Trình Giô-na</span>
+                  <span class="poster-pill-sub">Sự Vâng Phục &amp; Thương Xót</span>
+                </span>
+              </a>
+              </div>
+            </div>
+            <div class="era-group">
+              <div class="era-header">
+                <h3 class="era-title">🦁 6. Thời Kỳ Lưu Đày Ba-by-lôn &amp; Ba Tư</h3>
+                <span class="era-meta">4 game • Đa-ni-ên &amp; Ê-xơ-tê</span>
+              </div>
+              <div class="poster-columns-grid era-grid">
+                <a href="danien01.html" class="poster-pill pill-tone-4">
+                <span class="poster-pill-emoji">🦁</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Đa-ni-ên: Đức Tin Ba-by-lôn</span>
+                  <span class="poster-pill-sub">4 Chương 3D • Sách Đa-ni-ên</span>
+                </span>
+              </a>
+                <a href="danien02.html" class="poster-pill pill-tone-4">
+                <span class="poster-pill-emoji">🔥</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Đa-ni-ên: Lò Lửa &amp; Khải Tượng</span>
+                  <span class="poster-pill-sub">4 Chương 3D • Đa-ni-ên 3–12</span>
+                </span>
+              </a>
+                <a href="exote01.html" class="poster-pill pill-tone-4">
+                <span class="poster-pill-emoji">👑</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Vương Miện &amp; Đức Tin (Phần 1)</span>
+                  <span class="poster-pill-sub">3 Vòng • Sách Ê-xơ-tê</span>
+                </span>
+              </a>
+                <a href="exote02.html" class="poster-pill pill-tone-4">
+                <span class="poster-pill-emoji">📜</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Vương Miện &amp; Đức Tin (Phần 2)</span>
+                  <span class="poster-pill-sub">4 Vòng • Ê-xơ-tê 5–9</span>
+                </span>
+              </a>
+              </div>
             </div>
           </div>
 
           <div class="testament-section">
             <div class="testament-header">
-              <h2 class="testament-title">✝️ Phần 2: Tân Ước</h2>
-              <span class="testament-count">21 game • Giáng Sinh → Thư Tín</span>
+              <h2 class="testament-title">✝️ Phần 2: Tân Ước — 5 Giai Đoạn Lịch Sử</h2>
+              <span class="testament-count">26 game • Giáng Sinh → Khải Huyền</span>
             </div>
-            <div class="poster-columns-grid">
-            <div class="poster-column">
-              <a href="giangsinh.html" class="poster-pill pill-tone-3">
+            <div class="era-group">
+              <div class="era-header">
+                <h3 class="era-title">🌟 7. Giáng Sinh &amp; Khởi Đầu Chức Vụ</h3>
+                <span class="era-meta">6 game • Bết-lê-hem → Bài Giảng Trên Núi</span>
+              </div>
+              <div class="poster-columns-grid era-grid">
+                <a href="giangsinh.html" class="poster-pill pill-tone-3">
                 <span class="poster-pill-emoji">🌟</span>
                 <span class="poster-pill-text">
                   <span class="poster-pill-title">Hành Trình Giáng Sinh</span>
                   <span class="poster-pill-sub">Ánh Sao Bết-lê-hem</span>
                 </span>
               </a>
-              <a href="3lancd.html" class="poster-pill pill-tone-5">
+                <a href="3lancd.html" class="poster-pill pill-tone-5">
                 <span class="poster-pill-emoji">🏜️</span>
                 <span class="poster-pill-text">
                   <span class="poster-pill-title">Ba Lần Bị Cám Dỗ</span>
                   <span class="poster-pill-sub">3 Vòng 3D • Ma-thi-ơ 4:1–11</span>
                 </span>
               </a>
-              <a href="meca.html" class="poster-pill pill-tone-1">
+                <a href="meca.html" class="poster-pill pill-tone-1">
                 <span class="poster-pill-emoji">⛵</span>
                 <span class="poster-pill-text">
                   <span class="poster-pill-title">Mẻ Cá Lạ Lùng</span>
                   <span class="poster-pill-sub">Chèo Ra Nơi Sâu &amp; Thả Lưới</span>
                 </span>
               </a>
-              <a href="12mondo.html" class="poster-pill pill-tone-2">
-                <span class="poster-pill-emoji">📖</span>
-                <span class="poster-pill-text">
-                  <span class="poster-pill-title">12 Sứ Đồ: Bước Chân Theo Chúa</span>
-                  <span class="poster-pill-sub">Hành Trình Ga-li-lê • 12 Môn Đồ</span>
-                </span>
-              </a>
-              <a href="xaynha.html" class="poster-pill pill-tone-6">
-                <span class="poster-pill-emoji">⛰️</span>
-                <span class="poster-pill-text">
-                  <span class="poster-pill-title">Ngôi Nhà Trên Vầng Đá</span>
-                  <span class="poster-pill-sub">Nền Tảng Vững Chắc</span>
-                </span>
-              </a>
-              <a href="4nguoiban.html" class="poster-pill pill-tone-5">
+                <a href="4nguoiban.html" class="poster-pill pill-tone-5">
                 <span class="poster-pill-emoji">🛏️</span>
                 <span class="poster-pill-text">
                   <span class="poster-pill-title">Bốn Người Bạn Mái Nhà</span>
                   <span class="poster-pill-sub">Hạ Giường Cứu Người Bại</span>
                 </span>
               </a>
-              <a href="biengalile.html" class="poster-pill pill-tone-3">
-                <span class="poster-pill-emoji">⛵</span>
+                <a href="12mondo.html" class="poster-pill pill-tone-2">
+                <span class="poster-pill-emoji">📖</span>
                 <span class="poster-pill-text">
-                  <span class="poster-pill-title">Bão Tố Biển Ga-li-lê 3D</span>
-                  <span class="poster-pill-sub">Tiếng Phán Bình Yên • Mác 4</span>
+                  <span class="poster-pill-title">12 Sứ Đồ: Bước Chân Theo Chúa</span>
+                  <span class="poster-pill-sub">Hành Trình Ga-li-lê • 12 Môn Đồ</span>
                 </span>
               </a>
+                <a href="xaynha.html" class="poster-pill pill-tone-6">
+                <span class="poster-pill-emoji">⛰️</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Ngôi Nhà Trên Vầng Đá</span>
+                  <span class="poster-pill-sub">Nền Tảng Vững Chắc</span>
+                </span>
+              </a>
+              </div>
             </div>
-            <div class="poster-column">
-              <a href="quandoan.html" class="poster-pill pill-tone-3">
-                <span class="poster-pill-emoji">⛓️</span>
-                <span class="poster-pill-text">
-                  <span class="poster-pill-title">Quân Đoàn — Ghê-ra-sê</span>
-                  <span class="poster-pill-sub">4 Hồi 3D • Mác 5:1–20</span>
-                </span>
-              </a>
-              <a href="gieogiong.html" class="poster-pill pill-tone-4">
+            <div class="era-group">
+              <div class="era-header">
+                <h3 class="era-title">⛵ 8. Chức Vụ &amp; Phép Lạ Tại Ga-li-lê</h3>
+                <span class="era-meta">4 game • Mác 4–6 &amp; Ma-thi-ơ 13–14</span>
+              </div>
+              <div class="poster-columns-grid era-grid">
+                <a href="gieogiong.html" class="poster-pill pill-tone-4">
                 <span class="poster-pill-emoji">🌾</span>
                 <span class="poster-pill-text">
                   <span class="poster-pill-title">Người Gieo Giống</span>
                   <span class="poster-pill-sub">Hạt Giống Lời Chúa</span>
                 </span>
               </a>
-              <a href="banhca.html" class="poster-pill pill-tone-2">
+                <a href="biengalile.html" class="poster-pill pill-tone-3">
+                <span class="poster-pill-emoji">⛵</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Bão Tố Biển Ga-li-lê 3D</span>
+                  <span class="poster-pill-sub">Tiếng Phán Bình Yên • Mác 4</span>
+                </span>
+              </a>
+                <a href="quandoan.html" class="poster-pill pill-tone-3">
+                <span class="poster-pill-emoji">⛓️</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Quân Đoàn — Ghê-ra-sê</span>
+                  <span class="poster-pill-sub">4 Hồi 3D • Mác 5:1–20</span>
+                </span>
+              </a>
+                <a href="banhca.html" class="poster-pill pill-tone-2">
                 <span class="poster-pill-emoji">🧺</span>
                 <span class="poster-pill-text">
                   <span class="poster-pill-title">5 Bánh &amp; 2 Cá</span>
                   <span class="poster-pill-sub">Phép Lạ Sẻ Chia &amp; Dư Dật</span>
                 </span>
               </a>
-              <a href="nguoichan.html" class="poster-pill pill-tone-4">
+              </div>
+            </div>
+            <div class="era-group">
+              <div class="era-header">
+                <h3 class="era-title">🐑 9. Hành Trình Về Giê-ru-sa-lem &amp; Các Ẩn Dụ</h3>
+                <span class="era-meta">6 game • Giăng 10 &amp; Lu-ca 10–19</span>
+              </div>
+              <div class="poster-columns-grid era-grid">
+                <a href="nguoichan.html" class="poster-pill pill-tone-4">
                 <span class="poster-pill-emoji">🐑</span>
                 <span class="poster-pill-text">
                   <span class="poster-pill-title">Người Chăn Chiên</span>
                   <span class="poster-pill-sub">Đấng Chăn Chiên Nhân Lành</span>
                 </span>
               </a>
-              <a href="nguoisamari.html" class="poster-pill pill-tone-5">
+                <a href="nguoisamari.html" class="poster-pill pill-tone-5">
                 <span class="poster-pill-emoji">🐴</span>
                 <span class="poster-pill-text">
                   <span class="poster-pill-title">Người Sa-ma-ri</span>
                   <span class="poster-pill-sub">Tình Yêu Thương Lân Cận</span>
                 </span>
               </a>
-              <a href="conhoang.html" class="poster-pill pill-tone-2">
-                <span class="poster-pill-emoji">🏠</span>
-                <span class="poster-pill-text">
-                  <span class="poster-pill-title">Người Con Hoang Đàng</span>
-                  <span class="poster-pill-sub">Vòng Tay Tha Thứ Của Cha</span>
-                </span>
-              </a>
-            </div>
-            <div class="poster-column">
-              <a href="nguoigiao&laxaro.html" class="poster-pill pill-tone-5">
-                <span class="poster-pill-emoji">🔥</span>
-                <span class="poster-pill-text">
-                  <span class="poster-pill-title">Người Giàu &amp; La-xa-rơ</span>
-                  <span class="poster-pill-sub">Vực Sâu Ngăn Cách • Lu-ca 16</span>
-                </span>
-              </a>
-              <a href="xache.html" class="poster-pill pill-tone-4">
-                <span class="poster-pill-emoji">🌳</span>
-                <span class="poster-pill-text">
-                  <span class="poster-pill-title">Xa-chê</span>
-                  <span class="poster-pill-sub">Cuộc Gặp Gỡ Bất Ngờ</span>
-                </span>
-              </a>
-              <a href="marimathe.html" class="poster-pill pill-tone-2">
+                <a href="marimathe.html" class="poster-pill pill-tone-2">
                 <span class="poster-pill-emoji">🏺</span>
                 <span class="poster-pill-text">
                   <span class="poster-pill-title">Ma-ri &amp; Ma-thê</span>
                   <span class="poster-pill-sub">3 Hồi • Lu-ca 10:38–42</span>
                 </span>
               </a>
-              <a href="talan.html" class="poster-pill pill-tone-1">
-                <span class="poster-pill-emoji">🪙</span>
+                <a href="conhoang.html" class="poster-pill pill-tone-2">
+                <span class="poster-pill-emoji">🏠</span>
                 <span class="poster-pill-text">
-                  <span class="poster-pill-title">Người Quản Lý Trung Tín</span>
-                  <span class="poster-pill-sub">3 Vòng 3D • Các Ta-lâng (Mat 25)</span>
+                  <span class="poster-pill-title">Người Con Hoang Đàng</span>
+                  <span class="poster-pill-sub">Vòng Tay Tha Thứ Của Cha</span>
                 </span>
               </a>
-              <a href="tiecly.html" class="poster-pill pill-tone-3">
-                <span class="poster-pill-emoji">🍞</span>
+                <a href="nguoigiao&laxaro.html" class="poster-pill pill-tone-5">
+                <span class="poster-pill-emoji">🔥</span>
                 <span class="poster-pill-text">
-                  <span class="poster-pill-title">Bữa Tiệc Ly - Phòng Cao</span>
-                  <span class="poster-pill-sub">4 Chương 3D • Giăng 13–17</span>
+                  <span class="poster-pill-title">Người Giàu &amp; La-xa-rơ</span>
+                  <span class="poster-pill-sub">Vực Sâu Ngăn Cách • Lu-ca 16</span>
                 </span>
               </a>
-              <a href="gagay3lan.html" class="poster-pill pill-tone-4">
-                <span class="poster-pill-emoji">🐓</span>
+                <a href="xache.html" class="poster-pill pill-tone-4">
+                <span class="poster-pill-emoji">🌳</span>
                 <span class="poster-pill-text">
-                  <span class="poster-pill-title">Trước Khi Gà Gáy</span>
-                  <span class="poster-pill-sub">Lu-ca 22:54–62 • Phi-e-rơ Chối Chúa</span>
+                  <span class="poster-pill-title">Xa-chê</span>
+                  <span class="poster-pill-sub">Cuộc Gặp Gỡ Bất Ngờ</span>
                 </span>
               </a>
-              <a href="tk&ps.html" class="poster-pill pill-tone-3">
-                <span class="poster-pill-emoji">✝️</span>
-                <span class="poster-pill-text">
-                  <span class="poster-pill-title">Thương Khó &amp; Phục Sinh</span>
-                  <span class="poster-pill-sub">Tình Yêu &amp; Sự Sống Đời Đời</span>
-                </span>
-              </a>
-              <a href="corinhto1-13.html" class="poster-pill pill-tone-5">
-                <span class="poster-pill-emoji">💛</span>
-                <span class="poster-pill-text">
-                  <span class="poster-pill-title">Con Đường Trổi Hơn Hết</span>
-                  <span class="poster-pill-sub">1 Cô-rinh-tô 13 • Tình Yêu Thương</span>
-                </span>
-              </a>
-              <a href="4kysi.html" class="poster-pill pill-tone-3">
-                <span class="poster-pill-emoji">🐎</span>
-                <span class="poster-pill-text">
-                  <span class="poster-pill-title">Bốn Kỵ Sĩ &amp; Chiên Con</span>
-                  <span class="poster-pill-sub">Khải Huyền 6 &amp; 19 • 5 Chương Tương Tác</span>
-                </span>
-              </a>
-              <a href="gierusalemmoi.html" class="poster-pill pill-tone-1">
-                <span class="poster-pill-emoji">🏙️</span>
-                <span class="poster-pill-text">
-                  <span class="poster-pill-title">Giê-ru-sa-lem Mới</span>
-                  <span class="poster-pill-sub">Khải Huyền 21–22 • Thành Thánh &amp; Sông Sự Sống</span>
-                </span>
-              </a>
-              <a href="muondan.html" class="poster-pill pill-tone-2">
-                <span class="poster-pill-emoji">🕊️</span>
-                <span class="poster-pill-text">
-                  <span class="poster-pill-title">Cánh Cửa Muôn Dân</span>
-                  <span class="poster-pill-sub">Công Vụ 10 • Khải Tượng Tại Giốp-bê</span>
-                </span>
-              </a>
-              <a href="2dongxu.html" class="poster-pill pill-tone-3">
+              </div>
+            </div>
+            <div class="era-group">
+              <div class="era-header">
+                <h3 class="era-title">✝️ 10. Tuần Lễ Thương Khó &amp; Phục Sinh</h3>
+                <span class="era-meta">5 game • Mác 12, Ma-thi-ơ 25–28 &amp; Giăng 13–17</span>
+              </div>
+              <div class="poster-columns-grid era-grid">
+                <a href="2dongxu.html" class="poster-pill pill-tone-3">
                 <span class="poster-pill-emoji">🪙</span>
                 <span class="poster-pill-text">
                   <span class="poster-pill-title">Hai Đồng Xu</span>
                   <span class="poster-pill-sub">Mác 12:41–44 • Phán Quyết Tại Sân Đền Thờ</span>
                 </span>
               </a>
-              <a href="saulo.html" class="poster-pill pill-tone-4">
+                <a href="talan.html" class="poster-pill pill-tone-1">
+                <span class="poster-pill-emoji">🪙</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Người Quản Lý Trung Tín</span>
+                  <span class="poster-pill-sub">3 Vòng 3D • Các Ta-lâng (Mat 25)</span>
+                </span>
+              </a>
+                <a href="tiecly.html" class="poster-pill pill-tone-3">
+                <span class="poster-pill-emoji">🍞</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Bữa Tiệc Ly - Phòng Cao</span>
+                  <span class="poster-pill-sub">4 Chương 3D • Giăng 13–17</span>
+                </span>
+              </a>
+                <a href="gagay3lan.html" class="poster-pill pill-tone-4">
+                <span class="poster-pill-emoji">🐓</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Trước Khi Gà Gáy</span>
+                  <span class="poster-pill-sub">Lu-ca 22:54–62 • Phi-e-rơ Chối Chúa</span>
+                </span>
+              </a>
+                <a href="tk&ps.html" class="poster-pill pill-tone-3">
+                <span class="poster-pill-emoji">✝️</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Thương Khó &amp; Phục Sinh</span>
+                  <span class="poster-pill-sub">Tình Yêu &amp; Sự Sống Đời Đời</span>
+                </span>
+              </a>
+              </div>
+            </div>
+            <div class="era-group">
+              <div class="era-header">
+                <h3 class="era-title">🕊️ 11. Hội Thánh Đầu Tiên, Thư Tín &amp; Khải Huyền</h3>
+                <span class="era-meta">5 game • Công Vụ, 1 Cô-rinh-tô &amp; Khải Huyền</span>
+              </div>
+              <div class="poster-columns-grid era-grid">
+                <a href="muondan.html" class="poster-pill pill-tone-2">
+                <span class="poster-pill-emoji">🕊️</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Cánh Cửa Muôn Dân</span>
+                  <span class="poster-pill-sub">Công Vụ 10 • Khải Tượng Tại Giốp-bê</span>
+                </span>
+              </a>
+                <a href="saulo.html" class="poster-pill pill-tone-4">
                 <span class="poster-pill-emoji">⚡</span>
                 <span class="poster-pill-text">
                   <span class="poster-pill-title">Từ Sau-lơ Đến Phao-lô</span>
                   <span class="poster-pill-sub">Công Vụ 7–28 • Hành Trình Biến Đổi</span>
                 </span>
               </a>
-            </div>
+                <a href="corinhto1-13.html" class="poster-pill pill-tone-5">
+                <span class="poster-pill-emoji">💛</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Con Đường Trổi Hơn Hết</span>
+                  <span class="poster-pill-sub">1 Cô-rinh-tô 13 • Tình Yêu Thương</span>
+                </span>
+              </a>
+                <a href="4kysi.html" class="poster-pill pill-tone-3">
+                <span class="poster-pill-emoji">🐎</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Bốn Kỵ Sĩ &amp; Chiên Con</span>
+                  <span class="poster-pill-sub">Khải Huyền 6 &amp; 19 • 5 Chương Tương Tác</span>
+                </span>
+              </a>
+                <a href="gierusalemmoi.html" class="poster-pill pill-tone-1">
+                <span class="poster-pill-emoji">🏙️</span>
+                <span class="poster-pill-text">
+                  <span class="poster-pill-title">Giê-ru-sa-lem Mới</span>
+                  <span class="poster-pill-sub">Khải Huyền 21–22 • Thành Thánh &amp; Sông Sự Sống</span>
+                </span>
+              </a>
+              </div>
             </div>
           </div>
         </section>
 
         <!-- Hidden reference grid for app.js compatibility -->
         <div class="compact-games-grid hidden" id="educationGamesGrid">
-          <!-- Game 2.1: Bảy Ngày Sáng Tạo -->
+          <!-- Game 2.01 -->
           <a href="7ngayST.html" class="compact-game-card">
             <div class="compact-card-banner edu-theme-1">
               <div class="compact-emoji">🌍</div>
@@ -1139,28 +1251,7 @@
               <h3>Bảy Ngày Sáng Tạo</h3>
             </div>
           </a>
-
-          <!-- Game 2.2: David và Goliath -->
-          <a href="david.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-2">
-              <div class="compact-emoji">🪨</div>
-            </div>
-            <div class="compact-card-title">
-              <h3>David và Goliath</h3>
-            </div>
-          </a>
-
-          <!-- Game 2.3: Hành Trình Giô-na -->
-          <a href="giona.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-3">
-              <div class="compact-emoji">🐋</div>
-            </div>
-            <div class="compact-card-title">
-              <h3>Hành Trình Giô-na</h3>
-            </div>
-          </a>
-
-          <!-- Game 2.4: Vườn Địa Đàng -->
+          <!-- Game 2.02 -->
           <a href="vuon.html" class="compact-game-card">
             <div class="compact-card-banner edu-theme-1">
               <div class="compact-emoji">🌿</div>
@@ -1169,328 +1260,7 @@
               <h3>Vườn Địa Đàng</h3>
             </div>
           </a>
-
-          <!-- Game 2.5: Con Tàu Nô-ê -->
-          <a href="noe.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-2">
-              <div class="compact-emoji">🚢</div>
-            </div>
-            <div class="compact-card-title">
-              <h3>Con Tàu Nô-ê</h3>
-            </div>
-          </a>
-
-          <!-- Game 2.6: Tháp Babel -->
-          <a href="babel.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-3">
-              <div class="compact-emoji">🏛️</div>
-            </div>
-            <div class="compact-card-title">
-              <h3>Tháp Babel</h3>
-            </div>
-          </a>
-
-          <!-- Game: Sô-đôm & Gô-mô-rơ -->
-          <a href="sodom.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-2">
-              <div class="compact-emoji">🔥</div>
-            </div>
-            <div class="compact-card-title">
-              <h3>Sô-đôm &amp; Gô-mô-rơ</h3>
-            </div>
-          </a>
-
-          <!-- Game 2.8: Người Gieo Giống -->
-          <a href="gieogiong.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-2">
-              <div class="compact-emoji">🌾</div>
-            </div>
-            <div class="compact-card-title">
-              <h3>Người Gieo Giống</h3>
-            </div>
-          </a>
-
-          <!-- Game 2.9: Năm Chiếc Bánh & Hai Con Cá -->
-          <a href="banhca.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-3">
-              <div class="compact-emoji">🧺</div>
-            </div>
-            <div class="compact-card-title">
-              <h3>5 Bánh & 2 Cá</h3>
-            </div>
-          </a>
-
-          <!-- Game 2.10: Vượt Biển Đỏ -->
-          <a href="rebien.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-1">
-              <div class="compact-emoji">🌊</div>
-            </div>
-            <div class="compact-card-title">
-              <h3>Vượt Biển Đỏ</h3>
-            </div>
-          </a>
-
-          <!-- Game 2.11: 10 Tai Họa Ở Ai Cập -->
-          <a href="10taihoa.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-2">
-              <div class="compact-emoji">📜</div>
-            </div>
-            <div class="compact-card-title">
-              <h3>10 Tai Họa</h3>
-            </div>
-          </a>
-
-          <!-- Game 2.12: Tường Thành Giê-ri-cô -->
-          <a href="tuongthanh.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-3">
-              <div class="compact-emoji">🎺</div>
-            </div>
-            <div class="compact-card-title">
-              <h3>Tường Thành Giê-ri-cô</h3>
-            </div>
-          </a>
-
-          <!-- Game 2.13: Người Chăn Chiên Nhân Lành -->
-          <a href="nguoichan.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-1">
-              <div class="compact-emoji">🐑</div>
-            </div>
-            <div class="compact-card-title">
-              <h3>Người Chăn Chiên</h3>
-            </div>
-          </a>
-
-          <!-- Game 2.14: Ngôi Nhà Trên Vầng Đá -->
-          <a href="xaynha.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-2">
-              <div class="compact-emoji">⛰️</div>
-            </div>
-            <div class="compact-card-title">
-              <h3>Ngôi Nhà Trên Vầng Đá</h3>
-            </div>
-          </a>
-
-          <!-- Game 2.16: Đa-vít Gảy Đàn Hạc -->
-          <a href="davitdan.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-1">
-              <div class="compact-emoji">🎶</div>
-            </div>
-            <div class="compact-card-title">
-              <h3>Đa-vít Gảy Đàn Hạc</h3>
-            </div>
-          </a>
-
-          <!-- Game 2.17: Người Sa-ma-ri Nhân Lành -->
-          <a href="nguoisamari.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-2">
-              <div class="compact-emoji">🐴</div>
-            </div>
-            <div class="compact-card-title">
-              <h3>Người Sa-ma-ri</h3>
-            </div>
-          </a>
-
-          <!-- Game 2.18: Hành Trình Giáng Sinh -->
-          <a href="giangsinh.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-3">
-              <div class="compact-emoji">🌟</div>
-            </div>
-            <div class="compact-card-title">
-              <h3>Hành Trình Giáng Sinh</h3>
-            </div>
-          </a>
-
-          <!-- Game 2.19: Người Con Trai Hoang Đàng -->
-          <a href="conhoang.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-1">
-              <div class="compact-emoji">🏠</div>
-            </div>
-            <div class="compact-card-title">
-              <h3>Người Con Hoang Đàng</h3>
-            </div>
-          </a>
-
-          <!-- Game 2.20: Hành Trình Thương Khó & Phục Sinh -->
-          <a href="tk&ps.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-2">
-              <div class="compact-emoji">✝️</div>
-            </div>
-            <div class="compact-card-title">
-              <h3>Thương Khó &amp; Phục Sinh</h3>
-            </div>
-          </a>
-
-          <!-- Game 2.21: Mẻ Cá Lạ Lùng -->
-          <a href="meca.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-3">
-              <div class="compact-emoji">⛵</div>
-            </div>
-            <div class="compact-card-title">
-              <h3>Mẻ Cá Lạ Lùng</h3>
-            </div>
-          </a>
-
-          <!-- Game 2.22: Xa-chê — Cuộc Gặp Gỡ Bất Ngờ -->
-          <a href="xache.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-1">
-              <div class="compact-emoji">🌳</div>
-            </div>
-            <div class="compact-card-title">
-              <h3>Xa-chê — Cuộc Gặp Gỡ Bất Ngờ</h3>
-            </div>
-          </a>
-
-          <!-- Game 2.22b: Mô-se: Hành Trình Trên Sông Nin -->
-          <a href="mose.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-2">
-              <div class="compact-emoji">🧺</div>
-            </div>
-            <div class="compact-card-title">
-              <h3>Mô-se: Hành Trình Sông Nin</h3>
-            </div>
-          </a>
-
-          <!-- Game 2.22c: Mô-se Phần 2: Bụi Gai Cháy & Đối Đầu Pharaoh -->
-          <a href="mose02.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-2">
-              <div class="compact-emoji">🔥</div>
-            </div>
-            <div class="compact-card-title">
-              <h3>Mô-se 2: Bụi Gai &amp; Pharaoh</h3>
-            </div>
-          </a>
-
-          <!-- Game 2.22d: Hành Trình Sa Mạc Sinai — Phép Lạ Của Moses -->
-          <a href="mosesinai.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-2">
-              <div class="compact-emoji">🏜️</div>
-            </div>
-            <div class="compact-card-title">
-              <h3>Hành Trình Sa Mạc Sinai</h3>
-            </div>
-          </a>
-
-          <!-- Game 2.22e: Hành Trình Cuối Của Mô-se: Đỉnh Núi Nebo -->
-          <a href="mosecuoi.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-2">
-              <div class="compact-emoji">🌅</div>
-            </div>
-            <div class="compact-card-title">
-              <h3>Hành Trình Cuối Của Mô-se</h3>
-            </div>
-          </a>
-
-          <!-- Game 2.23: Mười Điều Răn — Núi Si-na-i -->
-          <a href="10dieuran.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-2">
-              <div class="compact-emoji">⛰️</div>
-            </div>
-            <div class="compact-card-title">
-              <h3>Mười Điều Răn</h3>
-            </div>
-          </a>
-
-          <!-- Game 2.24: Bốn Người Bạn Mái Nhà -->
-          <a href="4nguoiban.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-3">
-              <div class="compact-emoji">🛏️</div>
-            </div>
-            <div class="compact-card-title">
-              <h3>Bốn Người Bạn Mái Nhà</h3>
-            </div>
-          </a>
-
-          <!-- Game 2.25: Sam-sôn: Sức Mạnh Của Lời Hứa -->
-          <a href="samson.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-2">
-              <div class="compact-emoji">🦁</div>
-            </div>
-            <div class="compact-card-title">
-              <h3>Sam-sôn: Sức Mạnh Lời Hứa</h3>
-            </div>
-          </a>
-
-          <!-- Game 2.25b: Hành Trình Của Ru-tơ -->
-          <a href="ruto.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-1">
-              <div class="compact-emoji">🌾</div>
-            </div>
-            <div class="compact-card-title">
-              <h3>Hành Trình Của Ru-tơ</h3>
-            </div>
-          </a>
-
-          <!-- Game 2.26: Vua Sa-lô-môn Phân Xử -->
-          <a href="salamon.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-2">
-              <div class="compact-emoji">⚖️</div>
-            </div>
-            <div class="compact-card-title">
-              <h3>Vua Sa-lô-môn Phân Xử 3D</h3>
-            </div>
-          </a>
-
-          <!-- Game 2.26b: Vinh Quang Sa-lô-môn -->
-          <a href="salomon2.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-1">
-              <div class="compact-emoji">🏛️</div>
-            </div>
-            <div class="compact-card-title">
-              <h3>Vinh Quang Sa-lô-môn</h3>
-            </div>
-          </a>
-
-          <!-- Game 2.27: Bão Tố Biển Ga-li-lê 3D -->
-          <a href="biengalile.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-3">
-              <div class="compact-emoji">⛵</div>
-            </div>
-            <div class="compact-card-title">
-              <h3>Bão Tố Biển Ga-li-lê 3D</h3>
-            </div>
-          </a>
-
-          <!-- Game 2.27b: Hành Trình Gia-cốp (Sáng Thế Ký 25–28) -->
-          <a href="giacop01.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-4">
-              <div class="compact-emoji">🍲</div>
-            </div>
-            <div class="compact-card-title">
-              <h3>Hành Trình Gia-cốp</h3>
-            </div>
-          </a>
-
-          <!-- Game 2.27c: Hành Trình Gia-cốp Phần 2 (Sáng Thế Ký 29–33) -->
-          <a href="giacop02.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-4">
-              <div class="compact-emoji">🐑</div>
-            </div>
-            <div class="compact-card-title">
-              <h3>Hành Trình Gia-cốp (P2)</h3>
-            </div>
-          </a>
-
-          <!-- Game 2.28: Giô-sép: Chiếc Áo Choàng Nhiều Màu -->
-          <a href="giosepnho.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-4">
-              <div class="compact-emoji">🧥</div>
-            </div>
-            <div class="compact-card-title">
-              <h3>Giô-sép: Áo Choàng Nhiều Màu</h3>
-            </div>
-          </a>
-
-          <!-- Game 2.29: Giô-sép: Từ Ngục Tối Đến Ngai Vàng -->
-          <a href="gioseplon.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-4">
-              <div class="compact-emoji">👑</div>
-            </div>
-            <div class="compact-card-title">
-              <h3>Giô-sép: Ngục Tối Đến Ngai Vàng</h3>
-            </div>
-          </a>
-
-          <!-- Game 2.30: Hai Bàn Thờ: Cain & A-bên -->
+          <!-- Game 2.03 -->
           <a href="cain-aben.html" class="compact-game-card">
             <div class="compact-card-banner edu-theme-4">
               <div class="compact-emoji">🌾</div>
@@ -1499,28 +1269,25 @@
               <h3>Hai Bàn Thờ: Cain &amp; A-bên</h3>
             </div>
           </a>
-
-          <!-- Game 2.31: Đa-ni-ên: Đức Tin Giữa Triều Đình Ba-by-lôn -->
-          <a href="danien01.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-4">
-              <div class="compact-emoji">🦁</div>
+          <!-- Game 2.04 -->
+          <a href="noe.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-2">
+              <div class="compact-emoji">🚢</div>
             </div>
             <div class="compact-card-title">
-              <h3>Đa-ni-ên: Đức Tin Ba-by-lôn</h3>
+              <h3>Con Tàu Nô-ê</h3>
             </div>
           </a>
-
-          <!-- Game 2.32: Đa-ni-ên: Lò Lửa Hừng & Khải Tượng -->
-          <a href="danien02.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-4">
-              <div class="compact-emoji">🔥</div>
+          <!-- Game 2.05 -->
+          <a href="babel.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-3">
+              <div class="compact-emoji">🏛️</div>
             </div>
             <div class="compact-card-title">
-              <h3>Đa-ni-ên: Lò Lửa &amp; Khải Tượng</h3>
+              <h3>Tháp Babel</h3>
             </div>
           </a>
-
-          <!-- Game: Hành Trình Của Gióp -->
+          <!-- Game 2.06 -->
           <a href="giop.html" class="compact-game-card">
             <div class="compact-card-banner edu-theme-4">
               <div class="compact-emoji">🌪️</div>
@@ -1529,8 +1296,205 @@
               <h3>Hành Trình Của Gióp</h3>
             </div>
           </a>
-
-          <!-- Game: Hành Trình Tiên Tri Ê-li -->
+          <!-- Game 2.07 -->
+          <a href="sodom.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-2">
+              <div class="compact-emoji">🔥</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Sô-đôm &amp; Gô-mô-rơ</h3>
+            </div>
+          </a>
+          <!-- Game 2.08 -->
+          <a href="giacop01.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-4">
+              <div class="compact-emoji">🍲</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Hành Trình Gia-cốp</h3>
+            </div>
+          </a>
+          <!-- Game 2.09 -->
+          <a href="giacop02.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-4">
+              <div class="compact-emoji">🐑</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Hành Trình Gia-cốp (P2)</h3>
+            </div>
+          </a>
+          <!-- Game 2.10 -->
+          <a href="giosepnho.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-4">
+              <div class="compact-emoji">🧥</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Giô-sép: Áo Choàng Nhiều Màu</h3>
+            </div>
+          </a>
+          <!-- Game 2.11 -->
+          <a href="gioseplon.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-4">
+              <div class="compact-emoji">👑</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Giô-sép: Ngục Tối Đến Ngai Vàng</h3>
+            </div>
+          </a>
+          <!-- Game 2.12 -->
+          <a href="mose.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-2">
+              <div class="compact-emoji">🧺</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Mô-se: Hành Trình Sông Nin</h3>
+            </div>
+          </a>
+          <!-- Game 2.13 -->
+          <a href="mose02.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-2">
+              <div class="compact-emoji">🔥</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Mô-se 2: Bụi Gai &amp; Pharaoh</h3>
+            </div>
+          </a>
+          <!-- Game 2.14 -->
+          <a href="10taihoa.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-2">
+              <div class="compact-emoji">📜</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>10 Tai Họa</h3>
+            </div>
+          </a>
+          <!-- Game 2.15 -->
+          <a href="rebien.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-1">
+              <div class="compact-emoji">🌊</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Vượt Biển Đỏ</h3>
+            </div>
+          </a>
+          <!-- Game 2.16 -->
+          <a href="mosesinai.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-2">
+              <div class="compact-emoji">🏜️</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Hành Trình Sa Mạc Sinai</h3>
+            </div>
+          </a>
+          <!-- Game 2.17 -->
+          <a href="10dieuran.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-2">
+              <div class="compact-emoji">⛰️</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Mười Điều Răn</h3>
+            </div>
+          </a>
+          <!-- Game 2.18 -->
+          <a href="12thamtu.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-1">
+              <div class="compact-emoji">🍇</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>12 Thám Tử Xứ Ca-na-an</h3>
+            </div>
+          </a>
+          <!-- Game 2.19 -->
+          <a href="mosecuoi.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-2">
+              <div class="compact-emoji">🌅</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Hành Trình Cuối Của Mô-se</h3>
+            </div>
+          </a>
+          <!-- Game 2.20 -->
+          <a href="tuongthanh.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-3">
+              <div class="compact-emoji">🎺</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Tường Thành Giê-ri-cô</h3>
+            </div>
+          </a>
+          <!-- Game 2.21 -->
+          <a href="giosue01.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-2">
+              <div class="compact-emoji">☀️</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Giô-suê: Mặt Trời Ngừng Trôi</h3>
+            </div>
+          </a>
+          <!-- Game 2.22 -->
+          <a href="giosue02.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-3">
+              <div class="compact-emoji">🗺️</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Giô-suê: Phân Chia Đất Hứa</h3>
+            </div>
+          </a>
+          <!-- Game 2.23 -->
+          <a href="ruto.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-1">
+              <div class="compact-emoji">🌾</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Hành Trình Của Ru-tơ</h3>
+            </div>
+          </a>
+          <!-- Game 2.24 -->
+          <a href="samson.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-2">
+              <div class="compact-emoji">🦁</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Sam-sôn: Sức Mạnh Lời Hứa</h3>
+            </div>
+          </a>
+          <!-- Game 2.25 -->
+          <a href="davitdan.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-1">
+              <div class="compact-emoji">🎶</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Đa-vít Gảy Đàn Hạc</h3>
+            </div>
+          </a>
+          <!-- Game 2.26 -->
+          <a href="david.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-2">
+              <div class="compact-emoji">🪨</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>David và Goliath</h3>
+            </div>
+          </a>
+          <!-- Game 2.27 -->
+          <a href="salamon.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-2">
+              <div class="compact-emoji">⚖️</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Vua Sa-lô-môn Phân Xử 3D</h3>
+            </div>
+          </a>
+          <!-- Game 2.28 -->
+          <a href="salomon2.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-1">
+              <div class="compact-emoji">🏛️</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Vinh Quang Sa-lô-môn</h3>
+            </div>
+          </a>
+          <!-- Game 2.29 -->
           <a href="eli.html" class="compact-game-card">
             <div class="compact-card-banner edu-theme-2">
               <div class="compact-emoji">🔥</div>
@@ -1539,8 +1503,7 @@
               <h3>Hành Trình Tiên Tri Ê-li</h3>
             </div>
           </a>
-
-          <!-- Game: Na-a-ma Được Chữa Lành -->
+          <!-- Game 2.30 -->
           <a href="naaman.html" class="compact-game-card">
             <div class="compact-card-banner edu-theme-4">
               <div class="compact-emoji">🌊</div>
@@ -1549,8 +1512,34 @@
               <h3>Na-a-man Được Chữa Lành</h3>
             </div>
           </a>
-
-          <!-- Game 2.33: Vương Miện & Đức Tin - Phần 1 (Ê-xơ-tê) -->
+          <!-- Game 2.31 -->
+          <a href="giona.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-3">
+              <div class="compact-emoji">🐋</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Hành Trình Giô-na</h3>
+            </div>
+          </a>
+          <!-- Game 2.32 -->
+          <a href="danien01.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-4">
+              <div class="compact-emoji">🦁</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Đa-ni-ên: Đức Tin Ba-by-lôn</h3>
+            </div>
+          </a>
+          <!-- Game 2.33 -->
+          <a href="danien02.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-4">
+              <div class="compact-emoji">🔥</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Đa-ni-ên: Lò Lửa &amp; Khải Tượng</h3>
+            </div>
+          </a>
+          <!-- Game 2.34 -->
           <a href="exote01.html" class="compact-game-card">
             <div class="compact-card-banner edu-theme-4">
               <div class="compact-emoji">👑</div>
@@ -1559,8 +1548,7 @@
               <h3>Vương Miện &amp; Đức Tin (Phần 1)</h3>
             </div>
           </a>
-
-          <!-- Game 2.34: Vương Miện & Đức Tin - Phần 2 (Ê-xơ-tê 5-9) -->
+          <!-- Game 2.35 -->
           <a href="exote02.html" class="compact-game-card">
             <div class="compact-card-banner edu-theme-4">
               <div class="compact-emoji">📜</div>
@@ -1569,48 +1557,16 @@
               <h3>Vương Miện &amp; Đức Tin (Phần 2)</h3>
             </div>
           </a>
-
-          <!-- Game 2.35: Bữa Tiệc Ly - Phòng Cao (4 Chương 3D) -->
-          <a href="tiecly.html" class="compact-game-card">
+          <!-- Game 2.36 -->
+          <a href="giangsinh.html" class="compact-game-card">
             <div class="compact-card-banner edu-theme-3">
-              <div class="compact-emoji">🍞</div>
+              <div class="compact-emoji">🌟</div>
             </div>
             <div class="compact-card-title">
-              <h3>Bữa Tiệc Ly - Phòng Cao</h3>
+              <h3>Hành Trình Giáng Sinh</h3>
             </div>
           </a>
-
-          <!-- Game 2.36: Quân Đoàn — Ghê-ra-sê (Mác 5:1-20) -->
-          <a href="quandoan.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-3">
-              <div class="compact-emoji">⛓️</div>
-            </div>
-            <div class="compact-card-title">
-              <h3>Quân Đoàn — Ghê-ra-sê</h3>
-            </div>
-          </a>
-
-          <!-- Game 2.37: Vực Sâu Ngăn Cách - Người Giàu & La-xa-rơ -->
-          <a href="nguoigiao&laxaro.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-3">
-              <div class="compact-emoji">🔥</div>
-            </div>
-            <div class="compact-card-title">
-              <h3>Người Giàu &amp; La-xa-rơ</h3>
-            </div>
-          </a>
-
-          <!-- Game 2.38: Người Quản Lý Trung Tín — Các Ta-lâng (Ma-thi-ơ 25:14-30) -->
-          <a href="talan.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-1">
-              <div class="compact-emoji">🪙</div>
-            </div>
-            <div class="compact-card-title">
-              <h3>Người Quản Lý Trung Tín</h3>
-            </div>
-          </a>
-
-          <!-- Game 2.39: Ba Lần Bị Cám Dỗ (Ma-thi-ơ 4:1-11) -->
+          <!-- Game 2.37 -->
           <a href="3lancd.html" class="compact-game-card">
             <div class="compact-card-banner edu-theme-5">
               <div class="compact-emoji">🏜️</div>
@@ -1619,28 +1575,25 @@
               <h3>Ba Lần Bị Cám Dỗ</h3>
             </div>
           </a>
-
-          <!-- Game 2.40: Chúa Giêsu Thăm Nhà Ma-ri & Ma-thê (Lu-ca 10:38-42) -->
-          <a href="marimathe.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-2">
-              <div class="compact-emoji">🏺</div>
+          <!-- Game 2.38 -->
+          <a href="meca.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-3">
+              <div class="compact-emoji">⛵</div>
             </div>
             <div class="compact-card-title">
-              <h3>Ma-ri &amp; Ma-thê</h3>
+              <h3>Mẻ Cá Lạ Lùng</h3>
             </div>
           </a>
-
-          <!-- Game 2.41: Trước Khi Gà Gáy (Lu-ca 22:54-62) -->
-          <a href="gagay3lan.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-4">
-              <div class="compact-emoji">🐓</div>
+          <!-- Game 2.39 -->
+          <a href="4nguoiban.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-3">
+              <div class="compact-emoji">🛏️</div>
             </div>
             <div class="compact-card-title">
-              <h3>Trước Khi Gà Gáy</h3>
+              <h3>Bốn Người Bạn Mái Nhà</h3>
             </div>
           </a>
-
-          <!-- Game 2.42: THE TWELVE: Bước Chân Sứ Đồ -->
+          <!-- Game 2.40 -->
           <a href="12mondo.html" class="compact-game-card">
             <div class="compact-card-banner edu-theme-2">
               <div class="compact-emoji">📖</div>
@@ -1649,48 +1602,106 @@
               <h3>12 Sứ Đồ: Bước Chân Theo Chúa</h3>
             </div>
           </a>
-
-          <!-- Game 2.43: Con Đường Trổi Hơn Hết (1 Cô-rinh-tô 13) -->
-          <a href="corinhto1-13.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-5">
-              <div class="compact-emoji">💛</div>
-            </div>
-            <div class="compact-card-title">
-              <h3>Con Đường Trổi Hơn Hết</h3>
-            </div>
-          </a>
-
-          <!-- Game 2.44: Khải Huyền: Bốn Kỵ Sĩ & Chiên Con -->
-          <a href="4kysi.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-3">
-              <div class="compact-emoji">🐎</div>
-            </div>
-            <div class="compact-card-title">
-              <h3>Bốn Kỵ Sĩ &amp; Chiên Con</h3>
-            </div>
-          </a>
-
-          <!-- Game 2.45: Giê-ru-sa-lem Mới (Khải Huyền 21–22) -->
-          <a href="gierusalemmoi.html" class="compact-game-card">
-            <div class="compact-card-banner edu-theme-1">
-              <div class="compact-emoji">🏙️</div>
-            </div>
-            <div class="compact-card-title">
-              <h3>Giê-ru-sa-lem Mới</h3>
-            </div>
-          </a>
-
-          <!-- Game 2.46: Cánh Cửa Muôn Dân (Công Vụ 10) -->
-          <a href="muondan.html" class="compact-game-card">
+          <!-- Game 2.41 -->
+          <a href="xaynha.html" class="compact-game-card">
             <div class="compact-card-banner edu-theme-2">
-              <div class="compact-emoji">🕊️</div>
+              <div class="compact-emoji">⛰️</div>
             </div>
             <div class="compact-card-title">
-              <h3>Cánh Cửa Muôn Dân</h3>
+              <h3>Ngôi Nhà Trên Vầng Đá</h3>
             </div>
           </a>
-
-          <!-- Game 2.47: Hai Đồng Xu (Mác 12:41–44) -->
+          <!-- Game 2.42 -->
+          <a href="gieogiong.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-2">
+              <div class="compact-emoji">🌾</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Người Gieo Giống</h3>
+            </div>
+          </a>
+          <!-- Game 2.43 -->
+          <a href="biengalile.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-3">
+              <div class="compact-emoji">⛵</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Bão Tố Biển Ga-li-lê 3D</h3>
+            </div>
+          </a>
+          <!-- Game 2.44 -->
+          <a href="quandoan.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-3">
+              <div class="compact-emoji">⛓️</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Quân Đoàn — Ghê-ra-sê</h3>
+            </div>
+          </a>
+          <!-- Game 2.45 -->
+          <a href="banhca.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-3">
+              <div class="compact-emoji">🧺</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>5 Bánh & 2 Cá</h3>
+            </div>
+          </a>
+          <!-- Game 2.46 -->
+          <a href="nguoichan.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-1">
+              <div class="compact-emoji">🐑</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Người Chăn Chiên</h3>
+            </div>
+          </a>
+          <!-- Game 2.47 -->
+          <a href="nguoisamari.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-2">
+              <div class="compact-emoji">🐴</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Người Sa-ma-ri</h3>
+            </div>
+          </a>
+          <!-- Game 2.48 -->
+          <a href="marimathe.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-2">
+              <div class="compact-emoji">🏺</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Ma-ri &amp; Ma-thê</h3>
+            </div>
+          </a>
+          <!-- Game 2.49 -->
+          <a href="conhoang.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-1">
+              <div class="compact-emoji">🏠</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Người Con Hoang Đàng</h3>
+            </div>
+          </a>
+          <!-- Game 2.50 -->
+          <a href="nguoigiao&laxaro.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-3">
+              <div class="compact-emoji">🔥</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Người Giàu &amp; La-xa-rơ</h3>
+            </div>
+          </a>
+          <!-- Game 2.51 -->
+          <a href="xache.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-1">
+              <div class="compact-emoji">🌳</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Xa-chê — Cuộc Gặp Gỡ Bất Ngờ</h3>
+            </div>
+          </a>
+          <!-- Game 2.52 -->
           <a href="2dongxu.html" class="compact-game-card">
             <div class="compact-card-banner edu-theme-3">
               <div class="compact-emoji">🪙</div>
@@ -1699,14 +1710,85 @@
               <h3>Hai Đồng Xu</h3>
             </div>
           </a>
-
-          <!-- Game 2.48: Từ Sau-lơ Đến Phao-lô (Công Vụ 7–28) -->
+          <!-- Game 2.53 -->
+          <a href="talan.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-1">
+              <div class="compact-emoji">🪙</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Người Quản Lý Trung Tín</h3>
+            </div>
+          </a>
+          <!-- Game 2.54 -->
+          <a href="tiecly.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-3">
+              <div class="compact-emoji">🍞</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Bữa Tiệc Ly - Phòng Cao</h3>
+            </div>
+          </a>
+          <!-- Game 2.55 -->
+          <a href="gagay3lan.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-4">
+              <div class="compact-emoji">🐓</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Trước Khi Gà Gáy</h3>
+            </div>
+          </a>
+          <!-- Game 2.56 -->
+          <a href="tk&ps.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-2">
+              <div class="compact-emoji">✝️</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Thương Khó &amp; Phục Sinh</h3>
+            </div>
+          </a>
+          <!-- Game 2.57 -->
+          <a href="muondan.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-2">
+              <div class="compact-emoji">🕊️</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Cánh Cửa Muôn Dân</h3>
+            </div>
+          </a>
+          <!-- Game 2.58 -->
           <a href="saulo.html" class="compact-game-card">
             <div class="compact-card-banner edu-theme-4">
               <div class="compact-emoji">⚡</div>
             </div>
             <div class="compact-card-title">
               <h3>Từ Sau-lơ Đến Phao-lô</h3>
+            </div>
+          </a>
+          <!-- Game 2.59 -->
+          <a href="corinhto1-13.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-5">
+              <div class="compact-emoji">💛</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Con Đường Trổi Hơn Hết</h3>
+            </div>
+          </a>
+          <!-- Game 2.60 -->
+          <a href="4kysi.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-3">
+              <div class="compact-emoji">🐎</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Bốn Kỵ Sĩ &amp; Chiên Con</h3>
+            </div>
+          </a>
+          <!-- Game 2.61 -->
+          <a href="gierusalemmoi.html" class="compact-game-card">
+            <div class="compact-card-banner edu-theme-1">
+              <div class="compact-emoji">🏙️</div>
+            </div>
+            <div class="compact-card-title">
+              <h3>Giê-ru-sa-lem Mới</h3>
             </div>
           </a>
         </div>
@@ -1727,6 +1809,24 @@
       <div class="game-modal-body" id="gameModalBody"></div>
     </div>
   </div>
+
+  <!-- Site Footer -->
+  <footer class="site-footer" aria-label="Liên kết cộng đồng và liên hệ">
+    <div class="site-footer-inner">
+      <a href="https://youtube.com/@gamekinhthanh" target="_blank" rel="noopener noreferrer" class="footer-action-btn footer-btn-youtube" title="Kênh YouTube Game Kinh Thánh">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+        <span>YouTube</span>
+      </a>
+      <a href="https://zalo.me/g/usbnxs355" target="_blank" rel="noopener noreferrer" class="footer-action-btn footer-btn-zalo" title="Tham gia Nhóm Zalo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Nhóm Zalo</span>
+      </a>
+      <a href="https://zalo.me/0916172524" target="_blank" rel="noopener noreferrer" class="footer-action-btn footer-btn-contact" title="Liên hệ Zalo 0916172524">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <span>Liên Hệ • 0916 172 524</span>
+      </a>
+    </div>
+  </footer>
 
   <!-- Toast Notification -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>

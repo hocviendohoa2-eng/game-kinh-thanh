@@ -66,8 +66,8 @@
 <button id="btn-hud-audio" class="btn-hud px-3 py-2 rounded-xl flex items-center gap-1.5 text-xs sm:text-sm font-semibold" title="Bật hoặc Tắt âm thanh"><span id="audio-status-icon">🔊</span><span class="hidden sm:inline" id="audio-status-text">Âm Thanh</span></button>
 </div>
 </header>
-<div id="camera-hint-pill" class="fixed top-20 sm:top-20 right-3 sm:right-4 z-10 pointer-events-none hidden">
-<div class="bg-slate-950/85 px-3 py-1 rounded-full border border-amber-400/30 text-[11px] text-amber-200/95 flex items-center gap-1.5 shadow-md"><span>🔄</span><span>Kéo chuột hoặc vuốt màn hình xoay 360° • Cuộn hoặc chụm ngón để thu phóng</span></div>
+<div id="camera-hint-pill" class="fixed bottom-28 right-3 z-10 pointer-events-none hidden" style="display:none!important">
+<div class="bg-slate-950/80 px-2.5 py-1 rounded-full border border-amber-400/30 text-[10px] text-amber-200/90 flex items-center gap-1 shadow"><span>🔄</span><span>Xoay 360°</span></div>
 </div>
 <div id="stage2-hud" class="fixed top-28 sm:top-24 left-1/2 -translate-x-1/2 z-10 w-11/12 max-w-md hidden pointer-events-none">
 <div class="panel-glass p-3.5 rounded-2xl space-y-2">
@@ -83,17 +83,17 @@
 <div id="joystick-knob" class="w-11 h-11 rounded-full bg-gradient-to-br from-amber-300 to-amber-600 border border-white/70 shadow-lg pointer-events-none"></div>
 <span class="absolute -top-5 text-[10px] font-bold uppercase tracking-wider text-cyan-300 pointer-events-none">Điều Khiển Bơi</span>
 </div>
-<div id="narration-panel" class="fixed bottom-0 left-0 right-0 z-10 pt-10 pb-5 px-4 sm:px-8 narration-gradient hidden flex flex-col items-center pointer-events-none">
-<div class="max-w-3xl w-full text-center space-y-3 pointer-events-auto">
-<div class="flex flex-wrap items-center justify-center gap-2">
-<span id="narration-ref" class="text-xs sm:text-sm font-bold uppercase tracking-wider text-amber-400"></span>
-<span id="day-counter-badge" class="hidden px-3 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 border border-amber-400/50 text-amber-200"></span>
+<div id="narration-panel" class="fixed bottom-0 left-0 right-0 z-10 pt-5 pb-2.5 px-3 sm:px-6 narration-gradient hidden flex flex-col items-center pointer-events-none">
+<div class="max-w-2xl w-full text-center space-y-1.5 pointer-events-auto">
+<div class="flex flex-wrap items-center justify-center gap-1.5">
+<span id="narration-ref" class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-amber-400"></span>
+<span id="day-counter-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 border border-amber-400/50 text-amber-200"></span>
 </div>
-<p id="narration-body" class="font-scripture text-base sm:text-xl md:text-2xl leading-relaxed text-amber-50 drop-shadow min-h-[3.5rem]"></p>
-<div class="pt-1 flex flex-wrap justify-center items-center gap-2.5">
-<button id="btn-line-prev" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-amber-200 hover:bg-slate-800 border border-slate-700 bg-slate-900/80 transition">⬅ Đoạn Trước</button>
-<button id="btn-line-next" class="btn-gold px-5 py-2 rounded-xl text-xs sm:text-sm">Tiếp Theo ➔</button>
-<button id="btn-stage-skip" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-amber-200 border border-slate-700/80 bg-slate-900/70 transition">Chuyển Vòng Kế ⏭</button>
+<p id="narration-body" class="font-scripture text-xs sm:text-base leading-snug text-amber-50 drop-shadow px-1"></p>
+<div class="pt-0.5 flex flex-wrap justify-center items-center gap-1.5">
+<button id="btn-line-prev" class="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold text-amber-200 hover:bg-slate-800 border border-slate-700 bg-slate-900/80 transition">⬅ Trước</button>
+<button id="btn-line-next" class="btn-gold px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs">Tiếp ➔</button>
+<button id="btn-stage-skip" class="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold text-slate-300 hover:text-amber-200 border border-slate-700/80 bg-slate-900/70 transition">Qua vòng ⏭</button>
 </div>
 </div>
 </div>
@@ -602,15 +602,15 @@ class JonahMiniGame{
     this.shoreCrowns=[];this.waterBump=MaterialLab.getWaterBump();
     this.scripts={
       stage1:[
-        {ref:"Giô-na 1:3-4 • Cơn Bão Dữ Dội",text:"Giô-na xuống tàu đi Tar-si-sơ để trốn tránh tiếng gọi của Chúa. Đức Giê-hô-va bèn làm nổi trận gió lớn trên biển, sóng dữ dội dâng cao khiến con tàu hầu vỡ tan.",action:"storm_sailing"},
-        {ref:"Giô-na 1:11-12 • Lời Thú Nhận Của Giô-na",text:"Biển càng lúc càng gầm thét dữ dội. Giô-na bảo các thủy thủ: “Hãy đem tôi quăng xuống biển, thì biển sẽ lặng cho các anh; vì tôi biết chính tại tôi mà trận bão lớn này xảy đến.”",action:"prepare_throw"},
-        {ref:"Giô-na 1:15 • Biển Cả Nguôi Lặng",text:"Các thủy thủ bèn bắt Giô-na quăng xuống biển; tức thì cơn giận dữ của biển cả liền nguôi lặng, mây đen tan biến và bầu trời trở nên quang đãng!",action:"throw_jonah"}
+        {ref:"Giô-na 1:3-4",text:"Giô-na trốn đi Tar-si-sơ; Chúa nổi bão lớn khiến con tàu chao đảo."},
+        {ref:"Giô-na 1:11-12",text:"Giô-na nhận lỗi và xin thủy thủ quăng mình xuống biển cho yên sóng."},
+        {ref:"Giô-na 1:15",text:"Giô-na rơi xuống biển, sóng gió tức thì lặng yên."}
       ],
       stage3:[
-        {ref:"Giô-na 1:17 • Trong Bụng Cá Lớn",dayBadge:"Ngày 1 - Đêm 1",text:"Đức Giê-hô-va sắm sẵn một con cá lớn để nuốt Giô-na. Ông ở trong bụng cá ba ngày ba đêm, giữa chốn tối tăm sâu thẳm của lòng đại dương.",action:"belly_day1"},
-        {ref:"Giô-na 2:1-2, 7 • Lời Cầu Nguyện Ăn Năn",dayBadge:"Ngày 2 - Đêm 2",text:"Từ trong bụng cá, Giô-na ăn năn khẩn nguyện: “Trong cơn gian truân, tôi kêu cầu Đức Giê-hô-va, thì Ngài đã đáp lời tôi... Khi linh hồn tôi mòn mỏi, tôi nhớ đến Chúa!”",action:"belly_day2"},
-        {ref:"Giô-na 2:9-10 • Dâng Lời Cảm Tạ",dayBadge:"Ngày 3 - Đêm 3",text:"“Phần tôi, tôi sẽ dùng tiếng cảm tạ mà dâng tế lễ cho Ngài! Sự cứu rỗi đến từ Đức Giê-hô-va!” Chúa bèn phán với con cá, và nó bơi hướng về đất liền.",action:"belly_day3"},
-        {ref:"Giô-na 2:10; 3:3 • Lên Bờ & Đến Ni-ni-ve",dayBadge:"Bình Minh Trên Bờ Biển",text:"Dưới làn nước biển xanh ngọc, con cá mở miệng nhả Giô-na lên bãi cát khô ráo rồi lặn ra khơi. Giô-na đứng dậy, phủi áo và vững bước tiến về thành Ni-ni-ve theo lời Chúa phán.",action:"shore_nineveh"}
+        {ref:"Giô-na 1:17",dayBadge:"Ngày 1",text:"Chúa sai cá lớn nuốt Giô-na, ở trong bụng cá 3 ngày 3 đêm."},
+        {ref:"Giô-na 2:1-7",dayBadge:"Ngày 2",text:"Trong bụng cá, Giô-na ăn năn cầu nguyện cùng Chúa."},
+        {ref:"Giô-na 2:9-10",dayBadge:"Ngày 3",text:"Giô-na dâng lời cảm tạ; cá bơi hướng về đất liền."},
+        {ref:"Giô-na 2:10; 3:3",dayBadge:"Bờ Biển",text:"Cá đưa Giô-na lên bờ, ông vững bước tiến về thành Ni-ni-ve."}
       ]
     };
     this.lineIndex=0;this.lineTimer=0;
