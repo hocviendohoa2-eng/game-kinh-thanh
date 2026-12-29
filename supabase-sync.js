@@ -245,12 +245,14 @@
     style.textContent = [
       '#gsMobileToolbar {',
       '  position: fixed;',
-      '  top: 8px;',
       '  right: 8px;',
+      '  top: 50%;',
+      '  transform: translateY(-50%);',
       '  z-index: 99995;',
       '  display: inline-flex;',
+      '  flex-direction: column;',
       '  align-items: center;',
-      '  gap: 5px;',
+      '  gap: 6px;',
       '  pointer-events: auto;',
       '}',
       '.gs-tool-btn {',
@@ -260,9 +262,9 @@
       '  gap: 4px;',
       '  padding: 5px 8px;',
       '  border-radius: 999px;',
-      '  background: rgba(15, 23, 42, 0.72);',
+      '  background: rgba(15, 23, 42, 0.7);',
       '  color: #f8fafc;',
-      '  border: 1px solid rgba(255, 255, 255, 0.22);',
+      '  border: 1px solid rgba(255, 255, 255, 0.24);',
       '  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;',
       '  font-size: 11px;',
       '  font-weight: 600;',
@@ -271,12 +273,24 @@
       '  box-shadow: 0 3px 10px rgba(0,0,0,0.28);',
       '  user-select: none;',
       '  white-space: nowrap;',
+      '  opacity: 0.76;',
       '  -webkit-tap-highlight-color: transparent;',
+      '}',
+      '#gsRotateBtn {',
+      '  width: 34px;',
+      '  height: 34px;',
+      '  padding: 0;',
+      '  border-radius: 50%;',
+      '  font-size: 17px;',
       '}',
       '.gs-tool-btn.active {',
       '  background: rgba(245, 158, 11, 0.9);',
       '  color: #111827;',
       '  border-color: rgba(251, 191, 36, 0.95);',
+      '  opacity: 1;',
+      '}',
+      '@media (max-width: 900px), (hover: none) and (pointer: coarse) {',
+      '  #gsGuideToggleBtn { display: none !important; }',
       '}',
       '@media (min-width: 960px) and (pointer: fine) {',
       '  #gsRotateBtn { display: none; }',
@@ -361,7 +375,7 @@
       if (document.exitFullscreen) {
         document.exitFullscreen().catch(function () {});
       }
-      if (rotateBtn) rotateBtn.textContent = '⟳ Xoay ngang';
+      if (rotateBtn) rotateBtn.textContent = '⟳';
       return;
     }
 
@@ -369,7 +383,7 @@
     var doLock = function () {
       if (screen.orientation && screen.orientation.lock) {
         screen.orientation.lock('landscape').then(function () {
-          if (rotateBtn) rotateBtn.textContent = '⟲ Xoay dọc';
+          if (rotateBtn) rotateBtn.textContent = '⟲';
         }).catch(function () {
           showMiniToast('Hãy xoay ngang điện thoại của bạn để chơi rộng hơn.');
         });
@@ -415,8 +429,9 @@
     rotateBtn.type = 'button';
     rotateBtn.id = 'gsRotateBtn';
     rotateBtn.className = 'gs-tool-btn';
-    rotateBtn.textContent = '⟳ Xoay ngang';
-    rotateBtn.title = 'Xoay ngang màn hình để chơi rộng hơn trên điện thoại';
+    rotateBtn.textContent = '⟳';
+    rotateBtn.setAttribute('aria-label', 'Xoay màn hình');
+    rotateBtn.title = 'Xoay màn hình';
     rotateBtn.addEventListener('click', toggleLandscape);
 
     bar.appendChild(guideBtn);
@@ -426,7 +441,7 @@
 
     document.addEventListener('fullscreenchange', function () {
       if (!document.fullscreenElement && rotateBtn) {
-        rotateBtn.textContent = '⟳ Xoay ngang';
+        rotateBtn.textContent = '⟳';
       }
     });
   }
