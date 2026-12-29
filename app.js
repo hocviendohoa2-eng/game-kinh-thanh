@@ -753,6 +753,16 @@
     return Boolean(cfg.url && cfg.anonKey);
   }
 
+  function hashPasswordFnv(password) {
+    const text = String(password || '');
+    let h = 2166136261;
+    for (let i = 0; i < text.length; i += 1) {
+      h ^= text.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return `fnv_${(h >>> 0).toString(16)}`;
+  }
+
   async function hashPassword(password) {
     const text = String(password || '');
     if (window.crypto && window.crypto.subtle && typeof TextEncoder !== 'undefined') {
@@ -762,12 +772,7 @@
         .map((b) => b.toString(16).padStart(2, '0'))
         .join('');
     }
-    let h = 2166136261;
-    for (let i = 0; i < text.length; i += 1) {
-      h ^= text.charCodeAt(i);
-      h = Math.imul(h, 16777619);
-    }
-    return `fnv_${(h >>> 0).toString(16)}`;
+    return hashPasswordFnv(text);
   }
 
   async function supabaseRequest(path, options = {}) {
@@ -984,7 +989,9 @@
 
         try {
           const passwordHash = await hashPassword(password);
+          const legacyFnvHash = hashPasswordFnv(password);
           let matchedMember = null;
+          let matchedViaLegacyFnv = false;
 
           if (isSupabaseConfigured()) {
             try {
@@ -997,13 +1004,14 @@
               const row = Array.isArray(rows)
                 ? rows.find((r) => (r.username || '').trim().toLowerCase() === username.toLowerCase())
                 : null;
-              if (row && row.password_hash === passwordHash) {
+              if (row && (row.password_hash === passwordHash || row.password_hash === legacyFnvHash)) {
+                matchedViaLegacyFnv = row.password_hash === legacyFnvHash && passwordHash !== legacyFnvHash;
                 matchedMember = {
                   id: row.id,
                   fullName: row.username,
                   phone: row.phone,
                   email: row.email,
-                  passwordHash: row.password_hash,
+                  passwordHash: matchedViaLegacyFnv ? passwordHash : row.password_hash,
                   registeredAt: row.registered_at || '',
                   isActive: row.is_active !== false,
                   role: row.role || 'user',
@@ -1019,7 +1027,8 @@
             matchedMember = state.registeredMembers.find(
               (m) =>
                 (m.fullName || '').trim().toLowerCase() === username.toLowerCase() &&
-                ((m.passwordHash && m.passwordHash === passwordHash) || m.password === password)
+                ((m.passwordHash && (m.passwordHash === passwordHash || m.passwordHash === legacyFnvHash)) ||
+                  m.password === password)
             );
           }
 
@@ -1050,12 +1059,16 @@
           saveStoredData();
 
           if (isSupabaseConfigured() && matchedMember.id && matchedMember.id < 1000000000000) {
+            const patchBody = { last_login_at: nowIso };
+            if (matchedViaLegacyFnv) {
+              patchBody.password_hash = passwordHash;
+            }
             supabaseRequest(
               `${encodeURIComponent(getSupabaseConfig().table)}?id=eq.${encodeURIComponent(matchedMember.id)}`,
               {
                 method: 'PATCH',
                 headers: { Prefer: 'return=minimal' },
-                body: JSON.stringify({ last_login_at: nowIso }),
+                body: JSON.stringify(patchBody),
               }
             ).catch(() => {});
           }
