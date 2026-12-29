@@ -110,6 +110,15 @@
     return key === 'index' || key === '';
   }
 
+  function isFolderPage() {
+    var key = getGameKey().toLowerCase();
+    return key === 'ketnoi' || key === 'giaoduc';
+  }
+
+  function isGamePage() {
+    return !isIndexPage() && !isFolderPage();
+  }
+
   function isIgnoredKey(key) {
     if (!key) return true;
     if (INTERNAL_KEYS[key]) return true;
@@ -188,88 +197,238 @@
     rawRemove(SYNC_KEYS_META_PREFIX + gameKey);
   }
 
-  // UI badge nhỏ gọn góc dưới phải cho các trang game
-  function ensureStatusBadge() {
-    if (isIndexPage()) return;
-    if (statusEl || !document.body) return;
+  // Đã bỏ badge "tên người dùng • Đã đồng bộ ✓" theo yêu cầu.
+  // Mọi đồng bộ Supabase vẫn chạy ngầm tự động.
+  function ensureStatusBadge() {}
+  function setStatus() {}
 
-    var user = getCurrentUser();
-    var container = document.createElement('div');
-    container.id = 'gameSyncStatusBadge';
-    container.style.cssText = [
+  var mobileToolbarEl = null;
+  var guideHidden = false;
+  var toastTimer = null;
+
+  function showMiniToast(msg) {
+    if (!document.body) return;
+    var old = document.getElementById('gsMiniToast');
+    if (old) old.remove();
+    var t = document.createElement('div');
+    t.id = 'gsMiniToast';
+    t.textContent = msg;
+    t.style.cssText = [
       'position:fixed',
-      'right:8px',
-      'bottom:8px',
-      'z-index:99990',
-      'display:inline-flex',
-      'align-items:center',
-      'gap:5px',
-      'padding:4px 9px',
-      'border-radius:999px',
-      'background:rgba(15,23,42,0.84)',
+      'left:50%',
+      'bottom:18px',
+      'transform:translateX(-50%)',
+      'z-index:2147483640',
+      'background:rgba(15,23,42,0.92)',
       'color:#f8fafc',
+      'padding:8px 14px',
+      'border-radius:10px',
       'font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif',
-      'font-size:10.5px',
-      'line-height:1',
+      'font-size:12px',
+      'text-align:center',
+      'max-width:88vw',
       'border:1px solid rgba(255,255,255,0.16)',
-      'box-shadow:0 4px 12px rgba(0,0,0,0.28)',
-      'cursor:pointer',
-      'user-select:none',
-      'transition:opacity 0.2s ease',
-      'opacity:0.84',
+      'box-shadow:0 6px 20px rgba(0,0,0,0.35)',
+      'pointer-events:none',
     ].join(';');
-
-    var dot = document.createElement('span');
-    dot.style.cssText = 'width:8px;height:8px;border-radius:50%;background:#94a3b8;flex-shrink:0;';
-
-    var text = document.createElement('span');
-    text.textContent = user ? user.fullName + ' • Đang đồng bộ...' : 'Khách (chưa đăng nhập)';
-
-    container.appendChild(dot);
-    container.appendChild(text);
-    container.title = 'Nhấn để đồng bộ lại dữ liệu từ tài khoản Supabase';
-    container.addEventListener('mouseenter', function () {
-      container.style.opacity = '1';
-      container.style.transform = 'translateY(-1px)';
-    });
-    container.addEventListener('mouseleave', function () {
-      container.style.opacity = '0.86';
-      container.style.transform = 'none';
-    });
-    container.addEventListener('click', function () {
-      if (!getCurrentUser()) {
-        window.location.href = 'index.html';
-        return;
-      }
-      setStatus('syncing', 'Đang đồng bộ...');
-      pullGameData(true).then(function (changed) {
-        if (changed) {
-          setStatus('ok', 'Đã cập nhật mới — đang tải lại');
-          setTimeout(function () { window.location.reload(); }, 450);
-        } else {
-          setStatus('ok', 'Đã đồng bộ ✓');
-        }
-      }).catch(function () {
-        setStatus('offline', 'Lưu tạm trên máy');
-      });
-    });
-
-    document.body.appendChild(container);
-    statusEl = container;
-    statusDotEl = dot;
-    statusTextEl = text;
+    document.body.appendChild(t);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      if (t && t.parentNode) t.remove();
+    }, 3000);
   }
 
-  function setStatus(state, message) {
-    ensureStatusBadge();
-    if (!statusEl || !statusTextEl || !statusDotEl) return;
-    var user = getCurrentUser();
-    var prefix = user ? user.fullName + ' • ' : '';
-    statusTextEl.textContent = prefix + message;
-    if (state === 'ok') statusDotEl.style.background = '#22c55e';
-    else if (state === 'syncing') statusDotEl.style.background = '#f59e0b';
-    else if (state === 'error' || state === 'blocked') statusDotEl.style.background = '#ef4444';
-    else statusDotEl.style.background = '#94a3b8';
+  function injectMobileGameStyles() {
+    if (document.getElementById('gsMobileGameStyles')) return;
+    var style = document.createElement('style');
+    style.id = 'gsMobileGameStyles';
+    style.textContent = [
+      '#gsMobileToolbar {',
+      '  position: fixed;',
+      '  top: 8px;',
+      '  right: 8px;',
+      '  z-index: 99995;',
+      '  display: inline-flex;',
+      '  align-items: center;',
+      '  gap: 5px;',
+      '  pointer-events: auto;',
+      '}',
+      '.gs-tool-btn {',
+      '  display: inline-flex;',
+      '  align-items: center;',
+      '  justify-content: center;',
+      '  gap: 4px;',
+      '  padding: 5px 8px;',
+      '  border-radius: 999px;',
+      '  background: rgba(15, 23, 42, 0.72);',
+      '  color: #f8fafc;',
+      '  border: 1px solid rgba(255, 255, 255, 0.22);',
+      '  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;',
+      '  font-size: 11px;',
+      '  font-weight: 600;',
+      '  line-height: 1;',
+      '  cursor: pointer;',
+      '  box-shadow: 0 3px 10px rgba(0,0,0,0.28);',
+      '  user-select: none;',
+      '  white-space: nowrap;',
+      '  -webkit-tap-highlight-color: transparent;',
+      '}',
+      '.gs-tool-btn.active {',
+      '  background: rgba(245, 158, 11, 0.9);',
+      '  color: #111827;',
+      '  border-color: rgba(251, 191, 36, 0.95);',
+      '}',
+      '@media (min-width: 960px) and (pointer: fine) {',
+      '  #gsRotateBtn { display: none; }',
+      '}',
+      '/* Thu gọn các khung hướng dẫn trên di động để không che màn hình chơi */',
+      '@media (max-width: 900px) {',
+      '  .bottom-card, .story-card, .guide-card, .info-panel, .instruction-panel, .dialogue-box, .narrative-box {',
+      '    font-size: 12px !important;',
+      '    max-height: 28vh !important;',
+      '    overflow-y: auto !important;',
+      '  }',
+      '}',
+      '/* Khi bật chế độ Ẩn hướng dẫn */',
+      'body.gs-hide-guide .story-card,',
+      'body.gs-hide-guide .story-panel,',
+      'body.gs-hide-guide .guide-card,',
+      'body.gs-hide-guide .guide-panel,',
+      'body.gs-hide-guide .hint-panel,',
+      'body.gs-hide-guide .hint-box,',
+      'body.gs-hide-guide .instruction-panel,',
+      'body.gs-hide-guide .instruction-card,',
+      'body.gs-hide-guide .instructions,',
+      'body.gs-hide-guide .dialogue-box,',
+      'body.gs-hide-guide .narrative-box,',
+      'body.gs-hide-guide .bottom-card,',
+      'body.gs-hide-guide .bottom-panel,',
+      'body.gs-hide-guide .chapter-card,',
+      'body.gs-hide-guide .mission-card,',
+      'body.gs-hide-guide .objective-card,',
+      'body.gs-hide-guide .compass-card,',
+      'body.gs-hide-guide .info-panel,',
+      'body.gs-hide-guide [id*="instruction"],',
+      'body.gs-hide-guide [id*="guide"],',
+      'body.gs-hide-guide [id*="story-card"],',
+      'body.gs-hide-guide [id*="storyCard"],',
+      'body.gs-hide-guide [id*="story-panel"],',
+      'body.gs-hide-guide [id*="storyPanel"],',
+      'body.gs-hide-guide [id*="bottom-card"],',
+      'body.gs-hide-guide [id*="bottomCard"],',
+      'body.gs-hide-guide [id*="hint-box"],',
+      'body.gs-hide-guide [id*="hintBox"],',
+      'body.gs-hide-guide [id*="dialog"],',
+      'body.gs-hide-guide [id*="mission-panel"],',
+      'body.gs-hide-guide [id*="hud-bottom"],',
+      'body.gs-hide-guide [id*="hudBottom"] {',
+      '  opacity: 0 !important;',
+      '  pointer-events: none !important;',
+      '  transform: translateY(12px) scale(0.96) !important;',
+      '  transition: opacity 0.18s ease, transform 0.18s ease !important;',
+      '}',
+      'body.gs-hide-guide #gsMobileToolbar {',
+      '  opacity: 1 !important;',
+      '  pointer-events: auto !important;',
+      '}',
+    ].join('\n');
+    document.head.appendChild(style);
+  }
+
+  function applyGuideVisibility(hidden) {
+    guideHidden = Boolean(hidden);
+    if (!document.body) return;
+    document.body.classList.toggle('gs-hide-guide', guideHidden);
+    var btn = document.getElementById('gsGuideToggleBtn');
+    if (btn) {
+      btn.classList.toggle('active', guideHidden);
+      btn.textContent = guideHidden ? '👁 Hiện HD' : '🙈 Ẩn HD';
+      btn.title = guideHidden ? 'Hiện lại hướng dẫn' : 'Ẩn hướng dẫn để thoáng màn hình';
+    }
+  }
+
+  function toggleLandscape() {
+    var rotateBtn = document.getElementById('gsRotateBtn');
+    var docEl = document.documentElement;
+    var isLandscapeLocked = Boolean(
+      screen.orientation && screen.orientation.type && screen.orientation.type.indexOf('landscape') === 0 && document.fullscreenElement
+    );
+
+    if (isLandscapeLocked) {
+      try {
+        if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+      } catch (_) {}
+      if (document.exitFullscreen) {
+        document.exitFullscreen().catch(function () {});
+      }
+      if (rotateBtn) rotateBtn.textContent = '⟳ Xoay ngang';
+      return;
+    }
+
+    var reqFs = docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.msRequestFullscreen;
+    var doLock = function () {
+      if (screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock('landscape').then(function () {
+          if (rotateBtn) rotateBtn.textContent = '⟲ Xoay dọc';
+        }).catch(function () {
+          showMiniToast('Hãy xoay ngang điện thoại của bạn để chơi rộng hơn.');
+        });
+      } else {
+        showMiniToast('Hãy xoay ngang điện thoại của bạn (tắt khóa xoay màn hình nếu đang bật).');
+      }
+    };
+
+    if (reqFs) {
+      try {
+        var res = reqFs.call(docEl);
+        if (res && typeof res.then === 'function') {
+          res.then(doLock).catch(doLock);
+        } else {
+          setTimeout(doLock, 120);
+        }
+      } catch (_) {
+        doLock();
+      }
+    } else {
+      doLock();
+    }
+  }
+
+  function ensureMobileToolbar() {
+    if (!isGamePage() || mobileToolbarEl || !document.body) return;
+    injectMobileGameStyles();
+
+    var bar = document.createElement('div');
+    bar.id = 'gsMobileToolbar';
+
+    var guideBtn = document.createElement('button');
+    guideBtn.type = 'button';
+    guideBtn.id = 'gsGuideToggleBtn';
+    guideBtn.className = 'gs-tool-btn';
+    guideBtn.textContent = '🙈 Ẩn HD';
+    guideBtn.title = 'Ẩn/hiện hướng dẫn trong game';
+    guideBtn.addEventListener('click', function () {
+      applyGuideVisibility(!guideHidden);
+    });
+
+    var rotateBtn = document.createElement('button');
+    rotateBtn.type = 'button';
+    rotateBtn.id = 'gsRotateBtn';
+    rotateBtn.className = 'gs-tool-btn';
+    rotateBtn.textContent = '⟳ Xoay ngang';
+    rotateBtn.title = 'Xoay ngang màn hình để chơi rộng hơn trên điện thoại';
+    rotateBtn.addEventListener('click', toggleLandscape);
+
+    bar.appendChild(guideBtn);
+    bar.appendChild(rotateBtn);
+    document.body.appendChild(bar);
+    mobileToolbarEl = bar;
+
+    document.addEventListener('fullscreenchange', function () {
+      if (!document.fullscreenElement && rotateBtn) {
+        rotateBtn.textContent = '⟳ Xoay ngang';
+      }
+    });
   }
 
   function showBlockedOverlay(message) {
@@ -558,6 +717,7 @@
 
   async function initGamePage() {
     if (isIndexPage()) return;
+    ensureMobileToolbar();
     var user = getCurrentUser();
     var gameKey = getGameKey();
 
