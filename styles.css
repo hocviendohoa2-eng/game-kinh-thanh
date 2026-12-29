@@ -2532,3 +2532,179 @@ body.lamp-on .login-content {
   white-space: pre-wrap;
   word-break: break-word;
 }
+
+/* ==========================================================================
+   PASSWORD VISIBILITY TOGGLE (EYE ICON)
+   ========================================================================== */
+.input-wrapper input[type="password"],
+.input-wrapper input.has-toggle-btn {
+  padding-right: 3rem;
+}
+
+.input-wrapper:has(.toggle-password-btn) input {
+  padding-right: 3rem;
+}
+
+.toggle-password-btn {
+  position: absolute;
+  right: 0.6rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2.1rem;
+  height: 2.1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color 0.18s ease, background 0.18s ease;
+  padding: 0;
+}
+
+.toggle-password-btn:hover,
+.toggle-password-btn:focus-visible {
+  color: var(--accent-gold);
+  background: rgba(255, 209, 102, 0.12);
+  outline: none;
+}
+
+.toggle-password-btn svg {
+  width: 19px;
+  height: 19px;
+}
+
+/* ==========================================================================
+   MOBILE PERFORMANCE, CENTERED LAYOUT & ANTI-DRIFT OPTIMIZATIONS
+   ========================================================================== */
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+@media (max-width: 900px), (hover: none) and (pointer: coarse) {
+  /* Giảm tải GPU mạnh để di động chạy nhẹ và mượt */
+  .stars-layer,
+  .room-ambient {
+    will-change: auto;
+    transition: none;
+  }
+
+  .lamp-neon-title {
+    animation: none !important;
+    text-shadow: 0 0 12px rgba(255, 209, 102, 0.55) !important;
+    font-size: clamp(2.15rem, 9.5vw, 3rem);
+    margin: 0 auto 0.6rem;
+    text-align: center;
+  }
+
+  .cord-pull-hint,
+  .pull-knob-glow,
+  .cord-knob,
+  #lampCordKnob,
+  .lamp-cord-group {
+    animation: none !important;
+  }
+
+  .lamp-halo-glow,
+  .hub-lamp-halo-glow {
+    left: 50% !important;
+    width: min(260px, 78vw) !important;
+    height: min(260px, 78vw) !important;
+    top: 8% !important;
+    transition: opacity 0.35s ease !important;
+  }
+
+  .registration-card,
+  .hub-hero-banner,
+  .hub-mini-lamp-card,
+  .game-modal-window {
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  body,
+  .top-bar,
+  .registration-card {
+    transition: none;
+  }
+
+  /* Căn giữa cân đối, khóa lệch ngang, cho phép cuộn dọc mượt */
+  .main-stage {
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 0.9rem 0.9rem 1.8rem;
+    overflow-x: clip;
+  }
+
+  .stage-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    justify-items: center;
+    align-items: center;
+    gap: 1.25rem;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .lamp-showcase {
+    width: 100%;
+    max-width: 360px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .lamp-stage-container {
+    width: 100%;
+    max-width: 300px;
+    margin: 0 auto;
+    touch-action: pan-y !important;
+    overflow: hidden;
+  }
+
+  .bedside-lamp-svg {
+    width: 100%;
+    height: auto;
+    max-height: 310px;
+    display: block;
+    margin: 0 auto;
+  }
+
+  .registration-card {
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 1.2rem 1rem 1.35rem;
+  }
+
+  .reg-header,
+  .reg-header h2,
+  .reg-header p {
+    text-align: center;
+  }
+
+  .site-footer {
+    width: 100%;
+    overflow-x: clip;
+  }
+
+  .site-footer-inner {
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    overflow-x: visible !important;
+    gap: 0.45rem !important;
+  }
+
+  .footer-action-btn {
+    padding: 0.45rem 0.72rem !important;
+    font-size: 0.72rem !important;
+  }
+}

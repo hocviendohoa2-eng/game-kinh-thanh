@@ -946,6 +946,23 @@
   }
 
   function initRegistrationHandlers() {
+    document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-toggle-password');
+        const input = targetId ? document.getElementById(targetId) : null;
+        if (!input) return;
+        const isHidden = input.type === 'password';
+        input.type = isHidden ? 'text' : 'password';
+        btn.setAttribute('aria-pressed', String(isHidden));
+        btn.setAttribute('aria-label', isHidden ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
+        const openIcon = btn.querySelector('.icon-eye-open');
+        const offIcon = btn.querySelector('.icon-eye-off');
+        if (openIcon) openIcon.classList.toggle('hidden', isHidden);
+        if (offIcon) offIcon.classList.toggle('hidden', !isHidden);
+        input.focus({ preventScroll: true });
+      });
+    });
+
     if (dom.loginTabBtn) {
       dom.loginTabBtn.addEventListener('click', () => {
         if (state.isLampOn) {
