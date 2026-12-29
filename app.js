@@ -800,7 +800,7 @@
     try {
       const cfg = getSupabaseConfig();
       const rows = await supabaseRequest(
-        `${encodeURIComponent(cfg.table)}?select=id,username,phone,email,registered_at&order=created_at.desc`,
+        `${encodeURIComponent(cfg.table)}?select=id,username,phone,email,registered_at,is_active,role,last_login_at&order=created_at.desc`,
         { method: 'GET' }
       );
       if (Array.isArray(rows)) {
@@ -810,6 +810,9 @@
           phone: r.phone,
           email: r.email,
           registeredAt: r.registered_at || '',
+          isActive: r.is_active !== false,
+          role: r.role || 'user',
+          lastLoginAt: r.last_login_at || '',
         }));
         saveStoredData();
       }
@@ -988,7 +991,7 @@
               const cfg = getSupabaseConfig();
               const safeUser = encodeURIComponent(username);
               const rows = await supabaseRequest(
-                `${encodeURIComponent(cfg.table)}?username=ilike.${safeUser}&select=id,username,phone,email,password_hash,registered_at&limit=5`,
+                `${encodeURIComponent(cfg.table)}?username=ilike.${safeUser}&select=id,username,phone,email,password_hash,registered_at,is_active,role,last_login_at&limit=5`,
                 { method: 'GET' }
               );
               const row = Array.isArray(rows)
@@ -1002,6 +1005,9 @@
                   email: row.email,
                   passwordHash: row.password_hash,
                   registeredAt: row.registered_at || '',
+                  isActive: row.is_active !== false,
+                  role: row.role || 'user',
+                  lastLoginAt: row.last_login_at || '',
                 };
               }
             } catch (_) {
@@ -1024,8 +1030,43 @@
             return;
           }
 
+          if (matchedMember.isActive === false) {
+            if (dom.loginPasswordError) {
+              dom.loginPasswordError.textContent = 'Tài khoản này đang bị tạm khóa. Vui lòng liên hệ quản trị viên.';
+            }
+            if (window.GameSync) {
+              window.GameSync.logActivity('blocked_access', 'Bị chặn khi đăng nhập', {
+                user: matchedMember,
+                gameKey: 'index',
+                gameTitle: 'Trang chủ đăng nhập',
+              });
+            }
+            return;
+          }
+
+          const nowIso = new Date().toISOString();
+          matchedMember.lastLoginAt = nowIso;
           state.currentUser = matchedMember;
           saveStoredData();
+
+          if (isSupabaseConfigured() && matchedMember.id && matchedMember.id < 1000000000000) {
+            supabaseRequest(
+              `${encodeURIComponent(getSupabaseConfig().table)}?id=eq.${encodeURIComponent(matchedMember.id)}`,
+              {
+                method: 'PATCH',
+                headers: { Prefer: 'return=minimal' },
+                body: JSON.stringify({ last_login_at: nowIso }),
+              }
+            ).catch(() => {});
+          }
+          if (window.GameSync) {
+            window.GameSync.logActivity('login', 'Đăng nhập vào sảnh game', {
+              user: matchedMember,
+              gameKey: 'index',
+              gameTitle: 'Trang chủ',
+            });
+          }
+
           playSuccessChime();
           showToast(`🎉 Chào mừng ${matchedMember.fullName} quay trở lại!`);
           dom.loginForm.reset();
@@ -1070,6 +1111,9 @@
           email,
           passwordHash,
           registeredAt,
+          isActive: true,
+          role: 'user',
+          lastLoginAt: new Date().toISOString(),
         };
 
         if (isSupabaseConfigured()) {
@@ -1084,6 +1128,9 @@
                 email,
                 password_hash: passwordHash,
                 registered_at: registeredAt,
+                is_active: true,
+                role: 'user',
+                last_login_at: newMember.lastLoginAt,
               }),
             });
             if (Array.isArray(inserted) && inserted[0]) {
@@ -1101,6 +1148,14 @@
         state.currentUser = newMember;
         state.registeredMembers.unshift(newMember);
         saveStoredData();
+
+        if (window.GameSync) {
+          window.GameSync.logActivity('register', 'Đăng ký tài khoản mới', {
+            user: newMember,
+            gameKey: 'index',
+            gameTitle: 'Trang chủ',
+          });
+        }
 
         playSuccessChime();
         showToast(`🎉 Chào mừng ${fullName}! Đã mở khóa 2 thư mục Game Kết Nối & Game Giáo Dục.`);
@@ -1144,34 +1199,196 @@
   }
 
   // ========================================================================
-  // 7. MEMBERS LIST & CSV EXPORT
+  // 7. ADMIN MANAGEMENT (MEMBERS, ACTIVITY LOGS, USER GAME DATA) & CSV
   // ========================================================================
+  let cachedActivityLogs = [];
+  let cachedUserGameData = [];
+
+  function formatDateTimeVi(isoOrText) {
+    if (!isoOrText) return '—';
+    try {
+      const d = new Date(isoOrText);
+      if (Number.isNaN(d.getTime())) return String(isoOrText);
+      return d.toLocaleString('vi-VN');
+    } catch (_) {
+      return String(isoOrText);
+    }
+  }
+
   function renderMembersTable() {
     if (!dom.membersTableBody) return;
-    if (state.registeredMembers.length === 0) {
+    const searchEl = document.getElementById('adminMemberSearchInput');
+    const q = searchEl ? searchEl.value.trim().toLowerCase() : '';
+    const list = state.registeredMembers.filter((m) => {
+      if (!q) return true;
+      return (
+        (m.fullName || '').toLowerCase().includes(q) ||
+        (m.phone || '').toLowerCase().includes(q) ||
+        (m.email || '').toLowerCase().includes(q)
+      );
+    });
+
+    if (list.length === 0) {
       dom.membersTableBody.innerHTML = `
         <tr>
-          <td colspan="5" style="text-align:center; padding: 1.5rem; color: var(--text-secondary);">
-            Chưa có thành viên nào đăng ký. Hãy bật đèn ngủ và điền form Đăng ký!
+          <td colspan="7" style="text-align:center; padding: 1.5rem; color: var(--text-secondary);">
+            ${q ? 'Không tìm thấy thành viên phù hợp.' : 'Chưa có thành viên nào đăng ký.'}
           </td>
         </tr>
       `;
       return;
     }
 
-    dom.membersTableBody.innerHTML = state.registeredMembers
-      .map(
-        (m, idx) => `
+    dom.membersTableBody.innerHTML = list
+      .map((m, idx) => {
+        const isActive = m.isActive !== false;
+        const role = m.role || 'user';
+        return `
         <tr>
           <td>${idx + 1}</td>
           <td><strong>${escapeHtml(m.fullName)}</strong></td>
-          <td>${escapeHtml(m.phone)}</td>
-          <td>${escapeHtml(m.email)}</td>
-          <td>${escapeHtml(m.registeredAt)}</td>
-        </tr>
-      `
+          <td>${escapeHtml(m.phone)}<br><small style="color:var(--text-secondary);">${escapeHtml(m.email)}</small></td>
+          <td><span class="status-pill ${isActive ? 'active' : 'blocked'}">${isActive ? 'Hoạt động' : 'Đã khóa'}</span></td>
+          <td><span class="status-pill ${role === 'admin' ? 'role-admin' : 'role-user'}">${role === 'admin' ? 'Admin' : 'Thành viên'}</span></td>
+          <td><small>${escapeHtml(formatDateTimeVi(m.lastLoginAt || m.registeredAt))}</small></td>
+          <td>
+            <div class="row-actions">
+              <button type="button" class="mini-action-btn" data-member-action="edit" data-member-id="${escapeHtml(String(m.id))}">Sửa</button>
+              <button type="button" class="mini-action-btn ${isActive ? 'warn' : 'success'}" data-member-action="toggle" data-member-id="${escapeHtml(String(m.id))}">${isActive ? 'Khóa' : 'Mở'}</button>
+              <button type="button" class="mini-action-btn danger" data-member-action="delete" data-member-id="${escapeHtml(String(m.id))}">Xóa</button>
+            </div>
+          </td>
+        </tr>`;
+      })
+      .join('');
+
+    const memberSelect = document.getElementById('adminDataMemberFilter');
+    if (memberSelect) {
+      const prevVal = memberSelect.value;
+      memberSelect.innerHTML =
+        '<option value="">Tất cả thành viên</option>' +
+        state.registeredMembers
+          .map((m) => `<option value="${escapeHtml(String(m.id))}">${escapeHtml(m.fullName)}</option>`)
+          .join('');
+      if (prevVal) memberSelect.value = prevVal;
+    }
+  }
+
+  function renderActivityLogsTable() {
+    const tbody = document.getElementById('activityLogsTableBody');
+    if (!tbody) return;
+    const searchEl = document.getElementById('adminLogSearchInput');
+    const eventEl = document.getElementById('adminLogEventFilter');
+    const q = searchEl ? searchEl.value.trim().toLowerCase() : '';
+    const evt = eventEl ? eventEl.value : '';
+
+    const labels = {
+      login: 'Đăng nhập',
+      register: 'Đăng ký',
+      enter_game: 'Vào game',
+      update_data: 'Cập nhật',
+      blocked_access: 'Bị chặn',
+    };
+
+    const filtered = cachedActivityLogs.filter((row) => {
+      if (evt && row.event_type !== evt) return false;
+      if (!q) return true;
+      return (
+        (row.username || '').toLowerCase().includes(q) ||
+        (row.game_key || '').toLowerCase().includes(q) ||
+        (row.game_title || '').toLowerCase().includes(q) ||
+        (row.detail || '').toLowerCase().includes(q)
+      );
+    });
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:1.2rem; color:var(--text-secondary);">Chưa có lịch sử hoạt động phù hợp.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtered
+      .map(
+        (r) => `
+        <tr>
+          <td><small>${escapeHtml(formatDateTimeVi(r.created_at))}</small></td>
+          <td><strong>${escapeHtml(r.username)}</strong></td>
+          <td><span class="status-pill evt-${escapeHtml(r.event_type)}">${escapeHtml(labels[r.event_type] || r.event_type)}</span></td>
+          <td>${escapeHtml(r.game_key)}${r.game_title ? `<br><small style="color:var(--text-secondary);">${escapeHtml(r.game_title)}</small>` : ''}</td>
+          <td><small>${escapeHtml(r.detail || '—')}</small></td>
+        </tr>`
       )
       .join('');
+  }
+
+  function renderUserGameDataTable() {
+    const tbody = document.getElementById('userGameDataTableBody');
+    if (!tbody) return;
+    const searchEl = document.getElementById('adminDataSearchInput');
+    const q = searchEl ? searchEl.value.trim().toLowerCase() : '';
+
+    const filtered = cachedUserGameData.filter((row) => {
+      if (!q) return true;
+      return (
+        (row.username || '').toLowerCase().includes(q) ||
+        (row.game_key || '').toLowerCase().includes(q) ||
+        (row.storage_key || '').toLowerCase().includes(q)
+      );
+    });
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:1.2rem; color:var(--text-secondary);">Chưa có dữ liệu chỉnh sửa nào trên Supabase.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtered
+      .map((r, idx) => {
+        const previewLen = (r.raw_value || JSON.stringify(r.data_value || '')).length;
+        return `
+        <tr>
+          <td><small>${escapeHtml(formatDateTimeVi(r.updated_at))}</small></td>
+          <td><strong>${escapeHtml(r.username)}</strong></td>
+          <td>${escapeHtml(r.game_key)}.html</td>
+          <td><code>${escapeHtml(r.storage_key)}</code></td>
+          <td>
+            <button type="button" class="mini-action-btn" data-preview-data-idx="${idx}">Xem (${previewLen} ký tự)</button>
+          </td>
+        </tr>`;
+      })
+      .join('');
+  }
+
+  async function loadActivityLogs() {
+    const tbody = document.getElementById('activityLogsTableBody');
+    if (!window.GameSync || !window.GameSync.isConfigured()) {
+      if (tbody) tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:1rem;">Chưa cấu hình Supabase.</td></tr>';
+      return;
+    }
+    if (tbody) tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:1rem;">Đang tải lịch sử...</td></tr>';
+    try {
+      const rows = await window.GameSync.listActivityLogs(200);
+      cachedActivityLogs = Array.isArray(rows) ? rows : [];
+      renderActivityLogsTable();
+    } catch (_) {
+      if (tbody) tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:1rem; color:#fca5a5;">Không tải được lịch sử từ Supabase.</td></tr>';
+    }
+  }
+
+  async function loadUserGameData() {
+    const tbody = document.getElementById('userGameDataTableBody');
+    const memberSelect = document.getElementById('adminDataMemberFilter');
+    const memberId = memberSelect && memberSelect.value ? memberSelect.value : '';
+    if (!window.GameSync || !window.GameSync.isConfigured()) {
+      if (tbody) tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:1rem;">Chưa cấu hình Supabase.</td></tr>';
+      return;
+    }
+    if (tbody) tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:1rem;">Đang tải dữ liệu chỉnh sửa...</td></tr>';
+    try {
+      const rows = await window.GameSync.listUserGameData(memberId);
+      cachedUserGameData = Array.isArray(rows) ? rows : [];
+      renderUserGameDataTable();
+    } catch (_) {
+      if (tbody) tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:1rem; color:#fca5a5;">Không tải được dữ liệu game từ Supabase.</td></tr>';
+    }
   }
 
   function exportMembersToCsv() {
@@ -1179,12 +1396,14 @@
       showToast('⚠️ Danh sách đăng ký đang trống.');
       return;
     }
-    const headers = ['STT', 'Họ và Tên', 'Số Điện Thoại', 'Email', 'Thời Gian Đăng Ký'];
+    const headers = ['STT', 'Tên Đăng Nhập', 'Số Điện Thoại', 'Email', 'Trạng Thái', 'Quyền', 'Thời Gian Đăng Ký'];
     const rows = state.registeredMembers.map((m, i) => [
       i + 1,
       `"${(m.fullName || '').replace(/"/g, '""')}"`,
       `"${(m.phone || '').replace(/"/g, '""')}"`,
       `"${(m.email || '').replace(/"/g, '""')}"`,
+      `"${m.isActive === false ? 'Đã khóa' : 'Hoạt động'}"`,
+      `"${m.role || 'user'}"`,
       `"${(m.registeredAt || '').replace(/"/g, '""')}"`,
     ]);
     const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
@@ -1203,10 +1422,47 @@
   function initMembersModal() {
     if (!dom.membersModalBackdrop) return;
 
+    const editPanel = document.getElementById('adminEditMemberPanel');
+    const editForm = document.getElementById('adminEditMemberForm');
+    const cancelEditBtn = document.getElementById('cancelEditMemberBtn');
+    const refreshMembersBtn = document.getElementById('refreshMembersBtn');
+    const memberSearchInput = document.getElementById('adminMemberSearchInput');
+    const refreshLogsBtn = document.getElementById('refreshLogsBtn');
+    const logSearchInput = document.getElementById('adminLogSearchInput');
+    const logEventFilter = document.getElementById('adminLogEventFilter');
+    const refreshUserDataBtn = document.getElementById('refreshUserDataBtn');
+    const dataMemberFilter = document.getElementById('adminDataMemberFilter');
+    const dataSearchInput = document.getElementById('adminDataSearchInput');
+    const previewPanel = document.getElementById('adminDataPreviewPanel');
+    const previewTitle = document.getElementById('adminDataPreviewTitle');
+    const previewContent = document.getElementById('adminDataPreviewContent');
+    const closePreviewBtn = document.getElementById('closeDataPreviewBtn');
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.admin-tab-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-admin-tab') === tabName;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', String(active));
+      });
+      const membersTab = document.getElementById('adminTabMembers');
+      const logsTab = document.getElementById('adminTabLogs');
+      const dataTab = document.getElementById('adminTabData');
+      if (membersTab) membersTab.classList.toggle('hidden', tabName !== 'members');
+      if (logsTab) logsTab.classList.toggle('hidden', tabName !== 'logs');
+      if (dataTab) dataTab.classList.toggle('hidden', tabName !== 'data');
+      if (tabName === 'logs') loadActivityLogs();
+      if (tabName === 'data') loadUserGameData();
+    }
+
+    document.querySelectorAll('.admin-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.getAttribute('data-admin-tab')));
+    });
+
     if (dom.openMembersModalBtn) {
-      dom.openMembersModalBtn.addEventListener('click', () => {
-        renderMembersTable();
+      dom.openMembersModalBtn.addEventListener('click', async () => {
         dom.membersModalBackdrop.classList.remove('hidden');
+        await syncMembersFromSupabase();
+        renderMembersTable();
       });
     }
 
@@ -1220,13 +1476,158 @@
       }
     });
 
+    if (refreshMembersBtn) {
+      refreshMembersBtn.addEventListener('click', async () => {
+        await syncMembersFromSupabase();
+        renderMembersTable();
+        showToast('🔄 Đã làm mới danh sách thành viên.');
+      });
+    }
+    if (memberSearchInput) memberSearchInput.addEventListener('input', renderMembersTable);
+    if (refreshLogsBtn) refreshLogsBtn.addEventListener('click', loadActivityLogs);
+    if (logSearchInput) logSearchInput.addEventListener('input', renderActivityLogsTable);
+    if (logEventFilter) logEventFilter.addEventListener('change', renderActivityLogsTable);
+    if (refreshUserDataBtn) refreshUserDataBtn.addEventListener('click', loadUserGameData);
+    if (dataMemberFilter) dataMemberFilter.addEventListener('change', loadUserGameData);
+    if (dataSearchInput) dataSearchInput.addEventListener('input', renderUserGameDataTable);
+    if (closePreviewBtn && previewPanel) {
+      closePreviewBtn.addEventListener('click', () => previewPanel.classList.add('hidden'));
+    }
+
+    // Xử lý xem trước dữ liệu game
+    const dataTbody = document.getElementById('userGameDataTableBody');
+    if (dataTbody) {
+      dataTbody.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-preview-data-idx]');
+        if (!btn) return;
+        const idx = Number(btn.getAttribute('data-preview-data-idx'));
+        const row = cachedUserGameData[idx];
+        if (!row || !previewPanel || !previewTitle || !previewContent) return;
+        previewTitle.textContent = `${row.username} • ${row.game_key}.html • ${row.storage_key}`;
+        let formatted = row.raw_value || '';
+        if (!formatted && row.data_value !== undefined) {
+          formatted = JSON.stringify(row.data_value, null, 2);
+        } else {
+          try { formatted = JSON.stringify(JSON.parse(formatted), null, 2); } catch (_) {}
+        }
+        previewContent.textContent = formatted;
+        previewPanel.classList.remove('hidden');
+      });
+    }
+
+    // Xử lý Sửa / Khóa-Mở / Xóa thành viên
+    if (dom.membersTableBody) {
+      dom.membersTableBody.addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-member-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-member-action');
+        const idStr = btn.getAttribute('data-member-id');
+        const member = state.registeredMembers.find((m) => String(m.id) === idStr);
+        if (!member) return;
+
+        if (action === 'edit' && editPanel) {
+          document.getElementById('editMemberId').value = String(member.id);
+          document.getElementById('editMemberUsername').value = member.fullName || '';
+          document.getElementById('editMemberPhone').value = member.phone || '';
+          document.getElementById('editMemberEmail').value = member.email || '';
+          document.getElementById('editMemberRole').value = member.role || 'user';
+          document.getElementById('editMemberActive').value = member.isActive === false ? 'false' : 'true';
+          document.getElementById('editMemberNewPassword').value = '';
+          editPanel.classList.remove('hidden');
+          editPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          return;
+        }
+
+        if (action === 'toggle') {
+          const nextActive = member.isActive === false;
+          if (isSupabaseConfigured() && window.GameSync) {
+            try {
+              await window.GameSync.updateMember(member.id, { is_active: nextActive });
+            } catch (_) {
+              showToast('⚠️ Không cập nhật được trạng thái trên Supabase.');
+              return;
+            }
+          }
+          member.isActive = nextActive;
+          saveStoredData();
+          showToast(nextActive ? `✅ Đã mở khóa tài khoản ${member.fullName}.` : `🔒 Đã tạm khóa tài khoản ${member.fullName}.`);
+          return;
+        }
+
+        if (action === 'delete') {
+          if (!confirm(`Bạn có chắc muốn xóa tài khoản "${member.fullName}" và toàn bộ dữ liệu game đã lưu của tài khoản này?`)) return;
+          if (isSupabaseConfigured() && window.GameSync) {
+            try {
+              await window.GameSync.deleteMember(member.id);
+            } catch (_) {
+              showToast('⚠️ Không xóa được tài khoản trên Supabase.');
+              return;
+            }
+          }
+          state.registeredMembers = state.registeredMembers.filter((m) => String(m.id) !== idStr);
+          if (state.currentUser && String(state.currentUser.id) === idStr) {
+            state.currentUser = null;
+          }
+          saveStoredData();
+          showToast(`🗑️ Đã xóa tài khoản ${member.fullName}.`);
+        }
+      });
+    }
+
+    if (cancelEditBtn && editPanel) {
+      cancelEditBtn.addEventListener('click', () => editPanel.classList.add('hidden'));
+    }
+
+    if (editForm) {
+      editForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const idStr = document.getElementById('editMemberId').value;
+        const member = state.registeredMembers.find((m) => String(m.id) === idStr);
+        if (!member) return;
+
+        const username = document.getElementById('editMemberUsername').value.trim();
+        const phone = document.getElementById('editMemberPhone').value.trim();
+        const email = document.getElementById('editMemberEmail').value.trim();
+        const role = document.getElementById('editMemberRole').value;
+        const isActive = document.getElementById('editMemberActive').value === 'true';
+        const newPassword = document.getElementById('editMemberNewPassword').value;
+
+        const payload = { username, phone, email, role, is_active: isActive };
+        if (newPassword && newPassword.length >= 4) {
+          payload.password_hash = await hashPassword(newPassword);
+        }
+
+        if (isSupabaseConfigured() && window.GameSync) {
+          try {
+            await window.GameSync.updateMember(member.id, payload);
+          } catch (_) {
+            showToast('⚠️ Lỗi cập nhật thông tin trên Supabase.');
+            return;
+          }
+        }
+
+        member.fullName = username;
+        member.phone = phone;
+        member.email = email;
+        member.role = role;
+        member.isActive = isActive;
+        if (payload.password_hash) member.passwordHash = payload.password_hash;
+
+        if (state.currentUser && String(state.currentUser.id) === idStr) {
+          state.currentUser = Object.assign({}, state.currentUser, member);
+        }
+        saveStoredData();
+        if (editPanel) editPanel.classList.add('hidden');
+        showToast(`💾 Đã cập nhật thông tin cho ${username}.`);
+      });
+    }
+
     dom.exportCsvBtn.addEventListener('click', exportMembersToCsv);
 
     dom.clearMembersBtn.addEventListener('click', () => {
-      state.registeredMembers = [];
-      state.currentUser = null;
-      saveStoredData();
-      showToast('🗑️ Đã xóa danh sách đăng ký.');
+      localStorage.removeItem(STORAGE_KEYS.MEMBERS);
+      showToast('🗑️ Đã xóa bộ nhớ tạm trình duyệt (dữ liệu trên Supabase vẫn an toàn).');
+      syncMembersFromSupabase();
     });
   }
 
@@ -1234,7 +1635,14 @@
   // 8. TWO GAME FOLDERS NAVIGATION ("GAME KẾT NỐI" & "GAME GIÁO DỤC")
   // ========================================================================
   function openFolderPage(folderKey) {
-    window.location.href = folderKey === 'education' ? 'giaoduc.html' : 'ketnoi.html';
+    const target = folderKey === 'education' ? 'giaoduc.html' : 'ketnoi.html';
+    if (window.GameSync && state.currentUser) {
+      window.GameSync.logActivity('enter_game', `Mở thư mục ${target}`, {
+        gameKey: folderKey === 'education' ? 'giaoduc' : 'ketnoi',
+        gameTitle: folderKey === 'education' ? 'Thư mục Game Giáo Dục' : 'Thư mục Game Kết Nối',
+      });
+    }
+    window.location.href = target;
   }
 
   function initFolderNavigation() {

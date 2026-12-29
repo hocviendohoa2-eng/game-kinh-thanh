@@ -428,6 +428,9 @@
             <button type="button" class="back-to-lamp-btn" id="backToLampScreenBtn">
               🛏️ Xem Đèn Ngủ Lớn
             </button>
+            <button type="button" class="back-to-lamp-btn admin-open-btn" id="openMembersModalBtn">
+              🛡️ Quản Lý (<span id="registeredCountBadge">0</span>)
+            </button>
           </div>
         </div>
 
@@ -652,40 +655,175 @@
   </div>
 
   <!-- ================================================================= -->
-  <!-- REGISTERED MEMBERS LIST MODAL (With CSV Export)                   -->
+  <!-- ADMIN MANAGEMENT MODAL (Members, Activity Logs, User Game Data)   -->
   <!-- ================================================================= -->
   <div class="modal-backdrop hidden" id="membersModalBackdrop" role="dialog" aria-modal="true">
-    <div class="game-modal-window members-modal-window">
+    <div class="game-modal-window members-modal-window admin-modal-window">
       <div class="game-modal-header">
         <div class="modal-title-group">
-          <span class="modal-folder-tag">Quản Lý Thành Viên</span>
-          <h2>Danh Sách Đã Đăng Ký Tham Gia</h2>
+          <span class="modal-folder-tag">Trung Tâm Quản Lý • Supabase</span>
+          <h2>Quản Lý Người Dùng &amp; Dữ Liệu Game</h2>
         </div>
         <button type="button" class="close-modal-btn" id="closeMembersModalBtn" aria-label="Đóng danh sách">✕ Đóng</button>
       </div>
       <div class="game-modal-body">
-        <div class="members-toolbar">
-          <p>Dữ liệu đăng ký (Họ tên, Số ĐT, Email) được lưu an toàn trên trình duyệt để phục vụ điểm danh và kết nối thông công.</p>
-          <div class="members-actions">
-            <button type="button" class="action-btn export-csv-btn" id="exportCsvBtn">📥 Xuất File Excel / CSV</button>
-            <button type="button" class="action-btn clear-members-btn" id="clearMembersBtn">🗑️ Xóa Danh Sách</button>
+        <div class="admin-tabs" role="tablist">
+          <button type="button" class="admin-tab-btn active" data-admin-tab="members" role="tab" aria-selected="true">
+            👥 Thành Viên
+          </button>
+          <button type="button" class="admin-tab-btn" data-admin-tab="logs" role="tab" aria-selected="false">
+            🕒 Lịch Sử Vào Game
+          </button>
+          <button type="button" class="admin-tab-btn" data-admin-tab="data" role="tab" aria-selected="false">
+            📝 Dữ Liệu Chỉnh Sửa
+          </button>
+        </div>
+
+        <!-- TAB 1: MEMBERS -->
+        <div class="admin-tab-panel" id="adminTabMembers">
+          <div class="members-toolbar">
+            <div class="admin-search-group">
+              <input type="search" id="adminMemberSearchInput" class="admin-input" placeholder="Tìm theo tên, số ĐT hoặc email..." />
+              <button type="button" class="action-btn admin-refresh-btn" id="refreshMembersBtn">🔄 Làm Mới</button>
+            </div>
+            <div class="members-actions">
+              <button type="button" class="action-btn export-csv-btn" id="exportCsvBtn">📥 Xuất File Excel / CSV</button>
+              <button type="button" class="action-btn clear-members-btn" id="clearMembersBtn">🗑️ Xóa Bộ Nhớ Tạm</button>
+            </div>
+          </div>
+
+          <div class="admin-edit-panel hidden" id="adminEditMemberPanel">
+            <h3 id="adminEditMemberTitle">Chỉnh sửa thành viên</h3>
+            <form id="adminEditMemberForm" class="admin-edit-grid">
+              <input type="hidden" id="editMemberId" />
+              <label>
+                <span>Tên đăng nhập</span>
+                <input type="text" id="editMemberUsername" class="admin-input" required minlength="2" />
+              </label>
+              <label>
+                <span>Số điện thoại</span>
+                <input type="text" id="editMemberPhone" class="admin-input" required />
+              </label>
+              <label>
+                <span>Email</span>
+                <input type="email" id="editMemberEmail" class="admin-input" required />
+              </label>
+              <label>
+                <span>Quyền</span>
+                <select id="editMemberRole" class="admin-input">
+                  <option value="user">Người dùng (user)</option>
+                  <option value="admin">Quản trị viên (admin)</option>
+                </select>
+              </label>
+              <label>
+                <span>Trạng thái</span>
+                <select id="editMemberActive" class="admin-input">
+                  <option value="true">Cho phép vào game</option>
+                  <option value="false">Tạm khóa</option>
+                </select>
+              </label>
+              <label>
+                <span>Mật khẩu mới (để trống nếu giữ nguyên)</span>
+                <input type="password" id="editMemberNewPassword" class="admin-input" placeholder="Tối thiểu 4 ký tự" />
+              </label>
+              <div class="admin-edit-actions">
+                <button type="submit" class="action-btn export-csv-btn">💾 Lưu Thay Đổi</button>
+                <button type="button" class="action-btn" id="cancelEditMemberBtn">Hủy</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="table-responsive">
+            <table class="members-table">
+              <thead>
+                <tr>
+                  <th>STT</th>
+                  <th>Tên Đăng Nhập</th>
+                  <th>Số ĐT / Email</th>
+                  <th>Trạng Thái</th>
+                  <th>Quyền</th>
+                  <th>Đăng Nhập Gần Nhất</th>
+                  <th>Thao Tác</th>
+                </tr>
+              </thead>
+              <tbody id="membersTableBody">
+                <!-- Populated by app.js -->
+              </tbody>
+            </table>
           </div>
         </div>
-        <div class="table-responsive">
-          <table class="members-table">
-            <thead>
-              <tr>
-                <th>STT</th>
-                <th>Tên Đăng Nhập</th>
-                <th>Số Điện Thoại</th>
-                <th>Email</th>
-                <th>Thời Gian Đăng Ký</th>
-              </tr>
-            </thead>
-            <tbody id="membersTableBody">
-              <!-- Populated by app.js -->
-            </tbody>
-          </table>
+
+        <!-- TAB 2: ACTIVITY LOGS -->
+        <div class="admin-tab-panel hidden" id="adminTabLogs">
+          <div class="members-toolbar">
+            <div class="admin-search-group">
+              <input type="search" id="adminLogSearchInput" class="admin-input" placeholder="Lọc theo người dùng hoặc tên game..." />
+              <select id="adminLogEventFilter" class="admin-input">
+                <option value="">Tất cả sự kiện</option>
+                <option value="enter_game">Vào game</option>
+                <option value="login">Đăng nhập</option>
+                <option value="register">Đăng ký</option>
+                <option value="blocked_access">Bị chặn</option>
+              </select>
+            </div>
+            <div class="members-actions">
+              <button type="button" class="action-btn admin-refresh-btn" id="refreshLogsBtn">🔄 Tải Lại Lịch Sử</button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="members-table">
+              <thead>
+                <tr>
+                  <th>Thời Gian</th>
+                  <th>Người Dùng</th>
+                  <th>Sự Kiện</th>
+                  <th>Game / Trang</th>
+                  <th>Chi Tiết</th>
+                </tr>
+              </thead>
+              <tbody id="activityLogsTableBody">
+                <tr><td colspan="5" style="text-align:center; padding:1.2rem; color:var(--text-secondary);">Nhấn "Tải Lại Lịch Sử" để xem dữ liệu từ Supabase.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 3: USER EDITED GAME DATA -->
+        <div class="admin-tab-panel hidden" id="adminTabData">
+          <div class="members-toolbar">
+            <div class="admin-search-group">
+              <select id="adminDataMemberFilter" class="admin-input">
+                <option value="">Tất cả thành viên</option>
+              </select>
+              <input type="search" id="adminDataSearchInput" class="admin-input" placeholder="Lọc theo tên game hoặc khóa dữ liệu..." />
+            </div>
+            <div class="members-actions">
+              <button type="button" class="action-btn admin-refresh-btn" id="refreshUserDataBtn">🔄 Tải Dữ Liệu Game</button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="members-table">
+              <thead>
+                <tr>
+                  <th>Cập Nhật</th>
+                  <th>Người Dùng</th>
+                  <th>Game</th>
+                  <th>Mục Đã Sửa (Key)</th>
+                  <th>Nội Dung</th>
+                </tr>
+              </thead>
+              <tbody id="userGameDataTableBody">
+                <tr><td colspan="5" style="text-align:center; padding:1.2rem; color:var(--text-secondary);">Chưa tải dữ liệu chỉnh sửa của người dùng.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="admin-data-preview hidden" id="adminDataPreviewPanel">
+            <div class="admin-data-preview-head">
+              <strong id="adminDataPreviewTitle">Chi tiết dữ liệu</strong>
+              <button type="button" class="action-btn" id="closeDataPreviewBtn">Đóng xem trước</button>
+            </div>
+            <pre id="adminDataPreviewContent"></pre>
+          </div>
         </div>
       </div>
     </div>
@@ -717,6 +855,7 @@
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
   <script src="supabase-config.js"></script>
+  <script src="supabase-sync.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
