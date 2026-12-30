@@ -467,8 +467,8 @@ function initThreeJS(){
   clock=new T3.Clock();
   renderer=new T3.WebGLRenderer({antialias:!IS_MOB,powerPreference:'high-performance'});
   renderer.setSize(window.innerWidth,window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOB?1.4:2));
-  renderer.shadowMap.enabled=true;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOB? 1 :2));
+  renderer.shadowMap.enabled=!(IS_MOB);
   renderer.shadowMap.type=IS_MOB?T3.PCFShadowMap:T3.PCFSoftShadowMap;
   renderer.outputEncoding=T3.sRGBEncoding;
   renderer.toneMapping=T3.ACESFilmicToneMapping;
@@ -1077,7 +1077,7 @@ function onWindowResize(){
   if(!camera||!renderer)return;
   camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth,window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOB?1.4:2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOB? 1 :2));
 }
 function setupInputListeners(){
   window.addEventListener('keydown',e=>{

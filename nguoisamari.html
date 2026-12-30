@@ -716,8 +716,8 @@ function initThree(){
   camera=new THREE.PerspectiveCamera(45,window.innerWidth/window.innerHeight,0.1,190);
   renderer=new THREE.WebGLRenderer({canvas,antialias:!IS_MOB,powerPreference:'high-performance'});
   renderer.setSize(window.innerWidth,window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOB?1.5:1.75));
-  renderer.shadowMap.enabled=true;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOB? 1 :1.75));
+  renderer.shadowMap.enabled=!(IS_MOB);
   renderer.shadowMap.type=IS_MOB?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
   renderer.outputEncoding=THREE.sRGBEncoding;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;

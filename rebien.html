@@ -621,11 +621,11 @@ antialias: !IS_MOBILE,
 powerPreference: 'high-performance'
 });
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.25 : 1.75));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1 : 1.75));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.92;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled=!(IS_MOBILE);
 renderer.shadowMap.type = IS_MOBILE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
 container.appendChild(renderer.domElement);
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -1814,7 +1814,7 @@ camera.aspect = window.innerWidth / window.innerHeight;
 camera.fov = window.innerWidth < 768 ? 58 : 48;
 camera.updateProjectionMatrix();
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.25 : 1.75));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1 : 1.75));
 });
 window.onload = function () {
 introModal.classList.add('hidden');

@@ -488,8 +488,8 @@ class JosephGame{
     this.scene=new T.Scene();this.camera=new T.PerspectiveCamera(50,window.innerWidth/window.innerHeight,0.1,180);
     this.renderer=new T.WebGLRenderer({canvas:this.canvas,antialias:!IS_M,powerPreference:'high-performance'});
     this.renderer.setSize(window.innerWidth,window.innerHeight);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_M?1.25:2));
-    this.renderer.shadowMap.enabled=true;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_M? 1 :2));
+    this.renderer.shadowMap.enabled=!(IS_M);
     this.renderer.shadowMap.type=IS_M?T.PCFShadowMap:T.PCFSoftShadowMap;
     this.renderer.toneMapping=T.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure=0.86;

@@ -13,6 +13,12 @@
   if (window.__GAME_SYNC_LOADED__) return;
   window.__GAME_SYNC_LOADED__ = true;
 
+  if (typeof window.__IS_MOBILE_PERF__ === 'undefined') {
+    window.__IS_MOBILE_PERF__ =
+      window.innerWidth <= 900 ||
+      (window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches);
+  }
+
   var CURRENT_USER_KEY = 'tinlanh_current_user_v1';
   var MEMBERS_CACHE_KEY = 'tinlanh_registered_members_v1';
   var ACTIVE_MEMBER_KEY = '__gs_active_member_id';
@@ -238,6 +244,13 @@
     }, 3000);
   }
 
+  function isMobileViewport() {
+    return (
+      window.innerWidth <= 900 ||
+      (window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches)
+    );
+  }
+
   function injectMobileGameStyles() {
     if (document.getElementById('gsMobileGameStyles')) return;
     var style = document.createElement('style');
@@ -245,7 +258,7 @@
     style.textContent = [
       '#gsMobileToolbar {',
       '  position: fixed;',
-      '  right: 8px;',
+      '  right: 6px;',
       '  top: 50%;',
       '  transform: translateY(-50%);',
       '  z-index: 99995;',
@@ -262,7 +275,7 @@
       '  gap: 4px;',
       '  padding: 5px 8px;',
       '  border-radius: 999px;',
-      '  background: rgba(15, 23, 42, 0.7);',
+      '  background: rgba(15, 23, 42, 0.72);',
       '  color: #f8fafc;',
       '  border: 1px solid rgba(255, 255, 255, 0.24);',
       '  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;',
@@ -270,18 +283,19 @@
       '  font-weight: 600;',
       '  line-height: 1;',
       '  cursor: pointer;',
-      '  box-shadow: 0 3px 10px rgba(0,0,0,0.28);',
+      '  box-shadow: 0 2px 8px rgba(0,0,0,0.28);',
       '  user-select: none;',
       '  white-space: nowrap;',
-      '  opacity: 0.76;',
+      '  opacity: 0.78;',
+      '  touch-action: manipulation;',
       '  -webkit-tap-highlight-color: transparent;',
       '}',
       '#gsRotateBtn {',
-      '  width: 34px;',
-      '  height: 34px;',
+      '  width: 30px;',
+      '  height: 30px;',
       '  padding: 0;',
       '  border-radius: 50%;',
-      '  font-size: 17px;',
+      '  font-size: 15px;',
       '}',
       '.gs-tool-btn.active {',
       '  background: rgba(245, 158, 11, 0.9);',
@@ -291,17 +305,57 @@
       '}',
       '@media (max-width: 900px), (hover: none) and (pointer: coarse) {',
       '  #gsGuideToggleBtn { display: none !important; }',
-      '}',
-      '@media (min-width: 960px) and (pointer: fine) {',
-      '  #gsRotateBtn { display: none; }',
-      '}',
-      '/* Thu gọn các khung hướng dẫn trên di động để không che màn hình chơi */',
-      '@media (max-width: 900px) {',
+      '  /* Tối ưu hiệu năng GPU trên di động */',
+      '  *, *::before, *::after {',
+      '    backdrop-filter: none !important;',
+      '    -webkit-backdrop-filter: none !important;',
+      '  }',
+      '  button, a, [role="button"] { touch-action: manipulation; }',
+      '  /* Chống chồng nút trên thanh HUD đầu/cuối màn hình di động */',
+      '  #top-hud, #hud-top, .top-bar, .hud-top, .header-bar,',
+      '  #hud-bottom, .bottom-bar, .hud-bottom, .action-bar,',
+      '  .btn-row, .story-actions, .controls-bar, .control-bar, .nav-btns {',
+      '    display: flex;',
+      '    flex-wrap: wrap !important;',
+      '    gap: 5px !important;',
+      '    box-sizing: border-box !important;',
+      '    max-width: calc(100vw - 12px) !important;',
+      '  }',
+      '  #top-hud button, #hud-top button, .top-bar button, .hud-top button,',
+      '  #top-hud a, #hud-top a, .top-bar a, .hud-top a,',
+      '  #hud-bottom button, .bottom-bar button, .hud-bottom button, .action-bar button,',
+      '  .btn-row button, .story-actions button, .controls-bar button, .control-bar button {',
+      '    max-width: 100%;',
+      '    box-sizing: border-box;',
+      '    flex-shrink: 0;',
+      '  }',
+      '  /* Thu gọn các khung hướng dẫn trên di động để không che màn hình chơi */',
       '  .bottom-card, .story-card, .guide-card, .info-panel, .instruction-panel, .dialogue-box, .narrative-box {',
       '    font-size: 12px !important;',
       '    max-height: 28vh !important;',
       '    overflow-y: auto !important;',
+      '    -webkit-overflow-scrolling: touch;',
       '  }',
+      '}',
+      '@media (max-width: 640px) {',
+      '  #top-hud button, #hud-top button, .top-bar button, .hud-top button,',
+      '  #top-hud a, #hud-top a, .top-bar a, .hud-top a {',
+      '    padding: 4px 8px !important;',
+      '    font-size: 11px !important;',
+      '    min-height: 28px;',
+      '  }',
+      '  #hud-bottom button, .bottom-bar button, .hud-bottom button, .action-bar button {',
+      '    padding: 5px 9px !important;',
+      '    font-size: 11.5px !important;',
+      '    min-height: 30px;',
+      '  }',
+      '  #gsMobileToolbar {',
+      '    right: 5px;',
+      '    gap: 5px;',
+      '  }',
+      '}',
+      '@media (min-width: 960px) and (pointer: fine) {',
+      '  #gsRotateBtn { display: none; }',
       '}',
       '/* Khi bật chế độ Ẩn hướng dẫn */',
       'body.gs-hide-guide .story-card,',
@@ -444,6 +498,102 @@
         rotateBtn.textContent = '⟳';
       }
     });
+
+    scheduleOverlapCheck();
+    window.addEventListener('resize', scheduleOverlapCheck, { passive: true });
+    window.addEventListener('orientationchange', scheduleOverlapCheck, { passive: true });
+    document.addEventListener('click', scheduleOverlapCheck, { passive: true });
+  }
+
+  var overlapTimer = null;
+
+  function rectsOverlap(a, b, pad) {
+    var p = pad || 2;
+    return !(
+      a.right + p <= b.left ||
+      a.left - p >= b.right ||
+      a.bottom + p <= b.top ||
+      a.top - p >= b.bottom
+    );
+  }
+
+  function isElementVisible(el) {
+    if (!el || !el.getBoundingClientRect) return false;
+    var cs = window.getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.08) return false;
+    var r = el.getBoundingClientRect();
+    return r.width > 4 && r.height > 4;
+  }
+
+  function resolveMobileButtonOverlaps() {
+    if (!isMobileViewport() || !document.body) return;
+    var vh = window.innerHeight || document.documentElement.clientHeight || 640;
+
+    // 1. Đẩy các pill gợi ý / toast xuống dưới thanh top HUD nếu thanh top HUD xuống dòng trên mobile
+    var topBars = document.querySelectorAll('#top-hud, #hud-top, .top-bar, .hud-top, .hud-top-left-wrap, .hud-top-right');
+    var maxTopBottom = 0;
+    for (var i = 0; i < topBars.length; i++) {
+      var tb = topBars[i];
+      if (!isElementVisible(tb)) continue;
+      var tbr = tb.getBoundingClientRect();
+      if (tbr.top < 120 && tbr.bottom < vh * 0.45 && tbr.bottom > maxTopBottom) {
+        maxTopBottom = tbr.bottom;
+      }
+    }
+    if (maxTopBottom > 0) {
+      var subPills = document.querySelectorAll('#camera-hint-pill, #tap-hint, .camera-dock, .inspect-card');
+      for (var j = 0; j < subPills.length; j++) {
+        var sp = subPills[j];
+        if (!isElementVisible(sp)) continue;
+        var spr = sp.getBoundingClientRect();
+        var minTop = Math.round(maxTopBottom + 6);
+        if (spr.top < minTop) {
+          sp.style.top = minTop + 'px';
+        }
+      }
+    }
+
+    // 2. Đảm bảo nút xoay màn hình (#gsMobileToolbar) không đè lên bất kỳ nút nào trong game
+    if (!mobileToolbarEl || !isElementVisible(mobileToolbarEl)) return;
+    var btnRects = [];
+    var allBtns = document.querySelectorAll('button, a, [role="button"]');
+    for (var k = 0; k < allBtns.length; k++) {
+      var b = allBtns[k];
+      if (mobileToolbarEl.contains(b)) continue;
+      if (!isElementVisible(b)) continue;
+      var br = b.getBoundingClientRect();
+      // Chỉ quan tâm các nút nằm gần cạnh phải màn hình
+      if (br.right >= (window.innerWidth || 360) - 80) {
+        btnRects.push(br);
+      }
+    }
+    var curRect = mobileToolbarEl.getBoundingClientRect();
+    var collides = btnRects.some(function (r) { return rectsOverlap(curRect, r, 4); });
+    if (!collides) return;
+
+    var barH = Math.max(curRect.height, 30);
+    var candidates = [0.5, 0.35, 0.65, 0.22, 0.78, 0.14, 0.86];
+    for (var c = 0; c < candidates.length; c++) {
+      var cy = Math.round(vh * candidates[c]);
+      var testRect = {
+        left: curRect.left,
+        right: curRect.right,
+        top: cy - barH / 2,
+        bottom: cy + barH / 2,
+      };
+      if (testRect.top < 8 || testRect.bottom > vh - 8) continue;
+      var hit = btnRects.some(function (r) { return rectsOverlap(testRect, r, 4); });
+      if (!hit) {
+        mobileToolbarEl.style.top = cy + 'px';
+        mobileToolbarEl.style.transform = 'translateY(-50%)';
+        break;
+      }
+    }
+  }
+
+  function scheduleOverlapCheck() {
+    clearTimeout(overlapTimer);
+    overlapTimer = setTimeout(resolveMobileButtonOverlaps, 220);
   }
 
   function showBlockedOverlay(message) {

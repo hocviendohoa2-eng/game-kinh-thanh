@@ -244,8 +244,8 @@ function initThreeJS(){
   camera=new T3.PerspectiveCamera(50,window.innerWidth/window.innerHeight,0.1,350);
   renderer=new T3.WebGLRenderer({antialias:!window.__IS_MOBILE_PERF__,powerPreference:"high-performance"});
   renderer.setSize(window.innerWidth,window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,window.innerWidth<768?1.25:1.5));
-  renderer.shadowMap.enabled=true;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,window.innerWidth<768? 1 :1.5));
+  renderer.shadowMap.enabled=!(window.__IS_MOBILE_PERF__);
   renderer.shadowMap.type=(window.__IS_MOBILE_PERF__?T3.PCFShadowMap:T3.PCFSoftShadowMap);
   renderer.outputEncoding=T3.sRGBEncoding;
   renderer.toneMapping=T3.ACESFilmicToneMapping;
@@ -974,7 +974,7 @@ function bindEvents(){
     pinchDist=0;if(isDragging&&dragDistance<8)handleGroundClick(prevPointer.x,prevPointer.y);isDragging=false;
   });
   domElem.addEventListener('wheel',e=>{e.preventDefault();const dy=e.deltaMode===1?e.deltaY*18:e.deltaY;targetCamDist=MU.clamp(targetCamDist+dy*0.009,6.5,20);},{passive:false});
-  window.addEventListener('resize',()=>{camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();renderer.setSize(window.innerWidth,window.innerHeight);renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,window.innerWidth<768?1.25:1.5));});
+  window.addEventListener('resize',()=>{camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();renderer.setSize(window.innerWidth,window.innerHeight);renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,window.innerWidth<768? 1 :1.5));});
 }
 
 const clock=new T3.Clock();

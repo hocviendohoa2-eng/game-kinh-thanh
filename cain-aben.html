@@ -341,12 +341,12 @@ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat
 
 const canvas=document.getElementById('game-canvas');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:!IS_MOBILE,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOBILE?1.25:1.75));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOBILE? 1 :1.75));
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=0.86;
 renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.shadowMap.enabled=!IS_MOBILE;
-if(!IS_MOBILE)renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+if(!IS_MOBILE)renderer.shadowMap.type=IS_MOBILE?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
 
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x527a9e);

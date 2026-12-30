@@ -589,8 +589,8 @@ camera.position.copy(baseCameraPos);
 
 renderer=new THREE.WebGLRenderer({antialias:!IS_MOB,powerPreference:'high-performance'});
 renderer.setSize(window.innerWidth,window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOB?1.25:2));
-renderer.shadowMap.enabled=true;
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOB? 1 :2));
+renderer.shadowMap.enabled=!(IS_MOB);
 renderer.shadowMap.type=IS_MOB?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.22;

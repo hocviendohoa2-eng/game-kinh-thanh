@@ -679,9 +679,9 @@ const mount=document.getElementById('canvas-container'),w=mount.clientWidth||win
 scene=new THREE.Scene();scene.background=new THREE.Color(0x7ca2bc);scene.fog=new THREE.FogExp2(0xb8a085,.011);
 camera=new THREE.PerspectiveCamera(50,w/h,.1,220);camera.position.set(0,10,18);camera.lookAt(0,1,0);
 renderer=new THREE.WebGLRenderer({antialias:!IS_MOBILE,powerPreference:'high-performance'});
-renderer.setSize(w,h);renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOBILE?1.25:1.75));
+renderer.setSize(w,h);renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOBILE? 1 :1.75));
 renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=0.84;
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=IS_MOBILE?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled=!(IS_MOBILE);renderer.shadowMap.type=IS_MOBILE?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
 mount.appendChild(renderer.domElement);
 MAX_ANISO=Math.min(4,renderer.capabilities.getMaxAnisotropy()||1);
 initTextures();setSky(0x4c7ba6,0xa8b8c4,0xbc9f7b);

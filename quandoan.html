@@ -1771,11 +1771,11 @@ camera = new THREE.PerspectiveCamera(aspect < 0.85 ? 55 : 44, aspect, 0.15, 280)
 camera.position.set(-3.1, 2.45, 9.6);
 renderer = new THREE.WebGLRenderer({ antialias: !IS_MOBILE, powerPreference: 'high-performance' });
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.25 : 1.75));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1 : 1.75));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = envTargets.exposure;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled=!(IS_MOBILE);
 renderer.shadowMap.type = IS_MOBILE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
 maxAniso = Math.min(4, renderer.capabilities.getMaxAnisotropy() || 1);
 container.appendChild(renderer.domElement);

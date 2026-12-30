@@ -581,12 +581,12 @@ scene.fog = new T.FogExp2(0x9a7856, 0.015);
 const camera = new T.PerspectiveCamera(46, innerWidth/innerHeight, 0.1, 200);
 camera.position.set(-4, 6.8, 14.5);
 const renderer = new T.WebGLRenderer({ antialias:!MOB, powerPreference:'high-performance', stencil:false });
-renderer.setPixelRatio(Math.min(devicePixelRatio||1, MOB?1.25:2));
+renderer.setPixelRatio(Math.min(devicePixelRatio||1, MOB? 1 :2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = T.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.84;
 renderer.outputColorSpace = T.SRGBColorSpace;
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled=!(MOB);
 renderer.shadowMap.type = MOB ? T.PCFShadowMap : T.PCFSoftShadowMap;
 container.appendChild(renderer.domElement);
 (function buildNaturalPMREM(){

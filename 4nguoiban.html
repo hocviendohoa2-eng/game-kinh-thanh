@@ -37,6 +37,7 @@ button,a{touch-action:manipulation}
 @media (max-width:640px){.modal-card{max-width:calc(100vw - 20px)!important;max-height:88dvh!important;overflow-y:auto!important}}
 </style>
 <script>window.__IS_MOBILE__=window.innerWidth<=900||(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);</script>
+<style id="mobile-perf-patch">html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}button,a,input,select,textarea,[role="button"]{touch-action:manipulation}canvas{touch-action:none}@media (max-width:900px),(hover:none) and (pointer:coarse){*{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}}@media (max-width:640px){.modal-card,.modal-content,.game-modal,[role="dialog"]{max-width:calc(100vw - 16px) !important;max-height:90dvh !important;overflow-y:auto !important;-webkit-overflow-scrolling:touch}}</style>
 <script src="supabase-config.js"></script>
 <script src="supabase-sync.js"></script>
 </head>
@@ -241,11 +242,11 @@ scene.fog = new THREE.FogExp2(0x9a6d4b, 0.0115);
 const camera = new THREE.PerspectiveCamera(44, innerWidth/innerHeight, 0.1, 140);
 const renderer = new THREE.WebGLRenderer({antialias:!IS_MOBILE,powerPreference:'high-performance'});
 renderer.setSize(innerWidth, innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio||1, IS_MOBILE ? 1.5 : 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio||1, IS_MOBILE ? 1 : 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.84;
 renderer.outputEncoding = THREE.sRGBEncoding;
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled=!(IS_MOBILE);
 renderer.shadowMap.type = IS_MOBILE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
 container.appendChild(renderer.domElement);
 

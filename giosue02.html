@@ -372,11 +372,11 @@ scene.background=new T.Color(0x4676a0);scene.fog=new T.FogExp2(0x4676a0,.011);
 const camera=new T.PerspectiveCamera(48,innerWidth/innerHeight,.1,240);
 const renderer=new T.WebGLRenderer({antialias:!IS_M,powerPreference:'high-performance'});
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,IS_M?1.25:2));
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,IS_M? 1 :2));
 renderer.outputEncoding=T.sRGBEncoding;
 renderer.toneMapping=T.ACESFilmicToneMapping;
 renderer.toneMappingExposure=.88;
-renderer.shadowMap.enabled=!0;
+renderer.shadowMap.enabled=!(IS_M);
 renderer.shadowMap.type=IS_M?T.PCFShadowMap:T.PCFSoftShadowMap;
 container.appendChild(renderer.domElement);
 

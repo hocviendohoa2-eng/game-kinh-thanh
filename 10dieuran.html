@@ -247,11 +247,11 @@ const camera=new THREE.PerspectiveCamera(48,window.innerWidth/window.innerHeight
 camera.position.set(0,28,68);
 const renderer=new THREE.WebGLRenderer({antialias:!IS_MOB,powerPreference:"high-performance"});
 renderer.setSize(window.innerWidth,window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOB?1.25:2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOB? 1 :2));
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=0.92;
 renderer.outputEncoding=THREE.sRGBEncoding;
-renderer.shadowMap.enabled=true;
+renderer.shadowMap.enabled=!(IS_MOB);
 renderer.shadowMap.type=IS_MOB?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
 container.appendChild(renderer.domElement);
 

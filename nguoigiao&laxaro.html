@@ -1159,11 +1159,11 @@ window.onload=function(){
   camera=new THREE.PerspectiveCamera(52,window.innerWidth/window.innerHeight,0.1,180);
   renderer=new THREE.WebGLRenderer({canvas,antialias:!IS_MOB,powerPreference:'high-performance'});
   renderer.setSize(window.innerWidth,window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOB?1.4:2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOB? 1 :2));
   renderer.outputEncoding=THREE.sRGBEncoding;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure=0.88; // Balanced cinematic exposure — crisp PBR textures, never overexposed
-  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.enabled=!(IS_MOB);
   renderer.shadowMap.type=IS_MOB?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
   scene.environment=mkEnvMap();
   initProceduralTextures();setupControls();buildStage1(false);animate();

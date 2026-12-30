@@ -368,8 +368,8 @@ function init3D(){
   scene=new T.Scene();scene.background=new T.Color(0x0b0618);scene.fog=new T.FogExp2(0x110a20,0.017);
   camera=new T.PerspectiveCamera(55,innerWidth/innerHeight,0.1,260);camera.position.set(0,10,14);
   renderer=new T.WebGLRenderer({antialias:!MOB,powerPreference:'high-performance',stencil:false});
-  renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,MOB?1.25:2));
-  renderer.shadowMap.enabled=true;renderer.shadowMap.type=MOB?T.PCFShadowMap:T.PCFSoftShadowMap;
+  renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,MOB? 1 :2));
+  renderer.shadowMap.enabled=!(MOB);renderer.shadowMap.type=MOB?T.PCFShadowMap:T.PCFSoftShadowMap;
   renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=0.85;renderer.outputEncoding=T.sRGBEncoding;
   cont.appendChild(renderer.domElement);
 

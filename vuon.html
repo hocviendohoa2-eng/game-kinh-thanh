@@ -546,11 +546,11 @@
 
             renderer = new THREE.WebGLRenderer({ antialias:!window.__IS_MOBILE_PERF__, powerPreference: "high-performance" });
             renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,window.__IS_MOBILE_PERF__?1.25:2));
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,window.__IS_MOBILE_PERF__? 1 :2));
             renderer.outputEncoding = THREE.sRGBEncoding;
             renderer.toneMapping = THREE.ACESFilmicToneMapping;
             renderer.toneMappingExposure = 1.12;
-            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.enabled=!(window.__IS_MOBILE_PERF__);
             renderer.shadowMap.type = (window.__IS_MOBILE_PERF__?THREE.PCFShadowMap:THREE.PCFSoftShadowMap);
             container.appendChild(renderer.domElement);
 

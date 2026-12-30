@@ -591,8 +591,8 @@ class JonahMiniGame{
     this.camera=new T3.PerspectiveCamera(58,window.innerWidth/window.innerHeight,0.1,340);
     this.renderer=new T3.WebGLRenderer({antialias:!window.__IS_MOBILE_PERF__,powerPreference:'high-performance'});
     this.renderer.setSize(window.innerWidth,window.innerHeight);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,window.__IS_MOBILE_PERF__?1.4:2));
-    this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=(window.__IS_MOBILE_PERF__?T3.PCFShadowMap:T3.PCFSoftShadowMap);
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,window.__IS_MOBILE_PERF__? 1 :2));
+    this.renderer.shadowMap.enabled=!(window.__IS_MOBILE_PERF__);this.renderer.shadowMap.type=(window.__IS_MOBILE_PERF__?T3.PCFShadowMap:T3.PCFSoftShadowMap);
     this.renderer.toneMapping=T3.ACESFilmicToneMapping;this.renderer.toneMappingExposure=0.84;
     this.renderer.outputEncoding=T3.sRGBEncoding;
     this.container.appendChild(this.renderer.domElement);
@@ -622,7 +622,7 @@ class JonahMiniGame{
   }
 
   bindUIEvents(){
-    window.addEventListener('resize',()=>{this.camera.aspect=window.innerWidth/window.innerHeight;this.camera.updateProjectionMatrix();this.renderer.setSize(window.innerWidth,window.innerHeight);this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,window.innerWidth<768?1.5:2));});
+    window.addEventListener('resize',()=>{this.camera.aspect=window.innerWidth/window.innerHeight;this.camera.updateProjectionMatrix();this.renderer.setSize(window.innerWidth,window.innerHeight);this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,window.innerWidth<768? 1 :2));});
     document.querySelectorAll('.direct-menu-btn').forEach(b=>b.addEventListener('click',()=>{this.audio.init();const m=b.getAttribute('data-direct');this.activateGameHUD();if(m==='1')this.startStage1();else if(m==='2')this.startStage2(false);else if(m==='swallow')this.startStage2(true);else if(m==='3')this.startStage3();}));
     document.querySelectorAll('.quick-stage-btn').forEach(b=>b.addEventListener('click',()=>{this.audio.init();const st=parseInt(b.getAttribute('data-jump'),10);$id('transition-overlay').classList.add('hidden');$id('summary-overlay').classList.add('hidden');if(st===1)this.startStage1();else if(st===2)this.startStage2(false);else if(st===3)this.startStage3();}));
     $id('btn-hud-swallow').addEventListener('click',()=>{this.audio.init();$id('transition-overlay').classList.add('hidden');$id('summary-overlay').classList.add('hidden');this.startStage2(true);});

@@ -658,12 +658,12 @@
     /* 5. RENDERER, SCENE, SKY SHADER & BALANCED LIGHTING */
     const container = document.getElementById('canvas-container');
     const renderer = new THREE.WebGLRenderer({ antialias: !IS_MOBILE, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.4 : 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1 : 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.80;
-    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.enabled=!(IS_MOBILE);
     renderer.shadowMap.type = IS_MOBILE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
 
@@ -1202,7 +1202,7 @@
     window.addEventListener('resize', () => {
       camera.fov = window.innerHeight > window.innerWidth ? 56 : 45;
       camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.4 : 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1 : 2));
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 

@@ -487,12 +487,12 @@ return{open,blink};
 }
 const container=document.getElementById('canvas-container');
 const renderer=new THREE.WebGLRenderer({ antialias: !IS_MOBILE,powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,IS_MOBILE ? 1.25 : 1.75));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,IS_MOBILE ? 1 : 1.75));
 renderer.setSize(window.innerWidth,window.innerHeight);
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.14;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.shadowMap.enabled=true;
+renderer.shadowMap.enabled=!(IS_MOBILE);
 renderer.shadowMap.type=IS_MOBILE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
 container.appendChild(renderer.domElement);
 const scene=new THREE.Scene();
