@@ -898,7 +898,7 @@ const groundPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
 const raycaster=new THREE.Raycaster();
 const clickRing=new THREE.Mesh(new THREE.RingGeometry(.28,.44,20),new THREE.MeshBasicMaterial({color:0xe5a32e,side:THREE.DoubleSide,transparent:true,opacity:.9}));
 clickRing.rotation.x=-Math.PI/2;clickRing.visible=false;scene.add(clickRing);
-function lerpAngle(a,b,t){let d=((b-a+Math.PI*3)%(Math.PI*2))-Math.PI;return a+d*t;}
+function lerpAngle(a,b,t){const d=(((b-a+Math.PI)%(Math.PI*2))+(Math.PI*2))%(Math.PI*2)-Math.PI;return a+d*t;}
 function applyOrbitCamera(target,lookY=1.1){
 const cx=target.x+Math.sin(camCtrl.yaw)*Math.cos(camCtrl.pitch)*camCtrl.dist;
 const cy=target.y+Math.sin(camCtrl.pitch)*camCtrl.dist;
@@ -1142,8 +1142,7 @@ if(len>0){
 mx/=len;mz/=len;
 player.position.x=THREE.MathUtils.clamp(player.position.x+mx*7.8*dt,-20,20);
 player.position.z=THREE.MathUtils.clamp(player.position.z+mz*7.8*dt,-19,21);
-player.rotation.y=lerpAngle(player.rotation.y,Math.atan2(mx,mz),Math.min(1,dt*14));
-if(moveTarget&&!camCtrl.dragging)camCtrl.yaw=lerpAngle(camCtrl.yaw,Math.atan2(-mx,-mz),Math.min(1,dt*3.2));
+player.rotation.y=lerpAngle(player.rotation.y,Math.atan2(mx,mz),Math.min(1,dt*16));
 }
 animateCharacter(player,len>0?3:0,dt);
 active=null;milestones.forEach(m=>{if(!m.done){m.gem.rotation.y+=dt*2;m.gem.position.y=2.35+Math.sin(time*3)*.2;if(player.position.distanceTo(m.pos)<2.6)active=m;}});
@@ -1233,14 +1232,13 @@ showMilestoneArt('strike','Biến cố sinh tử','Mô-se Đánh Chết Tên Cai
 let ix=0,iz=0;if(keys.left)ix-=1;if(keys.right)ix+=1;if(keys.up)iz-=1;if(keys.down)iz+=1;
 let mx=0,mz=0;
 if(ix||iz){const c=Math.cos(camCtrl.yaw),s=Math.sin(camCtrl.yaw);mx=ix*c+iz*s;mz=-ix*s+iz*c;}
-else if(moveTarget){const dx=moveTarget.x-player.position.x,dz=moveTarget.z-player.position.z;if(Math.hypot(dx,dz)>.35){mx=dx;mz=dz;}else moveTarget=null;}
+else if(moveTarget){const tx=THREE.MathUtils.clamp(moveTarget.x,-14,14),tz=THREE.MathUtils.clamp(moveTarget.z,-22,12);const dx=tx-player.position.x,dz=tz-player.position.z;if(Math.hypot(dx,dz)>.35){mx=dx;mz=dz;}else moveTarget=null;}
 const len=Math.hypot(mx,mz);
 if(len>0){
 mx/=len;mz/=len;
 player.position.x=THREE.MathUtils.clamp(player.position.x+mx*7.2*dt,-14,14);
 player.position.z=THREE.MathUtils.clamp(player.position.z+mz*7.2*dt,-22,12);
-player.rotation.y=lerpAngle(player.rotation.y,Math.atan2(mx,mz),Math.min(1,dt*14));
-if(moveTarget&&!camCtrl.dragging)camCtrl.yaw=lerpAngle(camCtrl.yaw,Math.atan2(-mx,-mz),Math.min(1,dt*3.2));
+player.rotation.y=lerpAngle(player.rotation.y,Math.atan2(mx,mz),Math.min(1,dt*16));
 }
 animateCharacter(player,len>0?3:0,dt);
 if(phase==='hebrews'){heb1.userData.rightArm.rotation.x=-.6+Math.sin(time*6)*.5;heb2.userData.leftArm.rotation.x=-.6+Math.cos(time*6)*.5;}
