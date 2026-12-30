@@ -539,7 +539,7 @@ xCursor += wPx;
 }
 yCursor += rhPx;
 });
-const poreCount = Math.round(2800 * scale);
+const poreCount = IS_MOBILE ? Math.round(900 * scale) : Math.round(2800 * scale);
 for (let i = 0;i < poreCount;i++) {
 const px = rand() * size;
 const py = rand() * size;
@@ -803,18 +803,21 @@ antialias:!IS_MOBILE,
 powerPreference:'high-performance'
 });
 renderer.setSize(window.innerWidth,window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,IS_MOBILE ? 1 :2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,IS_MOBILE ? 0.85 : 2));
 renderer.shadowMap.enabled=!(IS_MOBILE);
 renderer.shadowMap.type = IS_MOBILE ? THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.96;
 container.appendChild(renderer.domElement);
 const maxAniso = Math.min(renderer.capabilities.getMaxAnisotropy(),IS_MOBILE ? 4:8);
+const PHYS_MAT = IS_MOBILE ? THREE.MeshStandardMaterial : THREE.MeshPhysicalMaterial;
 const skyEquirectTex = createProceduralSkyEquirect();
+if (!IS_MOBILE) {
 const pmremGen = new THREE.PMREMGenerator(renderer);
 pmremGen.compileEquirectangularShader();
 const envRT = pmremGen.fromEquirectangular(skyEquirectTex);
 scene.environment = envRT.texture;
+}
 scene.background = skyEquirectTex;
 scene.backgroundBlurriness = 0.04;
 pmremGen.dispose();
@@ -846,9 +849,9 @@ const texLinenPoor = createPBRTextures('linen_poor',maxAniso);
 const texRobeRich = createPBRTextures('robe_rich',maxAniso);
 const texCotton = createPBRTextures('cotton',maxAniso);
 const texBark = createPBRTextures('bark',maxAniso);
-const hemiLight = new THREE.HemisphereLight(0xfff2dc,0x9c7c56,0.72);
+const hemiLight = new THREE.HemisphereLight(0xfff2dc,0x9c7c56,IS_MOBILE ? 1.15 : 0.72);
 scene.add(hemiLight);
-const sunLight = new THREE.DirectionalLight(0xffe4bc,2.05);
+const sunLight = new THREE.DirectionalLight(0xffe4bc,IS_MOBILE ? 2.2 : 2.05);
 sunLight.position.set(17,13.5,11);
 sunLight.castShadow = true;
 sunLight.shadow.mapSize.width = IS_MOBILE ? 1024:2048;
@@ -871,7 +874,7 @@ scene.add(divineLight.target);
 const torchLights = [];
 const torchFlames = [];
 const emberSystems = [];
-const floorMat = new THREE.MeshPhysicalMaterial({
+const floorMat = new PHYS_MAT({
 map:texTravertine.map,
 normalMap:texTravertine.normalMap,
 normalScale:new THREE.Vector2(0.85,0.85),
@@ -892,7 +895,7 @@ new THREE.MeshBasicMaterial({color:0xf0c25b,side:THREE.DoubleSide,transparent:tr
 moveMarker.rotation.x = -Math.PI / 2;
 moveMarker.position.y = 0.025;
 scene.add(moveMarker);
-const marbleMat = new THREE.MeshPhysicalMaterial({
+const marbleMat = new PHYS_MAT({
 map:texMarble.map,
 normalMap:texMarble.normalMap,
 normalScale:new THREE.Vector2(0.55,0.55),
@@ -910,7 +913,7 @@ normalScale:new THREE.Vector2(0.7,0.7),
 roughness:0.68,
 metalness:0.04
 });
-const darkBronzeMat = new THREE.MeshPhysicalMaterial({
+const darkBronzeMat = new PHYS_MAT({
 color:0x5c3c1b,
 map:texBronze.map,
 normalMap:texBronze.normalMap,
@@ -1026,10 +1029,12 @@ flameInner.position.set(torchDirX * 0.14,0.39,torchDirZ * 0.14);
 bracket.add(flameInner);
 torchFlames.push(flameOuter);
 colGroup.add(bracket);
+if (!IS_MOBILE) {
 const tLight = new THREE.PointLight(0xff8c28,0.65,13,1.8);
 tLight.position.set(x + torchDirX * 0.85,3.85,z + torchDirZ * 0.85);
 scene.add(tLight);
 torchLights.push(tLight);
+}
 if (!IS_MOBILE) {
 const eCount = 12;
 const eGeo = new THREE.BufferGeometry();
@@ -1132,7 +1137,7 @@ const pediment = new THREE.Mesh(pedGeo,carvedStoneMat);
 pediment.position.set(0,10.32,-1.1);
 pediment.castShadow = true;
 gate.add(pediment);
-const doorBronzeMat = new THREE.MeshPhysicalMaterial({
+const doorBronzeMat = new PHYS_MAT({
 color:0xb67d34,
 map:texBronze.map,
 normalMap:texBronze.normalMap,
@@ -1229,7 +1234,7 @@ br.castShadow = true;
 tree.add(br);
 branchTips.push(new THREE.Vector3(bx,by,bz));
 });
-const leafCount = IS_MOBILE ? 130:260;
+const leafCount = IS_MOBILE ? 55:260;
 const leafGeo = new THREE.PlaneGeometry(0.24,0.11);
 const leafMat = new THREE.MeshStandardMaterial({
 color:0x6b7f52,
@@ -1344,7 +1349,7 @@ createDove(8.4,7.6,0.27,2.1);
 createDove(5.5,6.2,0.41,4.2);
 const interactiveObjects = [];
 const chests = [];
-const bronzeMat = new THREE.MeshPhysicalMaterial({
+const bronzeMat = new PHYS_MAT({
 map:texBronze.map,
 normalMap:texBronze.normalMap,
 normalScale:new THREE.Vector2(1.05,1.05),
@@ -1354,7 +1359,7 @@ metalness:0.88,
 clearcoat:0.16,
 clearcoatRoughness:0.35
 });
-const polishedRimMat = new THREE.MeshPhysicalMaterial({
+const polishedRimMat = new PHYS_MAT({
 color:0xf5cb68,
 metalness:0.94,
 roughness:0.18,
@@ -1491,7 +1496,7 @@ scale = 1.0
 }) {
 const root = new THREE.Group();
 root.scale.setScalar(scale);
-const skinMat = new THREE.MeshPhysicalMaterial({
+const skinMat = new PHYS_MAT({
 color:skinColor,
 roughness:0.58,
 metalness:0.0,
@@ -1504,7 +1509,7 @@ const activeTex = tunicTex || (
 clothStyle === 'linen_poor' ? texLinenPoor:
 clothStyle === 'robe_rich' ? texRobeRich:texCotton
 );
-const tunicMat = new THREE.MeshPhysicalMaterial({
+const tunicMat = new PHYS_MAT({
 color:tunicTex ? 0xffffff:tunicColor,
 map:activeTex.map,
 normalMap:activeTex.normalMap,
@@ -1515,7 +1520,7 @@ sheen:clothStyle === 'robe_rich' ? 0.62:0.28,
 sheenColor:new THREE.Color(clothStyle === 'robe_rich' ? 0xe9a4c2:0xefe6d5),
 sheenRoughness:clothStyle === 'robe_rich' ? 0.45:0.85
 });
-const mantleMat = new THREE.MeshPhysicalMaterial({
+const mantleMat = new PHYS_MAT({
 color:mantleColor,
 map:texCotton.map,
 normalMap:texCotton.normalMap,
@@ -1597,7 +1602,7 @@ mantleMat
 sashDrape.castShadow = true;
 root.add(sashDrape);
 if (goldTrim) {
-const goldMat = new THREE.MeshPhysicalMaterial({
+const goldMat = new PHYS_MAT({
 color:0xf4c85b,
 metalness:0.88,
 roughness:0.22,
@@ -1696,7 +1701,7 @@ mustache.position.set(0,-0.052,0.142);
 headGroup.add(mustache);
 }
 if (headscarfColor !== null) {
-const scarfMat = new THREE.MeshPhysicalMaterial({
+const scarfMat = new PHYS_MAT({
 color:headscarfColor,
 map:clothStyle === 'linen_poor' ? texLinenPoor.map:texCotton.map,
 normalMap:clothStyle === 'linen_poor' ? texLinenPoor.normalMap:texCotton.normalMap,
@@ -1779,7 +1784,7 @@ const bagGroup = new THREE.Group();
 bagGroup.position.set(0,-0.66,0.08);
 const pouch = new THREE.Mesh(
 new THREE.SphereGeometry(0.14,16,16),
-new THREE.MeshPhysicalMaterial({
+new PHYS_MAT({
 color:0xfacc15,
 metalness:0.82,
 roughness:0.24,
@@ -1811,7 +1816,7 @@ let widowAura = null;
 if (hasTwoLepta) {
 const leptaGroup = new THREE.Group();
 leptaGroup.position.set(0,-0.58,0.11);
-const coinMat = new THREE.MeshPhysicalMaterial({
+const coinMat = new PHYS_MAT({
 color:0xd97706,
 metalness:0.9,
 roughness:0.22,
@@ -1958,7 +1963,7 @@ const count = isGold ? 7:2;
 for (let i = 0;i < count;i++) {
 const coin = new THREE.Mesh(
 new THREE.CylinderGeometry(isGold ? 0.055:0.038,isGold ? 0.055:0.038,0.014,16),
-new THREE.MeshPhysicalMaterial({
+new PHYS_MAT({
 color:isGold ? 0xfacc15:0xd97706,
 metalness:0.94,
 roughness:0.18,
@@ -2017,7 +2022,7 @@ ray.rotation.x = -0.18;
 scene.add(ray);
 godRays.push(ray);
 });
-const dustCount = IS_MOBILE ? 140:320;
+const dustCount = IS_MOBILE ? 45:320;
 const dustGeo = new THREE.BufferGeometry();
 const dustPositions = new Float32Array(dustCount * 3);
 const dustSpeeds = new Float32Array(dustCount);
@@ -2313,8 +2318,12 @@ spec.el.classList.toggle('empathy-rich',state.empathyVision && spec.kind === 'ri
 });
 }
 const clock = new THREE.Clock();
+let _lastMobileRender = 0;
 function animate() {
 requestAnimationFrame(animate);
+const _now = performance.now();
+if (IS_MOBILE && (_now - _lastMobileRender) < 24) return;
+_lastMobileRender = _now;
 const dt = Math.min(clock.getDelta(),0.05);
 const elapsed = clock.getElapsedTime();
 jesus.userData.torso.scale.y = 1 + Math.sin(elapsed * 1.9) * 0.01;

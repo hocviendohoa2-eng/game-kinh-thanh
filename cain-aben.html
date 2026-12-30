@@ -341,7 +341,7 @@ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat
 
 const canvas=document.getElementById('game-canvas');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:!IS_MOBILE,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOBILE? 1 :1.75));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOBILE?0.85:1.75));
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=0.86;
 renderer.outputEncoding=THREE.sRGBEncoding;
@@ -353,10 +353,12 @@ scene.background=new THREE.Color(0x527a9e);
 scene.fog=new THREE.FogExp2(0x6d8ea8,0.0115);
 const camera=new THREE.PerspectiveCamera(54,window.innerWidth/window.innerHeight,0.1,210);
 
+if(!IS_MOBILE){
 try{
 const pmrem=new THREE.PMREMGenerator(renderer);pmrem.compileEquirectangularShader();
 const et=makeEnvTex();scene.environment=pmrem.fromEquirectangular(et).texture;et.dispose();pmrem.dispose();
 }catch(e){}
+}
 
 const stoneTex=makeStoneTex(),barkTex=makeBarkTex(),waterTex=makeWaterTex(),groundTex=makeGroundTex(),linenTex=makeLinenTex();
 const glowGoldTex=makeGlowTex('rgba(255,244,196,0.92)','rgba(251,191,36,0.34)');
@@ -374,8 +376,8 @@ fragmentShader:`varying vec3 vP;uniform vec3 uSky,uHor;void main(){float h=clamp
 });
 scene.add(new THREE.Mesh(new THREE.SphereGeometry(145,20,14),skyMat));
 
-const hemiLight=new THREE.HemisphereLight(0xcfe0f0,0x383224,0.38);scene.add(hemiLight);
-const sunLight=new THREE.DirectionalLight(0xffdfb0,0.84);
+const hemiLight=new THREE.HemisphereLight(0xcfe0f0,0x383224,IS_MOBILE?0.68:0.38);scene.add(hemiLight);
+const sunLight=new THREE.DirectionalLight(0xffdfb0,IS_MOBILE?1.02:0.84);
 sunLight.position.set(24,22,16);
 if(!IS_MOBILE){
 sunLight.castShadow=true;sunLight.shadow.mapSize.width=1024;sunLight.shadow.mapSize.height=1024;
@@ -391,7 +393,7 @@ const divinePointLight=new THREE.PointLight(0xffd27a,0,18);scene.add(divinePoint
 
 const worldObjects={wheatPatches:[],sheep:[],trees:[],smokeAbel:[],smokeCain:[],shadowBeasts:[],bloodRipples:[],edenSword:null,stoneProp:null,beaconRing:null,beaconPillar:null};
 
-const gSeg=IS_MOBILE?34:48;
+const gSeg=IS_MOBILE?20:48;
 const groundGeo=new THREE.PlaneGeometry(92,92,gSeg,gSeg);
 groundGeo.rotateX(-Math.PI/2);
 const posAttr=groundGeo.attributes.position,colors=[];
@@ -414,7 +416,7 @@ const groundMesh=new THREE.Mesh(groundGeo,new THREE.MeshStandardMaterial({vertex
 groundMesh.receiveShadow=true;scene.add(groundMesh);
 
 const hillMat=new THREE.MeshStandardMaterial({color:0x424b40,bumpMap:groundTex,bumpScale:0.2,roughness:0.96,metalness:0.0,envMapIntensity:0.1});
-const hillCount=IS_MOBILE?14:22;
+const hillCount=IS_MOBILE?8:22;
 for(let i=0;i<hillCount;i++){
 const a=(i/hillCount)*Math.PI*2;
 const dist=54+(i%3)*10,h=8+((i*17)%12),r=12+((i*9)%8);
@@ -531,7 +533,7 @@ tree.add(trunk,c1,c2,c3);addContactShadow(tree,3.6,0.42);
 scene.add(tree);worldObjects.trees.push({group:tree,foliageMat});
 });
 
-const dustCount=IS_MOBILE?36:75,dustPos=new Float32Array(dustCount*3);
+const dustCount=IS_MOBILE?16:75,dustPos=new Float32Array(dustCount*3);
 for(let i=0;i<dustCount;i++){dustPos[i*3]=(Math.random()-0.5)*36;dustPos[i*3+1]=0.8+Math.random()*5.5;dustPos[i*3+2]=(Math.random()-0.5)*36;}
 const dustGeo=new THREE.BufferGeometry();dustGeo.setAttribute('position',new THREE.BufferAttribute(dustPos,3));
 const dustPoints=new THREE.Points(dustGeo,new THREE.PointsMaterial({map:glowGoldTex,color:0xfff1c4,size:0.28,transparent:true,opacity:0.42,depthWrite:false,blending:THREE.AdditiveBlending}));
@@ -1017,8 +1019,12 @@ camLookTarget.set(cain.group.position.x,cain.group.position.y+1.45,cain.group.po
 camera.lookAt(camLookTarget);
 }
 
+let _lastMobileRender=0;
 function animateLoop(){
 requestAnimationFrame(animateLoop);
+const _now=performance.now();
+if(IS_MOBILE&&(_now-_lastMobileRender)<24)return;
+_lastMobileRender=_now;
 const dt=Math.min(clock.getDelta(),0.05),elapsed=clock.elapsedTime;
 updateEnvironment(dt,elapsed);updatePlayerMovement(dt);checkProximityInteractions();updateWorldAnimations(dt,elapsed);updateCamera(dt,elapsed);
 renderer.render(scene,camera);
