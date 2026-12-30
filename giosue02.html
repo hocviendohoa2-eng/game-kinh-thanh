@@ -21,78 +21,76 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .hid{display:none!important}
 .flx{display:flex!important}
 .gp{background:var(--pn);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--gb);box-shadow:0 10px 28px rgba(0,0,0,.5)}
-.bg{background:linear-gradient(135deg,#e69d1e 0%,#c77409 55%,#964b06 100%);color:#fffbeb;border:1px solid rgba(254,240,170,.55);box-shadow:0 4px 16px rgba(217,119,6,.38),inset 0 1px 1px rgba(255,255,255,.32);cursor:pointer;border-radius:14px;font-weight:700;transition:transform .18s,filter .18s}
+.bg{background:linear-gradient(135deg,#e69d1e 0%,#c77409 55%,#964b06 100%);color:#fffbeb;border:1px solid rgba(254,240,170,.55);box-shadow:0 4px 14px rgba(217,119,6,.36),inset 0 1px 1px rgba(255,255,255,.32);cursor:pointer;border-radius:10px;font-weight:700;transition:transform .18s,filter .18s}
 .bg:hover{transform:translateY(-1px);filter:brightness(1.1)}
 .bg:active{transform:translateY(1px) scale(.98)}
-.bs{background:rgba(28,36,52,.86);border:1px solid rgba(255,255,255,.18);color:#f1ece2;box-shadow:0 4px 12px rgba(0,0,0,.32);cursor:pointer;border-radius:12px;font-weight:600;transition:border-color .16s,background .16s,transform .16s}
+.bs{background:rgba(28,36,52,.86);border:1px solid rgba(255,255,255,.18);color:#f1ece2;box-shadow:0 3px 10px rgba(0,0,0,.3);cursor:pointer;border-radius:9px;font-weight:600;transition:border-color .16s,background .16s,transform .16s}
 .bs:hover{background:rgba(48,60,82,.95);border-color:rgba(251,191,36,.58);transform:translateY(-1px)}
 @keyframes pg{0%,100%{box-shadow:0 0 12px rgba(251,191,36,.4)}50%{box-shadow:0 0 24px rgba(251,191,36,.82)}}
 .pg{animation:pg 2s infinite}
 @keyframes fu{0%{opacity:0;transform:translateY(12px) scale(.97)}100%{opacity:1;transform:translateY(0) scale(1)}}
 .fu{animation:fu .34s ease-out forwards}
 .ov{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(8,12,22,.82);overflow-y:auto}
-.mc{max-width:670px;width:100%;border-radius:24px;padding:24px 20px;text-align:center;max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative}
-.ib{padding:8px 11px;font-size:.78rem;display:inline-flex;align-items:center;justify-content:center;gap:5px;line-height:1}
-.bdg{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:99px;background:rgba(245,158,11,.18);border:1px solid rgba(251,191,36,.42);color:#fcd34d;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:16px 0 10px}
-.ht{margin:0 0 10px;font-size:clamp(1.65rem,4.6vw,2.75rem);font-weight:700;color:#fde6a6;text-shadow:0 3px 16px rgba(0,0,0,.7);line-height:1.28;padding:2px 0}
-.lead{margin:0 auto 18px;font-size:.86rem;line-height:1.58;color:#d6d0c4;max-width:560px}
-.grd{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;text-align:left}
-.crd{background:rgba(22,30,46,.76);border:1px solid rgba(251,191,36,.24);border-radius:14px;padding:11px}
-.ctag{font-size:.66rem;font-weight:700;text-transform:uppercase;margin-bottom:3px}
-.cname{font-size:.84rem;font-weight:700;color:#fef3c7;margin-bottom:3px}
-.cdesc{font-size:.72rem;color:#c7c1b5;line-height:1.42;margin:0}
+.mc{max-width:580px;width:100%;border-radius:20px;padding:18px 16px;text-align:center;max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative}
+.ib{padding:5px 8px;font-size:.69rem;display:inline-flex;align-items:center;justify-content:center;gap:3px;line-height:1}
+.bdg{display:inline-flex;align-items:center;gap:5px;padding:3px 11px;border-radius:99px;background:rgba(245,158,11,.18);border:1px solid rgba(251,191,36,.42);color:#fcd34d;font-size:.66rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;margin:14px 0 8px}
+.ht{margin:0 0 8px;font-size:clamp(1.45rem,4.1vw,2.3rem);font-weight:700;color:#fde6a6;text-shadow:0 3px 16px rgba(0,0,0,.7);line-height:1.25;padding:2px 0}
+.lead{margin:0 auto 14px;font-size:.79rem;line-height:1.48;color:#d6d0c4;max-width:500px}
+.grd{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:15px;text-align:left}
+.crd{background:rgba(22,30,46,.76);border:1px solid rgba(251,191,36,.24);border-radius:11px;padding:8px 9px}
+.ctag{font-size:.61rem;font-weight:700;text-transform:uppercase;margin-bottom:2px}
+.cname{font-size:.78rem;font-weight:700;color:#fef3c7;margin-bottom:2px}
+.cdesc{font-size:.69rem;color:#c7c1b5;line-height:1.36;margin:0}
 #game-hud{position:fixed;inset:0;z-index:20;pointer-events:none;flex-direction:column;justify-content:space-between;padding:max(10px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
 .htop{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px;width:100%}
 .hl{display:flex;align-items:flex-start;gap:8px;min-width:0;flex:1}
 .hr{display:flex;align-items:center;gap:5px;flex-wrap:wrap;pointer-events:auto}
-.hcard{pointer-events:auto;border-radius:15px;padding:7px 12px;max-width:410px;min-width:0;flex:1}
-.hmeta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px}
-#hud-level-tag{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#fbbf24}
-#hud-progress-pill{font-size:.67rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(245,158,11,.22);color:#fde68a;border:1px solid rgba(251,191,36,.34);white-space:nowrap}
-#hud-title{margin:0;font-size:.94rem;font-weight:700;color:#fff7e6}
-#hud-instruction{margin:2px 0 0;font-size:.74rem;color:#dfd9cc;line-height:1.38}
+.hcard{pointer-events:auto;border-radius:12px;padding:5px 10px;max-width:340px;min-width:0;flex:1}
+.hmeta{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:1px}
+#hud-level-tag{font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#fbbf24}
+#hud-progress-pill{font-size:.62rem;font-weight:700;padding:1px 7px;border-radius:99px;background:rgba(245,158,11,.22);color:#fde68a;border:1px solid rgba(251,191,36,.34);white-space:nowrap}
+#hud-title{margin:0;font-size:.86rem;font-weight:700;color:#fff7e6}
+#hud-instruction{margin:1px 0 0;font-size:.69rem;color:#dfd9cc;line-height:1.34}
 #toast-container{display:flex;justify-content:center;width:100%;margin:auto 0;pointer-events:none;padding:0 8px}
-#feedback-toast{border-radius:15px;padding:10px 16px;text-align:center;max-width:470px;border-color:rgba(251,191,36,.55)}
-#toast-title{font-weight:700;color:#fcd34d;font-size:.86rem;margin-bottom:2px}
-#toast-body{font-size:.76rem;color:#f1ece2;line-height:1.45}
-.hbot{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
-#action-panel{pointer-events:auto;border-radius:16px;padding:13px 15px;max-width:560px;width:100%}
-#bottom-controls{pointer-events:auto;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-.qbtn{padding:10px 13px;font-size:.78rem;text-align:left;width:100%;display:block;margin-bottom:6px}
-.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#modal-quote{background:rgba(245,158,11,.11);border:1px solid rgba(251,191,36,.32);border-radius:13px;padding:10px 12px;color:#fde68a;font-style:italic;font-size:.78rem;line-height:1.48;margin-bottom:16px}
-.mrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#feedback-toast{border-radius:12px;padding:8px 13px;text-align:center;max-width:420px;border-color:rgba(251,191,36,.55)}
+#toast-title{font-weight:700;color:#fcd34d;font-size:.8rem;margin-bottom:2px}
+#toast-body{font-size:.72rem;color:#f1ece2;line-height:1.4}
+.hbot{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+#action-panel{pointer-events:auto;border-radius:13px;padding:10px 12px;max-width:490px;width:100%}
+#bottom-controls{pointer-events:auto;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.qbtn{padding:7px 10px;font-size:.74rem;text-align:left;width:100%;display:block;margin-bottom:5px}
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#modal-quote{background:rgba(245,158,11,.11);border:1px solid rgba(251,191,36,.32);border-radius:11px;padding:8px 10px;color:#fde68a;font-style:italic;font-size:.74rem;line-height:1.42;margin-bottom:12px}
+.mrow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .frow{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-bottom:10px}
 .fo{flex:1 1 88px;padding:8px 9px;border-radius:11px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#f3ede3;font-size:.78rem;font-weight:500;cursor:pointer}
 .fo.act{border-color:var(--gd);background:rgba(232,184,92,.24);color:#fde6a6;font-weight:700}
 .fprev{padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.38);border:1px solid rgba(232,184,92,.2);margin-bottom:14px;font-size:.84rem;line-height:1.58;color:#faf3e6}
-.lrow{display:flex;flex-direction:column;gap:8px;text-align:left}
-.lrow button{padding:11px 13px;text-align:left;width:100%}
+.lrow{display:flex;flex-direction:column;gap:6px;text-align:left}
+.lrow button{padding:8px 11px;text-align:left;width:100%}
 ::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:rgba(15,23,42,.5)}::-webkit-scrollbar-thumb{background:rgba(245,158,11,.5);border-radius:9px}
 @media (max-width:900px),(hover:none) and (pointer:coarse){*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.gp{background:rgba(14,19,30,.92)}}
-@media (max-width:680px){.hsm{display:none!important}.grd,.qgrid{grid-template-columns:1fr}.mc{padding:18px 14px;border-radius:18px}.hcard{max-width:225px;padding:6px 10px}.ib{padding:7px 9px;font-size:.74rem}}
+@media (max-width:680px){.hsm{display:none!important}.grd,.qgrid{grid-template-columns:1fr}.mc{padding:15px 12px;border-radius:16px}.hcard{max-width:210px;padding:5px 8px}.ib{padding:4px 7px;font-size:.66rem}}
 </style>
 <script>window.__M__=innerWidth<=900||(window.matchMedia&&matchMedia('(pointer: coarse)').matches);</script>
-<script src="supabase-config.js"></script>
-<script src="supabase-sync.js"></script>
 </head>
 <body>
 <div id="canvas-container"></div>
 
 <div id="start-screen" class="ov">
   <div class="gp mc fu">
-    <a href="giaoduc.html" class="bs ib" style="position:absolute;top:14px;left:14px">← Giáo Dục</a>
-    <button onclick="openFont()" class="bs ib" style="position:absolute;top:14px;right:14px" title="Tùy chỉnh font tiếng Việt">Aa Font</button>
-    <div class="bdg"><span>✦</span> Kinh Thánh 3D • Giô-suê 13–24 <span>✦</span></div>
+    <a href="giaoduc.html" class="bs ib" style="position:absolute;top:12px;left:12px">← Giáo Dục</a>
+    <button onclick="openFont()" class="bs ib" style="position:absolute;top:12px;right:12px" title="Tùy chỉnh font tiếng Việt">Aa</button>
+    <div class="bdg"><span>✦</span> Giô-suê 13–24 • 3D <span>✦</span></div>
     <h1 class="ft ht">Phân Chia Đất Hứa &amp; Lời Trăn Trối</h1>
-    <p class="lead">Khám phá 3 bối cảnh 3D với chất liệu PBR chân thật và ánh sáng tự nhiên: bắt thăm chia xứ Ca-na-an tại Si-lô, hóa giải hiểu lầm bên bờ sông Giô-đanh, và lập giao ước thiêng liêng tại Si-chem.</p>
+    <p class="lead">Bắt thăm chia xứ tại Si-lô, hóa giải hiểu lầm bên sông Giô-đanh, và lập giao ước tại Si-chem.</p>
     <div class="grd">
-      <div class="crd"><div class="ctag" style="color:#fbbf24">Vòng 1 • Ch.13–21</div><div class="cname">🗺️ Bắt Thăm Chia Đất</div><p class="cdesc">Chia đất cho các chi phái, Hếp-rôn cho Ca-lép &amp; 48 thành Lê-vi.</p></div>
-      <div class="crd"><div class="ctag" style="color:#fb923c">Vòng 2 • Ch.22</div><div class="cname">⛩️ Bàn Thờ Giô-đanh</div><p class="cdesc">Điều tra bàn thờ bờ đông, hóa giải hiểu lầm &amp; giảng hòa.</p></div>
-      <div class="crd"><div class="ctag" style="color:#34d399">Vòng 3 • Ch.23–24</div><div class="cname">🌳 Giao Ước Si-chem</div><p class="cdesc">Đập phá thần tượng &amp; dựng hòn đá làm chứng phục sự Chúa.</p></div>
+      <div class="crd"><div class="ctag" style="color:#fbbf24">Vòng 1 • Ch.13–21</div><div class="cname">🗺️ Chia Đất</div><p class="cdesc">Hếp-rôn &amp; 48 thành Lê-vi.</p></div>
+      <div class="crd"><div class="ctag" style="color:#fb923c">Vòng 2 • Ch.22</div><div class="cname">⛩️ Sông Giô-đanh</div><p class="cdesc">Hóa giải hiểu lầm bàn thờ Êt.</p></div>
+      <div class="crd"><div class="ctag" style="color:#34d399">Vòng 3 • Ch.23–24</div><div class="cname">🌳 Giao Ước Si-chem</div><p class="cdesc">Đập thần tượng &amp; lập đá chứng.</p></div>
     </div>
-    <button id="btn-start-game" class="bg pg" style="padding:13px 30px;font-size:.96rem">✨ Bắt Đầu Hành Trình 3D</button>
-    <p style="font-size:.72rem;color:#a8a29e;margin:12px 0 0">💡 Kéo trái để xoay • Kéo phải / 2 ngón để di chuyển • Cuộn / chụm để thu phóng</p>
+    <button id="btn-start-game" class="bg pg" style="padding:9px 22px;font-size:.84rem">✨ Bắt Đầu</button>
+    <p style="font-size:.66rem;color:#a8a29e;margin:9px 0 0">Kéo trái xoay • Kéo phải di chuyển • Cuộn/chụm thu phóng</p>
   </div>
 </div>
 
@@ -101,13 +99,13 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
     <div class="hl">
       <a href="giaoduc.html" class="bs ib" style="pointer-events:auto" title="Quay về Giáo Dục">← <span class="hsm">Giáo Dục</span></a>
       <div class="gp hcard">
-        <div class="hmeta"><span id="hud-level-tag">Vòng 1 / 3 • Giô-suê 13–21</span><span id="hud-progress-pill">0 / 5</span></div>
-        <h2 id="hud-title" class="ft">Bắt Thăm Chia Đất Tại Si-lô</h2>
-        <p id="hud-instruction">Nhấn nút "Bắt Thăm" để rút thăm vùng đất cho từng chi phái.</p>
+        <div class="hmeta"><span id="hud-level-tag">Vòng 1/3 • Ch.13–21</span><span id="hud-progress-pill">0 / 5</span></div>
+        <h2 id="hud-title" class="ft">Chia Đất Tại Si-lô</h2>
+        <p id="hud-instruction">Nhấn "Bắt Thăm" để rút thăm cho từng chi phái.</p>
       </div>
     </div>
     <div class="hr">
-      <button id="btn-cam-mode" class="bs ib" title="Chuyển góc camera"><span>🎥</span><span id="cam-mode-label" class="hsm">Góc nhìn: Toàn cảnh</span></button>
+      <button id="btn-cam-mode" class="bs ib" title="Chuyển góc camera"><span>🎥</span><span id="cam-mode-label" class="hsm">Toàn cảnh</span></button>
       <button id="btn-cam-reset" class="bs ib" title="Đưa camera về góc chuẩn">🎯</button>
       <button onclick="openFont()" class="bs ib" title="Tùy chỉnh font tiếng Việt">Aa</button>
       <button id="btn-voice" class="bs ib" title="Bật/Tắt giọng đọc">🗣️</button>
@@ -137,35 +135,35 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
       <button class="fo" data-fs="1.12">A+ Lớn</button>
     </div>
     <div class="fprev">Mẫu: <em>“Còn như ta và nhà ta, sẽ phục sự Đức Giê-hô-va.”</em><br><span style="color:#fcd34d">ă â đ ê ô ơ ư ệ ồ ử ẵ ỹ Ệ Ộ Ắ</span></div>
-    <button onclick="closeFont()" class="bg" style="padding:9px 26px;font-size:.85rem">Xong</button>
+    <button onclick="closeFont()" class="bg" style="padding:6px 18px;font-size:.78rem">Xong</button>
   </div>
 </div>
 
 <div id="level-modal" class="ov hid" style="z-index:45">
-  <div class="gp mc fu" style="max-width:500px">
-    <div id="modal-icon" style="font-size:2.6rem;margin-bottom:6px">🏆</div>
-    <div id="modal-subtitle" style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#fbbf24;margin-bottom:4px"></div>
-    <h3 id="modal-title" class="ft" style="margin:0 0 8px;color:#fff;font-size:1.45rem"></h3>
-    <p id="modal-desc" style="font-size:.84rem;color:#dfd9cc;line-height:1.55;margin:0 0 12px"></p>
+  <div class="gp mc fu" style="max-width:450px">
+    <div id="modal-icon" style="font-size:2.2rem;margin-bottom:4px">🏆</div>
+    <div id="modal-subtitle" style="font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#fbbf24;margin-bottom:3px"></div>
+    <h3 id="modal-title" class="ft" style="margin:0 0 6px;color:#fff;font-size:1.25rem"></h3>
+    <p id="modal-desc" style="font-size:.79rem;color:#dfd9cc;line-height:1.48;margin:0 0 10px"></p>
     <div id="modal-quote"></div>
     <div class="mrow">
-      <a href="giaoduc.html" class="bs" style="padding:11px 18px;font-size:.82rem;color:#fde68a">← Về Giáo Dục</a>
-      <button id="modal-primary-btn" class="bg" style="padding:11px 22px;font-size:.86rem;flex:1">Tiếp Tục Hành Trình ➔</button>
+      <a href="giaoduc.html" class="bs" style="padding:7px 14px;font-size:.76rem;color:#fde68a">← Giáo Dục</a>
+      <button id="modal-primary-btn" class="bg" style="padding:7px 16px;font-size:.78rem;flex:1">Tiếp Tục ➔</button>
     </div>
   </div>
 </div>
 
 <div id="level-select-modal" class="ov hid" style="z-index:55">
-  <div class="gp mc fu" style="max-width:440px">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-      <h3 class="ft" style="margin:0;color:#fcd34d;font-size:1.15rem">Chọn Bối Cảnh 3D</h3>
-      <button id="btn-close-level-select" style="background:none;border:none;color:#cbd5e1;font-size:1.2rem;cursor:pointer">✕</button>
+  <div class="gp mc fu" style="max-width:400px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3 class="ft" style="margin:0;color:#fcd34d;font-size:1.02rem">Chọn Vòng</h3>
+      <button id="btn-close-level-select" style="background:none;border:none;color:#cbd5e1;font-size:1.1rem;cursor:pointer">✕</button>
     </div>
     <div class="lrow">
-      <button onclick="jumpToLevel(1)" class="bs"><div class="ctag" style="color:#fbbf24">VÒNG 1 • GIÔ-SUÊ 13–21</div><div class="cname">🗺️ Bắt Thăm Chia Đất Tại Si-lô</div></button>
-      <button onclick="jumpToLevel(2)" class="bs"><div class="ctag" style="color:#fb923c">VÒNG 2 • GIÔ-SUÊ 22</div><div class="cname">⛩️ Bàn Thờ Gây Hiểu Lầm Bờ Sông Giô-đanh</div></button>
-      <button onclick="jumpToLevel(3)" class="bs"><div class="ctag" style="color:#34d399">VÒNG 3 • GIÔ-SUÊ 23–24</div><div class="cname">🌳 Giao Ước Tại Si-chem &amp; Lời Trăn Trối</div></button>
-      <a href="giaoduc.html" class="bg" style="padding:10px;text-align:center;font-size:.8rem;margin-top:4px">← Quay Về Thư Mục Giáo Dục</a>
+      <button onclick="jumpToLevel(1)" class="bs"><div class="ctag" style="color:#fbbf24">VÒNG 1 • CH.13–21</div><div class="cname">🗺️ Chia Đất Tại Si-lô</div></button>
+      <button onclick="jumpToLevel(2)" class="bs"><div class="ctag" style="color:#fb923c">VÒNG 2 • CH.22</div><div class="cname">⛩️ Bàn Thờ Giô-đanh</div></button>
+      <button onclick="jumpToLevel(3)" class="bs"><div class="ctag" style="color:#34d399">VÒNG 3 • CH.23–24</div><div class="cname">🌳 Giao Ước Si-chem</div></button>
+      <a href="giaoduc.html" class="bg" style="padding:7px;text-align:center;font-size:.75rem;margin-top:3px">← Giáo Dục</a>
     </div>
   </div>
 </div>
@@ -372,11 +370,11 @@ scene.background=new T.Color(0x4676a0);scene.fog=new T.FogExp2(0x4676a0,.011);
 const camera=new T.PerspectiveCamera(48,innerWidth/innerHeight,.1,240);
 const renderer=new T.WebGLRenderer({antialias:!IS_M,powerPreference:'high-performance'});
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,IS_M? 1 :2));
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,IS_M?1.25:2));
 renderer.outputEncoding=T.sRGBEncoding;
 renderer.toneMapping=T.ACESFilmicToneMapping;
 renderer.toneMappingExposure=.88;
-renderer.shadowMap.enabled=!(IS_M);
+renderer.shadowMap.enabled=!0;
 renderer.shadowMap.type=IS_M?T.PCFShadowMap:T.PCFSoftShadowMap;
 container.appendChild(renderer.domElement);
 
@@ -447,7 +445,7 @@ function setLevelCameraPresets(p){camCtrl.presets=p;camCtrl.presetIndex=0;applyC
 function applyCameraPreset(idx){
   if(!camCtrl.presets.length)return;camCtrl.presetIndex=idx%camCtrl.presets.length;
   const p=camCtrl.presets[camCtrl.presetIndex];setCameraFocus(p.pos,p.look,!0);
-  const el=$('cam-mode-label');if(el)el.textContent='Góc nhìn: '+p.name;
+  const el=$('cam-mode-label');if(el)el.textContent=p.name;
 }
 function panCamera(dx,dy){
   ensureSpherical();const sp=camCtrl.radius*.0018;
@@ -498,20 +496,20 @@ function handleSceneTap(cx,cy){
 let currentLevel=1,toastTimeout=null;
 const level1Data={
   lots:[
-    {id:'caleb',voiceTrack:'lv1_caleb',badge:'⛰️ Lời hứa Hếp-rôn',title:'Lão tướng Ca-lép (Chi phái Giu-đa)',desc:'Dù đã 85 tuổi, Ca-lép vẫn mạnh mẽ xin nhận vùng núi cao Hếp-rôn ở phía Nam như lời Môi-se đã hứa năm xưa.',targetZone:'south_hebron',color:0xeab308,rewardMsg:'Chính xác! Lão tướng Ca-lép đã nhận vùng núi Hếp-rôn vì ông trọn lòng theo Đức Giê-hô-va.'},
-    {id:'levi',voiceTrack:'lv1_levi',badge:'🏛️ 48 Thành & 6 Thành Ẩn Náu',title:'Chi phái Lê-vi (Phục vụ Đền Tạm)',desc:'Không nhận một lãnh thổ riêng biệt, chi phái Lê-vi nhận 48 thành rải rác cùng đồng cỏ quanh Đền Tạm Si-lô và 6 thành ẩn náu.',targetZone:'center_shiloh',color:0xa855f7,rewardMsg:'Tuyệt vời! Đức Giê-hô-va là cơ nghiệp của người Lê-vi — 48 thành và 6 thành ẩn náu đã được thiết lập.'},
-    {id:'east_tribes',voiceTrack:'lv1_east',badge:'🌊 Bờ Đông Sông Giô-đanh',title:'Ru-bên, Gát & Nửa Chi Phái Ma-na-se',desc:'2 chi phái rưỡi này đã nhận vùng đồng cỏ trù phú ở phía Đông sông Giô-đanh từ thời Môi-se.',targetZone:'east_jordan',color:0x38bdf8,rewardMsg:'Đúng rồi! Hai chi phái rưỡi giữ vững phần cơ nghiệp màu mỡ ở bờ Đông sông Giô-đanh.'},
-    {id:'ephraim',voiceTrack:'lv1_ephraim',badge:'🌾 Cao Nguyên Trung Tâm',title:'Chi phái Ép-ra-im & Nửa Ma-na-se',desc:'Con cháu Giô-sép bắt thăm nhận vùng đồi núi phì nhiêu ở miền Trung xứ Ca-na-an.',targetZone:'mid_hills',color:0x14b8a6,rewardMsg:'Chuẩn xác! Con cháu Giô-sép đã nhận phần đất trung tâm rộng lớn và màu mỡ.'},
-    {id:'north_tribes',voiceTrack:'lv1_north',badge:'🌲 Miền Bắc Ca-na-an',title:'Các Chi Phái Miền Bắc (Na-ép-ta-li, A-se, Sa-bu-lôn...)',desc:'7 chi phái còn lại được Giô-suê và thầy tế lễ Ê-lê-a-sa bắt thăm chia phần lãnh thổ phía Bắc gần biển Ga-li-lê.',targetZone:'north_galilee',color:0xec4899,rewardMsg:'Hoàn tất! Toàn thể 12 chi phái Y-sơ-ra-ên đã nhận trọn vẹn cơ nghiệp Đất Hứa.'}
+    {id:'caleb',voiceTrack:'lv1_caleb',badge:'⛰️ Hếp-rôn',title:'Ca-lép (Giu-đa)',desc:'Ở tuổi 85, ông xin vùng núi Hếp-rôn như lời Môi-se hứa.',targetZone:'south_hebron',color:0xeab308,rewardMsg:'Ca-lép nhận Hếp-rôn vì trọn lòng theo Chúa.'},
+    {id:'levi',voiceTrack:'lv1_levi',badge:'🏛️ 48 Thành Lê-vi',title:'Chi phái Lê-vi',desc:'Nhận 48 thành quanh Đền Tạm Si-lô và 6 thành ẩn náu.',targetZone:'center_shiloh',color:0xa855f7,rewardMsg:'Lê-vi nhận 48 thành & 6 thành ẩn náu.'},
+    {id:'east_tribes',voiceTrack:'lv1_east',badge:'🌊 Bờ Đông',title:'Ru-bên, Gát & ½ Ma-na-se',desc:'Nhận đồng cỏ phía Đông sông Giô-đanh từ thời Môi-se.',targetZone:'east_jordan',color:0x38bdf8,rewardMsg:'2 chi phái rưỡi giữ cơ nghiệp bờ Đông.'},
+    {id:'ephraim',voiceTrack:'lv1_ephraim',badge:'🌾 Miền Trung',title:'Ép-ra-im & ½ Ma-na-se',desc:'Con cháu Giô-sép nhận đồi núi màu mỡ miền Trung.',targetZone:'mid_hills',color:0x14b8a6,rewardMsg:'Con cháu Giô-sép nhận phần đất miền Trung.'},
+    {id:'north_tribes',voiceTrack:'lv1_north',badge:'🌲 Miền Bắc',title:'Các chi phái miền Bắc',desc:'7 chi phái còn lại bắt thăm nhận đất phía Bắc.',targetZone:'north_galilee',color:0xec4899,rewardMsg:'12 chi phái đã nhận trọn Đất Hứa.'}
   ],
   currentLotIndex:-1,completedCount:0,zoneMeshes:{},urnMesh:null
 };
 const level2Data={
   cluesFound:new Set(),
   clues:{
-    no_ash:{voiceTrack:'lv2_clue1',title:'Đỉnh bàn thờ hoàn toàn sạch sẽ',desc:'Không hề có tro tàn hay dấu vết của của lễ thiêu hoặc của lễ chay trái phép!'},
-    no_fire:{voiceTrack:'lv2_clue2',title:'Không có củi lửa hay máu tế lễ',desc:'Chân bàn thờ không có vật hy sinh — chứng tỏ họ không lập nơi thờ phượng riêng để lìa bỏ Đền Tạm.'},
-    witness_pattern:{voiceTrack:'lv2_clue3',title:'Hình dáng phỏng theo Bàn Thờ Chúa',desc:'Các chi phái bờ đông dựng theo mẫu Bàn Thờ Đức Giê-hô-va để làm chứng cớ cho thế hệ con cháu mai sau.'}
+    no_ash:{voiceTrack:'lv2_clue1',title:'Đỉnh bàn thờ sạch sẽ',desc:'Không có tro tàn của của lễ thiêu trái phép.'},
+    no_fire:{voiceTrack:'lv2_clue2',title:'Không có củi lửa',desc:'Không có vật hy sinh — không lìa bỏ Đền Tạm.'},
+    witness_pattern:{voiceTrack:'lv2_clue3',title:'Theo mẫu Bàn Thờ Chúa',desc:'Xây để làm chứng cho con cháu mai sau.'}
   },
   peaceRestored:!1,waterMesh:null,spearGroups:[],doves:[],bridgeGroup:null,westDelegates:[],eastBrothers:[],peaceHalo:null,reconcileProgress:0
 };
@@ -673,7 +671,7 @@ function loadLevel1(playVoice=!0){
   clearLevel();currentLevel=1;level1Data.currentLotIndex=-1;level1Data.completedCount=0;level1Data.zoneMeshes={};
   setSky('#2d5882','#5c8cb5','#b9c4cc',0x5c8cb5,.01,.88,0xffe8c2,1.15,0xd4e6f5,0x5c4f38,!1);
   MusicEngine.setMood('canaan');
-  setLevelCameraPresets([{name:'Toàn cảnh Ca-na-an',pos:[0,19,22],look:[0,0,0]},{name:'Đền Tạm Si-lô',pos:[0,8,11],look:[0,1,0]},{name:'Nhìn từ trên cao',pos:[0,27,6],look:[0,0,0]}]);
+  setLevelCameraPresets([{name:'Toàn cảnh',pos:[0,19,22],look:[0,0,0]},{name:'Si-lô',pos:[0,8,11],look:[0,1,0]},{name:'Trên cao',pos:[0,27,6],look:[0,0,0]}]);
   const gt=Tex.ground(3,3),wt=Tex.water(4,4),st=Tex.stone(2,2,'#b89b6d','#5e4c36'),gr=Tex.grass(3,3);
   const land=M(CY(14.5,16.2,1.5,38),SM({map:gt.map,bumpMap:gt.bump,bumpScale:.16,roughness:.92}));land.position.y=-.75;land.receiveShadow=!0;levelGroup.add(land);
   const sea=M(new T.CircleGeometry(78,36),SM({map:wt.map,bumpMap:wt.bump,bumpScale:.08,roughness:.24,metalness:.55}));sea.rotation.x=-PI/2;sea.position.y=-1.25;levelGroup.add(sea);scrollingWaters.push(wt.bump);
@@ -708,8 +706,8 @@ function loadLevel1(playVoice=!0){
     level1Data.zoneMeshes[z.key]={group:zg,crystal:cr,ring:rg,disc:dc,skyBeam:sb,color:z.color,pos:z.pos};levelGroup.add(zg);
   });
   createDust(0xfef08a,30,24,8);
-  updateHUD('Vòng 1 / 3 • Giô-suê 13–21','Bắt Thăm Chia Đất Tại Si-lô','Nhấn nút "Bắt Thăm Chia Đất" bên dưới, sau đó chạm vào vùng đất có ánh sáng từ trên chiếu xuống!','0 / 5');
-  $('bottom-controls').innerHTML='<button id="btn-draw-lot" class="bg pg" style="padding:11px 22px;font-size:.9rem;display:inline-flex;align-items:center;gap:8px"><span>🎲</span> Bắt Thăm Chia Đất</button>';
+  updateHUD('Vòng 1/3 • Ch.13–21','Chia Đất Tại Si-lô','Nhấn "Bắt Thăm" rồi chạm vùng đất phát sáng.','0 / 5');
+  $('bottom-controls').innerHTML='<button id="btn-draw-lot" class="bg pg" style="padding:7px 14px;font-size:.78rem;display:inline-flex;align-items:center;gap:5px"><span>🎲</span> Bắt Thăm</button>';
   $('btn-draw-lot').onclick=drawNextLot;
   if(playVoice)VoiceFX.play('intro','Chào mừng bạn đến với Hành Trình Đất Hứa phần hai. Hãy nhấn nút Bắt Thăm Chia Đất ở phía dưới để bắt đầu!');
 }
@@ -719,12 +717,12 @@ function drawNextLot(){
   SoundFX.playLotDraw();level1Data.currentLotIndex=level1Data.completedCount;const lot=level1Data.lots[level1Data.currentLotIndex];
   hideAllBeams();const ti=level1Data.zoneMeshes[lot.targetZone];if(ti&&ti.skyBeam)ti.skyBeam.visible=!0;
   spawnBurst(V(1.35,1.2,0),lot.color,20);setCameraFocus([0,20,21],[0,0,0],!0);
-  updateHUD('Vòng 1 / 3 • Giô-suê 13–21','Bắt Thăm Chia Đất Tại Si-lô',`Chọn vùng đất có ánh sáng chiếu xuống cho: ${lot.title}`,`${level1Data.completedCount} / 5`);
-  showActionPanel(`<div style="display:inline-block;padding:2px 9px;border-radius:99px;background:rgba(245,158,11,.2);border:1px solid rgba(251,191,36,.38);color:#fcd34d;font-size:.66rem;font-weight:700;text-transform:uppercase;margin-bottom:4px">${lot.badge}</div><div style="font-weight:700;color:#fff;font-size:.95rem;margin-bottom:3px">${lot.title}</div><p style="margin:0;font-size:.78rem;color:#dfd9cc;line-height:1.48">${lot.desc}</p><div style="margin-top:6px;font-size:.74rem;color:#fcd34d;font-weight:600">✨ Nhìn cột ánh sáng chiếu từ trên xuống và chạm vào vùng đất đó để cắm cờ!</div>`);
+  updateHUD('Vòng 1/3 • Ch.13–21','Chia Đất Tại Si-lô',`Chọn vùng sáng cho: ${lot.title}`,`${level1Data.completedCount} / 5`);
+  showActionPanel(`<div style="display:inline-block;padding:1px 8px;border-radius:99px;background:rgba(245,158,11,.2);border:1px solid rgba(251,191,36,.38);color:#fcd34d;font-size:.62rem;font-weight:700;text-transform:uppercase;margin-bottom:3px">${lot.badge}</div><div style="font-weight:700;color:#fff;font-size:.88rem;margin-bottom:2px">${lot.title}</div><p style="margin:0;font-size:.74rem;color:#dfd9cc;line-height:1.4">${lot.desc}</p><div style="margin-top:4px;font-size:.7rem;color:#fcd34d;font-weight:600">✨ Chạm vùng đất có cột sáng để cắm cờ.</div>`);
   VoiceFX.play(lot.voiceTrack,lot.desc);
 }
 function onZoneSelected(key,label,zg){
-  if(level1Data.currentLotIndex<0){SoundFX.playClick();showToast('Hãy bắt thăm trước!',"Nhấn nút 'Bắt Thăm Chia Đất' ở phía dưới để rút thăm cho chi phái tiếp theo.",2500);return;}
+  if(level1Data.currentLotIndex<0){SoundFX.playClick();showToast('Hãy bắt thăm trước!',"Nhấn 'Bắt Thăm' bên dưới trước nhé.",2200);return;}
   const lot=level1Data.lots[level1Data.currentLotIndex];
   if(key===lot.targetZone){
     SoundFX.playSuccess();hideAllBeams();const zi=level1Data.zoneMeshes[key];zi.crystal.visible=!1;zi.ring.visible=!0;zi.disc.visible=!0;
@@ -732,12 +730,12 @@ function onZoneSelected(key,label,zg){
     spawnBurst(V(zi.pos[0],zi.pos[1]+1.2,zi.pos[2]),lot.color,30);
     setCameraFocus([zi.pos[0]*.7,11,zi.pos[2]+12],zi.pos,!0);
     level1Data.completedCount++;level1Data.currentLotIndex=-1;hideActionPanel();
-    CT('hud-progress-pill',`${level1Data.completedCount} / 5`);showToast('✅ Phân chia thành công!',lot.rewardMsg,3200);
+    CT('hud-progress-pill',`${level1Data.completedCount} / 5`);showToast('✅ Đúng rồi!',lot.rewardMsg,2800);
     if(level1Data.completedCount>=level1Data.lots.length){
       SoundFX.playFanfare();MusicEngine.setMood('victory');VoiceFX.play('lv1_done');
-      setTimeout(()=>showLevelModal('🗺️','Hoàn thành Vòng 1 • Giô-suê 13–21','Đất Hứa Đã Được Phân Chia!',"Giô-suê và thầy tế lễ Ê-lê-a-sa đã hoàn tất việc bắt thăm chia xứ Ca-na-an. Lão tướng Ca-lép nhận Hếp-rôn, chi phái Lê-vi nhận 48 thành và 6 thành ẩn náu, còn 2 chi phái rưỡi chuẩn bị trở về bờ Đông sông Giô-đanh.",'“Mọi lời tốt lành mà Đức Giê-hô-va đã phán hứa cùng nhà Y-sơ-ra-ên chẳng sai một lời nào; hết thảy đều ứng nghiệm.” — Giô-suê 21:45','Sang Vòng 2: Sông Giô-đanh ➔',()=>loadLevel2()),1600);
+      setTimeout(()=>showLevelModal('🗺️','Hoàn thành Vòng 1 • Giô-suê 13–21','Đất Hứa Đã Phân Chia!','Ca-lép nhận Hếp-rôn, Lê-vi nhận 48 thành, 12 chi phái nhận trọn cơ nghiệp.','“Mọi lời hứa của Chúa chẳng sai một lời nào.” — Giô-suê 21:45','Vòng 2: Giô-đanh ➔',()=>loadLevel2()),1600);
     }
-  }else{SoundFX.playError();showToast('🤔 Chưa đúng vùng đất!',`Bạn vừa chọn "${label}". Hãy nhìn cột ánh sáng chiếu từ trên xuống để chọn đúng vùng đất nhé!`,2600);}
+  }else{SoundFX.playError();showToast('🤔 Chưa đúng!','Hãy chạm vùng đất có cột ánh sáng.',2200);}
 }
 
 /* ==================== LEVEL 2: JORDAN ALTAR ED (JOSHUA 22) ==================== */
@@ -746,7 +744,7 @@ function loadLevel2(){
   level2Data.westDelegates=[];level2Data.eastBrothers=[];level2Data.bridgeGroup=null;level2Data.peaceHalo=null;level2Data.reconcileProgress=0;
   setSky('#2a181f','#6e3a28','#a8603c',0x5c2d1c,.012,.9,0xf4b97c,1.15,0xe6ae7c,0x33241c,!1);
   MusicEngine.setMood('tension');
-  setLevelCameraPresets([{name:'Toàn cảnh sông Giô-đanh',pos:[0,12.5,20.5],look:[1.2,1.5,.5]},{name:'Cận cảnh Bàn Thờ Êt',pos:[10.2,6.2,13.5],look:[10.2,2.2,4.2]},{name:'Phái đoàn bờ Tây',pos:[-11,7,11],look:[0,1.5,0]}]);
+  setLevelCameraPresets([{name:'Sông Giô-đanh',pos:[0,12.5,20.5],look:[1.2,1.5,.5]},{name:'Bàn Thờ Êt',pos:[10.2,6.2,13.5],look:[10.2,2.2,4.2]},{name:'Bờ Tây',pos:[-11,7,11],look:[0,1.5,0]}]);
   const gt=Tex.ground(3,4),st=Tex.stone(2,2,'#c7c0b4','#5a5146'),wt=Tex.water(3,6);
   const wb=M(BX(16,1.8,28),SM({map:gt.map,bumpMap:gt.bump,bumpScale:.18,color:0xb58852,roughness:.92}));PS(wb,-12,-.45,0);wb.receiveShadow=!0;levelGroup.add(wb);
   const eb=M(BX(16,1.8,28),SM({map:gt.map,bumpMap:gt.bump,bumpScale:.18,color:0x9e7748,roughness:.92}));PS(eb,12,-.45,0);eb.receiveShadow=!0;levelGroup.add(eb);
@@ -799,28 +797,28 @@ function loadLevel2(){
     animatedItems.push(t=>{if(dv.visible){dv.position.x=((t*3.5+i*3)%24)-12;dv.position.y=5.2+SN(t*5+i)*.6;}});
   }
   createDust(0xfdba74,28,24,8);
-  updateHUD('Vòng 2 / 3 • Giô-suê 22','Bàn Thờ Gây Hiểu Lầm Bờ Sông Giô-đanh','Chạm vào 3 tinh thể phát sáng quanh Bàn Thờ bờ Đông để điều tra sự thật trước khi chiến tranh xảy ra!','0 / 3 bằng chứng');
-  $('bottom-controls').innerHTML='<button onclick="applyCameraPreset(1)" class="bs" style="padding:9px 16px;font-size:.8rem">🔍 Phóng tới Bàn Thờ</button>';
+  updateHUD('Vòng 2/3 • Ch.22','Bàn Thờ Sông Giô-đanh','Chạm 3 tinh thể quanh bàn thờ bờ Đông!','0 / 3');
+  $('bottom-controls').innerHTML='<button onclick="applyCameraPreset(1)" class="bs" style="padding:6px 12px;font-size:.74rem">🔍 Xem Bàn Thờ</button>';
   VoiceFX.play('lv2_intro');
 }
 function inspectAltarClue(id,orb){
   if(level2Data.cluesFound.has(id))return;SoundFX.playSuccess();level2Data.cluesFound.add(id);orb.visible=!1;spawnBurst(orb.position,0x38bdf8,22);
-  const info=level2Data.clues[id];CT('hud-progress-pill',`${level2Data.cluesFound.size} / 3 bằng chứng`);
-  showToast(`🔎 ${info.title}`,info.desc,3500);VoiceFX.play(info.voiceTrack,info.desc);
+  const info=level2Data.clues[id];CT('hud-progress-pill',`${level2Data.cluesFound.size} / 3`);
+  showToast(`🔎 ${info.title}`,info.desc,3000);VoiceFX.play(info.voiceTrack,info.desc);
   if(level2Data.cluesFound.size===3)setTimeout(showLevel2Diplomacy,2200);
 }
 function showLevel2Diplomacy(){
   setCameraFocus([0,9.5,16],[1,1.5,0],!0);VoiceFX.play('lv2_diplomacy');
-  showActionPanel('<div style="font-size:.68rem;font-weight:700;text-transform:uppercase;color:#fdba74;margin-bottom:4px">⚖️ Phái Đoàn Đối Thoại (Phi-nê-a &amp; Các Chi Phái)</div><div style="font-weight:700;color:#fff;font-size:.9rem;margin-bottom:10px">Sau khi kiểm tra bàn thờ bờ Đông, mục đích thật sự của 2 chi phái rưỡi khi xây bàn thờ lớn này là gì?</div><button onclick="answerLevel2(false)" class="bs qbtn">A. Họ muốn phản bội Chúa và tự dâng tế lễ riêng biệt.</button><button onclick="answerLevel2(true)" class="bs qbtn" style="border-color:rgba(52,211,153,.48)">B. Làm chứng cớ cho con cháu biết hai bờ sông đều thuộc về Đức Giê-hô-va.</button><button onclick="answerLevel2(false)" class="bs qbtn">C. Họ xây pháo đài quân sự để ngăn cách với các chi phái bờ Tây.</button>');
+  showActionPanel('<div style="font-size:.64rem;font-weight:700;text-transform:uppercase;color:#fdba74;margin-bottom:3px">⚖️ Phái Đoàn Đối Thoại</div><div style="font-weight:700;color:#fff;font-size:.86rem;margin-bottom:8px">Mục đích thật sự khi xây bàn thờ bờ Đông là gì?</div><button onclick="answerLevel2(false)" class="bs qbtn">A. Phản bội Chúa, lập nơi tế lễ riêng.</button><button onclick="answerLevel2(true)" class="bs qbtn" style="border-color:rgba(52,211,153,.48)">B. Làm chứng hai bờ cùng thuộc về Chúa.</button><button onclick="answerLevel2(false)" class="bs qbtn">C. Xây pháo đài ngăn cách bờ Tây.</button>');
 }
 window.answerLevel2=function(ok){
-  if(!ok){SoundFX.playError();showToast('Chưa chính xác!','Hãy nhớ lại 3 bằng chứng bạn vừa tìm thấy trên bàn thờ nhé!',2400);return;}
+  if(!ok){SoundFX.playError();showToast('Chưa đúng!','Nhớ lại 3 bằng chứng trên bàn thờ nhé.',2200);return;}
   SoundFX.playFanfare();MusicEngine.setMood('peace');VoiceFX.play('lv2_peace');hideActionPanel();level2Data.peaceRestored=!0;
   setSky('#2d5e88','#5b91bc','#bfd0db',0x5b91bc,.01,.88,0xffeac4,1.18,0xd4e8f8,0x584c3a,!1);
   level2Data.spearGroups.forEach(a=>{a.rotation.x=.35;});level2Data.doves.forEach(d=>{d.visible=!0;});
   spawnBurst(V(10.2,4,4.2),0x34d399,34);spawnBurst(V(0,2.2,0),0xfde047,36);
-  setCameraFocus([0,5.2,9.8],[0,1.5,0],!0);showToast('🤝 Anh em hai bờ sông Giô-đanh giảng hòa!','Phái đoàn bờ Tây và anh em bờ Đông bước qua sông bắt tay nhau trong hòa bình.',4500);
-  setTimeout(()=>showLevelModal('🕊️','Hoàn thành Vòng 2 • Giô-suê 22','Bàn Thờ Làm Chứng & Hòa Bình',"Nhờ lắng nghe và tìm hiểu sự thật, sự hiểu lầm suýt dẫn đến chiến tranh anh em đã được hóa giải trọn vẹn. Hai bờ sông Giô-đanh giảng hòa trong niềm vui và đặt tên bàn thờ là 'Êt' — nghĩa là Chứng Cớ.",'“Bàn thờ này làm chứng giữa chúng tôi và các anh em rằng Đức Giê-hô-va là Đức Chúa Trời.” — Giô-suê 22:34','Sang Vòng 3: Giao Ước Si-chem ➔',()=>loadLevel3()),5000);
+  setCameraFocus([0,5.2,9.8],[0,1.5,0],!0);showToast('🤝 Hai bờ giảng hòa!','Anh em hai bên sông bắt tay trong hòa bình.',4000);
+  setTimeout(()=>showLevelModal('🕊️','Hoàn thành Vòng 2 • Giô-suê 22','Bàn Thờ Êt & Hòa Bình','Hiểu lầm được hóa giải. Hai bờ giảng hòa và gọi bàn thờ là Êt (Chứng Cớ).','“Bàn thờ này làm chứng rằng Đức Giê-hô-va là Đức Chúa Trời.” — Giô-suê 22:34','Vòng 3: Si-chem ➔',()=>loadLevel3()),5000);
 };
 
 /* ==================== LEVEL 3: SHECHEM COVENANT (JOSHUA 23–24) ==================== */
@@ -828,7 +826,7 @@ function loadLevel3(){
   clearLevel();currentLevel=3;level3Data.phase='cleanse';level3Data.idolsCleared=0;level3Data.tribeLanterns=[];level3Data.witnessStone=null;level3Data.stoneBeam=null;
   setSky('#0d1229','#1f2648','#383963',0x1f2648,.012,.94,0xf5d68a,1.02,0x7c8db8,0x24281e,!0);
   MusicEngine.setMood('covenant');
-  setLevelCameraPresets([{name:'Thung lũng Si-chem',pos:[0,13,21],look:[0,1.5,0]},{name:'Cây Dẻ Bộp & Hòn Đá',pos:[0,6,10.5],look:[0,2,-2]},{name:'Góc nhìn từ trên cao',pos:[0,24,10],look:[0,0,2]}]);
+  setLevelCameraPresets([{name:'Si-chem',pos:[0,13,21],look:[0,1.5,0]},{name:'Hòn Đá',pos:[0,6,10.5],look:[0,2,-2]},{name:'Trên cao',pos:[0,24,10],look:[0,0,2]}]);
   const gr=Tex.grass(4,4),st=Tex.stone(2,2,'#9c978d','#4a4640');
   const floor=M(new T.CircleGeometry(28,40),SM({map:gr.map,bumpMap:gr.bump,bumpScale:.16,roughness:.92}));floor.rotation.x=-PI/2;floor.receiveShadow=!0;levelGroup.add(floor);
   addDistantHills(0x28324a,40,14);
@@ -865,8 +863,8 @@ function loadLevel3(){
     levelGroup.add(ig);
   });
   createDust(0xfef08a,36,26,11);
-  updateHUD('Vòng 3 / 3 • Giô-suê 23–24','Giao Ước Tại Si-chem','Bước 1: Xoay camera quanh thung lũng và chạm vào 5 tượng thần ngoại bang để từ bỏ và đập phá chúng!','0 / 5 thần tượng');
-  $('bottom-controls').innerHTML='<button onclick="applyCameraPreset(2)" class="bs" style="padding:9px 16px;font-size:.8rem">👁️ Nhìn từ trên cao tìm thần tượng</button>';
+  updateHUD('Vòng 3/3 • Ch.23–24','Giao Ước Si-chem','Chạm 5 tượng thần ngoại bang để đập phá!','0 / 5');
+  $('bottom-controls').innerHTML='<button onclick="applyCameraPreset(2)" class="bs" style="padding:6px 12px;font-size:.74rem">👁️ Nhìn Trên Cao</button>';
   VoiceFX.play('lv3_intro');
 }
 function spawnSmashDebris(x,z){
@@ -889,29 +887,29 @@ function purifyIdol(ig,x,z){
   ig.visible=!1;level3Data.idolsCleared++;SoundFX.playSmash();spawnSmashDebris(x,z);spawnBurst(V(x,1.2,z),0xfde047,26);
   const ln=Math.min(12,Math.ceil((level3Data.idolsCleared/5)*12));
   for(let i=0;i<ln;i++){level3Data.tribeLanterns[i].material.color.setHex(0xfef08a);level3Data.tribeLanterns[i].material.emissiveIntensity=.65;}
-  CT('hud-progress-pill',`${level3Data.idolsCleared} / ${level3Data.idolsTotal} thần tượng`);
-  showToast('🔨 Đã từ bỏ & đập phá thần tượng!',`Tượng thần vỡ tan thành mảnh vụn! Còn lại ${level3Data.idolsTotal-level3Data.idolsCleared} nơi cần thanh tẩy.`,2400);
+  CT('hud-progress-pill',`${level3Data.idolsCleared} / ${level3Data.idolsTotal}`);
+  showToast('🔨 Đã đập phá!',`Còn ${level3Data.idolsTotal-level3Data.idolsCleared} thần tượng.`,2000);
   if(level3Data.idolsCleared>=level3Data.idolsTotal){level3Data.phase='declare';setTimeout(showCovenantDeclaration,1500);}
 }
 function showCovenantDeclaration(){
   setCameraFocus([0,6.2,10.2],[0,2,-2],!0);VoiceFX.play('lv3_declare');
-  updateHUD('Vòng 3 / 3 • Giô-suê 23–24','Lời Tuyên Xưng Của Giô-suê','Bước 2: Hoàn thành câu nói nổi tiếng của Giô-suê trước toàn dân tại Si-chem.','Tuyên xưng');
-  showActionPanel('<div style="font-size:.68rem;font-weight:700;text-transform:uppercase;color:#fcd34d;margin-bottom:4px">📜 Giô-suê 24:15</div><div class="ft" style="font-size:1.1rem;color:#fff;font-style:italic;margin-bottom:10px">“Còn như ta và nhà ta, sẽ <span style="color:#fbbf24;text-decoration:underline">________________</span>.”</div><div class="qgrid"><button onclick="answerCovenant(false)" class="bs" style="padding:10px;font-size:.8rem">tìm kiếm danh vọng riêng</button><button onclick="answerCovenant(true)" class="bg" style="padding:10px;font-size:.8rem">phục sự Đức Giê-hô-va</button></div>');
+  updateHUD('Vòng 3/3 • Ch.23–24','Lời Tuyên Xưng','Hoàn thành câu nói của Giô-suê (24:15).','Tuyên xưng');
+  showActionPanel('<div style="font-size:.64rem;font-weight:700;text-transform:uppercase;color:#fcd34d;margin-bottom:3px">📜 Giô-suê 24:15</div><div class="ft" style="font-size:1rem;color:#fff;font-style:italic;margin-bottom:8px">“Còn như ta và nhà ta, sẽ <span style="color:#fbbf24;text-decoration:underline">________</span>.”</div><div class="qgrid"><button onclick="answerCovenant(false)" class="bs" style="padding:7px;font-size:.74rem">tìm danh vọng riêng</button><button onclick="answerCovenant(true)" class="bg" style="padding:7px;font-size:.74rem">phục sự Đức Giê-hô-va</button></div>');
 }
 window.answerCovenant=function(ok){
-  if(!ok){SoundFX.playError();showToast('Hãy chọn lại nhé!','Giô-suê kêu gọi toàn dân hết lòng trung tín với Đức Chúa Trời.',2200);return;}
+  if(!ok){SoundFX.playError();showToast('Chọn lại nhé!','Giô-suê kêu gọi trung tín với Chúa.',2000);return;}
   SoundFX.playSuccess();VoiceFX.play('lv3_witness');hideActionPanel();level3Data.phase='witness';
   level3Data.witnessStone.material.emissiveIntensity=.55;spawnBurst(V(.8,2.2,-1.4),0xfde047,30);
-  updateHUD('Vòng 3 / 3 • Giô-suê 23–24','Dựng Hòn Đá Làm Chứng','Bước 3: Chạm vào Hòn Đá Làm Chứng phát sáng dưới gốc cây dẻ bộp để lập giao ước trung thành!','Lập giao ước');
-  showToast('✨ Tuyệt vời!','Bây giờ hãy chạm vào Hòn Đá Làm Chứng đang phát sáng dưới gốc cây dẻ bộp!',3200);
+  updateHUD('Vòng 3/3 • Ch.23–24','Hòn Đá Làm Chứng','Chạm hòn đá phát sáng dưới cây dẻ bộp!','Lập giao ước');
+  showToast('✨ Tuyệt vời!','Chạm Hòn Đá Làm Chứng để lập giao ước.',2600);
 };
 function onWitnessStoneClicked(){
-  if(level3Data.phase!=='witness'){if(level3Data.phase==='cleanse'){SoundFX.playClick();showToast('Hãy từ bỏ các thần tượng trước!','Chạm vào đủ 5 tượng thần ngoại bang quanh thung lũng để đập phá trước khi lập giao ước.',2400);}return;}
+  if(level3Data.phase!=='witness'){if(level3Data.phase==='cleanse'){SoundFX.playClick();showToast('Đập thần tượng trước!','Hãy đập đủ 5 tượng thần trước nhé.',2200);}return;}
   level3Data.phase='done';SoundFX.playFanfare();MusicEngine.setMood('victory');VoiceFX.play('lv3_done');level3Data.stoneBeam.visible=!0;
   spawnBurst(V(.8,2.2,-1.4),0xfef08a,42);
   setSky('#1c1e4a','#353068','#5b4d7c',0x353068,.011,.94,0xfde68a,1.15,0x9cb0d8,0x342c24,!0);
   setCameraFocus([0,9,14],[0,3,-2],!0);
-  setTimeout(()=>showLevelModal('🏆','Hoàn Thành Trọn Vẹn Hành Trình • Giô-suê 13–24','Giao Ước Vĩnh Cửu Tại Si-chem','Toàn dân Y-sơ-ra-ên đồng thanh hứa trung thành với Đức Chúa Trời. Giô-suê lập giao ước, ghi vào sách luật pháp và dựng hòn đá lớn dưới cây dẻ bộp làm chứng. Sau một đời trung tín dẫn dắt dân sự vào Đất Hứa, ông qua đời bình an ở tuổi 110.','“Còn như ta và nhà ta, sẽ phục sự Đức Giê-hô-va.” — Giô-suê 24:15','🔄 Chơi Lại Từ Vòng 1',()=>loadLevel1(!0)),1800);
+  setTimeout(()=>showLevelModal('🏆','Hoàn Thành • Giô-suê 13–24','Giao Ước Si-chem','Dân Y-sơ-ra-ên hứa trung thành, dựng hòn đá làm chứng. Giô-suê qua đời bình an ở tuổi 110.','“Còn như ta và nhà ta, sẽ phục sự Đức Giê-hô-va.” — Giô-suê 24:15','🔄 Chơi Lại',()=>loadLevel1(!0)),1800);
 }
 
 /* GLOBAL CONTROLS */
