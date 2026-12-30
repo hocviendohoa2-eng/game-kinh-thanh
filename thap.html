@@ -33,12 +33,12 @@
       display: flex;
       flex-direction: column;
       width: 100%;
-      min-height: 100vh;
+      min-height: 100dvh;
     }
     @media (min-width: 900px) {
       .projector-layout {
         flex-direction: row;
-        height: 100vh;
+        height: 100dvh;
         overflow: hidden;
       }
       .stage-column {
@@ -659,7 +659,7 @@
         this.ctx = canvas.getContext('2d');
         this.width = 0;
         this.height = 0;
-        this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.dpr = Math.min(window.devicePixelRatio || 1, window.__IS_MOBILE_PERF__ ? 1 : 2);
 
         this.floors = [];
         this.totalMaxFloors = 30;
