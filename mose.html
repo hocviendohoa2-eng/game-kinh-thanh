@@ -1142,7 +1142,7 @@ if(len>0){
 mx/=len;mz/=len;
 player.position.x=THREE.MathUtils.clamp(player.position.x+mx*7.8*dt,-20,20);
 player.position.z=THREE.MathUtils.clamp(player.position.z+mz*7.8*dt,-19,21);
-player.rotation.y=lerpAngle(player.rotation.y,Math.atan2(mx,mz),Math.min(1,dt*10));
+player.rotation.y=lerpAngle(player.rotation.y,Math.atan2(mx,mz),Math.min(1,dt*14));
 if(moveTarget&&!camCtrl.dragging)camCtrl.yaw=lerpAngle(camCtrl.yaw,Math.atan2(-mx,-mz),Math.min(1,dt*3.2));
 }
 animateCharacter(player,len>0?3:0,dt);
@@ -1168,7 +1168,7 @@ const ground=new THREE.Mesh(gGeo,MAT.sandDark);ground.position.z=-90;ground.rece
 [-10,10].forEach(wx=>{const w=new THREE.Mesh(new THREE.BoxGeometry(6.5,2.8,8),MAT.stone);w.position.set(wx,1.4,-4);w.castShadow=true;w.receiveShadow=true;worldGroup.add(w);});
 for(let bi=0;bi<8;bi++){const br=new THREE.Mesh(GEO.brick,MAT.sandDark);br.position.set(-6+(bi%3)*.8,.18+Math.floor(bi/3)*.36,-8);br.castShadow=true;worldGroup.add(br);}
 const b1=createBrazier(-5.5,0,-2),b2=createBrazier(5.5,0,-2);worldGroup.add(b1,b2);
-const player=createCharacter('adultMoses');player.position.set(0,0,8);worldGroup.add(player);
+const player=createCharacter('adultMoses');player.position.set(0,0,8);player.rotation.y=Math.PI;worldGroup.add(player);
 const taskmaster=createCharacter('guard');taskmaster.position.set(-3,0,-6);taskmaster.rotation.y=Math.PI/2;
 const beatenSlave=createCharacter('slave');beatenSlave.position.set(-1.6,0,-6);beatenSlave.rotation.x=.45;worldGroup.add(taskmaster,beatenSlave);
 const heb1=createCharacter('slave');heb1.position.set(3.5,0,-16);heb1.rotation.y=Math.PI/2;
@@ -1207,7 +1207,7 @@ Sound.playAlarm();Sound.playVoice('lvl3_exposed');phase='alert';ui.actionPrompt.
 showStory('Người Do Thái','😠','"Ai đặt ông làm quan xét xử chúng tôi? Ông định giết tôi như đã giết tên Ai Cập hôm qua sao?" — Tin đã đến tai Pha-ra-ôn!',[{
 label:'🏃‍♂️ Chạy trốn sang vùng đất Ma-đi-an!',
 onSelect:()=>{
-phase='escape';camCtrl.yaw=0;camCtrl.pitch=.44;moveTarget=null;Sound.playVoice('lvl3_escape');
+phase='escape';camCtrl.yaw=0;camCtrl.pitch=.44;moveTarget=null;player.rotation.y=Math.PI;Sound.playVoice('lvl3_escape');
 ui.hearts.classList.remove('hidden');ui.hearts.innerHTML='❤️❤️❤️';ui.objective.textContent='Chạy trốn qua sa mạc đến ốc đảo Ma-đi-an';
 worldGroup.remove(skyDome);skyDome=addSkyDome('#080d1e','#17223f','#2b3a5e',true,[40,58,-190]);
 scene.fog=new THREE.FogExp2(0x16203b,.0085);
@@ -1239,7 +1239,7 @@ if(len>0){
 mx/=len;mz/=len;
 player.position.x=THREE.MathUtils.clamp(player.position.x+mx*7.2*dt,-14,14);
 player.position.z=THREE.MathUtils.clamp(player.position.z+mz*7.2*dt,-22,12);
-player.rotation.y=lerpAngle(player.rotation.y,Math.atan2(mx,mz),Math.min(1,dt*10));
+player.rotation.y=lerpAngle(player.rotation.y,Math.atan2(mx,mz),Math.min(1,dt*14));
 if(moveTarget&&!camCtrl.dragging)camCtrl.yaw=lerpAngle(camCtrl.yaw,Math.atan2(-mx,-mz),Math.min(1,dt*3.2));
 }
 animateCharacter(player,len>0?3:0,dt);
@@ -1251,7 +1251,7 @@ if(nc||nh){ui.actionPrompt.classList.remove('hidden');ui.interactLabel.textConte
 const rs=keys.up?15.5:11.5;player.position.z-=rs*dt;
 let steer=0;if(keys.left)steer-=1;if(keys.right)steer+=1;
 if(steer===0&&moveTarget){const dx=moveTarget.x-player.position.x;if(Math.abs(dx)>.25)steer=THREE.MathUtils.clamp(dx*.55,-1,1);}
-player.position.x=THREE.MathUtils.clamp(player.position.x+steer*11*dt,-14,14);player.rotation.y=Math.atan2(steer*11,-rs);
+player.position.x=THREE.MathUtils.clamp(player.position.x+steer*11*dt,-14,14);player.rotation.y=lerpAngle(player.rotation.y,Math.atan2(steer*11,-rs),Math.min(1,dt*14));
 animateCharacter(player,rs*.5,dt);
 if(invuln>0)invuln-=dt;player.visible=invuln<=0||Math.floor(time*12)%2===0;
 desertHazards.forEach(h=>{
