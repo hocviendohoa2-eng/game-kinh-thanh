@@ -248,9 +248,6 @@
         dom.lampHintText.innerHTML =
           '✨ <strong>Đèn đã bật sáng!</strong> Hãy điền mục Đăng Ký bên cạnh để vào Game (Kéo dây lần nữa nếu muốn tắt đèn để Đăng Nhập).';
       }
-      if (announce) {
-        showToast('💡 Đã giật dây BẬT đèn ngủ! Mời bạn đăng ký tài khoản.');
-      }
       // Gently focus first empty field without scrolling the page
       if (dom.lampRegistrationScreen && !dom.lampRegistrationScreen.classList.contains('hidden')) {
         setTimeout(() => {
@@ -267,9 +264,6 @@
       if (dom.lampHintText) {
         dom.lampHintText.innerHTML =
           '🌙 <strong>Đèn đang tắt!</strong> Nhập mục Đăng Nhập bên cạnh hoặc kéo dây bật đèn để <strong>Đăng Ký</strong>.';
-      }
-      if (announce) {
-        showToast('🌙 Đã giật dây TẮT đèn ngủ! Chuyển sang chế độ Đăng Nhập.');
       }
       if (dom.lampRegistrationScreen && !dom.lampRegistrationScreen.classList.contains('hidden')) {
         setTimeout(() => {
@@ -1098,7 +1092,6 @@
           }
 
           playSuccessChime();
-          showToast(`🎉 Chào mừng ${matchedMember.fullName} quay trở lại!`);
           dom.loginForm.reset();
           enterGameHub();
         } finally {
@@ -1115,7 +1108,6 @@
       if (!state.isLampOn) {
         if (mainLampController) mainLampController.yankCord();
         else setLampState(true);
-        showToast('💡 Hãy bật đèn ngủ trước khi đăng ký!');
         return;
       }
 
@@ -1188,7 +1180,6 @@
         }
 
         playSuccessChime();
-        showToast(`🎉 Chào mừng ${fullName}! Đã mở khóa 2 thư mục Game Kết Nối & Game Giáo Dục.`);
         dom.registrationForm.reset();
         enterGameHub();
       } finally {
@@ -1718,7 +1709,6 @@
       const me = state.currentUser;
       if (!me) {
         showLampRegistrationScreen();
-        showToast('💡 Vui lòng đăng nhập để quản lý tài khoản của bạn.');
         return;
       }
       if (errorEl) errorEl.textContent = '';
@@ -1810,7 +1800,6 @@
         saveStoredData();
         backdrop.classList.add('hidden');
         showLampRegistrationScreen();
-        showToast('👋 Đã đăng xuất.');
       });
     }
   }
