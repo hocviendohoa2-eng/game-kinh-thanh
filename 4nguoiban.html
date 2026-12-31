@@ -58,6 +58,11 @@ button,a{touch-action:manipulation}
     </div>
   </div>
   <div class="flex items-center gap-1 pointer-events-auto shrink-0">
+    <div id="hud-level-bar" class="glass rounded-full p-0.5 flex items-center gap-0.5 shrink-0">
+      <button type="button" data-lvl="0" class="hud-lvl-btn px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-stone-950 cursor-pointer transition" title="Vòng 1">V1</button>
+      <button type="button" data-lvl="1" class="hud-lvl-btn px-2 py-0.5 rounded-full text-[10px] font-bold text-amber-200/80 hover:text-amber-100 cursor-pointer transition" title="Vòng 2">V2</button>
+      <button type="button" data-lvl="2" class="hud-lvl-btn px-2 py-0.5 rounded-full text-[10px] font-bold text-amber-200/80 hover:text-amber-100 cursor-pointer transition" title="Vòng 3">V3</button>
+    </div>
     <div id="phase-badge" class="glass rounded-full px-2.5 py-1 text-[10px] sm:text-[11px] font-bold text-amber-200 flex items-center gap-1.5">
       <span class="w-1.5 h-1.5 rounded-full bg-amber-400 dot-live"></span>
       <span id="phase-text" class="truncate max-w-[115px] sm:max-w-none">Pha 1: Dỡ ngói</span>
@@ -119,7 +124,12 @@ button,a{touch-action:manipulation}
       <span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px] font-bold tracking-wider uppercase">Mác 2:1–12</span>
       <h2 class="vn-serif text-base sm:text-lg font-bold text-amber-200 leading-tight">Bốn Người Bạn Mái Nhà</h2>
     </div>
-    <p class="text-[11px] text-amber-100/85 leading-snug"><b class="text-emerald-300">Pha 1:</b> Chạm 8 ngói xanh • <b class="text-amber-300">Pha 2:</b> Hạ giường giữ nghiêng ±15°</p>
+    <p id="start-desc" class="text-[11px] text-amber-100/85 leading-snug"><b class="text-emerald-300">Pha 1:</b> Chạm 8 ngói xanh • <b class="text-amber-300">Pha 2:</b> 3 vòng hạ giường (Khó dần)</p>
+    <div class="w-full flex items-center justify-center gap-1.5" id="level-select-row">
+      <button type="button" data-lvl="0" class="lvl-pick-btn flex-1 py-1.5 px-2 rounded-xl text-[11px] font-bold bg-amber-400 text-stone-950 cursor-pointer transition">Vòng 1</button>
+      <button type="button" data-lvl="1" class="lvl-pick-btn flex-1 py-1.5 px-2 rounded-xl text-[11px] font-bold glass text-amber-200 cursor-pointer transition">Vòng 2</button>
+      <button type="button" data-lvl="2" class="lvl-pick-btn flex-1 py-1.5 px-2 rounded-xl text-[11px] font-bold glass text-amber-200 cursor-pointer transition">Vòng 3</button>
+    </div>
     <div class="w-full flex gap-2">
       <button id="btn-listen-intro" class="glass hover:bg-amber-900/60 py-2 px-3 rounded-xl text-amber-200 font-bold text-xs cursor-pointer shrink-0">🔊 Dẫn chuyện</button>
       <button id="btn-start-game" class="primary-btn flex-1 py-2 rounded-xl text-stone-950 font-extrabold text-xs sm:text-sm tracking-wide cursor-pointer">BẮT ĐẦU</button>
@@ -150,7 +160,7 @@ button,a{touch-action:manipulation}
       <span class="text-amber-100/80"><b id="stat-time" class="text-yellow-200">00:00</b> • <b id="stat-accuracy" class="text-emerald-300">100%</b></span>
     </div>
     <div class="flex items-center gap-1.5 shrink-0">
-      <button id="btn-play-again" class="primary-btn py-1.5 px-3.5 rounded-xl text-stone-950 font-extrabold text-xs cursor-pointer">Chơi lại</button>
+      <button id="btn-play-again" class="primary-btn py-1.5 px-3.5 rounded-xl text-stone-950 font-extrabold text-xs cursor-pointer">Vòng tiếp →</button>
       <a href="giaoduc.html" class="glass hover:bg-amber-900/60 py-1.5 px-2.5 rounded-xl text-amber-200 font-bold text-xs">Giáo Dục</a>
     </div>
   </div>
@@ -219,8 +229,70 @@ const sound = new SoundManager();
 
 /* === 2. GAME STATE & HOUSE HEIGHT CONSTANTS === */
 const ROOF_Y=10.75,ROOF_ANCHOR_Y=10.55,TILE_Y=11.00,FRIEND_Y=11.34;
+const LEVELS = [
+  {
+    name:'Vòng 1', short:'V1', maxTiltDeg:15.0, warnDeg:11.5, rs:1.15, ms:1.5, windAmp:0,
+    desc:'4 tầng xà gỗ so le!',
+    beams:[
+      [-3.30,8.50,3.9,'xà gỗ tầng 1 trái'],
+      [4.25,8.50,2.1,'xà gỗ tầng 1 phải'],
+      [-4.25,6.40,2.1,'xà gỗ tầng 2 trái'],
+      [2.45,6.40,5.5,'xà gỗ tầng 2 phải'],
+      [-2.50,4.30,5.4,'xà gỗ tầng 3 trái'],
+      [4.15,4.30,2.3,'xà gỗ tầng 3 phải'],
+      [-3.65,2.25,3.4,'xà gỗ tầng 4 trái'],
+      [3.70,2.25,3.3,'xà gỗ tầng 4 phải']
+    ],
+    lamps:[
+      [3.80,8.32,.66,'đèn dầu tầng 1 phải'],
+      [-3.80,6.22,.66,'đèn dầu tầng 2 trái'],
+      [3.75,4.12,.62,'đèn dầu tầng 3 phải']
+    ]
+  },
+  {
+    name:'Vòng 2', short:'V2', maxTiltDeg:15.0, warnDeg:11.5, rs:1.15, ms:1.5, windAmp:0,
+    desc:'4 tầng xà gỗ hẹp hơn!',
+    beams:[
+      [-2.95,8.65,4.5,'xà gỗ tầng 1 trái'],
+      [4.05,8.65,2.4,'xà gỗ tầng 1 phải'],
+      [-4.05,6.55,2.5,'xà gỗ tầng 2 trái'],
+      [2.20,6.55,6.0,'xà gỗ tầng 2 phải'],
+      [-2.20,4.40,5.9,'xà gỗ tầng 3 trái'],
+      [4.05,4.40,2.4,'xà gỗ tầng 3 phải'],
+      [-3.35,2.25,3.9,'xà gỗ tầng 4 trái'],
+      [3.40,2.25,3.8,'xà gỗ tầng 4 phải']
+    ],
+    lamps:[
+      [3.65,8.47,.66,'đèn dầu tầng 1 phải'],
+      [-3.65,6.37,.64,'đèn dầu tầng 2 trái'],
+      [3.65,4.22,.62,'đèn dầu tầng 3 phải']
+    ]
+  },
+  {
+    name:'Vòng 3', short:'V3', maxTiltDeg:15.0, warnDeg:11.5, rs:1.15, ms:1.5, windAmp:0,
+    desc:'5 tầng xà gỗ rất hẹp!',
+    beams:[
+      [-2.80,8.90,4.8,'xà gỗ tầng 1 trái'],
+      [3.95,8.90,2.6,'xà gỗ tầng 1 phải'],
+      [-4.00,7.25,2.6,'xà gỗ tầng 2 trái'],
+      [2.10,7.25,6.2,'xà gỗ tầng 2 phải'],
+      [-2.05,5.60,6.2,'xà gỗ tầng 3 trái'],
+      [4.05,5.60,2.4,'xà gỗ tầng 3 phải'],
+      [-3.95,3.95,2.6,'xà gỗ tầng 4 trái'],
+      [2.25,3.95,5.9,'xà gỗ tầng 4 phải'],
+      [-3.10,2.25,4.3,'xà gỗ tầng 5 trái'],
+      [3.35,2.25,3.8,'xà gỗ tầng 5 phải']
+    ],
+    lamps:[
+      [3.55,8.72,.62,'đèn dầu tầng 1 phải'],
+      [-3.60,7.07,.62,'đèn dầu tầng 2 trái'],
+      [3.65,5.42,.60,'đèn dầu tầng 3 phải'],
+      [-3.55,3.77,.60,'đèn dầu tầng 4 trái']
+    ]
+  }
+];
 const S = {
-  phase:'INTRO',startTime:0,tiles:[],targetTilesCount:0,removedTargetTiles:0,wrongClicks:0,
+  phase:'INTRO',levelIdx:0,startTime:0,tiles:[],targetTilesCount:0,removedTargetTiles:0,wrongClicks:0,
   leftRopeLength:.25,rightRopeLength:.25,minDrop:.25,maxDrop:10.05,maxTiltDeg:15.0,currentTiltDeg:0,
   holdingLeft:false,holdingRight:false,pullingLeft:false,pullingRight:false,movingLeft:false,movingRight:false,
   bedHorizontalOffset:0,lastBlockWarn:0,elasticBounceY:0,elasticVelY:0,patientSlideX:0,patientRollAngle:0,
@@ -462,10 +534,10 @@ function getIrisMat(hex){
 }
 
 /* === 5. SCENE GROUPS === */
-const houseGroup=new THREE.Group(),roofTilesGroup=new THREE.Group(),crowdGroup=new THREE.Group();
+const houseGroup=new THREE.Group(),obstaclesGroup=new THREE.Group(),roofTilesGroup=new THREE.Group(),crowdGroup=new THREE.Group();
 const friendsGroup=new THREE.Group(),bedGroup=new THREE.Group(),ropesGroup=new THREE.Group();
 const lampsGroup=new THREE.Group(),natureGroup=new THREE.Group(),fxGroup=new THREE.Group();
-scene.add(houseGroup,roofTilesGroup,crowdGroup,friendsGroup,bedGroup,ropesGroup,lampsGroup,natureGroup,fxGroup);
+scene.add(houseGroup,obstaclesGroup,roofTilesGroup,crowdGroup,friendsGroup,bedGroup,ropesGroup,lampsGroup,natureGroup,fxGroup);
 
 let jesusGroup=null,paralyticGroup=null,paralyticParts=null;
 let lfRope,lbRope,rfRope,rbRope,leftFriendsGroup,rightFriendsGroup,sunShaftMesh,dustPoints;
@@ -552,27 +624,8 @@ function buildHouseAndNature(){
     const r=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),holeMat);r.position.set(x,y,z);houseGroup.add(r);
   });
 
-  // 4 staggered tiers of jutting wooden cross-beams for a fun, challenging zig-zag descent!
-  S.obstacles=[];
-  const addBeam=(x,y,w,name)=>{
-    const b=new THREE.Mesh(new THREE.BoxGeometry(w,.36,1.18),PBR.m.wood);b.position.set(x,y,0);b.castShadow=b.receiveShadow=true;houseGroup.add(b);
-    // Decorative iron strap band near the protruding tip for crisp readability
-    const tipX=x<0?x+w/2-.18:x-w/2+.18;
-    const strap=new THREE.Mesh(new THREE.BoxGeometry(.14,.40,1.22),PBR.m.iron);strap.position.set(tipX,y,0);houseGroup.add(strap);
-    S.obstacles.push({name,minX:x-w/2,maxX:x+w/2,minY:y-.18,maxY:y+.18});
-  };
-  addBeam(-3.35,8.45,3.8,'xà gỗ tầng 1 trái');
-  addBeam(4.30,8.45,2.0,'xà gỗ tầng 1 phải');
-  addBeam(-4.30,6.35,2.0,'xà gỗ tầng 2 trái');
-  addBeam(2.45,6.35,5.6,'xà gỗ tầng 2 phải');
-  addBeam(-2.55,4.25,5.4,'xà gỗ tầng 3 trái');
-  addBeam(4.20,4.25,2.2,'xà gỗ tầng 3 phải');
-  addBeam(-3.75,2.25,3.2,'xà gỗ tầng 4 trái');
-  addBeam(3.75,2.25,3.2,'xà gỗ tầng 4 phải');
-
-  createLamp(3.85,8.27,.68,'đèn dầu tầng 1 phải');
-  createLamp(-3.85,6.17,.68,'đèn dầu tầng 2 trái');
-  createLamp(3.75,4.07,.62,'đèn dầu tầng 3 phải');
+  // Dynamic beams & lamps built per level via buildLevelObstacles()
+  buildLevelObstacles(S.levelIdx);
 
   // Soft volumetric-style sunbeam pouring through roof opening
   const shaftMat=new THREE.ShaderMaterial({
@@ -631,6 +684,39 @@ function buildNature(){
     const s=.7+Math.random()*.85;dm.scale.set(s,s*(.8+Math.random()*.6),s);dm.updateMatrix();gInst.setMatrixAt(placed++,dm.matrix);
   }
   gInst.count=placed;natureGroup.add(gInst);
+}
+
+function syncLevelButtons(idx){
+  document.querySelectorAll('.lvl-pick-btn').forEach((b,i)=>{
+    b.className=i===idx
+      ?'lvl-pick-btn flex-1 py-1.5 px-2 rounded-xl text-[11px] font-bold bg-amber-400 text-stone-950 cursor-pointer transition'
+      :'lvl-pick-btn flex-1 py-1.5 px-2 rounded-xl text-[11px] font-bold glass text-amber-200 cursor-pointer transition';
+  });
+  document.querySelectorAll('.hud-lvl-btn').forEach((b,i)=>{
+    b.className=i===idx
+      ?'hud-lvl-btn px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-stone-950 cursor-pointer transition'
+      :'hud-lvl-btn px-2 py-0.5 rounded-full text-[10px] font-bold text-amber-200/80 hover:text-amber-100 cursor-pointer transition';
+  });
+}
+
+function buildLevelObstacles(idx){
+  S.levelIdx=Math.max(0,Math.min(LEVELS.length-1,idx|0));
+  syncLevelButtons(S.levelIdx);
+  const lvl=LEVELS[S.levelIdx];
+  S.maxTiltDeg=lvl.maxTiltDeg;
+  while(obstaclesGroup.children.length)obstaclesGroup.remove(obstaclesGroup.children[0]);
+  while(lampsGroup.children.length)lampsGroup.remove(lampsGroup.children[0]);
+  S.obstacles=[];
+  lvl.beams.forEach(([x,y,w,name])=>{
+    const b=new THREE.Mesh(new THREE.BoxGeometry(w,.36,1.18),PBR.m.wood);
+    b.position.set(x,y,0);b.castShadow=!IS_MOBILE;b.receiveShadow=!IS_MOBILE;
+    obstaclesGroup.add(b);
+    const tipX=x<0?x+w/2-.18:x-w/2+.18;
+    const strap=new THREE.Mesh(new THREE.BoxGeometry(.14,.40,1.22),PBR.m.iron);
+    strap.position.set(tipX,y,0);obstaclesGroup.add(strap);
+    S.obstacles.push({name,minX:x-w/2,maxX:x+w/2,minY:y-.18,maxY:y+.18});
+  });
+  lvl.lamps.forEach(([x,topY,len,name])=>createLamp(x,topY,len,name));
 }
 
 function createLamp(x,topY,len,name){
@@ -1115,11 +1201,15 @@ function updateTileHUD(){
   document.getElementById('tile-counter').textContent=`${S.removedTargetTiles} / ${S.targetTilesCount}`;
   document.getElementById('tile-progress-bar').style.width=`${pct}%`;
 }
-function resetGame(){
+function resetGame(levelIdx,skipTiles){
+  if(typeof levelIdx==='number')S.levelIdx=Math.max(0,Math.min(LEVELS.length-1,levelIdx|0));
+  const lvl=LEVELS[S.levelIdx];
+  buildLevelObstacles(S.levelIdx);
   document.getElementById('modal-gameover').classList.add('hidden');document.getElementById('modal-gameover').classList.remove('flex');
   document.getElementById('victory-bar').classList.add('hidden');document.getElementById('danger-overlay').classList.add('hidden');
   Object.assign(S,{
     phase:'PHASE1_TILES',startTime:performance.now(),leftRopeLength:.25,rightRopeLength:.25,currentTiltDeg:0,
+    maxTiltDeg:lvl.maxTiltDeg,
     holdingLeft:false,holdingRight:false,pullingLeft:false,pullingRight:false,movingLeft:false,movingRight:false,
     bedHorizontalOffset:0,elasticBounceY:0,elasticVelY:0,patientSlideX:0,patientRollAngle:0,
     fallState:null,miracleProgress:0,victoryTimer:0,miracleStarted:false,victoryBarShown:false,lastRopeSig:'',lastTiltInt:999
@@ -1138,8 +1228,15 @@ function resetGame(){
   bedGroup.visible=true;ropesGroup.visible=true;miracleSpot.intensity=0;miracleSpot.visible=false;
   if(sunShaftMesh)sunShaftMesh.material.uniforms.uAlpha.value=.065;
   if(jesusGroup)jesusGroup.position.set(0,.3,-1.65);
-  buildRoofTiles();updateBedAndRopes(true);
-  document.getElementById('phase-text').textContent='Pha 1: Dỡ ngói';
+  buildRoofTiles();
+  if(skipTiles){
+    S.tiles.forEach(t=>{t.removed=true;t.animProgress=1;t.mesh.position.copy(t.targetPos);t.mesh.visible=false;});
+    S.removedTargetTiles=S.targetTilesCount;updateTileHUD();
+    startPhase2();
+    return;
+  }
+  updateBedAndRopes(true);
+  document.getElementById('phase-text').textContent=`${lvl.short} • Pha 1`;
   document.getElementById('hud-phase-1').classList.remove('hidden');
   document.getElementById('hud-phase-2').classList.add('hidden');
   S.cameraPreset=0;S.targetOrbitAzimuth=0;S.targetOrbitElevation=.55;S.targetZoom=1.0;S.baseCamRadius=innerWidth<520?14.6:11.6;S.baseLookAt.set(0,TILE_Y-.3,0.15);
@@ -1147,20 +1244,21 @@ function resetGame(){
   sound.playVoice('phase1_start');
 }
 function startPhase2(){
+  const lvl=LEVELS[S.levelIdx];
   S.phase='PHASE2_ROPE';
-  document.getElementById('phase-text').textContent='Pha 2: Hạ giường';
+  document.getElementById('phase-text').textContent=`${lvl.short} • Hạ giường`;
   document.getElementById('hud-phase-1').classList.add('hidden');
   document.getElementById('hud-phase-2').classList.remove('hidden');
   updateBedAndRopes(true);
   S.targetOrbitAzimuth=0;S.targetOrbitElevation=.08;S.targetZoom=1.0;S.baseCamRadius=18.2;S.baseLookAt.set(0,5.5,0);
-  showToast('Lách qua 4 tầng xà gỗ, giữ nghiêng trong ±15°!',3600);
+  showToast(`${lvl.name}: ${lvl.desc}`,3600);
   sound.playVoice('phase2_start');
 }
 function triggerFall(tiltDeg){
   if(S.phase==='FALLING')return;
   S.phase='FALLING';S.holdingLeft=S.holdingRight=S.pullingLeft=S.pullingRight=S.movingLeft=S.movingRight=false;
   document.getElementById('danger-overlay').classList.add('hidden');document.getElementById('hud-phase-2').classList.add('hidden');
-  sound.playTileError();showToast('⚠ Nghiêng quá ±15°!');
+  sound.playTileError();showToast(`⚠ Nghiêng quá ±${S.maxTiltDeg}°!`);
   const wp=new THREE.Vector3();paralyticGroup.getWorldPosition(wp);bedGroup.remove(paralyticGroup);scene.add(paralyticGroup);paralyticGroup.position.copy(wp);
   const dir=tiltDeg>0?-1:1;
   S.fallState={vx:dir*1.45,vy:.4,vz:.85,rz:dir*3.8,rx:2.6,tiltDeg,timer:0};
@@ -1176,14 +1274,18 @@ function triggerVictory(){
   if(S.phase==='VICTORY')return;
   S.phase='VICTORY';S.holdingLeft=S.holdingRight=S.pullingLeft=S.pullingRight=S.movingLeft=S.movingRight=false;
   document.getElementById('danger-overlay').classList.add('hidden');document.getElementById('hud-phase-2').classList.add('hidden');
-  document.getElementById('phase-text').textContent='Phép lạ!';
+  const lvl=LEVELS[S.levelIdx];
+  const isLast=S.levelIdx>=LEVELS.length-1;
+  document.getElementById('phase-text').textContent=isLast?'Hoàn thành 3 vòng!':`Xong ${lvl.short}!`;
+  const pBtn=document.getElementById('btn-play-again');
+  if(pBtn)pBtn.textContent=isLast?'Chơi lại':'Vòng tiếp →';
   sound.setMusicMood('victory');sound.playMiracle();sound.playVoice('victory');
   S.victoryTimer=0;S.miracleStarted=false;S.victoryBarShown=false;
   S.targetOrbitAzimuth=0.06;S.targetOrbitElevation=.18;S.targetZoom=1.0;S.baseCamRadius=8.2;S.baseLookAt.set(0,1.45,-.65);
   const sec=Math.max(1,Math.floor((performance.now()-S.startTime)/1000));
   document.getElementById('stat-time').textContent=`${String(sec/60|0).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
   document.getElementById('stat-accuracy').textContent=`${Math.round((S.targetTilesCount/(S.targetTilesCount+S.wrongClicks))*100)}%`;
-  showToast('“Hãy đứng dậy, vác giường ngươi mà đi về nhà!”',6000);
+  showToast(isLast?'Xuất sắc! Hoàn thành cả 3 vòng độ khó!':`Tuyệt vời! Sẵn sàng cho ${LEVELS[S.levelIdx+1].name}!`,5500);
 }
 
 /* === 13. MAIN LOOP === */
@@ -1208,13 +1310,19 @@ function updateChars(dt,ts){
 }
 
 function updatePhase2(dt,ts){
-  const rs=1.15,ms=1.5,pl=S.leftRopeLength,pr=S.rightRopeLength,po=S.bedHorizontalOffset;let mv=false;
+  const lvl=LEVELS[S.levelIdx];
+  const rs=lvl.rs,ms=lvl.ms,pl=S.leftRopeLength,pr=S.rightRopeLength,po=S.bedHorizontalOffset;let mv=false;
   if(S.holdingLeft&&S.leftRopeLength<S.maxDrop){S.leftRopeLength=Math.min(S.maxDrop,S.leftRopeLength+rs*dt);S.elasticVelY-=.45*dt;mv=true;}
   if(S.holdingRight&&S.rightRopeLength<S.maxDrop){S.rightRopeLength=Math.min(S.maxDrop,S.rightRopeLength+rs*dt);S.elasticVelY-=.45*dt;mv=true;}
   if(S.pullingLeft&&S.leftRopeLength>S.minDrop){S.leftRopeLength=Math.max(S.minDrop,S.leftRopeLength-rs*dt);S.elasticVelY+=.45*dt;mv=true;}
   if(S.pullingRight&&S.rightRopeLength>S.minDrop){S.rightRopeLength=Math.max(S.minDrop,S.rightRopeLength-rs*dt);S.elasticVelY+=.45*dt;mv=true;}
   if(S.movingLeft){S.bedHorizontalOffset=Math.max(-2.6,S.bedHorizontalOffset-ms*dt);mv=true;}
   if(S.movingRight){S.bedHorizontalOffset=Math.min(2.6,S.bedHorizontalOffset+ms*dt);mv=true;}
+  if(lvl.windAmp>0){
+    const sway=Math.sin(ts*(1.1+S.levelIdx*.35))*lvl.windAmp*dt;
+    S.leftRopeLength=THREE.MathUtils.clamp(S.leftRopeLength+sway,S.minDrop,S.maxDrop);
+    S.rightRopeLength=THREE.MathUtils.clamp(S.rightRopeLength-sway,S.minDrop,S.maxDrop);
+  }
   S.elasticVelY+=(-38*S.elasticBounceY-6.5*S.elasticVelY)*dt;
   S.elasticBounceY=THREE.MathUtils.clamp(S.elasticBounceY+S.elasticVelY*dt,-.14,.14);
   friendArms.forEach(fa=>{
@@ -1233,12 +1341,12 @@ function updatePhase2(dt,ts){
   const tilt=S.currentTiltDeg,absT=Math.abs(tilt);
   S.patientSlideX+=(-Math.sin(THREE.MathUtils.degToRad(tilt))*.95-S.patientSlideX)*6*dt;
   S.patientRollAngle=-THREE.MathUtils.degToRad(tilt)*1.4;
-  document.getElementById('danger-overlay').classList.toggle('hidden',absT<11.5);
+  document.getElementById('danger-overlay').classList.toggle('hidden',absT<lvl.warnDeg);
   const ti=Math.round(tilt);
   if(ti!==S.lastTiltInt){
     S.lastTiltInt=ti;const el=document.getElementById('tilt-readout');
     el.textContent=`${ti>0?'+':''}${ti}°`;
-    el.className=`text-xs tabular-nums ${absT>=11.5?'text-red-400':absT>=7?'text-amber-300':'text-emerald-300'}`;
+    el.className=`text-xs tabular-nums ${absT>=lvl.warnDeg?'text-red-400':absT>=lvl.warnDeg*0.65?'text-amber-300':'text-emerald-300'}`;
   }
   if(absT>S.maxTiltDeg){triggerFall(tilt);return;}
   if(S.leftRopeLength>=S.maxDrop-.05&&S.rightRopeLength>=S.maxDrop-.05)triggerVictory();
@@ -1250,7 +1358,7 @@ function updateFall(dt){
   paralyticGroup.position.x+=f.vx*dt;paralyticGroup.position.y+=f.vy*dt;paralyticGroup.position.z+=f.vz*dt;
   paralyticGroup.rotation.z+=f.rz*dt;paralyticGroup.rotation.x+=f.rx*dt;
   if(paralyticGroup.position.y<=.48){paralyticGroup.position.y=.48;f.vy=Math.abs(f.vy)*.25;f.vx*=.7;f.vz*=.7;f.rz*=.5;f.rx*=.5;}
-  if(f.timer>=1.35){scene.remove(paralyticGroup);S.fallState=null;triggerGameOver('Người bại đã trượt ngã!',`Độ nghiêng ${f.tiltDeg.toFixed(1)}° vượt ±15°. Thử giữ cân bằng nhé!`);}
+  if(f.timer>=1.35){scene.remove(paralyticGroup);S.fallState=null;triggerGameOver('Người bại đã trượt ngã!',`Độ nghiêng ${f.tiltDeg.toFixed(1)}° vượt ±${S.maxTiltDeg}°. Thử giữ cân bằng nhé!`);}
 }
 
 function updateVictory(dt,ts){
@@ -1381,11 +1489,32 @@ addEventListener('pointerup',e=>{
 addEventListener('pointercancel',e=>{S.activePointers.delete(e.pointerId);S.isDraggingCam=false;S.prevPinchDist=0;});
 renderer.domElement.addEventListener('wheel',e=>{e.preventDefault();S.targetZoom=THREE.MathUtils.clamp(S.targetZoom*(e.deltaY<0?1.1:.91),S.minZoom,S.maxZoom);},{passive:false});
 
+document.querySelectorAll('.lvl-pick-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const idx=Number(btn.dataset.lvl)||0;
+    buildLevelObstacles(idx);
+  });
+});
+document.querySelectorAll('.hud-lvl-btn').forEach(btn=>{
+  btn.addEventListener('click',async()=>{
+    await sound.init();
+    const idx=Number(btn.dataset.lvl)||0;
+    document.getElementById('modal-start').classList.add('hidden');
+    resetGame(idx, idx>0 || S.phase==='PHASE2_ROPE' || S.phase==='VICTORY');
+  });
+});
 document.getElementById('btn-listen-intro').addEventListener('click',async()=>{await sound.init();sound.playVoice('intro');});
-document.getElementById('btn-start-game').addEventListener('click',async()=>{await sound.init();document.getElementById('modal-start').classList.add('hidden');resetGame();});
-document.getElementById('btn-retry').addEventListener('click',resetGame);
-document.getElementById('btn-play-again').addEventListener('click',resetGame);
-document.getElementById('btn-restart-top').addEventListener('click',resetGame);
+document.getElementById('btn-start-game').addEventListener('click',async()=>{
+  await sound.init();
+  document.getElementById('modal-start').classList.add('hidden');
+  resetGame(S.levelIdx, S.levelIdx>0);
+});
+document.getElementById('btn-retry').addEventListener('click',()=>resetGame(S.levelIdx, S.levelIdx>0));
+document.getElementById('btn-play-again').addEventListener('click',()=>{
+  if(S.levelIdx<LEVELS.length-1)resetGame(S.levelIdx+1,true);
+  else resetGame(0,false);
+});
+document.getElementById('btn-restart-top').addEventListener('click',()=>resetGame(S.levelIdx,false));
 document.getElementById('btn-zoom-in').addEventListener('click',()=>{S.targetZoom=THREE.MathUtils.clamp(S.targetZoom*1.18,S.minZoom,S.maxZoom);});
 document.getElementById('btn-zoom-out').addEventListener('click',()=>{S.targetZoom=THREE.MathUtils.clamp(S.targetZoom/1.18,S.minZoom,S.maxZoom);});
 document.getElementById('btn-sound').addEventListener('click',async()=>{

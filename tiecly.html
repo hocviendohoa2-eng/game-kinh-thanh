@@ -565,9 +565,13 @@ let jesusMesh,jesusSeatedMesh,basinMesh,waterRippleMesh,breadGroup,breadLeftMesh
 let frontWallMesh,frontCornerCols=[],tricliniumGroup,foodGroup,dustPoints,moonBeamMesh;
 let moonlight,roomAmbientLight,sacredGlowLight,keySpotLight;
 let waterParticles=[];
-let isDragging=false,prevMouse={x:0,y:0},pointerDownPos={x:0,y:0};
+let isDragging=false,prevMouse={x:0,y:0},pointerDownPos={x:0,y:0},lastTapTime=0;
+let activePointers=new Map(),lastPinchDist=0,isPinching=false;
 let targetYaw=0,targetPitch=0,currentYaw=0,currentPitch=0;
+let targetZoom=1,currentZoom=1;
 let baseCameraPos=new THREE.Vector3(0,2.35,2.3),baseLookAt=new THREE.Vector3(0,0.85,-0.4);
+const _tmpCamPos=new THREE.Vector3(),_tmpCurLook=new THREE.Vector3();
+let camInit=false;
 let isFreeRoam=false,keysPressed={up:false,down:false,left:false,right:false};
 let clickMoveTarget=null,clickDiscipleTarget=null;
 const clickFloorPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),raycaster=new THREE.Raycaster();
@@ -1094,7 +1098,9 @@ waterRippleMesh=new THREE.Mesh(new THREE.RingGeometry(0.06,0.08,20),new THREE.Me
 waterRippleMesh.rotation.x=-Math.PI/2;waterRippleMesh.position.y=0.048;basinMesh.add(waterRippleMesh);
 const towel=new THREE.Mesh(new THREE.BoxGeometry(0.15,0.028,0.29),new THREE.MeshStandardMaterial({color:0xf2eee6,bumpMap:fm.bumpMap,bumpScale:0.014,roughness:0.92}));
 towel.position.set(0.2,0.06,0);towel.rotation.z=-0.22;basinMesh.add(towel);
-basinMesh.position.set(0,0.55,0.44);jesusMesh.add(basinMesh);
+basinMesh.position.set(0,0.56,0.36);jesusMesh.add(basinMesh);
+if(jesusMesh.userData.leftArm){jesusMesh.userData.leftArm.rotation.set(-0.58,0.12,0.10);}
+if(jesusMesh.userData.rightArm){jesusMesh.userData.rightArm.rotation.set(-0.58,-0.12,-0.10);}
 
 // Leather pouch with gleaming 30 pieces of silver
 silverBagMesh=new THREE.Group();
@@ -1208,41 +1214,72 @@ moonlight.position.set(6,4.2,-1.0);scene.add(moonlight);
 
 function setupControls(){
 const canvas=renderer.domElement;
-canvas.addEventListener('mousedown',e=>{
-if(e.button===0){isDragging=true;prevMouse={x:e.clientX,y:e.clientY};pointerDownPos={x:e.clientX,y:e.clientY};}
-else if(e.button===2)setFocusState(true);
+const clampPitch=p=>Math.max(-0.55,Math.min(0.95,p));
+const clampZoom=z=>Math.max(0.55,Math.min(2.2,z));
+const resetCamView=()=>{targetYaw=0;targetPitch=0;targetZoom=1;};
+
+canvas.addEventListener('pointerdown',e=>{
+if(e.button===2){setFocusState(true);return;}
+if(e.button!==0&&e.pointerType==='mouse')return;
+activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+if(activePointers.size===2){
+const pts=[...activePointers.values()];
+lastPinchDist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+isPinching=true;isDragging=false;
+return;
+}
+isDragging=true;isPinching=false;
+prevMouse={x:e.clientX,y:e.clientY};
+pointerDownPos={x:e.clientX,y:e.clientY};
+try{canvas.setPointerCapture(e.pointerId);}catch(_){}
 });
-window.addEventListener('mousemove',e=>{
-if(!isDragging)return;
-targetYaw=Math.max(-1.15,Math.min(1.15,targetYaw-(e.clientX-prevMouse.x)*0.004));
-targetPitch=Math.max(-0.5,Math.min(0.45,targetPitch-(e.clientY-prevMouse.y)*0.003));
+
+canvas.addEventListener('pointermove',e=>{
+if(activePointers.has(e.pointerId))activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+if(activePointers.size===2){
+const pts=[...activePointers.values()];
+const d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+if(lastPinchDist>0)targetZoom=clampZoom(targetZoom*(lastPinchDist/d));
+lastPinchDist=d;
+return;
+}
+if(!isDragging||isPinching)return;
+const sens=e.pointerType==='touch'?0.0068:0.0052;
+targetYaw-=(e.clientX-prevMouse.x)*sens;
+targetPitch=clampPitch(targetPitch+(e.clientY-prevMouse.y)*sens*0.78);
 prevMouse={x:e.clientX,y:e.clientY};
 });
-window.addEventListener('mouseup',e=>{
-if(e.button===0){
-if(isDragging&&Math.hypot(e.clientX-pointerDownPos.x,e.clientY-pointerDownPos.y)<6&&isFreeRoam&&currentChapterIdx===0&&e.target===canvas){
+
+const onPtrEnd=e=>{
+activePointers.delete(e.pointerId);
+if(activePointers.size<2){lastPinchDist=0;isPinching=false;}
+if(e.button===2){setFocusState(false);return;}
+if(!isDragging)return;
+const moved=Math.hypot(e.clientX-pointerDownPos.x,e.clientY-pointerDownPos.y);
+const tapLimit=e.pointerType==='touch'?11:6;
+if(moved<tapLimit){
+const now=performance.now();
+if(now-lastTapTime<300){
+resetCamView();
+lastTapTime=0;
+}else{
+lastTapTime=now;
+if(isFreeRoam&&currentChapterIdx===0&&e.target===canvas){
 handleChapter1Click(e.clientX,e.clientY);
 }
-isDragging=false;
 }
-if(e.button===2)setFocusState(false);
-});
+}
+isDragging=false;
+try{canvas.releasePointerCapture(e.pointerId);}catch(_){}
+};
+canvas.addEventListener('pointerup',onPtrEnd);
+canvas.addEventListener('pointercancel',onPtrEnd);
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
-canvas.addEventListener('touchstart',e=>{
-if(e.touches.length===1){isDragging=true;prevMouse={x:e.touches[0].clientX,y:e.touches[0].clientY};pointerDownPos={x:e.touches[0].clientX,y:e.touches[0].clientY};}
-},{passive:true});
-canvas.addEventListener('touchmove',e=>{
-if(!isDragging||e.touches.length!==1)return;
-targetYaw=Math.max(-1.15,Math.min(1.15,targetYaw-(e.touches[0].clientX-prevMouse.x)*0.005));
-targetPitch=Math.max(-0.5,Math.min(0.45,targetPitch-(e.touches[0].clientY-prevMouse.y)*0.004));
-prevMouse={x:e.touches[0].clientX,y:e.touches[0].clientY};
-},{passive:true});
-canvas.addEventListener('touchend',e=>{
-if(isDragging&&e.changedTouches.length===1&&Math.hypot(e.changedTouches[0].clientX-pointerDownPos.x,e.changedTouches[0].clientY-pointerDownPos.y)<10&&isFreeRoam&&currentChapterIdx===0){
-handleChapter1Click(e.changedTouches[0].clientX,e.changedTouches[0].clientY);
-}
-isDragging=false;
-});
+canvas.addEventListener('wheel',e=>{
+e.preventDefault();
+const factor=e.deltaY>0?1.09:0.92;
+targetZoom=clampZoom(targetZoom*factor);
+},{passive:false});
 
 const bf=document.getElementById('btn-focus');
 bf.addEventListener('mousedown',()=>setFocusState(true));
@@ -1252,8 +1289,9 @@ bf.addEventListener('touchstart',e=>{e.preventDefault();setFocusState(true);});
 bf.addEventListener('touchend',e=>{e.preventDefault();setFocusState(false);});
 
 window.addEventListener('keydown',e=>{
-if(!isFreeRoam)return;
 const k=e.key.toLowerCase();
+if(k==='r'){resetCamView();return;}
+if(!isFreeRoam)return;
 if(k==='w'||e.key==='ArrowUp')keysPressed.up=true;
 if(k==='s'||e.key==='ArrowDown')keysPressed.down=true;
 if(k==='a'||e.key==='ArrowLeft')keysPressed.left=true;
@@ -1297,7 +1335,7 @@ return;
 }
 if(raycaster.ray.intersectPlane(clickFloorPlane,_tmpHit)){
 clickDiscipleTarget=null;
-clickMoveTarget=new THREE.Vector3(Math.max(-3.6,Math.min(3.6,_tmpHit.x)),0,Math.max(-2.6,Math.min(2.6,_tmpHit.z)));
+clickMoveTarget=new THREE.Vector3(Math.max(-4.25,Math.min(4.25,_tmpHit.x)),0,Math.max(-3.45,Math.min(3.45,_tmpHit.z)));
 }
 }
 
@@ -1357,7 +1395,7 @@ b.className=i===index
 });
 baseCameraPos.set(ch.cameraPos.x,ch.cameraPos.y,ch.cameraPos.z);
 baseLookAt.set(ch.lookAt.x,ch.lookAt.y,ch.lookAt.z);
-targetYaw=0;targetPitch=0;isFreeRoam=(index===0);
+targetYaw=0;targetPitch=0;targetZoom=1;isFreeRoam=(index===0);
 keysPressed={up:false,down:false,left:false,right:false};
 clickMoveTarget=null;clickDiscipleTarget=null;nearbyDisciple=null;
 document.getElementById('btn-interact-wash').classList.add('hidden');
@@ -1517,13 +1555,16 @@ renderer.setSize(window.innerWidth,window.innerHeight);
 const clock=new THREE.Clock();
 function animate(){
 requestAnimationFrame(animate);
+if(document.hidden){clock.getDelta();return;}
 const dt=Math.min(clock.getDelta(),0.05);
 const elapsed=clock.elapsedTime;
 const k60=dt*60;
 
-// Flickering oil lamps
+// Flickering oil lamps (skip hidden lamps)
 for(let i=0;i<oilLamps.length;i++){
-const l=oilLamps[i],fl=Math.sin(elapsed*8.5+l.offset)*0.11+Math.cos(elapsed*16+l.offset)*0.05;
+const l=oilLamps[i];
+if(!l.base.visible)continue;
+const fl=Math.sin(elapsed*8.5+l.offset)*0.11+Math.cos(elapsed*16+l.offset)*0.05;
 l.light.intensity=l.baseIntensity+fl;
 l.flame.scale.set(0.85+fl*0.2,1.5+fl*0.5,0.85+fl*0.2);
 l.sprite.material.opacity=0.5+fl*0.6;
@@ -1560,13 +1601,23 @@ p.mesh.material.opacity=Math.max(0,p.life);
 if(p.life<=0){scene.remove(p.mesh);waterParticles.splice(i,1);}
 }
 
-// Chapter 1 free-roam walking
+// Chapter 1 free-roam walking (camera-relative, stops cleanly at walls)
 if(isFreeRoam&&currentChapterIdx===0){
 const sp=0.054*k60;let dx=0,dz=0;
-if(keysPressed.up)dz-=sp;if(keysPressed.down)dz+=sp;
-if(keysPressed.left)dx-=sp;if(keysPressed.right)dx+=sp;
-if(dx!==0||dz!==0){clickMoveTarget=null;clickDiscipleTarget=null;}
-else if(clickMoveTarget){
+let inX=(keysPressed.right?1:0)-(keysPressed.left?1:0);
+let inZ=(keysPressed.down?1:0)-(keysPressed.up?1:0);
+if(inX!==0||inZ!==0){
+clickMoveTarget=null;clickDiscipleTarget=null;
+camera.getWorldDirection(_tmpLook);
+_tmpLook.y=0;
+if(_tmpLook.lengthSq()<1e-5)_tmpLook.set(0,0,-1);
+_tmpLook.normalize();
+const rx=-_tmpLook.z,rz=_tmpLook.x;
+dx=(_tmpLook.x*(-inZ)+rx*inX);
+dz=(_tmpLook.z*(-inZ)+rz*inX);
+const len=Math.hypot(dx,dz);
+if(len>1e-5){dx=(dx/len)*sp;dz=(dz/len)*sp;}
+}else if(clickMoveTarget){
 const tx=clickMoveTarget.x-jesusMesh.position.x,tz=clickMoveTarget.z-jesusMesh.position.z,dist=Math.hypot(tx,tz);
 if(dist>0.14){dx=(tx/dist)*sp;dz=(tz/dist)*sp;}
 else{
@@ -1574,12 +1625,24 @@ clickMoveTarget=null;
 if(clickDiscipleTarget&&!clickDiscipleTarget.washed){const td=clickDiscipleTarget;clickDiscipleTarget=null;performWashDisciple(td);}
 }
 }
-if(dx!==0||dz!==0){
-jesusMesh.position.x=Math.max(-3.6,Math.min(3.6,jesusMesh.position.x+dx));
-jesusMesh.position.z=Math.max(-2.6,Math.min(2.6,jesusMesh.position.z+dz));
-jesusMesh.rotation.y=Math.atan2(dx,dz);
+const prevX=jesusMesh.position.x,prevZ=jesusMesh.position.z;
+const nextX=Math.max(-4.25,Math.min(4.25,prevX+dx));
+const nextZ=Math.max(-3.45,Math.min(3.45,prevZ+dz));
+const mx=nextX-prevX,mz=nextZ-prevZ;
+const moved=Math.hypot(mx,mz);
+if(moved>0.001){
+jesusMesh.position.x=nextX;
+jesusMesh.position.z=nextZ;
+const targetAng=Math.atan2(mx,mz);
+let diff=targetAng-jesusMesh.rotation.y;
+while(diff>Math.PI)diff-=Math.PI*2;
+while(diff<-Math.PI)diff+=Math.PI*2;
+jesusMesh.rotation.y+=diff*Math.min(1,0.22*k60);
 jesusMesh.position.y=Math.abs(Math.sin(elapsed*9.5))*0.042;
-}else{jesusMesh.position.y*=Math.pow(0.85,k60);}
+}else{
+jesusMesh.position.y*=Math.pow(0.85,k60);
+if(clickMoveTarget&&dx===0&&dz===0)clickMoveTarget=null;
+}
 
 baseCameraPos.set(jesusMesh.position.x*0.68,2.35,jesusMesh.position.z+2.45);
 baseLookAt.set(jesusMesh.position.x,0.72,jesusMesh.position.z-0.35);
@@ -1614,16 +1677,44 @@ breadRightMesh.rotation.z=-0.22*breadBreakProgress;
 }
 if(cupMesh)cupMesh.position.lerp(targetCupPos,0.08*k60);
 
-camera.position.lerp(baseCameraPos,0.06*k60);
-currentYaw+=(targetYaw-currentYaw)*0.08*k60;
-currentPitch+=(targetPitch-currentPitch)*0.08*k60;
+// Smooth 360° spherical orbit + zoom camera (frame-rate independent, zero GC)
+const smOrbit=1-Math.exp(-10*dt);
+const smFollow=1-Math.exp(-6.5*dt);
+currentYaw+=(targetYaw-currentYaw)*smOrbit;
+currentPitch+=(targetPitch-currentPitch)*smOrbit;
+currentZoom+=(targetZoom-currentZoom)*smOrbit;
+
+const ox=baseCameraPos.x-baseLookAt.x;
+const oy=baseCameraPos.y-baseLookAt.y;
+const oz=baseCameraPos.z-baseLookAt.z;
+const baseDist=Math.max(0.8,Math.hypot(ox,oy,oz));
+const baseYaw=Math.atan2(ox,oz);
+const basePitch=Math.atan2(oy,Math.hypot(ox,oz));
+
+const effYaw=baseYaw+currentYaw;
+const effPitch=Math.max(-0.22,Math.min(1.22,basePitch+currentPitch));
+const effDist=Math.max(1.1,Math.min(6.4,baseDist*currentZoom));
+const horiz=effDist*Math.cos(effPitch);
+
+_tmpCamPos.set(
+Math.max(-4.4,Math.min(4.4,baseLookAt.x+Math.sin(effYaw)*horiz)),
+Math.max(0.35,Math.min(3.85,baseLookAt.y+Math.sin(effPitch)*effDist)),
+Math.max(-4.4,Math.min(4.4,baseLookAt.z+Math.cos(effYaw)*horiz))
+);
+if(!camInit){
+camera.position.copy(_tmpCamPos);
+_tmpCurLook.copy(baseLookAt);
+camInit=true;
+}else{
+camera.position.lerp(_tmpCamPos,smFollow);
+_tmpCurLook.lerp(baseLookAt,smFollow);
+}
 const targetFov=isFocusing?43:54;
-camera.fov+=(targetFov-camera.fov)*0.1*k60;
+if(Math.abs(targetFov-camera.fov)>0.02){
+camera.fov+=(targetFov-camera.fov)*(1-Math.exp(-9*dt));
 camera.updateProjectionMatrix();
-_tmpLook.copy(baseLookAt);
-_tmpLook.x+=Math.sin(currentYaw)*2.5;
-_tmpLook.y+=Math.sin(currentPitch)*1.8;
-camera.lookAt(_tmpLook);
+}
+camera.lookAt(_tmpCurLook);
 renderer.render(scene,camera);
 }
 
