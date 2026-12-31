@@ -164,6 +164,196 @@
   <script id="mobile-webgl-perf">
     window.__IS_MOBILE_PERF__ = window.innerWidth <= 900 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
   </script>
+  <style id="mobile-landscape-fix">
+    @media (max-width: 640px) {
+      header {
+        padding: 7px 9px !important;
+        gap: 5px !important;
+      }
+      header a[href="ketnoi.html"] {
+        padding: 5px 9px !important;
+        font-size: 11px !important;
+        border-radius: 10px !important;
+      }
+      header a[href="ketnoi.html"] + div {
+        padding: 4px 8px !important;
+        border-radius: 10px !important;
+        gap: 6px !important;
+      }
+      header a[href="ketnoi.html"] + div img {
+        width: 28px !important;
+        height: 28px !important;
+      }
+      header h1 {
+        font-size: 0.78rem !important;
+      }
+      #soundToggleBtn {
+        padding: 6px !important;
+        border-radius: 10px !important;
+      }
+      #soundToggleBtn svg {
+        width: 17px !important;
+        height: 17px !important;
+      }
+      #openSettingsBtn {
+        padding: 6px 10px !important;
+        font-size: 11px !important;
+        border-radius: 10px !important;
+        gap: 4px !important;
+        box-shadow: 0 3px 0 #b45309 !important;
+      }
+      #openSettingsBtn svg {
+        width: 15px !important;
+        height: 15px !important;
+      }
+      body > div.fixed.bottom-4 {
+        bottom: 10px !important;
+      }
+      #randomCatchBtn, #resetPondBtn {
+        padding: 8px 16px !important;
+        font-size: 13px !important;
+        box-shadow: 0 3px 0 #065f46 !important;
+      }
+      #resetPondBtn {
+        box-shadow: 0 3px 0 #075985 !important;
+      }
+      #catchModal > div {
+        padding: 16px !important;
+        border-radius: 22px !important;
+      }
+      #catchModal svg {
+        max-height: 140px !important;
+      }
+      #caughtNameDisplay {
+        font-size: 1.35rem !important;
+      }
+      #continueBtn {
+        padding: 9px 14px !important;
+        font-size: 13.5px !important;
+      }
+      #applyNamesBtn {
+        padding: 8px 12px !important;
+        font-size: 13px !important;
+      }
+    }
+    @media (orientation: landscape) and (max-height: 580px) {
+      header {
+        padding: 5px 40px 5px 8px !important;
+        gap: 6px !important;
+        align-items: center !important;
+      }
+      header a[href="ketnoi.html"] {
+        padding: 4px 9px !important;
+        font-size: 11px !important;
+        border-radius: 9px !important;
+      }
+      header a[href="ketnoi.html"] + div {
+        padding: 3px 8px !important;
+        border-radius: 9px !important;
+        gap: 5px !important;
+      }
+      header a[href="ketnoi.html"] + div img {
+        width: 24px !important;
+        height: 24px !important;
+        border-radius: 6px !important;
+      }
+      header h1 {
+        font-size: 0.76rem !important;
+        line-height: 1.1 !important;
+      }
+      header p {
+        font-size: 10px !important;
+      }
+      #soundToggleBtn {
+        padding: 5px !important;
+        border-radius: 9px !important;
+      }
+      #soundToggleBtn svg {
+        width: 16px !important;
+        height: 16px !important;
+      }
+      #cameraBadge {
+        display: none !important;
+      }
+      #openSettingsBtn {
+        padding: 5px 10px !important;
+        font-size: 11px !important;
+        border-radius: 9px !important;
+        gap: 4px !important;
+        box-shadow: 0 2px 0 #b45309 !important;
+      }
+      #openSettingsBtn svg {
+        width: 14px !important;
+        height: 14px !important;
+      }
+      body > div.fixed.bottom-4 {
+        bottom: 8px !important;
+      }
+      #randomCatchBtn, #resetPondBtn {
+        padding: 6px 15px !important;
+        font-size: 12.5px !important;
+        box-shadow: 0 3px 0 #065f46 !important;
+      }
+      #resetPondBtn {
+        box-shadow: 0 3px 0 #075985 !important;
+      }
+      #settingsPanel {
+        max-width: 340px !important;
+      }
+      #settingsPanel > div:first-child {
+        padding: 8px 14px !important;
+      }
+      #settingsPanel > div:nth-child(2) {
+        padding: 10px 14px !important;
+      }
+      #namesTextarea {
+        max-height: 110px !important;
+        padding: 8px 10px !important;
+        font-size: 12.5px !important;
+      }
+      #settingsPanel > div:last-child {
+        padding: 8px 14px !important;
+      }
+      #applyNamesBtn {
+        padding: 7px 12px !important;
+        font-size: 12.5px !important;
+      }
+      #catchModal {
+        padding: 6px !important;
+      }
+      #catchModal > div {
+        max-width: 420px !important;
+        max-height: calc(100dvh - 12px) !important;
+        overflow-y: auto !important;
+        padding: 10px 14px !important;
+        border-radius: 18px !important;
+      }
+      #catchModal > div > div.relative.mx-auto {
+        width: 116px !important;
+        height: 104px !important;
+        margin: 2px auto !important;
+      }
+      #modalBadgeText {
+        font-size: 10.5px !important;
+        padding: 2px 10px !important;
+        margin-bottom: 2px !important;
+      }
+      #caughtNameDisplay {
+        font-size: 1.25rem !important;
+      }
+      #catchModal .mb-5 {
+        margin-bottom: 8px !important;
+      }
+      #catchModal .py-3.px-4 {
+        padding: 6px 10px !important;
+      }
+      #continueBtn {
+        padding: 7px 14px !important;
+        font-size: 12.5px !important;
+        box-shadow: 0 3px 0 #b45309 !important;
+      }
+    }
+  </style>
 <script src="supabase-config.js"></script>
 <script src="supabase-sync.js"></script>
 </head>

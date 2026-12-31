@@ -100,6 +100,268 @@
   <script id="mobile-webgl-perf">
     window.__IS_MOBILE_PERF__ = window.innerWidth <= 900 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
   </script>
+  <style id="mobile-landscape-fix">
+    @media (max-width: 640px) {
+      header {
+        padding: 6px 10px !important;
+      }
+      header > div {
+        gap: 6px !important;
+      }
+      header a[href="ketnoi.html"] {
+        gap: 6px !important;
+      }
+      header a[href="ketnoi.html"] > div:first-child {
+        width: 30px !important;
+        height: 30px !important;
+        border-radius: 8px !important;
+      }
+      header h1 {
+        font-size: 0.92rem !important;
+      }
+      #round-pills {
+        padding: 3px !important;
+        gap: 3px !important;
+      }
+      #round-pills button {
+        min-width: 24px !important;
+        height: 24px !important;
+        padding: 0 6px !important;
+        font-size: 10.5px !important;
+      }
+      header button {
+        padding: 5px 8px !important;
+        font-size: 11px !important;
+        border-radius: 8px !important;
+      }
+      main {
+        padding: 8px !important;
+        gap: 8px !important;
+      }
+      #btn-focus-inline {
+        padding: 4px 8px !important;
+        font-size: 11px !important;
+      }
+      #control-panel {
+        padding: 10px !important;
+        gap: 8px !important;
+      }
+      #zoom-modes-container {
+        gap: 6px !important;
+      }
+      .zoom-step-btn {
+        padding: 8px 9px !important;
+      }
+      .zoom-step-btn .font-bold {
+        font-size: 11.5px !important;
+      }
+      #btn-next-zoom {
+        padding: 9px 12px !important;
+        font-size: 12.5px !important;
+      }
+      #control-panel button {
+        padding-top: 7px !important;
+        padding-bottom: 7px !important;
+        font-size: 12px !important;
+      }
+      #answer-banner {
+        padding: 20px 12px 14px !important;
+      }
+      #answer-title {
+        font-size: 1.1rem !important;
+      }
+      #answer-verse {
+        font-size: 0.75rem !important;
+      }
+      #settings-modal > div,
+      #picker-modal > div {
+        max-height: calc(100dvh - 16px) !important;
+      }
+    }
+    @media (orientation: landscape) and (max-height: 580px) {
+      header {
+        padding: 4px 40px 4px 8px !important;
+      }
+      header > div {
+        flex-wrap: nowrap !important;
+        gap: 6px !important;
+      }
+      header a[href="ketnoi.html"] {
+        gap: 5px !important;
+        flex-shrink: 0 !important;
+      }
+      header a[href="ketnoi.html"] > div:first-child {
+        width: 26px !important;
+        height: 26px !important;
+        border-radius: 7px !important;
+      }
+      header h1 {
+        font-size: 0.82rem !important;
+        white-space: nowrap !important;
+      }
+      header p {
+        display: none !important;
+      }
+      #round-pills {
+        padding: 2px !important;
+        gap: 2px !important;
+        flex-shrink: 1 !important;
+      }
+      #round-pills button {
+        min-width: 22px !important;
+        height: 22px !important;
+        padding: 0 5px !important;
+        font-size: 10px !important;
+      }
+      header button {
+        padding: 4px 7px !important;
+        font-size: 10.5px !important;
+        border-radius: 7px !important;
+        flex-shrink: 0 !important;
+      }
+      main {
+        flex: none !important;
+        flex-direction: row !important;
+        align-items: stretch !important;
+        justify-content: space-between !important;
+        gap: 8px !important;
+        padding: 5px 40px 5px 8px !important;
+        max-width: 100vw !important;
+        height: calc(100dvh - 42px) !important;
+        max-height: calc(100dvh - 42px) !important;
+        overflow: hidden !important;
+      }
+      #image-column {
+        width: 63% !important;
+        height: calc(100dvh - 52px) !important;
+        min-height: 0 !important;
+        justify-content: flex-start !important;
+      }
+      #image-column > div:first-child {
+        margin-bottom: 4px !important;
+        flex-wrap: nowrap !important;
+      }
+      #image-column > div:first-child > div:first-child {
+        flex-wrap: nowrap !important;
+        gap: 4px !important;
+        min-width: 0 !important;
+      }
+      #image-column > div:first-child > div:last-child > div:first-child {
+        display: none !important;
+      }
+      #image-column > div:first-child span {
+        font-size: 10px !important;
+        padding: 2px 7px !important;
+        white-space: nowrap !important;
+      }
+      #zoom-badge {
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+      }
+      #btn-focus-inline {
+        padding: 2px 7px !important;
+        font-size: 10px !important;
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
+      }
+      #image-error {
+        padding: 12px !important;
+      }
+      #image-error i {
+        font-size: 1.6rem !important;
+        margin-bottom: 6px !important;
+      }
+      #image-error p {
+        font-size: 0.78rem !important;
+      }
+      #image-error button {
+        margin-top: 8px !important;
+        padding: 5px 12px !important;
+        font-size: 0.75rem !important;
+      }
+      #image-viewport {
+        flex: 1 1 0% !important;
+        min-height: 0 !important;
+        aspect-ratio: auto !important;
+        height: calc(100dvh - 82px) !important;
+        max-height: calc(100dvh - 82px) !important;
+        width: 100% !important;
+        border-radius: 12px !important;
+      }
+      #control-panel {
+        width: 37% !important;
+        height: 100% !important;
+        padding: 7px 8px !important;
+        gap: 5px !important;
+        overflow-y: auto !important;
+        border-radius: 12px !important;
+        justify-content: space-between !important;
+      }
+      #control-panel h3 {
+        font-size: 10px !important;
+        margin-bottom: 4px !important;
+      }
+      #zoom-modes-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 4px !important;
+      }
+      .zoom-step-btn {
+        padding: 5px 6px !important;
+        border-radius: 9px !important;
+      }
+      .zoom-step-btn .font-bold {
+        font-size: 10px !important;
+        line-height: 1.15 !important;
+      }
+      .zoom-step-btn .text-xs {
+        font-size: 9px !important;
+      }
+      .zoom-step-btn i {
+        display: none !important;
+      }
+      #btn-next-zoom {
+        padding: 7px 8px !important;
+        font-size: 11px !important;
+        border-radius: 9px !important;
+      }
+      #control-panel button {
+        padding: 5px 7px !important;
+        font-size: 10.5px !important;
+        border-radius: 9px !important;
+      }
+      #control-panel hr {
+        margin: 1px 0 !important;
+      }
+      #answer-banner {
+        padding: 14px 10px 8px !important;
+      }
+      #answer-title {
+        font-size: 0.95rem !important;
+      }
+      #answer-verse {
+        font-size: 0.7rem !important;
+      }
+      #settings-modal, #picker-modal {
+        padding: 6px !important;
+      }
+      #settings-modal > div, #picker-modal > div {
+        max-height: calc(100dvh - 12px) !important;
+        padding: 10px 14px !important;
+      }
+      #picker-container {
+        height: 54dvh !important;
+        aspect-ratio: auto !important;
+      }
+      body.focus-mode main {
+        padding: 4px 40px 4px 6px !important;
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+      }
+      body.focus-mode #image-viewport {
+        height: calc(100dvh - 36px) !important;
+      }
+    }
+  </style>
 <script src="supabase-config.js"></script>
 <script src="supabase-sync.js"></script>
 </head>

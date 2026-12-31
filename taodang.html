@@ -100,6 +100,198 @@
   <script id="mobile-webgl-perf">
     window.__IS_MOBILE_PERF__ = window.innerWidth <= 900 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
   </script>
+  <style id="mobile-landscape-fix">
+    @media (max-width: 640px) {
+      body {
+        padding: 8px !important;
+      }
+      header {
+        padding: 7px 10px !important;
+        gap: 6px !important;
+        border-radius: 13px !important;
+      }
+      header a[href="ketnoi.html"] {
+        padding: 5px 8px !important;
+        font-size: 11px !important;
+        border-radius: 9px !important;
+        gap: 4px !important;
+      }
+      header a[href="ketnoi.html"] + div {
+        width: 30px !important;
+        height: 30px !important;
+      }
+      header h1 {
+        font-size: 0.9rem !important;
+      }
+      #helpBtn {
+        width: 30px !important;
+        height: 30px !important;
+        font-size: 12px !important;
+      }
+      main {
+        margin: 8px 0 !important;
+        gap: 10px !important;
+      }
+      main > div > div {
+        padding: 10px !important;
+        border-radius: 16px !important;
+      }
+      #stageContainer {
+        height: 250px !important;
+      }
+      #rotateLeftBtn, #rotateRightBtn {
+        padding: 4px 7px !important;
+        font-size: 11px !important;
+        border-radius: 8px !important;
+      }
+      #rotateSlider {
+        width: 82px !important;
+      }
+      #resetPoseBtn, #captureBtn {
+        padding: 7px 12px !important;
+        font-size: 12px !important;
+        border-radius: 11px !important;
+      }
+      #closePhotoViewBtn, #prevPhotoBtn, #nextPhotoBtn {
+        width: 36px !important;
+        height: 36px !important;
+      }
+      #helpModal button {
+        padding: 8px 12px !important;
+        font-size: 13px !important;
+      }
+    }
+    @media (orientation: landscape) and (max-height: 580px) {
+      body {
+        padding: 5px 40px 5px 8px !important;
+        justify-content: flex-start !important;
+      }
+      header {
+        max-width: 100vw !important;
+        padding: 4px 10px !important;
+        gap: 6px !important;
+        border-radius: 11px !important;
+        flex-wrap: nowrap !important;
+      }
+      header a[href="ketnoi.html"] {
+        padding: 4px 8px !important;
+        font-size: 10.5px !important;
+        border-radius: 8px !important;
+        gap: 4px !important;
+        box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3) !important;
+        white-space: nowrap !important;
+      }
+      header a[href="ketnoi.html"] + div {
+        width: 26px !important;
+        height: 26px !important;
+        border-radius: 7px !important;
+      }
+      header h1 {
+        font-size: 0.85rem !important;
+        white-space: nowrap !important;
+      }
+      header p {
+        display: none !important;
+      }
+      #photoCountBadge {
+        font-size: 0.85rem !important;
+      }
+      #helpBtn {
+        width: 28px !important;
+        height: 28px !important;
+        font-size: 12px !important;
+        border-radius: 8px !important;
+      }
+      main {
+        max-width: 100vw !important;
+        grid-template-columns: 40% 60% !important;
+        gap: 8px !important;
+        margin: 5px 0 0 !important;
+        flex: 1 1 0% !important;
+        min-height: 0 !important;
+        height: calc(100dvh - 52px) !important;
+      }
+      main > div {
+        min-height: 0 !important;
+        height: 100% !important;
+      }
+      main > div > div {
+        padding: 7px 8px !important;
+        border-radius: 14px !important;
+        border-width: 1.5px !important;
+        height: 100% !important;
+        min-height: 0 !important;
+      }
+      #galleryContainer {
+        max-height: none !important;
+        min-height: 0 !important;
+        flex: 1 !important;
+        gap: 6px !important;
+      }
+      #emptyGalleryMsg {
+        padding: 14px 8px !important;
+        font-size: 11px !important;
+      }
+      main > div:last-child > div > div:first-child {
+        margin-bottom: 3px !important;
+        padding: 0 2px !important;
+        flex-wrap: nowrap !important;
+      }
+      main > div:last-child > div > div:first-child > span:last-child {
+        display: none !important;
+      }
+      #stageContainer {
+        flex: 1 1 0% !important;
+        height: auto !important;
+        min-height: 110px !important;
+        border-radius: 12px !important;
+      }
+      main > div:last-child > div > div:nth-child(3) {
+        margin-top: 4px !important;
+        padding: 3px 7px !important;
+        border-radius: 9px !important;
+        flex-wrap: nowrap !important;
+      }
+      #rotateLeftBtn, #rotateRightBtn {
+        padding: 2px 6px !important;
+        font-size: 9.5px !important;
+        border-radius: 6px !important;
+      }
+      #rotateSlider {
+        width: 72px !important;
+      }
+      #rotateAngleLabel {
+        font-size: 10px !important;
+      }
+      main > div:last-child > div > div:last-child {
+        margin-top: 4px !important;
+        gap: 6px !important;
+      }
+      #resetPoseBtn, #captureBtn {
+        padding: 4px 10px !important;
+        font-size: 11px !important;
+        border-radius: 8px !important;
+        box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3) !important;
+      }
+      #closePhotoViewBtn, #prevPhotoBtn, #nextPhotoBtn {
+        width: 34px !important;
+        height: 34px !important;
+      }
+      #helpModal > div {
+        max-height: calc(100dvh - 14px) !important;
+        overflow-y: auto !important;
+        padding: 12px 16px !important;
+        gap: 8px !important;
+      }
+      #helpModal ul {
+        font-size: 12px !important;
+      }
+      #startPlayBtn {
+        padding: 7px 12px !important;
+        font-size: 12.5px !important;
+      }
+    }
+  </style>
 <script src="supabase-config.js"></script>
 <script src="supabase-sync.js"></script>
 </head>

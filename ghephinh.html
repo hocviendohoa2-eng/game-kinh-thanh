@@ -113,6 +113,234 @@
   <script id="mobile-webgl-perf">
     window.__IS_MOBILE_PERF__ = window.innerWidth <= 900 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
   </script>
+  <style id="mobile-landscape-fix">
+    @media (max-width: 640px) {
+      body {
+        padding: 8px !important;
+      }
+      body > div > div:first-child {
+        padding: 10px 12px !important;
+        gap: 8px !important;
+        border-radius: 14px !important;
+      }
+      body > div > div:first-child > div:first-child {
+        gap: 10px !important;
+      }
+      body > div > div:first-child a[href="ketnoi.html"] {
+        padding: 4px 9px !important;
+        font-size: 11.5px !important;
+      }
+      body > div > div:first-child h1 {
+        font-size: 1.08rem !important;
+      }
+      body > div > div:first-child h1 img {
+        width: 28px !important;
+        height: 28px !important;
+      }
+      #theme-info {
+        font-size: 11.5px !important;
+      }
+      #theme-selector {
+        padding: 5px 8px !important;
+        font-size: 12px !important;
+      }
+      #timer-display {
+        font-size: 0.9rem !important;
+        width: 44px !important;
+      }
+      #sound-btn, #toggle-settings-btn, #preview-btn, #fullscreen-btn {
+        padding: 6px !important;
+        font-size: 11px !important;
+      }
+      #sound-btn svg, #toggle-settings-btn svg, #preview-btn svg, #fullscreen-btn svg {
+        width: 16px !important;
+        height: 16px !important;
+      }
+      #start-btn {
+        padding: 6px 14px !important;
+        font-size: 12.5px !important;
+      }
+      #game-area {
+        gap: 10px !important;
+      }
+      .game-card {
+        padding: 10px !important;
+        border-radius: 14px !important;
+      }
+      .game-card h2 {
+        font-size: 0.92rem !important;
+        margin-bottom: 8px !important;
+      }
+      #pool-area {
+        min-height: 160px !important;
+        padding: 8px !important;
+      }
+      #settings-panel button {
+        padding: 6px 10px !important;
+        font-size: 12px !important;
+      }
+    }
+    @media (orientation: landscape) and (max-height: 580px) {
+      body {
+        padding: 6px 40px 6px 8px !important;
+      }
+      body > div {
+        gap: 6px !important;
+      }
+      body > div > * + * {
+        margin-top: 6px !important;
+      }
+      body > div > div:first-child {
+        padding: 4px 8px !important;
+        gap: 4px !important;
+        border-radius: 10px !important;
+      }
+      body > div > div:first-child > div:first-child {
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        gap: 6px !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+      }
+      body > div > div:first-child > div:first-child > div:first-child {
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        gap: 6px !important;
+        min-width: 0 !important;
+        flex-shrink: 1 !important;
+      }
+      body > div > div:first-child a[href="ketnoi.html"] {
+        padding: 3px 7px !important;
+        font-size: 10px !important;
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
+      }
+      body > div > div:first-child h1 {
+        font-size: 0.82rem !important;
+        white-space: nowrap !important;
+      }
+      body > div > div:first-child h1 img {
+        width: 22px !important;
+        height: 22px !important;
+      }
+      #theme-info {
+        display: none !important;
+      }
+      #theme-selector {
+        padding: 3px 6px !important;
+        font-size: 10.5px !important;
+        max-width: 120px !important;
+      }
+      #timer-display {
+        font-size: 0.8rem !important;
+        width: 40px !important;
+      }
+      body > div > div:first-child > div:first-child > div:last-child {
+        flex-wrap: nowrap !important;
+        gap: 5px !important;
+        flex-shrink: 0 !important;
+      }
+      body > div > div:first-child > div:first-child > div:last-child > div:nth-child(2) {
+        padding: 3px 6px !important;
+        gap: 3px !important;
+      }
+      label[class*="text-[10px]"] {
+        display: none !important;
+      }
+      #sound-btn, #toggle-settings-btn, #preview-btn, #fullscreen-btn {
+        padding: 4px 6px !important;
+        font-size: 10.5px !important;
+      }
+      #sound-btn svg, #toggle-settings-btn svg, #preview-btn svg, #fullscreen-btn svg {
+        width: 14px !important;
+        height: 14px !important;
+      }
+      #fs-label {
+        display: none !important;
+      }
+      #start-btn {
+        padding: 4px 10px !important;
+        font-size: 11px !important;
+        white-space: nowrap !important;
+      }
+      #game-area,
+      #game-area:fullscreen,
+      #game-area:-webkit-full-screen,
+      .game-area-fullscreen {
+        flex-direction: row !important;
+        gap: 8px !important;
+        align-items: stretch !important;
+        overflow: hidden !important;
+      }
+      #game-area:fullscreen,
+      #game-area:-webkit-full-screen,
+      .game-area-fullscreen {
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        padding: 6px 40px 6px 8px !important;
+      }
+      .game-card {
+        padding: 8px !important;
+        border-radius: 12px !important;
+        min-width: 0 !important;
+      }
+      .game-card h2 {
+        font-size: 0.82rem !important;
+        margin-bottom: 5px !important;
+      }
+      #pool-area {
+        min-height: 0 !important;
+        max-height: calc(100dvh - 115px) !important;
+        overflow-y: auto !important;
+        padding: 6px !important;
+        gap: 5px !important;
+      }
+      #board-container {
+        height: calc(100dvh - 115px) !important;
+        max-height: calc(100dvh - 115px) !important;
+        width: auto !important;
+        max-width: 100% !important;
+        margin: 0 auto !important;
+      }
+      #game-area:fullscreen #pool-area,
+      #game-area:-webkit-full-screen #pool-area,
+      .game-area-fullscreen #pool-area {
+        max-height: calc(100dvh - 52px) !important;
+      }
+      #game-area:fullscreen #board-container,
+      #game-area:-webkit-full-screen #board-container,
+      .game-area-fullscreen #board-container {
+        height: calc(100dvh - 52px) !important;
+        max-height: calc(100dvh - 52px) !important;
+        width: auto !important;
+        max-width: 100% !important;
+      }
+      #fullscreen-floating-bar {
+        top: 6px !important;
+        right: 40px !important;
+        padding: 3px 8px !important;
+        gap: 6px !important;
+      }
+      #win-screen {
+        padding: 10px !important;
+      }
+      #win-screen h3 {
+        font-size: 1.15rem !important;
+        margin-bottom: 4px !important;
+      }
+      #win-screen p {
+        font-size: 0.8rem !important;
+        margin-bottom: 8px !important;
+      }
+      #win-screen button {
+        padding: 6px 12px !important;
+        font-size: 0.8rem !important;
+      }
+      #zoom-modal img {
+        max-height: 88dvh !important;
+      }
+    }
+  </style>
 <script src="supabase-config.js"></script>
 <script src="supabase-sync.js"></script>
 </head>

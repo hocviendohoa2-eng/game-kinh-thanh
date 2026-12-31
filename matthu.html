@@ -128,6 +128,214 @@
   <script id="mobile-webgl-perf">
     window.__IS_MOBILE_PERF__ = window.innerWidth <= 900 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
   </script>
+  <style id="mobile-landscape-fix">
+    @media (max-width: 640px) {
+      body {
+        padding: 8px !important;
+      }
+      header {
+        gap: 6px !important;
+        padding-bottom: 8px !important;
+      }
+      header a[href="ketnoi.html"] > div:first-child {
+        width: 32px !important;
+        height: 32px !important;
+      }
+      header h1 {
+        font-size: 1.05rem !important;
+      }
+      #round-tabs-container {
+        padding: 3px !important;
+        gap: 3px !important;
+      }
+      #round-tabs-container button {
+        padding: 4px 8px !important;
+        font-size: 11px !important;
+      }
+      #btn-sound-toggle, header > div:last-child button {
+        padding: 6px 9px !important;
+        font-size: 11.5px !important;
+        border-radius: 10px !important;
+      }
+      main {
+        padding: 8px 0 !important;
+        gap: 10px !important;
+      }
+      #cipher-stage {
+        padding: 18px 12px !important;
+        min-height: 220px !important;
+        border-radius: 18px !important;
+      }
+      #btn-expand {
+        top: 8px !important;
+        right: 8px !important;
+        padding: 5px 8px !important;
+        font-size: 11px !important;
+      }
+      .word-chip {
+        padding: 6px 10px !important;
+        font-size: 14px !important;
+      }
+      main > div:last-child button {
+        padding: 8px 12px !important;
+        font-size: 12px !important;
+        border-radius: 11px !important;
+      }
+      #btn-result {
+        padding: 9px 16px !important;
+        font-size: 13px !important;
+      }
+      #settings-modal button {
+        padding: 6px 10px !important;
+        font-size: 12px !important;
+      }
+    }
+    @media (orientation: landscape) and (max-height: 580px) {
+      body {
+        padding: 5px 40px 5px 10px !important;
+        justify-content: flex-start !important;
+      }
+      header {
+        gap: 6px !important;
+        padding-bottom: 5px !important;
+        flex-wrap: nowrap !important;
+      }
+      header a[href="ketnoi.html"] {
+        gap: 6px !important;
+        flex-shrink: 0 !important;
+      }
+      header a[href="ketnoi.html"] > div:first-child {
+        width: 26px !important;
+        height: 26px !important;
+        border-radius: 7px !important;
+      }
+      header h1 {
+        font-size: 0.92rem !important;
+        white-space: nowrap !important;
+      }
+      header p {
+        display: none !important;
+      }
+      #round-tabs-container {
+        padding: 2px !important;
+        gap: 2px !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        max-width: 48vw !important;
+      }
+      #round-tabs-container button {
+        padding: 3px 7px !important;
+        font-size: 10.5px !important;
+        white-space: nowrap !important;
+      }
+      #btn-sound-toggle, header > div:last-child button {
+        padding: 4px 8px !important;
+        font-size: 11px !important;
+        border-radius: 8px !important;
+        flex-shrink: 0 !important;
+      }
+      main {
+        flex: 1 !important;
+        min-height: 0 !important;
+        margin: 0 auto !important;
+        padding: 5px 0 0 !important;
+        gap: 6px !important;
+        justify-content: center !important;
+      }
+      #round-badge {
+        padding: 3px 9px !important;
+        font-size: 10.5px !important;
+      }
+      #timer-display {
+        font-size: 0.85rem !important;
+      }
+      #cipher-stage {
+        min-height: 120px !important;
+        padding: 12px 14px !important;
+        border-radius: 16px !important;
+        flex: 1 !important;
+        overflow-y: auto !important;
+      }
+      .stage-expanded {
+        padding: 10px 42px 10px 12px !important;
+      }
+      #btn-expand {
+        top: 6px !important;
+        right: 6px !important;
+        padding: 4px 7px !important;
+        font-size: 10.5px !important;
+      }
+      #btn-hint {
+        padding: 3px 10px !important;
+        font-size: 11px !important;
+      }
+      #cipher-stage > div:nth-child(4) {
+        margin-bottom: 8px !important;
+      }
+      #cipher-container {
+        gap: 6px !important;
+        margin: 4px 0 !important;
+      }
+      .word-chip {
+        padding: 4px 9px !important;
+        font-size: 13px !important;
+      }
+      #result-box {
+        margin-top: 8px !important;
+        padding-top: 8px !important;
+      }
+      #answer-text {
+        font-size: 1.05rem !important;
+        line-height: 1.35 !important;
+      }
+      #answer-ref {
+        font-size: 0.88rem !important;
+        margin-top: 2px !important;
+      }
+      #expanded-controls {
+        margin-top: 8px !important;
+        gap: 6px !important;
+      }
+      #expanded-controls button {
+        padding: 5px 10px !important;
+        font-size: 11.5px !important;
+      }
+      main > div:last-child {
+        margin-top: 2px !important;
+        gap: 6px !important;
+      }
+      main > div:last-child button {
+        padding: 6px 11px !important;
+        font-size: 11.5px !important;
+        border-radius: 10px !important;
+      }
+      #btn-result {
+        padding: 6px 16px !important;
+        font-size: 12.5px !important;
+      }
+      footer {
+        display: none !important;
+      }
+      #settings-modal {
+        padding: 6px !important;
+      }
+      #settings-modal > div {
+        max-height: calc(100dvh - 12px) !important;
+        border-radius: 16px !important;
+      }
+      #settings-modal > div > div:first-child,
+      #settings-modal > div > div:last-child {
+        padding: 8px 12px !important;
+      }
+      #settings-modal > div > div:nth-child(2) {
+        padding: 8px 12px !important;
+      }
+      #settings-modal button {
+        padding: 5px 10px !important;
+        font-size: 11.5px !important;
+      }
+    }
+  </style>
 <script src="supabase-config.js"></script>
 <script src="supabase-sync.js"></script>
 </head>
