@@ -296,7 +296,7 @@ const S = {
   leftRopeLength:.25,rightRopeLength:.25,minDrop:.25,maxDrop:10.05,maxTiltDeg:15.0,currentTiltDeg:0,
   holdingLeft:false,holdingRight:false,pullingLeft:false,pullingRight:false,movingLeft:false,movingRight:false,
   bedHorizontalOffset:0,lastBlockWarn:0,elasticBounceY:0,elasticVelY:0,patientSlideX:0,patientRollAngle:0,
-  fallState:null,obstacles:[],cameraPreset:0,
+  fallState:null,obstacles:[],beamTiers:[],cameraPreset:0,
   baseCamRadius:18.6,baseLookAt:new THREE.Vector3(0,5.8,0),currentLookAt:new THREE.Vector3(0,5.8,0),
   targetOrbitAzimuth:0.08,currentOrbitAzimuth:0.08,targetOrbitElevation:0.20,currentOrbitElevation:0.20,
   targetZoom:1.0,currentZoom:1.0,minZoom:0.48,maxZoom:2.0,
@@ -706,7 +706,7 @@ function buildLevelObstacles(idx){
   S.maxTiltDeg=lvl.maxTiltDeg;
   while(obstaclesGroup.children.length)obstaclesGroup.remove(obstaclesGroup.children[0]);
   while(lampsGroup.children.length)lampsGroup.remove(lampsGroup.children[0]);
-  S.obstacles=[];
+  S.obstacles=[];S.beamTiers=[];
   lvl.beams.forEach(([x,y,w,name])=>{
     const b=new THREE.Mesh(new THREE.BoxGeometry(w,.36,1.18),PBR.m.wood);
     b.position.set(x,y,0);b.castShadow=!IS_MOBILE;b.receiveShadow=!IS_MOBILE;
@@ -716,6 +716,11 @@ function buildLevelObstacles(idx){
     strap.position.set(tipX,y,0);obstaclesGroup.add(strap);
     S.obstacles.push({name,minX:x-w/2,maxX:x+w/2,minY:y-.18,maxY:y+.18});
   });
+  for(let i=0;i+1<lvl.beams.length;i+=2){
+    const [lx,ly,lw]=lvl.beams[i],[rx,,rw]=lvl.beams[i+1];
+    S.beamTiers.push({y:ly,minY:ly-.18,maxY:ly+.18,lMax:lx+lw/2,rMin:rx-rw/2});
+  }
+  S.beamTiers.sort((a,b)=>b.y-a.y);
   lvl.lamps.forEach(([x,topY,len,name])=>createLamp(x,topY,len,name));
 }
 
@@ -1099,26 +1104,69 @@ function buildBedAndRopes(){
   animChars.push({root:paralyticGroup,chest:blanket,head:hp,eyelids,baseY:.16,phase:.5,nextBlink:2,blinkTimer:0,isBlinking:false,isLying:true});
   paralyticGroup.position.set(-.06,.16,0);bedGroup.add(paralyticGroup);
 
+  const MAX_ROPE_SEGS=14;
   const ropeGeo=new THREE.CylinderGeometry(.030,.030,1,IS_MOBILE?6:8,1);
   const mkRope=()=>{
-    const m=new THREE.Mesh(ropeGeo,PBR.m.rope);
-    m.castShadow=!IS_MOBILE;ropesGroup.add(m);return m;
+    const grp=new THREE.Group();
+    const segs=[];
+    for(let i=0;i<MAX_ROPE_SEGS;i++){
+      const m=new THREE.Mesh(ropeGeo,PBR.m.rope);
+      m.castShadow=!IS_MOBILE;m.visible=false;
+      grp.add(m);segs.push(m);
+    }
+    grp.userData.segs=segs;
+    ropesGroup.add(grp);return grp;
   };
   lfRope=mkRope();lbRope=mkRope();rfRope=mkRope();rbRope=mkRope();
   updateBedAndRopes(true);
 }
 
 const _rUp=new THREE.Vector3(0,1,0),_rA=new THREE.Vector3(),_rB=new THREE.Vector3(),_rD=new THREE.Vector3();
-function setRopeSegment(m,ax,ay,az,bx,by,bz){
-  _rA.set(ax,ay,az);_rB.set(bx,by,bz);
-  _rD.subVectors(_rB,_rA);
-  const len=_rD.length();
-  if(len<0.001){m.visible=false;return;}
-  m.visible=true;
-  m.position.addVectors(_rA,_rB).multiplyScalar(0.5);
-  m.scale.set(1,len,1);
-  _rD.multiplyScalar(1/len);
-  m.quaternion.setFromUnitVectors(_rUp,_rD);
+function solveRopePath(ax,ay,bx,by,isRight){
+  const padL=isRight?.10:.04,padR=isRight?.04:.10;
+  const nodes=[[ax,ay,ax,ax]];
+  for(const t of S.beamTiers){
+    const lo=t.lMax+padL,hi=t.rMin-padR;
+    const yTop=t.maxY+.025,yBot=t.minY-.025;
+    if(yTop<ay-.005&&yTop>by+.005)nodes.push([ax,yTop,lo,hi]);
+    if(yBot<ay-.005&&yBot>by+.005)nodes.push([ax,yBot,lo,hi]);
+  }
+  nodes.push([bx,by,bx,bx]);
+  const n=nodes.length;
+  if(n>2){
+    for(let i=1;i<n-1;i++){
+      const f=(nodes[i][1]-ay)/(by-ay);
+      nodes[i][0]=THREE.MathUtils.clamp(ax+(bx-ax)*f,nodes[i][2],nodes[i][3]);
+    }
+    for(let it=0;it<36;it++){
+      for(let i=1;i<n-1;i++){
+        const py=nodes[i-1][1],ny=nodes[i+1][1],dy=ny-py;
+        if(Math.abs(dy)<1e-5)continue;
+        const f=(nodes[i][1]-py)/dy;
+        const tx=nodes[i-1][0]+(nodes[i+1][0]-nodes[i-1][0])*f;
+        nodes[i][0]=THREE.MathUtils.clamp(tx,nodes[i][2],nodes[i][3]);
+      }
+    }
+  }
+  return nodes;
+}
+function applyRopePath(grp,nodes,z){
+  const segs=grp.userData.segs;
+  const count=Math.min(segs.length,nodes.length-1);
+  for(let i=0;i<segs.length;i++){
+    const m=segs[i];
+    if(i>=count){m.visible=false;continue;}
+    _rA.set(nodes[i][0],nodes[i][1],z);
+    _rB.set(nodes[i+1][0],nodes[i+1][1],z);
+    _rD.subVectors(_rB,_rA);
+    const len=_rD.length();
+    if(len<0.002){m.visible=false;continue;}
+    m.visible=true;
+    m.position.addVectors(_rA,_rB).multiplyScalar(0.5);
+    m.scale.set(1,len+.02,1);
+    _rD.multiplyScalar(1/len);
+    m.quaternion.setFromUnitVectors(_rUp,_rD);
+  }
 }
 
 function updateBedAndRopes(force=false){
@@ -1142,12 +1190,14 @@ function updateBedAndRopes(force=false){
   if(force||sig!==S.lastRopeSig){
     S.lastRopeSig=sig;
     const ca=Math.cos(ar),sa=Math.sin(ar),ringY=.10;
-    const lx=off-.95*ca-ringY*sa,lhy=cy-.95*sa+ringY*ca;
-    const rx=off+.95*ca-ringY*sa,rhy=cy+.95*sa+ringY*ca;
-    setRopeSegment(lfRope,la,ry,fz,lx,Math.min(ry-.04,lhy),fz);
-    setRopeSegment(lbRope,la,ry,bz,lx,Math.min(ry-.04,lhy),bz);
-    setRopeSegment(rfRope,ra,ry,fz,rx,Math.min(ry-.04,rhy),fz);
-    setRopeSegment(rbRope,ra,ry,bz,rx,Math.min(ry-.04,rhy),bz);
+    const lx=off-.95*ca-ringY*sa,lhy=Math.min(ry-.04,cy-.95*sa+ringY*ca);
+    const rx=off+.95*ca-ringY*sa,rhy=Math.min(ry-.04,cy+.95*sa+ringY*ca);
+    const lPath=solveRopePath(la,ry,lx,lhy,false);
+    const rPath=solveRopePath(ra,ry,rx,rhy,true);
+    applyRopePath(lfRope,lPath,fz);
+    applyRopePath(lbRope,lPath,bz);
+    applyRopePath(rfRope,rPath,fz);
+    applyRopePath(rbRope,rPath,bz);
   }
   if(S.phase!=='FALLING'&&S.phase!=='VICTORY'&&paralyticGroup){
     paralyticGroup.position.set(-.06+S.patientSlideX,.16,0);paralyticGroup.rotation.x=S.patientRollAngle;
@@ -1358,15 +1408,17 @@ function updateFall(dt){
 }
 
 function updateVictory(dt,ts){
-  // Smoothly level bed & keep ropes cleanly attached to the 4 brass rings
+  // Smoothly level bed & keep ropes cleanly routed through beam gaps to the 4 brass rings
   bedGroup.rotation.z=THREE.MathUtils.lerp(bedGroup.rotation.z,0,Math.min(1,dt*6));
   const vOff=bedGroup.position.x,vCy=bedGroup.position.y,vAr=bedGroup.rotation.z;
   const vCa=Math.cos(vAr),vSa=Math.sin(vAr),vRy=.10;
-  const vLa=-.95+vOff,vRa=.95+vOff,vLx=vOff-.95*vCa-vRy*vSa,vLhy=vCy-.95*vSa+vRy*vCa,vRx=vOff+.95*vCa-vRy*vSa,vRhy=vCy+.95*vSa+vRy*vCa;
-  setRopeSegment(lfRope,vLa,ROOF_ANCHOR_Y,.45,vLx,vLhy,.45);
-  setRopeSegment(lbRope,vLa,ROOF_ANCHOR_Y,-.45,vLx,vLhy,-.45);
-  setRopeSegment(rfRope,vRa,ROOF_ANCHOR_Y,.45,vRx,vRhy,.45);
-  setRopeSegment(rbRope,vRa,ROOF_ANCHOR_Y,-.45,vRx,vRhy,-.45);
+  const vLa=-.95+vOff,vRa=.95+vOff,vLx=vOff-.95*vCa-vRy*vSa,vLhy=Math.min(ROOF_ANCHOR_Y-.04,vCy-.95*vSa+vRy*vCa),vRx=vOff+.95*vCa-vRy*vSa,vRhy=Math.min(ROOF_ANCHOR_Y-.04,vCy+.95*vSa+vRy*vCa);
+  const vLPath=solveRopePath(vLa,ROOF_ANCHOR_Y,vLx,vLhy,false);
+  const vRPath=solveRopePath(vRa,ROOF_ANCHOR_Y,vRx,vRhy,true);
+  applyRopePath(lfRope,vLPath,.45);
+  applyRopePath(lbRope,vLPath,-.45);
+  applyRopePath(rfRope,vRPath,.45);
+  applyRopePath(rbRope,vRPath,-.45);
   S.victoryTimer+=dt;const va=sound.currentVoice;
   if(!S.miracleStarted&&((va&&!va.paused&&va.currentTime>=8.2)||(va&&va.ended)||S.victoryTimer>=8.4)){
     S.miracleStarted=true;showToast('Người bại được chữa lành và đứng dậy!',4000);
