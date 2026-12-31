@@ -56,6 +56,9 @@ button,a{touch-action:manipulation}
 <button onclick="game.loadLevel(2)" id="lvl-btn-2" class="px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-semibold transition whitespace-nowrap">3. Trụ</button>
 <button onclick="game.loadLevel(3)" id="lvl-btn-3" class="px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-semibold transition whitespace-nowrap">4. Vực</button>
 <button onclick="game.loadLevel(4)" id="lvl-btn-4" class="px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-semibold transition whitespace-nowrap">5. Lũ</button>
+<button onclick="game.loadLevel(5)" id="lvl-btn-5" class="px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-semibold transition whitespace-nowrap">6. Đảo</button>
+<button onclick="game.loadLevel(6)" id="lvl-btn-6" class="px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-semibold transition whitespace-nowrap">7. Gió</button>
+<button onclick="game.loadLevel(7)" id="lvl-btn-7" class="px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-semibold transition whitespace-nowrap">8. Đỉnh</button>
 </div>
 </div>
 <div class="glass rounded-2xl px-2.5 py-1.5 pointer-events-auto flex items-center gap-2 shrink-0">
@@ -426,7 +429,16 @@ desc: 'Mỏm đá lệch trái. Khóa chặt công-xôn chống lật!',
 terrainGen(x, z) { return ((x === -2 || x === -1) && Math.abs(z) <= 1) ? { type: 'rock', topY: 1 } : { type: 'sand', topY: 0 }; } },
 { name: '5. Lũ', biome: 'prestorm', icon: '🌩️', label: 'Giông Tố', budget: 1220, houseY: 6.0, floodMax: 5.4, windForce: 60,
 desc: 'Đại hồng thủy! Mỏm đá thấp, lũ dâng 5.4m!',
-terrainGen(x, z) { return ((x === -1 || x === 0) && Math.abs(z) <= 1) ? { type: 'rock', topY: 0 } : { type: 'sand', topY: -1 }; } }
+terrainGen(x, z) { return ((x === -1 || x === 0) && Math.abs(z) <= 1) ? { type: 'rock', topY: 0 } : { type: 'sand', topY: -1 }; } },
+{ name: '6. Đảo', biome: 'sunset', icon: '🏝️', label: 'Đảo Đá Chéo', budget: 1280, houseY: 6.0, floodMax: 5.6, windForce: 64,
+desc: 'Hai ốc đảo đá so le chéo nhau! Dựng cột rồi bắc dầm & giằng chéo!',
+terrainGen(x, z) { return ((x === -3 && (z === -1 || z === 0)) || (x === 3 && (z === 0 || z === 1))) ? { type: 'rock', topY: 1 } : { type: 'sand', topY: -1 }; } },
+{ name: '7. Gió', biome: 'twilight', icon: '🌪️', label: 'Cuồng Phong', budget: 1360, houseY: 6.0, floodMax: 5.2, windForce: 76,
+desc: 'Gió cực mạnh! Bốn góc đá rời — khóa chặt giằng chéo chống xoắn!',
+terrainGen(x, z) { return (Math.abs(x) === 3 && Math.abs(z) === 2) ? { type: 'rock', topY: 1 } : { type: 'sand', topY: 0 }; } },
+{ name: '8. Đỉnh', biome: 'prestorm', icon: '⛰️', label: 'Đỉnh Vững Chãi', budget: 1500, houseY: 7.0, floodMax: 6.2, windForce: 84,
+desc: 'Thử thách tối thượng! Chỉ 1 trụ đá giữa tâm, lũ 6.2m & bão cực đại!',
+terrainGen(x, z) { return (x === 0 && z === 0) ? { type: 'rock', topY: 1 } : { type: 'sand', topY: -1 }; } }
 ],
 init() {
 const ct = document.getElementById('canvas-container');
@@ -1275,8 +1287,12 @@ const pct = survived ? Math.max(65, Math.round(100 - drop * 35)) : 0;
 const ic = document.getElementById('result-icon'), ti = document.getElementById('result-title'), ds = document.getElementById('result-desc'), nb = document.getElementById('btn-next-level');
 if (survived) {
 this.completedLevels.add(this.currentLevelIndex); this.updateLevelButtons();
-ic.textContent = '🏛️✨'; ti.textContent = 'NGÔI NHÀ ĐỨNG VỮNG!'; ti.className = 'font-title text-xl font-bold text-amber-300 mb-1.5';
+const isLast = this.currentLevelIndex === this.levels.length - 1;
+ic.textContent = isLast ? '🏆✨' : '🏛️✨';
+ti.textContent = isLast ? 'HOÀN THÀNH CẢ 8 MÀN!' : 'NGÔI NHÀ ĐỨNG VỮNG!';
+ti.className = 'font-title text-xl font-bold text-amber-300 mb-1.5';
 ds.textContent = '“Không sập, vì đã cất trên vầng đá.” (Ma-thi-ơ 7:25)';
+nb.textContent = isLast ? 'Chơi lại từ màn 1' : 'Màn tiếp →';
 nb.classList.remove('hidden'); playVoice('victory');
 } else {
 ic.textContent = '🌊🏚️'; ti.textContent = 'NGÔI NHÀ ĐÃ SẬP!'; ti.className = 'font-title text-xl font-bold text-rose-400 mb-1.5';
