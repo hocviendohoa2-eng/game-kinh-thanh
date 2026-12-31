@@ -246,7 +246,7 @@ const voice = new VoiceManager();
 const container = document.getElementById('canvas-container');
 const scene = new THREE.Scene();
 const renderer = new THREE.WebGLRenderer({ antialias: !IS_MOB, powerPreference: 'high-performance' });
-renderer.setPixelRatio(IS_MOB ? Math.min(devicePixelRatio || 1, 1) : Math.min(devicePixelRatio || 1, 2));
+renderer.setPixelRatio(IS_MOB ? Math.min(devicePixelRatio || 1, window.__IS_TABLET_PERF__ ? 0.8 : 1) : Math.min(devicePixelRatio || 1, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.86;

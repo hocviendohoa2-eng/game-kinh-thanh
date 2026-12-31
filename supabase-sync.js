@@ -13,11 +13,56 @@
   if (window.__GAME_SYNC_LOADED__) return;
   window.__GAME_SYNC_LOADED__ = true;
 
-  if (typeof window.__IS_MOBILE_PERF__ === 'undefined') {
-    window.__IS_MOBILE_PERF__ =
-      window.innerWidth <= 900 ||
-      (window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches);
+  function detectDevicePerf() {
+    var w = window;
+    var n = navigator || {};
+    var ua = String(n.userAgent || '');
+    var mm = typeof w.matchMedia === 'function' ? w.matchMedia.bind(w) : null;
+    var maxTP = Number(n.maxTouchPoints) || 0;
+    var isIPad = /iPad/i.test(ua) || (n.platform === 'MacIntel' && maxTP > 1);
+    var isAndroid = /Android/i.test(ua);
+    var isAndroidTablet = isAndroid && !/Mobile/i.test(ua);
+    var isOtherTablet = /Tablet|PlayBook|Silk/i.test(ua);
+    var isPhoneUA = /iPhone|iPod|Mobi/i.test(ua) || (isAndroid && /Mobile/i.test(ua));
+    var hasCoarsePointer = Boolean(
+      mm && (mm('(pointer: coarse)').matches || mm('(hover: none) and (any-pointer: coarse)').matches)
+    );
+    var isTouchMobile = Boolean(isIPad || isAndroidTablet || isOtherTablet || isPhoneUA || hasCoarsePointer);
+    var isNarrow = (w.innerWidth || 0) <= 900;
+    var maxDim = Math.max(w.innerWidth || 0, w.innerHeight || 0);
+    var isTablet = Boolean(isIPad || isAndroidTablet || isOtherTablet || (isTouchMobile && maxDim >= 900));
+    var isMobilePerf = Boolean(isTouchMobile || isNarrow);
+    return {
+      isTablet: isTablet,
+      isMobilePerf: isMobilePerf,
+      dprCap: isTablet ? 0.8 : (isMobilePerf ? 1 : 2),
+    };
   }
+
+  var __perf = detectDevicePerf();
+  window.__IS_TABLET_PERF__ = Boolean(window.__IS_TABLET_PERF__ || __perf.isTablet);
+  window.__IS_MOBILE_PERF__ = Boolean(window.__IS_MOBILE_PERF__ || __perf.isMobilePerf);
+  window.__PERF_DPR_CAP__ = window.__IS_TABLET_PERF__ ? 0.8 : (window.__IS_MOBILE_PERF__ ? 1 : 2);
+
+  function applyTouchPerfClass() {
+    if (!window.__IS_MOBILE_PERF__) return;
+    var root = document.documentElement;
+    if (!root) return;
+    root.classList.add('gs-touch-perf');
+    if (window.__IS_TABLET_PERF__) root.classList.add('gs-tablet-perf');
+    if (!document.getElementById('gsTouchPerfStyle')) {
+      var st = document.createElement('style');
+      st.id = 'gsTouchPerfStyle';
+      st.textContent = [
+        'html.gs-touch-perf *, html.gs-touch-perf *::before, html.gs-touch-perf *::after {',
+        '  backdrop-filter: none !important;',
+        '  -webkit-backdrop-filter: none !important;',
+        '}',
+      ].join('\n');
+      (document.head || root).appendChild(st);
+    }
+  }
+  applyTouchPerfClass();
 
   var CURRENT_USER_KEY = 'tinlanh_current_user_v1';
   var MEMBERS_CACHE_KEY = 'tinlanh_registered_members_v1';
@@ -248,7 +293,8 @@
   }
 
   function isMobileViewport() {
-    return (
+    return Boolean(
+      window.__IS_MOBILE_PERF__ ||
       window.innerWidth <= 900 ||
       (window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches)
     );

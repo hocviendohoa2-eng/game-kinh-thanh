@@ -63,7 +63,7 @@ canvas{touch-action:none;display:block}
 @media (max-width:600px){.back-edu-text,.style-label-hide{display:none}.scene-pill{font-size:.69rem;padding:0 9px}.style-btn{font-size:.69rem;padding:0 8px}.dialogue-line{font-size:.79rem}.action-btn{font-size:.77rem;padding:7px 8px}.chapter-dots{padding:0 7px;gap:5px}}
 </style>
 <script id="mobile-webgl-perf">
-window.__IS_MOBILE_PERF__=window.innerWidth<=900||(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches);
+(function(w){var n=navigator||{},u=n.userAgent||'',m=w.matchMedia,t=(n.maxTouchPoints||0)>0,p=n.platform==='MacIntel'&&t&&n.maxTouchPoints>1,a=/Android/i.test(u),b=/iPad|Tablet|PlayBook|Silk/i.test(u)||(a&&!/Mobile/i.test(u))||p,c=b||/iPhone|iPod|Mobi/i.test(u)||a||(m&&(m('(pointer: coarse)').matches||m('(hover: none) and (any-pointer: coarse)').matches));w.__IS_TABLET_PERF__=!!(b||(c&&Math.max(w.innerWidth||0,w.innerHeight||0)>=900));w.__IS_MOBILE_PERF__=!!(c||w.innerWidth<=900);w.__PERF_DPR_CAP__=w.__IS_TABLET_PERF__?0.8:(w.__IS_MOBILE_PERF__?1:2);})(window);
 </script>
 <script src="supabase-config.js"></script>
 <script src="supabase-sync.js"></script>
@@ -229,7 +229,7 @@ scene.fog = new THREE.FogExp2(CHAPTERS[0].bgHex, CHAPTERS[0].fogDensity);
 const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 180);
 const renderer = new THREE.WebGLRenderer({ antialias: !IS_MOB, powerPreference: 'high-performance' });
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOB ? 1 : 1.75));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOB ? (window.__IS_TABLET_PERF__?0.8:1) : 1.75));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.86;
 renderer.outputColorSpace = THREE.SRGBColorSpace;

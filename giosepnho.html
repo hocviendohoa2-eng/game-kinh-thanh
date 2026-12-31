@@ -80,7 +80,7 @@ button,a{touch-action:manipulation;font-family:inherit}
 @media (max-width:900px),(hover:none) and (pointer:coarse){*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.glass-panel{background:rgba(15,12,9,.88)}}
 @media (max-width:680px){.back-label,.chap-dots{display:none}.chap-card{padding:5px 10px}#chapter-title{font-size:.8rem}.back-btn,.icon-btn{height:34px;min-width:34px;width:34px;padding:0;justify-content:center}.hint-grid{grid-template-columns:1fr}.modal-card{padding:22px 16px;border-radius:20px}#subtitle-box{padding:10px 13px;border-radius:14px}}
 </style>
-<script>window.__M__=window.innerWidth<=900||(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches);</script>
+<script>(function(w){var n=navigator||{},u=n.userAgent||'',m=w.matchMedia,t=(n.maxTouchPoints||0)>0,p=n.platform==='MacIntel'&&t&&n.maxTouchPoints>1,a=/Android/i.test(u),b=/iPad|Tablet|PlayBook|Silk/i.test(u)||(a&&!/Mobile/i.test(u))||p,c=b||/iPhone|iPod|Mobi/i.test(u)||a||(m&&(m('(pointer: coarse)').matches||m('(hover: none) and (any-pointer: coarse)').matches));w.__IS_TABLET_PERF__=!!(b||(c&&Math.max(w.innerWidth||0,w.innerHeight||0)>=900));w.__IS_MOBILE_PERF__=!!(c||w.innerWidth<=900);w.__PERF_DPR_CAP__=w.__IS_TABLET_PERF__?0.8:(w.__IS_MOBILE_PERF__?1:2);})(window);window.__M__=window.__IS_MOBILE_PERF__;</script>
 <script src="supabase-config.js"></script>
 <script src="supabase-sync.js"></script>
 </head>
@@ -488,7 +488,7 @@ class JosephGame{
     this.scene=new T.Scene();this.camera=new T.PerspectiveCamera(50,window.innerWidth/window.innerHeight,0.1,180);
     this.renderer=new T.WebGLRenderer({canvas:this.canvas,antialias:!IS_M,powerPreference:'high-performance'});
     this.renderer.setSize(window.innerWidth,window.innerHeight);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_M? 1 :2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_M? (window.__IS_TABLET_PERF__?0.8:1) :2));
     this.renderer.shadowMap.enabled=!(IS_M);
     this.renderer.shadowMap.type=IS_M?T.PCFShadowMap:T.PCFSoftShadowMap;
     this.renderer.toneMapping=T.ACESFilmicToneMapping;

@@ -23,7 +23,7 @@ canvas{display:block;touch-action:none}
 @media (max-width:900px),(hover:none) and (pointer:coarse){*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.glass-panel{background:rgba(20,13,8,.9)}}
 @media (max-width:640px){.modal-card{max-width:calc(100vw - 16px)!important;max-height:85dvh!important;overflow-y:auto!important}}
 </style>
-<script>window.__IS_MOBILE_PERF__=window.innerWidth<=900||(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches);</script>
+<script>(function(w){var n=navigator||{},u=n.userAgent||'',m=w.matchMedia,t=(n.maxTouchPoints||0)>0,p=n.platform==='MacIntel'&&t&&n.maxTouchPoints>1,a=/Android/i.test(u),b=/iPad|Tablet|PlayBook|Silk/i.test(u)||(a&&!/Mobile/i.test(u))||p,c=b||/iPhone|iPod|Mobi/i.test(u)||a||(m&&(m('(pointer: coarse)').matches||m('(hover: none) and (any-pointer: coarse)').matches));w.__IS_TABLET_PERF__=!!(b||(c&&Math.max(w.innerWidth||0,w.innerHeight||0)>=900));w.__IS_MOBILE_PERF__=!!(c||w.innerWidth<=900);w.__PERF_DPR_CAP__=w.__IS_TABLET_PERF__?0.8:(w.__IS_MOBILE_PERF__?1:2);})(window);</script>
 <script src="supabase-config.js"></script>
 <script src="supabase-sync.js"></script>
 </head>
@@ -487,7 +487,7 @@ return{open,blink};
 }
 const container=document.getElementById('canvas-container');
 const renderer=new THREE.WebGLRenderer({ antialias: !IS_MOBILE,powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,IS_MOBILE ? 1 : 1.75));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,IS_MOBILE ? (window.__IS_TABLET_PERF__?0.8:1) : 1.75));
 renderer.setSize(window.innerWidth,window.innerHeight);
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.14;

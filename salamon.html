@@ -263,7 +263,7 @@ scene.fog = new THREE.FogExp2(0x21140d, 0.028);
 const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 80);
 const renderer = new THREE.WebGLRenderer({ antialias: !isMobile, powerPreference: 'high-performance' });
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1 : 1.75));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? (window.__IS_TABLET_PERF__?0.8:1) : 1.75));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.88; // Balanced natural lighting, crisp materials
 renderer.outputEncoding = THREE.sRGBEncoding;
