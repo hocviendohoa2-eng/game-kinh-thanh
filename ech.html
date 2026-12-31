@@ -694,7 +694,25 @@
         let dpr = Math.min(window.devicePixelRatio || 1, window.__IS_MOBILE_PERF__ ? 1 : 2);
 
         // Trạng thái danh sách người chơi
-        let allNames = [...DEFAULT_NAMES];
+        const NAMES_STORAGE_KEY = 'ech_player_names_v1';
+        function loadSavedNames() {
+            try {
+                const raw = localStorage.getItem(NAMES_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        return parsed.map(s => String(s || '').trim()).filter(Boolean);
+                    }
+                }
+            } catch (_) {}
+            return [...DEFAULT_NAMES];
+        }
+        function saveNamesToStorage(list) {
+            try {
+                localStorage.setItem(NAMES_STORAGE_KEY, JSON.stringify(list));
+            } catch (_) {}
+        }
+        let allNames = loadSavedNames();
         let caughtNames = [];
         let flies = [];
         let ripples = [];
@@ -2283,6 +2301,7 @@
                 return;
             }
             allNames = newNames;
+            saveNamesToStorage(allNames);
             caughtNames = [];
             spawnFlies(allNames);
             closeSettings();

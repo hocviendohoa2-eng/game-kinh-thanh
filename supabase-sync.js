@@ -24,7 +24,8 @@
   var ACTIVE_MEMBER_KEY = '__gs_active_member_id';
   var SYNC_KEYS_META_PREFIX = '__gs_keys_';
   var RELOAD_GUARD_KEY = '__gs_reloaded_for_';
-  var PUSH_DEBOUNCE_MS = 650;
+  var PUSH_DEBOUNCE_MS = 120;
+  var REPULL_COOLDOWN_MS = 5000;
 
   var INTERNAL_KEYS = {
     'tinlanh_current_user_v1': true,
@@ -38,8 +39,10 @@
   var nativeGetItem = Storage.prototype.getItem;
 
   var pushTimers = {};
+  var pendingPushValues = {};
   var isApplyingRemote = false;
   var pendingWrites = 0;
+  var lastPullAt = 0;
   var statusEl = null;
   var statusTextEl = null;
   var statusDotEl = null;
@@ -908,42 +911,61 @@
     return null;
   }
 
-  async function pushKey(storageKey, rawValue) {
+  async function pushKey(storageKey, rawValue, options) {
     if (!isConfigured() || isIgnoredKey(storageKey)) return false;
     var user = getCurrentUser();
     if (!user) return false;
     var memberId = await resolveMemberId(user);
     if (!memberId) return false;
 
+    var opts = options || {};
     var cfg = getConfig();
     var gameKey = getGameKey();
     pendingWrites += 1;
     setStatus('syncing', 'Đang lưu...');
 
+    var payload = JSON.stringify({
+      member_id: memberId,
+      username: user.fullName,
+      game_key: gameKey,
+      storage_key: storageKey,
+      data_value: safeJsonParse(rawValue),
+      raw_value: rawValue,
+    });
+    var useKeepalive = Boolean(opts.keepalive && payload.length < 60000);
+
     try {
-      var parsedValue = safeJsonParse(rawValue);
       await supabaseRequest(
         cfg.dataTable + '?on_conflict=member_id,game_key,storage_key',
         {
           method: 'POST',
+          keepalive: useKeepalive,
           headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
-          body: JSON.stringify({
-            member_id: memberId,
-            username: user.fullName,
-            game_key: gameKey,
-            storage_key: storageKey,
-            data_value: parsedValue,
-            raw_value: rawValue,
-          }),
+          body: payload,
         }
       );
+      if (pendingPushValues[storageKey] === rawValue) {
+        delete pendingPushValues[storageKey];
+      }
       trackKey(gameKey, storageKey);
       pendingWrites = Math.max(0, pendingWrites - 1);
       if (pendingWrites === 0) setStatus('ok', 'Đã lưu lên tài khoản ✓');
       return true;
-    } catch (_) {
+    } catch (err) {
       pendingWrites = Math.max(0, pendingWrites - 1);
       setStatus('offline', 'Lưu tạm trên máy');
+      if (!opts.retried && !opts.keepalive) {
+        setTimeout(function () {
+          if (pendingPushValues[storageKey] === rawValue) {
+            pushKey(storageKey, rawValue, { retried: true });
+          }
+        }, 1200);
+      } else if (!opts.silent && !opts.keepalive) {
+        showMiniToast('Chưa đồng bộ được dữ liệu lên tài khoản. Kiểm tra mạng rồi thử lưu lại.');
+      }
+      if (window.console && console.warn) {
+        console.warn('[GameSync] Lỗi đồng bộ key "' + storageKey + '":', err);
+      }
       return false;
     }
   }
@@ -971,17 +993,41 @@
     }
   }
 
+  function hasPendingPushes() {
+    for (var k in pendingPushValues) {
+      if (Object.prototype.hasOwnProperty.call(pendingPushValues, k)) return true;
+    }
+    return false;
+  }
+
+  function flushPendingPushes(useKeepalive) {
+    var keys = Object.keys(pendingPushValues);
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (pushTimers[k]) {
+        clearTimeout(pushTimers[k]);
+        delete pushTimers[k];
+      }
+      var val = pendingPushValues[k];
+      pushKey(k, val, { keepalive: Boolean(useKeepalive), silent: Boolean(useKeepalive) });
+    }
+  }
+
   function schedulePush(storageKey, rawValue) {
+    pendingPushValues[storageKey] = rawValue;
     if (pushTimers[storageKey]) {
       clearTimeout(pushTimers[storageKey]);
     }
     pushTimers[storageKey] = setTimeout(function () {
       delete pushTimers[storageKey];
-      pushKey(storageKey, rawValue);
+      if (Object.prototype.hasOwnProperty.call(pendingPushValues, storageKey)) {
+        pushKey(storageKey, pendingPushValues[storageKey]);
+      }
     }, PUSH_DEBOUNCE_MS);
   }
 
   function scheduleDelete(storageKey) {
+    delete pendingPushValues[storageKey];
     if (pushTimers[storageKey]) {
       clearTimeout(pushTimers[storageKey]);
       delete pushTimers[storageKey];
@@ -1005,6 +1051,7 @@
         '&select=storage_key,raw_value,data_value,updated_at',
       { method: 'GET' }
     );
+    lastPullAt = Date.now();
     if (!Array.isArray(rows)) return false;
 
     var changed = false;
@@ -1014,6 +1061,8 @@
         var row = rows[i];
         var key = row.storage_key;
         if (!key || isIgnoredKey(key)) continue;
+        // Không ghi đè nếu máy này đang có thay đổi cục bộ chưa kịp đẩy lên
+        if (Object.prototype.hasOwnProperty.call(pendingPushValues, key)) continue;
         var remoteStr =
           typeof row.raw_value === 'string'
             ? row.raw_value
@@ -1159,6 +1208,7 @@
     logActivity: logActivity,
     pullGameData: pullGameData,
     pushKey: pushKey,
+    flushPendingPushes: flushPendingPushes,
     deleteKey: deleteKey,
     checkAccess: checkAccess,
     listActivityLogs: function (limit) {
@@ -1199,7 +1249,50 @@
     CURRENT_USER_KEY: CURRENT_USER_KEY,
   };
 
+  function installLifecycleHooks() {
+    if (isIndexPage()) return;
+
+    var handleLeave = function () {
+      flushPendingPushes(true);
+    };
+    window.addEventListener('pagehide', handleLeave);
+    window.addEventListener('beforeunload', handleLeave);
+
+    var checkRemoteUpdate = function () {
+      if (!isConfigured() || hasPendingPushes()) return;
+      var user = getCurrentUser();
+      if (!user) return;
+      if (Date.now() - lastPullAt < REPULL_COOLDOWN_MS) return;
+      var gameKey = getGameKey();
+      var curMemberKey = String(user.id || user.fullName || '');
+      var reloadGuard = RELOAD_GUARD_KEY + gameKey + '_' + curMemberKey;
+      pullGameData(true).then(function (changed) {
+        if (changed && !hasPendingPushes()) {
+          sessionStorage.setItem(reloadGuard, '1');
+          window.location.reload();
+        } else {
+          sessionStorage.removeItem(reloadGuard);
+        }
+      }).catch(function () {});
+    };
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden') {
+        handleLeave();
+      } else if (document.visibilityState === 'visible') {
+        checkRemoteUpdate();
+      }
+    });
+
+    window.addEventListener('pageshow', function (event) {
+      if (event && event.persisted) {
+        checkRemoteUpdate();
+      }
+    });
+  }
+
   installStorageInterceptor();
+  installLifecycleHooks();
 
   if (!isIndexPage()) {
     if (document.readyState === 'loading') {
