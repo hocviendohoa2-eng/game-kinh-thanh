@@ -82,7 +82,7 @@ button,a{touch-action:manipulation}
 .start-title{font-size:1.45rem}.scene-preview-list{grid-template-columns:1fr}
 }
 </style>
-<script>(function(w){var n=navigator||{},u=n.userAgent||'',m=w.matchMedia,t=(n.maxTouchPoints||0)>0,p=n.platform==='MacIntel'&&t&&n.maxTouchPoints>1,a=/Android/i.test(u),b=/iPad|Tablet|PlayBook|Silk/i.test(u)||(a&&!/Mobile/i.test(u))||p,c=b||/iPhone|iPod|Mobi/i.test(u)||a||(m&&(m('(pointer: coarse)').matches||m('(hover: none) and (any-pointer: coarse)').matches));w.__IS_TABLET_PERF__=!!(b||(c&&Math.max(w.innerWidth||0,w.innerHeight||0)>=900));w.__IS_MOBILE_PERF__=!!(c||w.innerWidth<=900);w.__PERF_DPR_CAP__=w.__IS_TABLET_PERF__?0.8:(w.__IS_MOBILE_PERF__?1:2);})(window);</script>
+<script>(function(w){var n=navigator||{},u=n.userAgent||'',m=w.matchMedia,t=(n.maxTouchPoints||0)>0,p=n.platform==='MacIntel'&&t&&n.maxTouchPoints>1,a=/Android/i.test(u),b=/iPad|Tablet|PlayBook|Silk/i.test(u)||(a&&!/Mobile/i.test(u))||p,c=b||/iPhone|iPod|Mobi/i.test(u)||a||(m&&(m('(pointer: coarse)').matches||m('(hover: none) and (any-pointer: coarse)').matches));w.__IS_TABLET_PERF__=!!(b||(c&&Math.max(w.innerWidth||0,w.innerHeight||0)>=900));w.__IS_MOBILE_PERF__=!!(c||w.innerWidth<=900);w.__PERF_DPR_CAP__=w.__IS_TABLET_PERF__?0.72:(w.__IS_MOBILE_PERF__?1:2);})(window);</script>
 <script src="supabase-config.js"></script>
 <script src="supabase-sync.js"></script>
 </head>
@@ -402,7 +402,7 @@ const tx = pmrem.fromScene(s, 0.04).texture; dome.geometry.dispose(); dome.mater
 function initThree() {
 const container = document.getElementById('canvas-container');
 renderer = new THREE.WebGLRenderer({ antialias: !IS_MOBILE, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? (window.__IS_TABLET_PERF__?0.8:1) : 1.75));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? (window.__IS_TABLET_PERF__?0.72:1) : 1.75));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.86;
@@ -429,7 +429,7 @@ controls.maxPolarAngle = Math.PI / 2 - 0.05; controls.minDistance = 4; controls.
 hemiLight = new THREE.HemisphereLight(0xffdfb0, 0x5c3e24, 0.55); scene.add(hemiLight);
 dirLight = new THREE.DirectionalLight(0xffdfad, 1.55);
 dirLight.position.set(12, 16, 9); dirLight.castShadow = true;
-dirLight.shadow.mapSize.set(IS_MOBILE ? 1024 : 2048, IS_MOBILE ? 1024 : 2048);
+dirLight.shadow.mapSize.set(IS_MOBILE ? 512 : 2048, IS_MOBILE ? 512 : 2048);
 dirLight.shadow.camera.near = 1; dirLight.shadow.camera.far = 60;
 const d = 18; Object.assign(dirLight.shadow.camera, { left: -d, right: d, top: d, bottom: -d });
 dirLight.shadow.bias = -0.0005; dirLight.shadow.normalBias = 0.03; scene.add(dirLight);
@@ -625,7 +625,7 @@ const potPts = [new THREE.Vector2(0, 0), new THREE.Vector2(0.42, 0.05), new THRE
 const pot = new THREE.Mesh(new THREE.LatheGeometry(potPts, 24), new THREE.MeshStandardMaterial({ color: 0x4d2a1b, roughness: 0.62, metalness: 0.28 }));
 pot.position.y = 0.42; pot.castShadow = true; fireGroup.add(pot);
 
-const stewSurface = new THREE.Mesh(new THREE.CircleGeometry(0.53, 24), new THREE.MeshPhysicalMaterial({ map: stewMap, roughness: 0.22, clearcoat: 0.6 }));
+const stewSurface = new THREE.Mesh(new THREE.CircleGeometry(0.53, 24), window.__mkMatFast__(THREE.MeshStandardMaterial,THREE.MeshPhysicalMaterial,{ map: stewMap, roughness: 0.22, clearcoat: 0.6 }));
 stewSurface.rotation.x = -Math.PI / 2; stewSurface.position.y = 1.12; fireGroup.add(stewSurface);
 
 const steamMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.12, 8, 8), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.38, roughness: 1 }), 18);
@@ -652,7 +652,7 @@ pourStream.visible = false; activeGroup.add(pourStream);
 const stewBowl = new THREE.Group();
 const bowlPts = [new THREE.Vector2(0, 0), new THREE.Vector2(0.15, 0.02), new THREE.Vector2(0.26, 0.14), new THREE.Vector2(0.28, 0.22)];
 const bowlBody = new THREE.Mesh(new THREE.LatheGeometry(bowlPts, 20), new THREE.MeshStandardMaterial({ color: 0x844726, roughness: 0.72 })); bowlBody.castShadow = true;
-const bowlStew = new THREE.Mesh(new THREE.CircleGeometry(0.24, 20), new THREE.MeshPhysicalMaterial({ map: stewMap, roughness: 0.2, clearcoat: 0.7 }));
+const bowlStew = new THREE.Mesh(new THREE.CircleGeometry(0.24, 20), window.__mkMatFast__(THREE.MeshStandardMaterial,THREE.MeshPhysicalMaterial,{ map: stewMap, roughness: 0.2, clearcoat: 0.7 }));
 bowlStew.rotation.x = -Math.PI / 2; bowlStew.position.y = 0.19; bowlStew.visible = false;
 stewBowl.add(bowlBody, bowlStew); stewBowl.position.set(0, 1.0, 0.5); stewBowl.visible = false; jacob.add(stewBowl);
 
@@ -890,7 +890,7 @@ monumentPillar.position.y = 2.45; monumentPillar.castShadow = true; monumentPill
 const covenantRing = new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.06, 10, 24), new THREE.MeshStandardMaterial({ color: 0xc99638, roughness: 0.34, metalness: 0.72 }));
 covenantRing.rotation.x = Math.PI / 2; covenantRing.position.y = 2.3; monumentGroup.add(covenantRing);
 
-const oilCapGroup = new THREE.Group(), oilMat = new THREE.MeshPhysicalMaterial({ color: 0xebb02a, emissive: 0xc26a06, emissiveIntensity: 0.75, roughness: 0.12, clearcoat: 1.0 });
+const oilCapGroup = new THREE.Group(), oilMat = window.__mkMatFast__(THREE.MeshStandardMaterial,THREE.MeshPhysicalMaterial,{ color: 0xebb02a, emissive: 0xc26a06, emissiveIntensity: 0.75, roughness: 0.12, clearcoat: 1.0 });
 const oilTop = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.62, 0.24, 16), oilMat); oilTop.position.y = 4.6; oilCapGroup.add(oilTop);
 for (let i = 0; i < 4; i++) {
 const a = (i / 4) * Math.PI * 2, streak = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 1.5, 8), oilMat);

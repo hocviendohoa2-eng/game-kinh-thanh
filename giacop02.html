@@ -35,7 +35,7 @@ button,a{touch-action:manipulation}
 #scene-modal>div,#victory-modal>div,#start-screen>div{max-width:calc(100vw - 16px)!important;max-height:90dvh!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
 }
 </style>
-<script>(function(w){var n=navigator||{},u=n.userAgent||'',m=w.matchMedia,t=(n.maxTouchPoints||0)>0,p=n.platform==='MacIntel'&&t&&n.maxTouchPoints>1,a=/Android/i.test(u),b=/iPad|Tablet|PlayBook|Silk/i.test(u)||(a&&!/Mobile/i.test(u))||p,c=b||/iPhone|iPod|Mobi/i.test(u)||a||(m&&(m('(pointer: coarse)').matches||m('(hover: none) and (any-pointer: coarse)').matches));w.__IS_TABLET_PERF__=!!(b||(c&&Math.max(w.innerWidth||0,w.innerHeight||0)>=900));w.__IS_MOBILE_PERF__=!!(c||w.innerWidth<=900);w.__PERF_DPR_CAP__=w.__IS_TABLET_PERF__?0.8:(w.__IS_MOBILE_PERF__?1:2);})(window);</script>
+<script>(function(w){var n=navigator||{},u=n.userAgent||'',m=w.matchMedia,t=(n.maxTouchPoints||0)>0,p=n.platform==='MacIntel'&&t&&n.maxTouchPoints>1,a=/Android/i.test(u),b=/iPad|Tablet|PlayBook|Silk/i.test(u)||(a&&!/Mobile/i.test(u))||p,c=b||/iPhone|iPod|Mobi/i.test(u)||a||(m&&(m('(pointer: coarse)').matches||m('(hover: none) and (any-pointer: coarse)').matches));w.__IS_TABLET_PERF__=!!(b||(c&&Math.max(w.innerWidth||0,w.innerHeight||0)>=900));w.__IS_MOBILE_PERF__=!!(c||w.innerWidth<=900);w.__PERF_DPR_CAP__=w.__IS_TABLET_PERF__?0.72:(w.__IS_MOBILE_PERF__?1:2);})(window);</script>
 <script src="supabase-config.js"></script>
 <script src="supabase-sync.js"></script>
 </head>
@@ -679,7 +679,7 @@ const mount=document.getElementById('canvas-container'),w=mount.clientWidth||win
 scene=new THREE.Scene();scene.background=new THREE.Color(0x7ca2bc);scene.fog=new THREE.FogExp2(0xb8a085,.011);
 camera=new THREE.PerspectiveCamera(50,w/h,.1,220);camera.position.set(0,10,18);camera.lookAt(0,1,0);
 renderer=new THREE.WebGLRenderer({antialias:!IS_MOBILE,powerPreference:'high-performance'});
-renderer.setSize(w,h);renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOBILE? (window.__IS_TABLET_PERF__?0.8:1) :1.75));
+renderer.setSize(w,h);renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOBILE? (window.__IS_TABLET_PERF__?0.72:1) :1.75));
 renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=0.84;
 renderer.shadowMap.enabled=!(IS_MOBILE);renderer.shadowMap.type=IS_MOBILE?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
 mount.appendChild(renderer.domElement);
@@ -689,7 +689,7 @@ clock=new THREE.Clock();worldGroup=new THREE.Group();scene.add(worldGroup);
 ambientLight=new THREE.AmbientLight(0xffffff,.34);scene.add(ambientLight);
 hemiLight=new THREE.HemisphereLight(0xf5e2c4,0x3b332b,.36);scene.add(hemiLight);
 sunLight=new THREE.DirectionalLight(0xffe6bd,.9);sunLight.position.set(20,28,15);sunLight.castShadow=true;
-sunLight.shadow.mapSize.set(IS_MOBILE?1024:1536,IS_MOBILE?1024:1536);
+sunLight.shadow.mapSize.set(IS_MOBILE?512:1536,IS_MOBILE?512:1536);
 sunLight.shadow.camera.near=1;sunLight.shadow.camera.far=90;const ds=28;Object.assign(sunLight.shadow.camera,{left:-ds,right:ds,top:ds,bottom:-ds});sunLight.shadow.bias=-.0005;scene.add(sunLight);
 addGround('sand');addEnvironmentDecor('desert');worldGroup.add(createTent(0,-3,0x753118,.2));worldGroup.add(createPalmTree(-7,-5,1.1));worldGroup.add(createPalmTree(8,-4,.95));worldGroup.add(createPalmTree(-9,6,.9));
 window.addEventListener('resize',()=>{const nw=mount.clientWidth||window.innerWidth,nh=mount.clientHeight||window.innerHeight;camera.aspect=nw/nh;camera.updateProjectionMatrix();renderer.setSize(nw,nh);});

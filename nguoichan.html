@@ -110,7 +110,7 @@ kbd{padding:2px 6px;border-radius:5px;background:rgba(28,38,58,.9);border:1px so
 .follow-txt{font-size:11px;color:#6ee7b7;font-weight:600}
 .text-emerald{color:#6ee7b7}.text-amber{color:#f5cb6e}.text-rose{color:#fda4af}
 </style>
-<script>(function(w){var n=navigator||{},u=n.userAgent||'',m=w.matchMedia,t=(n.maxTouchPoints||0)>0,p=n.platform==='MacIntel'&&t&&n.maxTouchPoints>1,a=/Android/i.test(u),b=/iPad|Tablet|PlayBook|Silk/i.test(u)||(a&&!/Mobile/i.test(u))||p,c=b||/iPhone|iPod|Mobi/i.test(u)||a||(m&&(m('(pointer: coarse)').matches||m('(hover: none) and (any-pointer: coarse)').matches));w.__IS_TABLET_PERF__=!!(b||(c&&Math.max(w.innerWidth||0,w.innerHeight||0)>=900));w.__IS_MOBILE_PERF__=!!(c||w.innerWidth<=900);w.__PERF_DPR_CAP__=w.__IS_TABLET_PERF__?0.8:(w.__IS_MOBILE_PERF__?1:2);})(window);</script>
+<script>(function(w){var n=navigator||{},u=n.userAgent||'',m=w.matchMedia,t=(n.maxTouchPoints||0)>0,p=n.platform==='MacIntel'&&t&&n.maxTouchPoints>1,a=/Android/i.test(u),b=/iPad|Tablet|PlayBook|Silk/i.test(u)||(a&&!/Mobile/i.test(u))||p,c=b||/iPhone|iPod|Mobi/i.test(u)||a||(m&&(m('(pointer: coarse)').matches||m('(hover: none) and (any-pointer: coarse)').matches));w.__IS_TABLET_PERF__=!!(b||(c&&Math.max(w.innerWidth||0,w.innerHeight||0)>=900));w.__IS_MOBILE_PERF__=!!(c||w.innerWidth<=900);w.__PERF_DPR_CAP__=w.__IS_TABLET_PERF__?0.72:(w.__IS_MOBILE_PERF__?1:2);})(window);</script>
 <script src="supabase-config.js"></script>
 <script src="supabase-sync.js"></script>
 </head>
@@ -467,7 +467,7 @@ function initThreeJS(){
   clock=new T3.Clock();
   renderer=new T3.WebGLRenderer({antialias:!IS_MOB,powerPreference:'high-performance'});
   renderer.setSize(window.innerWidth,window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOB? (window.__IS_TABLET_PERF__?0.8:1) :2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOB? (window.__IS_TABLET_PERF__?0.72:1) :2));
   renderer.shadowMap.enabled=!(IS_MOB);
   renderer.shadowMap.type=IS_MOB?T3.PCFShadowMap:T3.PCFSoftShadowMap;
   renderer.outputEncoding=T3.sRGBEncoding;
@@ -1077,7 +1077,7 @@ function onWindowResize(){
   if(!camera||!renderer)return;
   camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth,window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOB? (window.__IS_TABLET_PERF__?0.8:1) :2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOB? (window.__IS_TABLET_PERF__?0.72:1) :2));
 }
 function setupInputListeners(){
   window.addEventListener('keydown',e=>{

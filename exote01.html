@@ -39,7 +39,7 @@ canvas{display:block;width:100vw;height:100dvh;touch-action:none}
 @media (max-width:900px),(hover:none) and (pointer:coarse){*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
 @media (max-width:640px){.modal-card,.persian-panel-modal{max-width:calc(100vw - 16px)!important;max-height:90dvh!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}}
 </style>
-<script>(function(w){var n=navigator||{},u=n.userAgent||'',m=w.matchMedia,t=(n.maxTouchPoints||0)>0,p=n.platform==='MacIntel'&&t&&n.maxTouchPoints>1,a=/Android/i.test(u),b=/iPad|Tablet|PlayBook|Silk/i.test(u)||(a&&!/Mobile/i.test(u))||p,c=b||/iPhone|iPod|Mobi/i.test(u)||a||(m&&(m('(pointer: coarse)').matches||m('(hover: none) and (any-pointer: coarse)').matches));w.__IS_TABLET_PERF__=!!(b||(c&&Math.max(w.innerWidth||0,w.innerHeight||0)>=900));w.__IS_MOBILE_PERF__=!!(c||w.innerWidth<=900);w.__PERF_DPR_CAP__=w.__IS_TABLET_PERF__?0.8:(w.__IS_MOBILE_PERF__?1:2);})(window);</script>
+<script>(function(w){var n=navigator||{},u=n.userAgent||'',m=w.matchMedia,t=(n.maxTouchPoints||0)>0,p=n.platform==='MacIntel'&&t&&n.maxTouchPoints>1,a=/Android/i.test(u),b=/iPad|Tablet|PlayBook|Silk/i.test(u)||(a&&!/Mobile/i.test(u))||p,c=b||/iPhone|iPod|Mobi/i.test(u)||a||(m&&(m('(pointer: coarse)').matches||m('(hover: none) and (any-pointer: coarse)').matches));w.__IS_TABLET_PERF__=!!(b||(c&&Math.max(w.innerWidth||0,w.innerHeight||0)>=900));w.__IS_MOBILE_PERF__=!!(c||w.innerWidth<=900);w.__PERF_DPR_CAP__=w.__IS_TABLET_PERF__?0.72:(w.__IS_MOBILE_PERF__?1:2);})(window);</script>
 <script src="supabase-config.js"></script>
 <script src="supabase-sync.js"></script>
 </head>
@@ -401,7 +401,7 @@ function init3D(){
 
   renderer=new T.WebGLRenderer({antialias:!MOB,powerPreference:"high-performance",stencil:false});
   renderer.setSize(innerWidth,innerHeight);
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1,MOB? (window.__IS_TABLET_PERF__?0.8:1) :2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,MOB? (window.__IS_TABLET_PERF__?0.72:1) :2));
   renderer.shadowMap.enabled=!(MOB);
   renderer.shadowMap.type=MOB?T.PCFShadowMap:T.PCFSoftShadowMap;
   renderer.outputEncoding=T.sRGBEncoding;

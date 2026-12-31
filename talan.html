@@ -448,7 +448,7 @@ padding: 18px 15px;
 }
 </style>
 <script>
-(function(w){var n=navigator||{},u=n.userAgent||'',m=w.matchMedia,t=(n.maxTouchPoints||0)>0,p=n.platform==='MacIntel'&&t&&n.maxTouchPoints>1,a=/Android/i.test(u),b=/iPad|Tablet|PlayBook|Silk/i.test(u)||(a&&!/Mobile/i.test(u))||p,c=b||/iPhone|iPod|Mobi/i.test(u)||a||(m&&(m('(pointer: coarse)').matches||m('(hover: none) and (any-pointer: coarse)').matches));w.__IS_TABLET_PERF__=!!(b||(c&&Math.max(w.innerWidth||0,w.innerHeight||0)>=900));w.__IS_MOBILE_PERF__=!!(c||w.innerWidth<=900);w.__PERF_DPR_CAP__=w.__IS_TABLET_PERF__?0.8:(w.__IS_MOBILE_PERF__?1:2);})(window);
+(function(w){var n=navigator||{},u=n.userAgent||'',m=w.matchMedia,t=(n.maxTouchPoints||0)>0,p=n.platform==='MacIntel'&&t&&n.maxTouchPoints>1,a=/Android/i.test(u),b=/iPad|Tablet|PlayBook|Silk/i.test(u)||(a&&!/Mobile/i.test(u))||p,c=b||/iPhone|iPod|Mobi/i.test(u)||a||(m&&(m('(pointer: coarse)').matches||m('(hover: none) and (any-pointer: coarse)').matches));w.__IS_TABLET_PERF__=!!(b||(c&&Math.max(w.innerWidth||0,w.innerHeight||0)>=900));w.__IS_MOBILE_PERF__=!!(c||w.innerWidth<=900);w.__PERF_DPR_CAP__=w.__IS_TABLET_PERF__?0.72:(w.__IS_MOBILE_PERF__?1:2);})(window);
 </script>
 <script src="supabase-config.js"></script>
 <script src="supabase-sync.js"></script>
@@ -684,7 +684,7 @@ scene.background = new THREE.Color(MOODS.day.fog);
 const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 160);
 camera.position.set(0, 3.2, 7.6);
 const renderer = new THREE.WebGLRenderer({ antialias: !IS_MOBILE, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? (window.__IS_TABLET_PERF__?0.8:1) : 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? (window.__IS_TABLET_PERF__?0.72:1) : 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = MOODS.day.exp;
@@ -950,7 +950,7 @@ ctx.beginPath(); ctx.arc(s / 2, s / 2, s * 0.39, 0, Math.PI * 2); ctx.stroke();
 ctx.strokeStyle = 'rgba(255,230,150,0.5)'; ctx.lineWidth = 2;
 ctx.beginPath(); ctx.arc(s / 2, s / 2, s * 0.25, 0, Math.PI * 2); ctx.stroke();
 });
-const matGold = new THREE.MeshPhysicalMaterial({
+const matGold = window.__mkMatFast__(THREE.MeshStandardMaterial,THREE.MeshPhysicalMaterial,{
 color: 0xe6b842, map: goldCoinMap, bumpMap: goldCoinMap, bumpScale: 0.02,
 emissive: 0x2e1c00, emissiveIntensity: 0.16,
 metalness: 0.86, roughness: 0.27, clearcoat: 0.3, clearcoatRoughness: 0.22
@@ -1392,7 +1392,7 @@ headGroup.add(ear);
 });
 const scleraMat = new THREE.MeshStandardMaterial({ color: 0xf6f2ec, roughness: 0.2 });
 const irisMat = new THREE.MeshStandardMaterial({ color: irisHex, roughness: 0.22 });
-const pupilMat = new THREE.MeshPhysicalMaterial({ color: 0x0d0907, roughness: 0.08, clearcoat: 1.0 });
+const pupilMat = window.__mkMatFast__(THREE.MeshStandardMaterial,THREE.MeshPhysicalMaterial,{ color: 0x0d0907, roughness: 0.08, clearcoat: 1.0 });
 const shineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
 const eyelids = [];
 [-0.082, 0.082].forEach((ex) => {
@@ -1437,7 +1437,7 @@ const dome = new THREE.Mesh(new THREE.SphereGeometry(0.18, 14, 10), sashMat);
 dome.scale.set(1, 0.85, 1); dome.position.set(0, 0.255, -0.02);
 const band = new THREE.Mesh(new THREE.TorusGeometry(0.228, 0.018, 6, 22), matBrass);
 band.rotation.x = Math.PI * 0.43; band.position.set(0, 0.175, -0.006);
-const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.034, 0), new THREE.MeshPhysicalMaterial({ color: 0xc92a3d, roughness: 0.15, clearcoat: 1 }));
+const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.034, 0), window.__mkMatFast__(THREE.MeshStandardMaterial,THREE.MeshPhysicalMaterial,{ color: 0xc92a3d, roughness: 0.15, clearcoat: 1 }));
 gem.position.set(0, 0.18, 0.242);
 headGroup.add(t1, t2, dome, band, gem);
 } else if (style === 'turban') {

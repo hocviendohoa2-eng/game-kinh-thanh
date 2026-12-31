@@ -78,7 +78,7 @@ transition:opacity .4s ease,visibility .4s ease
 }
 </style>
 <script>
-(function(w){var n=navigator||{},u=n.userAgent||'',m=w.matchMedia,t=(n.maxTouchPoints||0)>0,p=n.platform==='MacIntel'&&t&&n.maxTouchPoints>1,a=/Android/i.test(u),b=/iPad|Tablet|PlayBook|Silk/i.test(u)||(a&&!/Mobile/i.test(u))||p,c=b||/iPhone|iPod|Mobi/i.test(u)||a||(m&&(m('(pointer: coarse)').matches||m('(hover: none) and (any-pointer: coarse)').matches));w.__IS_TABLET_PERF__=!!(b||(c&&Math.max(w.innerWidth||0,w.innerHeight||0)>=900));w.__IS_MOBILE_PERF__=!!(c||w.innerWidth<=900);w.__PERF_DPR_CAP__=w.__IS_TABLET_PERF__?0.8:(w.__IS_MOBILE_PERF__?1:2);})(window);
+(function(w){var n=navigator||{},u=n.userAgent||'',m=w.matchMedia,t=(n.maxTouchPoints||0)>0,p=n.platform==='MacIntel'&&t&&n.maxTouchPoints>1,a=/Android/i.test(u),b=/iPad|Tablet|PlayBook|Silk/i.test(u)||(a&&!/Mobile/i.test(u))||p,c=b||/iPhone|iPod|Mobi/i.test(u)||a||(m&&(m('(pointer: coarse)').matches||m('(hover: none) and (any-pointer: coarse)').matches));w.__IS_TABLET_PERF__=!!(b||(c&&Math.max(w.innerWidth||0,w.innerHeight||0)>=900));w.__IS_MOBILE_PERF__=!!(c||w.innerWidth<=900);w.__PERF_DPR_CAP__=w.__IS_TABLET_PERF__?0.72:(w.__IS_MOBILE_PERF__?1:2);})(window);
 </script>
 <script src="supabase-config.js"></script>
 <script src="supabase-sync.js"></script>
@@ -439,7 +439,7 @@ const camera=new THREE.PerspectiveCamera(44,window.innerWidth/window.innerHeight
 camera.position.set(2.4,3.0,9.6);
 const renderer=new THREE.WebGLRenderer({antialias:!IS_MOBILE,powerPreference:'high-performance'});
 renderer.setSize(window.innerWidth,window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOBILE? (window.__IS_TABLET_PERF__?0.8:1) :2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOBILE? (window.__IS_TABLET_PERF__?0.72:1) :2));
 renderer.shadowMap.enabled=!(IS_MOBILE);
 renderer.shadowMap.type=IS_MOBILE?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -499,7 +499,7 @@ scene.add(hemiLight);
 const dirLight=new THREE.DirectionalLight(0xffe4bc,1.12);
 dirLight.position.set(11,13.5,10.5);
 dirLight.castShadow=true;
-dirLight.shadow.mapSize.set(IS_MOBILE?1024:2048,IS_MOBILE?1024:2048);
+dirLight.shadow.mapSize.set(IS_MOBILE?512:2048,IS_MOBILE?512:2048);
 dirLight.shadow.camera.near=2;dirLight.shadow.camera.far=45;
 const SD=13.5;
 dirLight.shadow.camera.left=-SD;dirLight.shadow.camera.right=SD;
@@ -872,7 +872,7 @@ const plate=new THREE.Mesh(new THREE.BoxGeometry(0.27,0.25,0.05),new THREE.MeshS
 plate.position.set(0,1.18,0.275);bodyPivot.add(plate);
 const gems=[0xc92a2a,0x1c7ed6,0x2b8a3e,0xe6a800,0x862e9c,0x0c8599];
 for (let r=0;r<3;r++) for (let c=0;c<4;c++) {
-const gem=new THREE.Mesh(new THREE.OctahedronGeometry(0.018,0),new THREE.MeshPhysicalMaterial({color:gems[(r * 4+c)%6],roughness:0.12,clearcoat:1}));
+const gem=new THREE.Mesh(new THREE.OctahedronGeometry(0.018,0),window.__mkMatFast__(THREE.MeshStandardMaterial,THREE.MeshPhysicalMaterial,{color:gems[(r * 4+c)%6],roughness:0.12,clearcoat:1}));
 gem.position.set(-0.078+c * 0.052,1.245-r * 0.062,0.305);bodyPivot.add(gem);
 }
 }
@@ -1324,7 +1324,7 @@ basin.position.set(0,0,-4.2);basin.castShadow=true;basin.receiveShadow=true;stag
 const pBump=Textures.getSeaBump();
 const water=new THREE.Mesh(
 new THREE.CircleGeometry(0.87,28),
-new THREE.MeshPhysicalMaterial({color:0x1c78ad,bumpMap:pBump,bumpScale:0.045,roughness:0.08,metalness:0.12,clearcoat:1,transparent:true,opacity:0.92})
+window.__mkMatFast__(THREE.MeshStandardMaterial,THREE.MeshPhysicalMaterial,{color:0x1c78ad,bumpMap:pBump,bumpScale:0.045,roughness:0.08,metalness:0.12,clearcoat:1,transparent:true,opacity:0.92})
 );
 water.rotation.x=-Math.PI/2;water.position.set(0,0.56,-4.2);stageGroup.add(water);
 animatedProps.push({type:'poolWater',tex:pBump});

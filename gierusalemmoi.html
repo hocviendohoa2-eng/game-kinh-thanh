@@ -171,7 +171,7 @@
     }
   </style>
   <script>
-    (function(w){var n=navigator||{},u=n.userAgent||'',m=w.matchMedia,t=(n.maxTouchPoints||0)>0,p=n.platform==='MacIntel'&&t&&n.maxTouchPoints>1,a=/Android/i.test(u),b=/iPad|Tablet|PlayBook|Silk/i.test(u)||(a&&!/Mobile/i.test(u))||p,c=b||/iPhone|iPod|Mobi/i.test(u)||a||(m&&(m('(pointer: coarse)').matches||m('(hover: none) and (any-pointer: coarse)').matches));w.__IS_TABLET_PERF__=!!(b||(c&&Math.max(w.innerWidth||0,w.innerHeight||0)>=900));w.__IS_MOBILE_PERF__=!!(c||w.innerWidth<=900);w.__PERF_DPR_CAP__=w.__IS_TABLET_PERF__?0.8:(w.__IS_MOBILE_PERF__?1:2);})(window);
+    (function(w){var n=navigator||{},u=n.userAgent||'',m=w.matchMedia,t=(n.maxTouchPoints||0)>0,p=n.platform==='MacIntel'&&t&&n.maxTouchPoints>1,a=/Android/i.test(u),b=/iPad|Tablet|PlayBook|Silk/i.test(u)||(a&&!/Mobile/i.test(u))||p,c=b||/iPhone|iPod|Mobi/i.test(u)||a||(m&&(m('(pointer: coarse)').matches||m('(hover: none) and (any-pointer: coarse)').matches));w.__IS_TABLET_PERF__=!!(b||(c&&Math.max(w.innerWidth||0,w.innerHeight||0)>=900));w.__IS_MOBILE_PERF__=!!(c||w.innerWidth<=900);w.__PERF_DPR_CAP__=w.__IS_TABLET_PERF__?0.72:(w.__IS_MOBILE_PERF__?1:2);})(window);
   </script>
 <script src="supabase-config.js"></script>
 <script src="supabase-sync.js"></script>
@@ -658,7 +658,7 @@
     /* 5. RENDERER, SCENE, SKY SHADER & BALANCED LIGHTING */
     const container = document.getElementById('canvas-container');
     const renderer = new THREE.WebGLRenderer({ antialias: !IS_MOBILE, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? (window.__IS_TABLET_PERF__?0.8:1) : 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? (window.__IS_TABLET_PERF__?0.72:1) : 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -749,7 +749,7 @@
       map: jasperMap, bumpMap: travertineBump, bumpScale: 0.05,
       roughness: 0.52, metalness: 0.14, envMapIntensity: 0.45
     });
-    const pearlMat = new THREE.MeshPhysicalMaterial({
+    const pearlMat = window.__mkMatFast__(THREE.MeshStandardMaterial,THREE.MeshPhysicalMaterial,{
       color: 0xe6ddd0, roughness: 0.24, metalness: 0.08,
       clearcoat: 0.78, clearcoatRoughness: 0.18, iridescence: 0.42, envMapIntensity: 0.55
     });
@@ -795,7 +795,7 @@
     // 12 tầng nền đá quý
     const GEM_PALETTE = [0x245a4a, 0x1e3f69, 0x3f6870, 0x205d3d, 0x763c30, 0x682424, 0x856d28, 0x2e685a, 0x8e6f2b, 0x3a6846, 0x2d4575, 0x4d3166];
     GEM_PALETTE.forEach((hex, i) => {
-      const gemMat = new THREE.MeshPhysicalMaterial({ color: hex, roughness: 0.28, metalness: 0.14, clearcoat: 0.72, clearcoatRoughness: 0.2, envMapIntensity: 0.5 });
+      const gemMat = window.__mkMatFast__(THREE.MeshStandardMaterial,THREE.MeshPhysicalMaterial,{ color: hex, roughness: 0.28, metalness: 0.14, clearcoat: 0.72, clearcoatRoughness: 0.2, envMapIntensity: 0.5 });
       const r = 18 - i * 0.25;
       const tier = new THREE.Mesh(new THREE.CylinderGeometry(r, r + 0.15, 0.2, 8), gemMat);
       tier.position.set(0, i * 0.2 - 0.08, -23); tier.receiveShadow = true; scene.add(tier);
@@ -869,7 +869,7 @@
         new THREE.Vector3(-5.6, 1.2, 0), new THREE.Vector3(-4.0, 7.0, 0),
         new THREE.Vector3(0, 9.2, 0), new THREE.Vector3(4.0, 7.0, 0), new THREE.Vector3(5.6, 1.2, 0)
       ]), 38, 0.28, 12, false),
-      new THREE.MeshPhysicalMaterial({ color: 0x2b755d, roughness: 0.22, metalness: 0.12, clearcoat: 0.85, envMapIntensity: 0.55 })
+      window.__mkMatFast__(THREE.MeshStandardMaterial,THREE.MeshPhysicalMaterial,{ color: 0x2b755d, roughness: 0.22, metalness: 0.12, clearcoat: 0.85, envMapIntensity: 0.55 })
     );
     throneGroup.add(emeraldArch);
 
@@ -1202,7 +1202,7 @@
     window.addEventListener('resize', () => {
       camera.fov = window.innerHeight > window.innerWidth ? 56 : 45;
       camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? (window.__IS_TABLET_PERF__?0.8:1) : 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? (window.__IS_TABLET_PERF__?0.72:1) : 2));
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 

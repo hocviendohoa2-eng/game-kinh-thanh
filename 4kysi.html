@@ -82,7 +82,7 @@ canvas{touch-action:none}
 @media(max-width:640px){.modal-card,.modal-content,.game-modal,[role="dialog"]{max-width:calc(100vw - 16px)!important;max-height:90dvh!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}}
 </style>
 <script id="mobile-webgl-perf">
-(function(w){var n=navigator||{},u=n.userAgent||'',m=w.matchMedia,t=(n.maxTouchPoints||0)>0,p=n.platform==='MacIntel'&&t&&n.maxTouchPoints>1,a=/Android/i.test(u),b=/iPad|Tablet|PlayBook|Silk/i.test(u)||(a&&!/Mobile/i.test(u))||p,c=b||/iPhone|iPod|Mobi/i.test(u)||a||(m&&(m('(pointer: coarse)').matches||m('(hover: none) and (any-pointer: coarse)').matches));w.__IS_TABLET_PERF__=!!(b||(c&&Math.max(w.innerWidth||0,w.innerHeight||0)>=900));w.__IS_MOBILE_PERF__=!!(c||w.innerWidth<=900);w.__PERF_DPR_CAP__=w.__IS_TABLET_PERF__?0.8:(w.__IS_MOBILE_PERF__?1:2);})(window);
+(function(w){var n=navigator||{},u=n.userAgent||'',m=w.matchMedia,t=(n.maxTouchPoints||0)>0,p=n.platform==='MacIntel'&&t&&n.maxTouchPoints>1,a=/Android/i.test(u),b=/iPad|Tablet|PlayBook|Silk/i.test(u)||(a&&!/Mobile/i.test(u))||p,c=b||/iPhone|iPod|Mobi/i.test(u)||a||(m&&(m('(pointer: coarse)').matches||m('(hover: none) and (any-pointer: coarse)').matches));w.__IS_TABLET_PERF__=!!(b||(c&&Math.max(w.innerWidth||0,w.innerHeight||0)>=900));w.__IS_MOBILE_PERF__=!!(c||w.innerWidth<=900);w.__PERF_DPR_CAP__=w.__IS_TABLET_PERF__?0.72:(w.__IS_MOBILE_PERF__?1:2);})(window);
 </script>
 <script src="supabase-config.js"></script>
 <script src="supabase-sync.js"></script>
@@ -429,7 +429,7 @@ let styleIdx = 0;
 // --- Renderer, Scene, PMREM ---
 const canvas = document.getElementById('webgl-canvas');
 const renderer = new THREE.WebGLRenderer({canvas, antialias:!IS_MOBILE, powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? (window.__IS_TABLET_PERF__?0.8:1) : 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? (window.__IS_TABLET_PERF__?0.72:1) : 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = CHAPTERS[0].exp;
@@ -727,10 +727,10 @@ for (let i = 0; i < rockCount; i++) {
 }
 
 // --- Shared Materials ---
-const horseMat = new THREE.MeshPhysicalMaterial({
+const horseMat = window.__mkMatFast__(THREE.MeshStandardMaterial,THREE.MeshPhysicalMaterial,{
   map:TEX.marble, color:CHAPTERS[0].horseColor, roughness:0.32, metalness:0.12, clearcoat:0.24, depthWrite:true
 });
-const armorMat = new THREE.MeshPhysicalMaterial({
+const armorMat = window.__mkMatFast__(THREE.MeshStandardMaterial,THREE.MeshPhysicalMaterial,{
   map:TEX.metal, color:CHAPTERS[0].armorColor, roughness:0.23, metalness:0.86, clearcoat:0.32, depthWrite:true
 });
 const cloakMat = new THREE.MeshStandardMaterial({
@@ -742,7 +742,7 @@ const goldMat = new THREE.MeshStandardMaterial({
 });
 const skinHeroMat = new THREE.MeshStandardMaterial({color:0xe2bfa3, roughness:0.56, metalness:0.04});
 const leatherMat = new THREE.MeshStandardMaterial({color:0x3b2314, roughness:0.72, metalness:0.08});
-const eyeGlossMat = new THREE.MeshPhysicalMaterial({color:0x0f172a, roughness:0.04, clearcoat:1});
+const eyeGlossMat = window.__mkMatFast__(THREE.MeshStandardMaterial,THREE.MeshPhysicalMaterial,{color:0x0f172a, roughness:0.04, clearcoat:1});
 const flameEyeMat = new THREE.MeshBasicMaterial({color:0xfef08a});
 const hoofMat = new THREE.MeshStandardMaterial({color:0x1e293b, roughness:0.42, metalness:0.28});
 const shadowMat = new THREE.MeshBasicMaterial({map:TEX.shadowBlob, transparent:true, opacity:0.62, depthWrite:false});
@@ -1673,7 +1673,7 @@ document.addEventListener('visibilitychange', () => {
 
 window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? (window.__IS_TABLET_PERF__?0.8:1) : 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? (window.__IS_TABLET_PERF__?0.72:1) : 2));
   fitCameraToAspect();
 });
 

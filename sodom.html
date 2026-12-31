@@ -49,7 +49,7 @@ button,a,input,select,textarea,[role="button"]{touch-action:manipulation}
 }
 </style>
 <script>
-(function(w){var n=navigator||{},u=n.userAgent||'',m=w.matchMedia,t=(n.maxTouchPoints||0)>0,p=n.platform==='MacIntel'&&t&&n.maxTouchPoints>1,a=/Android/i.test(u),b=/iPad|Tablet|PlayBook|Silk/i.test(u)||(a&&!/Mobile/i.test(u))||p,c=b||/iPhone|iPod|Mobi/i.test(u)||a||(m&&(m('(pointer: coarse)').matches||m('(hover: none) and (any-pointer: coarse)').matches));w.__IS_TABLET_PERF__=!!(b||(c&&Math.max(w.innerWidth||0,w.innerHeight||0)>=900));w.__IS_MOBILE_PERF__=!!(c||w.innerWidth<=900);w.__PERF_DPR_CAP__=w.__IS_TABLET_PERF__?0.8:(w.__IS_MOBILE_PERF__?1:2);})(window);
+(function(w){var n=navigator||{},u=n.userAgent||'',m=w.matchMedia,t=(n.maxTouchPoints||0)>0,p=n.platform==='MacIntel'&&t&&n.maxTouchPoints>1,a=/Android/i.test(u),b=/iPad|Tablet|PlayBook|Silk/i.test(u)||(a&&!/Mobile/i.test(u))||p,c=b||/iPhone|iPod|Mobi/i.test(u)||a||(m&&(m('(pointer: coarse)').matches||m('(hover: none) and (any-pointer: coarse)').matches));w.__IS_TABLET_PERF__=!!(b||(c&&Math.max(w.innerWidth||0,w.innerHeight||0)>=900));w.__IS_MOBILE_PERF__=!!(c||w.innerWidth<=900);w.__PERF_DPR_CAP__=w.__IS_TABLET_PERF__?0.72:(w.__IS_MOBILE_PERF__?1:2);})(window);
 </script>
 <script src="supabase-config.js"></script>
 <script src="supabase-sync.js"></script>
@@ -250,7 +250,7 @@ camera.position.set(0,4.6,9.2);
 
 const renderer=new THREE.WebGLRenderer({canvas,antialias:!IS_MOBILE,powerPreference:'high-performance'});
 renderer.setSize(window.innerWidth,window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOBILE? (window.__IS_TABLET_PERF__?0.8:1) :2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOBILE? (window.__IS_TABLET_PERF__?0.72:1) :2));
 renderer.shadowMap.enabled=!(IS_MOBILE);
 renderer.shadowMap.type=IS_MOBILE?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
 renderer.outputEncoding=THREE.sRGBEncoding;
@@ -284,7 +284,7 @@ scene.add(hemiLight);
 const dirLight=new THREE.DirectionalLight(0xffb370,1.08);
 dirLight.position.set(8,15,10);
 dirLight.castShadow=true;
-dirLight.shadow.mapSize.set(IS_MOBILE?1024:2048,IS_MOBILE?1024:2048);
+dirLight.shadow.mapSize.set(IS_MOBILE?512:2048,IS_MOBILE?512:2048);
 dirLight.shadow.camera.near=2;dirLight.shadow.camera.far=55;
 dirLight.shadow.camera.left=-14;dirLight.shadow.camera.right=14;
 dirLight.shadow.camera.top=14;dirLight.shadow.camera.bottom=-14;

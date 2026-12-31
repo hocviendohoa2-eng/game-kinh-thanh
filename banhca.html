@@ -73,7 +73,7 @@ button, a { touch-action: manipulation; }
 }
 </style>
 <script>
-(function(w){var n=navigator||{},u=n.userAgent||'',m=w.matchMedia,t=(n.maxTouchPoints||0)>0,p=n.platform==='MacIntel'&&t&&n.maxTouchPoints>1,a=/Android/i.test(u),b=/iPad|Tablet|PlayBook|Silk/i.test(u)||(a&&!/Mobile/i.test(u))||p,c=b||/iPhone|iPod|Mobi/i.test(u)||a||(m&&(m('(pointer: coarse)').matches||m('(hover: none) and (any-pointer: coarse)').matches));w.__IS_TABLET_PERF__=!!(b||(c&&Math.max(w.innerWidth||0,w.innerHeight||0)>=900));w.__IS_MOBILE_PERF__=!!(c||w.innerWidth<=900);w.__PERF_DPR_CAP__=w.__IS_TABLET_PERF__?0.8:(w.__IS_MOBILE_PERF__?1:2);})(window);
+(function(w){var n=navigator||{},u=n.userAgent||'',m=w.matchMedia,t=(n.maxTouchPoints||0)>0,p=n.platform==='MacIntel'&&t&&n.maxTouchPoints>1,a=/Android/i.test(u),b=/iPad|Tablet|PlayBook|Silk/i.test(u)||(a&&!/Mobile/i.test(u))||p,c=b||/iPhone|iPod|Mobi/i.test(u)||a||(m&&(m('(pointer: coarse)').matches||m('(hover: none) and (any-pointer: coarse)').matches));w.__IS_TABLET_PERF__=!!(b||(c&&Math.max(w.innerWidth||0,w.innerHeight||0)>=900));w.__IS_MOBILE_PERF__=!!(c||w.innerWidth<=900);w.__PERF_DPR_CAP__=w.__IS_TABLET_PERF__?0.72:(w.__IS_MOBILE_PERF__?1:2);})(window);
 </script>
 <script src="supabase-config.js"></script>
 <script src="supabase-sync.js"></script>
@@ -435,7 +435,7 @@ scene.fog = new THREE.FogExp2(0xf4d4a4, 0.0098);
 const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 280);
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: !IS_MOBILE, powerPreference: 'high-performance' });
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? (window.__IS_TABLET_PERF__?0.8:1) : 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? (window.__IS_TABLET_PERF__?0.72:1) : 2));
 renderer.shadowMap.enabled=!(IS_MOBILE);
 renderer.shadowMap.type = IS_MOBILE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
 renderer.outputEncoding = THREE.sRGBEncoding;
@@ -488,7 +488,7 @@ function getClothMat(hex, trimHex = null, rough = 0.86) {
 const k = hex + (trimHex || '');
 if (clothCache.has(k)) return clothCache.get(k);
 const pbr = createClothPBR(hex, trimHex);
-const mat = new THREE.MeshPhysicalMaterial({
+const mat = window.__mkMatFast__(THREE.MeshStandardMaterial,THREE.MeshPhysicalMaterial,{
 map: pbr.map, bumpMap: pbr.bump, bumpScale: 0.02,
 roughness: rough, metalness: 0.0, sheen: new THREE.Color(0xfff1dc)
 });
@@ -497,7 +497,7 @@ return mat;
 }
 const basketMatShared = new THREE.MeshStandardMaterial({ map: wickerPBR.map, bumpMap: wickerPBR.bump, bumpScale: 0.075, roughness: 0.82 });
 const breadMatShared = new THREE.MeshStandardMaterial({ map: breadPBR.map, bumpMap: breadPBR.bump, bumpScale: 0.035, roughness: 0.72 });
-const fishMatShared = new THREE.MeshPhysicalMaterial({ map: fishPBR.map, bumpMap: fishPBR.bump, bumpScale: 0.02, roughness: 0.22, metalness: 0.48, clearcoat: 0.7, clearcoatRoughness: 0.16 });
+const fishMatShared = window.__mkMatFast__(THREE.MeshStandardMaterial,THREE.MeshPhysicalMaterial,{ map: fishPBR.map, bumpMap: fishPBR.bump, bumpScale: 0.02, roughness: 0.22, metalness: 0.48, clearcoat: 0.7, clearcoatRoughness: 0.16 });
 const fishFinMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.35, transparent: true, opacity: 0.84, side: THREE.DoubleSide });
 const rockMatShared = new THREE.MeshStandardMaterial({ map: rockPBR.map, bumpMap: rockPBR.bump, bumpScale: 0.11, roughness: 0.9 });
 const barkMatShared = new THREE.MeshStandardMaterial({ map: barkPBR.map, bumpMap: barkPBR.bump, bumpScale: 0.09, roughness: 0.94 });
@@ -527,7 +527,7 @@ const wy = Math.random() * 128, wx = Math.random() * 128;
 wctx.beginPath(); wctx.moveTo(wx, wy); wctx.quadraticCurveTo(wx + 12, wy + 2, wx + 24, wy); wctx.stroke();
 }
 const waveBump = mkTex(wc, false, 14);
-const sea = new THREE.Mesh(seaGeo, new THREE.MeshPhysicalMaterial({
+const sea = new THREE.Mesh(seaGeo, window.__mkMatFast__(THREE.MeshStandardMaterial,THREE.MeshPhysicalMaterial,{
 color: 0x166d98, bumpMap: waveBump, bumpScale: 0.08,
 roughness: 0.14, metalness: 0.25, clearcoat: 0.85, clearcoatRoughness: 0.12
 }));
@@ -772,7 +772,7 @@ return mkTex(c, true);
 function getSkinMaterial(skinHex) {
 if (skinMatCache.has(skinHex)) return skinMatCache.get(skinHex);
 const tex = createSkinTexture(skinHex);
-const mat = new THREE.MeshPhysicalMaterial({
+const mat = window.__mkMatFast__(THREE.MeshStandardMaterial,THREE.MeshPhysicalMaterial,{
 map: tex, bumpMap: tex, bumpScale: 0.005,
 roughness: 0.48, metalness: 0.0,
 sheen: new THREE.Color(0xffe2ce),
@@ -840,7 +840,7 @@ const sharedIrisGeo = new THREE.SphereGeometry(0.022, 10, 8);
 const sharedPupilGeo = new THREE.SphereGeometry(0.012, 8, 8);
 const sharedGlintGeo = new THREE.SphereGeometry(0.006, 6, 6);
 const sharedEyelidGeo = new THREE.SphereGeometry(0.039, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.52);
-const scleraMat = new THREE.MeshPhysicalMaterial({ color: 0xf7f5f0, roughness: 0.07, clearcoat: 1.0, clearcoatRoughness: 0.03 });
+const scleraMat = window.__mkMatFast__(THREE.MeshStandardMaterial,THREE.MeshPhysicalMaterial,{ color: 0xf7f5f0, roughness: 0.07, clearcoat: 1.0, clearcoatRoughness: 0.03 });
 const pupilMat = new THREE.MeshBasicMaterial({ color: 0x0e0a09 });
 const glintMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
 const lashMat = new THREE.MeshBasicMaterial({ color: 0x1e130c });
@@ -849,7 +849,7 @@ function createHumanHead({ skinHex, hairHex, irisHex = 0x5c3a21, beard = false, 
 const hg = new THREE.Group();
 const skinMat = getSkinMaterial(skinHex);
 const hairMat = new THREE.MeshStandardMaterial({ color: hairHex, roughness: 0.86 });
-const irisMat = new THREE.MeshPhysicalMaterial({ color: irisHex, roughness: 0.12, clearcoat: 0.9 });
+const irisMat = window.__mkMatFast__(THREE.MeshStandardMaterial,THREE.MeshPhysicalMaterial,{ color: irisHex, roughness: 0.12, clearcoat: 0.9 });
 const skull = new THREE.Mesh(createSculptedHeadGeometry(), skinMat);
 skull.scale.setScalar(scale); skull.castShadow = true; skull.receiveShadow = true;
 hg.add(skull);

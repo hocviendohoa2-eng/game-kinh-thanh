@@ -263,7 +263,7 @@ scene.fog = new THREE.FogExp2(0x21140d, 0.028);
 const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 80);
 const renderer = new THREE.WebGLRenderer({ antialias: !isMobile, powerPreference: 'high-performance' });
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? (window.__IS_TABLET_PERF__?0.8:1) : 1.75));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? (window.__IS_TABLET_PERF__?0.72:1) : 1.75));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.88; // Balanced natural lighting, crisp materials
 renderer.outputEncoding = THREE.sRGBEncoding;
@@ -561,8 +561,8 @@ function buildDetailedHead({ faceTex, skinColor, hairColor, headStyle, robeMat, 
   hg.add(nBridge, nTip);
 
   // Eyes pushed cleanly outside head surface at (x=±0.074, y=0.036, z≈0.209)
-  const scleraMat = new THREE.MeshPhysicalMaterial({ color: 0xf6f0e8, roughness: 0.14, clearcoat: 0.9 });
-  const irisMat = new THREE.MeshPhysicalMaterial({ color: isElder ? 0x4b4036 : 0x482c18, roughness: 0.08, clearcoat: 1 });
+  const scleraMat = window.__mkMatFast__(THREE.MeshStandardMaterial,THREE.MeshPhysicalMaterial,{ color: 0xf6f0e8, roughness: 0.14, clearcoat: 0.9 });
+  const irisMat = window.__mkMatFast__(THREE.MeshStandardMaterial,THREE.MeshPhysicalMaterial,{ color: isElder ? 0x4b4036 : 0x482c18, roughness: 0.08, clearcoat: 1 });
   const pupilMat = new THREE.MeshBasicMaterial({ color: 0x0e0805 });
   const catchMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
   const browMat = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.88 });

@@ -28,7 +28,7 @@ canvas{touch-action:none}
 @media(max-width:640px){.modal-card,.modal-content,.game-modal,[role="dialog"]{max-width:calc(100vw - 16px)!important;max-height:90dvh!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}}
 </style>
 <script id="mobile-webgl-perf">
-(function(w){var n=navigator||{},u=n.userAgent||'',m=w.matchMedia,t=(n.maxTouchPoints||0)>0,p=n.platform==='MacIntel'&&t&&n.maxTouchPoints>1,a=/Android/i.test(u),b=/iPad|Tablet|PlayBook|Silk/i.test(u)||(a&&!/Mobile/i.test(u))||p,c=b||/iPhone|iPod|Mobi/i.test(u)||a||(m&&(m('(pointer: coarse)').matches||m('(hover: none) and (any-pointer: coarse)').matches));w.__IS_TABLET_PERF__=!!(b||(c&&Math.max(w.innerWidth||0,w.innerHeight||0)>=900));w.__IS_MOBILE_PERF__=!!(c||w.innerWidth<=900);w.__PERF_DPR_CAP__=w.__IS_TABLET_PERF__?0.8:(w.__IS_MOBILE_PERF__?1:2);})(window);
+(function(w){var n=navigator||{},u=n.userAgent||'',m=w.matchMedia,t=(n.maxTouchPoints||0)>0,p=n.platform==='MacIntel'&&t&&n.maxTouchPoints>1,a=/Android/i.test(u),b=/iPad|Tablet|PlayBook|Silk/i.test(u)||(a&&!/Mobile/i.test(u))||p,c=b||/iPhone|iPod|Mobi/i.test(u)||a||(m&&(m('(pointer: coarse)').matches||m('(hover: none) and (any-pointer: coarse)').matches));w.__IS_TABLET_PERF__=!!(b||(c&&Math.max(w.innerWidth||0,w.innerHeight||0)>=900));w.__IS_MOBILE_PERF__=!!(c||w.innerWidth<=900);w.__PERF_DPR_CAP__=w.__IS_TABLET_PERF__?0.72:(w.__IS_MOBILE_PERF__?1:2);})(window);
 </script>
 <script src="supabase-config.js"></script>
 <script src="supabase-sync.js"></script>
@@ -241,7 +241,7 @@ scene.fog=new THREE.FogExp2(horizonColor.getHex(),0.0085);
 const camera=new THREE.PerspectiveCamera(50,window.innerWidth/window.innerHeight,0.1,260);
 const renderer=new THREE.WebGLRenderer({antialias:!IS_MOB,powerPreference:'high-performance'});
 renderer.setSize(window.innerWidth,window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOB? (window.__IS_TABLET_PERF__?0.8:1) :2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOB? (window.__IS_TABLET_PERF__?0.72:1) :2));
 renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.10;
@@ -525,7 +525,7 @@ function createVineTrellis(x,z,rotY){
   for(let i=-1.6;i<=1.6;i+=0.8){
     const lf=new THREE.Mesh(new THREE.DodecahedronGeometry(0.55,1),vMat);lf.position.set(i,2.55,Math.sin(i)*0.15);lf.scale.set(1.2,0.55,0.9);lf.castShadow=true;g.add(lf);
   }
-  const bMat=new THREE.MeshPhysicalMaterial({color:0x6b21a8,roughness:0.25,clearcoat:0.6});
+  const bMat=window.__mkMatFast__(THREE.MeshStandardMaterial,THREE.MeshPhysicalMaterial,{color:0x6b21a8,roughness:0.25,clearcoat:0.6});
   [-0.9,0.9].forEach(bx=>{const b=new THREE.Mesh(new THREE.SphereGeometry(0.24,8,8),bMat);b.position.set(bx,2.05,0);b.scale.y=1.35;g.add(b);});
   addContactShadow(g,2.2);scene.add(g);
 }
@@ -602,7 +602,7 @@ const grapeClusterMesh=new THREE.Group();grapeClusterMesh.position.set(grapePede
 const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.08,3.9,10),woodMat);pole.rotation.z=Math.PI/2;pole.position.y=0.88;pole.castShadow=true;grapeClusterMesh.add(pole);
 const ropeMat=new THREE.MeshStandardMaterial({color:0xc29b61,roughness:0.9});
 [-0.18,0.18].forEach(rx=>{const r=new THREE.Mesh(new THREE.TorusGeometry(0.11,0.03,6,12),ropeMat);r.position.set(rx,0.86,0);r.rotation.y=Math.PI/2;grapeClusterMesh.add(r);});
-const grapeMat=new THREE.MeshPhysicalMaterial({color:0x6b21a8,emissive:0x3b0764,emissiveIntensity:0.28,roughness:0.18,clearcoat:0.75,clearcoatRoughness:0.12});
+const grapeMat=window.__mkMatFast__(THREE.MeshStandardMaterial,THREE.MeshPhysicalMaterial,{color:0x6b21a8,emissive:0x3b0764,emissiveIntensity:0.28,roughness:0.18,clearcoat:0.75,clearcoatRoughness:0.12});
 [[0,0.4,0],[-0.35,0.3,0.25],[0.35,0.3,0.25],[0,0.3,-0.35],[-0.25,-0.05,0.2],[0.25,-0.05,0.2],[0,-0.05,-0.25],[-0.15,-0.4,0.1],[0.15,-0.4,0.1],[0,-0.7,0],[-0.3,0.58,-0.1],[0.3,0.58,0.1]].forEach(o=>{
   const b=new THREE.Mesh(new THREE.SphereGeometry(0.33,12,12),grapeMat);b.position.set(o[0],o[1],o[2]);b.castShadow=true;grapeClusterMesh.add(b);
 });
@@ -617,7 +617,7 @@ if(!IS_MOB){const gl=new THREE.PointLight(0xc084fc,0.85,12);gl.position.set(0,2.
 let carriedGrapeClone=null;
 
 // Sculpted Characters (Spy & Anakite Giants)
-const humanSkinMat=new THREE.MeshPhysicalMaterial({map:skinTex.map,bumpMap:skinTex.bumpMap,bumpScale:0.015,roughness:0.55,metalness:0,clearcoat:0.14,clearcoatRoughness:0.42,sheen:new THREE.Color(0xffb49a)});
+const humanSkinMat=window.__mkMatFast__(THREE.MeshStandardMaterial,THREE.MeshPhysicalMaterial,{map:skinTex.map,bumpMap:skinTex.bumpMap,bumpScale:0.015,roughness:0.55,metalness:0,clearcoat:0.14,clearcoatRoughness:0.42,sheen:new THREE.Color(0xffb49a)});
 const beardMat=new THREE.MeshStandardMaterial({color:0x2b1b12,roughness:0.9});
 const leatherMat=new THREE.MeshStandardMaterial({color:0x4a2f18,roughness:0.86});
 
@@ -642,7 +642,7 @@ function createSculptedHeadGeometry(scale=1){
 }
 function createDetailedEyes(scale=1,irisHex=0x3b2314){
   const g=new THREE.Group(),lids=[];
-  const sMat=new THREE.MeshPhysicalMaterial({color:0xfaf8f5,roughness:0.15,clearcoat:0.8});
+  const sMat=window.__mkMatFast__(THREE.MeshStandardMaterial,THREE.MeshPhysicalMaterial,{color:0xfaf8f5,roughness:0.15,clearcoat:0.8});
   const iMat=new THREE.MeshStandardMaterial({color:irisHex,roughness:0.35});
   const pMat=new THREE.MeshBasicMaterial({color:0x09090b});
   const cMat=new THREE.MeshBasicMaterial({color:0xffffff});

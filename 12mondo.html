@@ -116,7 +116,7 @@ canvas{touch-action:none}
 }
 </style>
 <script id="mobile-webgl-perf">
-(function(w){var n=navigator||{},u=n.userAgent||'',m=w.matchMedia,t=(n.maxTouchPoints||0)>0,p=n.platform==='MacIntel'&&t&&n.maxTouchPoints>1,a=/Android/i.test(u),b=/iPad|Tablet|PlayBook|Silk/i.test(u)||(a&&!/Mobile/i.test(u))||p,c=b||/iPhone|iPod|Mobi/i.test(u)||a||(m&&(m('(pointer: coarse)').matches||m('(hover: none) and (any-pointer: coarse)').matches));w.__IS_TABLET_PERF__=!!(b||(c&&Math.max(w.innerWidth||0,w.innerHeight||0)>=900));w.__IS_MOBILE_PERF__=!!(c||w.innerWidth<=900);w.__PERF_DPR_CAP__=w.__IS_TABLET_PERF__?0.8:(w.__IS_MOBILE_PERF__?1:2);})(window);
+(function(w){var n=navigator||{},u=n.userAgent||'',m=w.matchMedia,t=(n.maxTouchPoints||0)>0,p=n.platform==='MacIntel'&&t&&n.maxTouchPoints>1,a=/Android/i.test(u),b=/iPad|Tablet|PlayBook|Silk/i.test(u)||(a&&!/Mobile/i.test(u))||p,c=b||/iPhone|iPod|Mobi/i.test(u)||a||(m&&(m('(pointer: coarse)').matches||m('(hover: none) and (any-pointer: coarse)').matches));w.__IS_TABLET_PERF__=!!(b||(c&&Math.max(w.innerWidth||0,w.innerHeight||0)>=900));w.__IS_MOBILE_PERF__=!!(c||w.innerWidth<=900);w.__PERF_DPR_CAP__=w.__IS_TABLET_PERF__?0.72:(w.__IS_MOBILE_PERF__?1:2);})(window);
 </script>
 <script src="supabase-config.js"></script>
 <script src="supabase-sync.js"></script>
@@ -454,7 +454,7 @@ camera.position.set(-14, 15, -36);
 
 const renderer = new THREE.WebGLRenderer({antialias:!IS_MOB,powerPreference:'high-performance'});
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOB ? (window.__IS_TABLET_PERF__?0.8:1) : 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOB ? (window.__IS_TABLET_PERF__?0.72:1) : 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.08;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -617,7 +617,7 @@ for(let i=0;i<14;i++){
 const wSeg = IS_MOB ? 36 : 56;
 const waterGeo = new THREE.PlaneGeometry(360, 175, wSeg, Math.floor(wSeg*0.5));
 waterGeo.rotateX(-Math.PI / 2);
-const waterMesh = new THREE.Mesh(waterGeo, new THREE.MeshPhysicalMaterial({
+const waterMesh = new THREE.Mesh(waterGeo, window.__mkMatFast__(THREE.MeshStandardMaterial,THREE.MeshPhysicalMaterial,{
   color:0x1b6d80,roughness:0.12,metalness:0.1,clearcoat:0.9,clearcoatRoughness:0.1,transparent:true,opacity:0.9
 }));
 waterMesh.position.set(0, 0.05, -142);
@@ -776,7 +776,7 @@ const wellWall = new THREE.Mesh(new THREE.CylinderGeometry(1.38,1.48,1.15,16,1,t
 wellWall.position.y=0.58; wellWall.castShadow=true; wellG.add(wellWall);
 const wellRim = new THREE.Mesh(new THREE.TorusGeometry(1.38,0.14,8,18), marbleMat);
 wellRim.rotation.x=Math.PI/2; wellRim.position.y=1.16; wellG.add(wellRim);
-const wellWater = new THREE.Mesh(new THREE.CircleGeometry(1.26,16), new THREE.MeshPhysicalMaterial({color:0x1b6073,roughness:0.12,clearcoat:0.9}));
+const wellWater = new THREE.Mesh(new THREE.CircleGeometry(1.26,16), window.__mkMatFast__(THREE.MeshStandardMaterial,THREE.MeshPhysicalMaterial,{color:0x1b6073,roughness:0.12,clearcoat:0.9}));
 wellWater.rotation.x=-Math.PI/2; wellWater.position.y=0.72; wellG.add(wellWater);
 for(const sx of [-1.42,1.42]){
   const wp=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.09,2.8,7),woodMat);
@@ -864,7 +864,7 @@ scene.add(new THREE.Points(moteGeo, moteMat));
 
 // 7. NHÂN VẬT CHI TIẾT (ÁO CHOÀNG, TÓC/RÂU, MẮT, DÉP SANDAL, BÓNG TIẾP ĐẤT)
 const eyeWhiteMat = new THREE.MeshBasicMaterial({color:0xf3efe6});
-const eyeIrisMat = new THREE.MeshPhysicalMaterial({color:0x1b120c,roughness:0.06,clearcoat:1});
+const eyeIrisMat = window.__mkMatFast__(THREE.MeshStandardMaterial,THREE.MeshPhysicalMaterial,{color:0x1b120c,roughness:0.06,clearcoat:1});
 
 function createCharacterMesh(opts){
   const root = new THREE.Group();

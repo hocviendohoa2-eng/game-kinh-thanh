@@ -102,7 +102,7 @@
     }
   </style>
   <script id="mobile-webgl-perf">
-    (function(w){var n=navigator||{},u=n.userAgent||'',m=w.matchMedia,t=(n.maxTouchPoints||0)>0,p=n.platform==='MacIntel'&&t&&n.maxTouchPoints>1,a=/Android/i.test(u),b=/iPad|Tablet|PlayBook|Silk/i.test(u)||(a&&!/Mobile/i.test(u))||p,c=b||/iPhone|iPod|Mobi/i.test(u)||a||(m&&(m('(pointer: coarse)').matches||m('(hover: none) and (any-pointer: coarse)').matches));w.__IS_TABLET_PERF__=!!(b||(c&&Math.max(w.innerWidth||0,w.innerHeight||0)>=900));w.__IS_MOBILE_PERF__=!!(c||w.innerWidth<=900);w.__PERF_DPR_CAP__=w.__IS_TABLET_PERF__?0.8:(w.__IS_MOBILE_PERF__?1:2);})(window);
+    (function(w){var n=navigator||{},u=n.userAgent||'',m=w.matchMedia,t=(n.maxTouchPoints||0)>0,p=n.platform==='MacIntel'&&t&&n.maxTouchPoints>1,a=/Android/i.test(u),b=/iPad|Tablet|PlayBook|Silk/i.test(u)||(a&&!/Mobile/i.test(u))||p,c=b||/iPhone|iPod|Mobi/i.test(u)||a||(m&&(m('(pointer: coarse)').matches||m('(hover: none) and (any-pointer: coarse)').matches));w.__IS_TABLET_PERF__=!!(b||(c&&Math.max(w.innerWidth||0,w.innerHeight||0)>=900));w.__IS_MOBILE_PERF__=!!(c||w.innerWidth<=900);w.__PERF_DPR_CAP__=w.__IS_TABLET_PERF__?0.72:(w.__IS_MOBILE_PERF__?1:2);})(window);
   </script>
 <script src="supabase-config.js"></script>
 <script src="supabase-sync.js"></script>
@@ -546,7 +546,7 @@
 
             renderer = new THREE.WebGLRenderer({ antialias:!window.__IS_MOBILE_PERF__, powerPreference: "high-performance" });
             renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,window.__IS_MOBILE_PERF__? (window.__IS_TABLET_PERF__?0.8:1) :2));
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,window.__IS_MOBILE_PERF__? (window.__IS_TABLET_PERF__?0.72:1) :2));
             renderer.outputEncoding = THREE.sRGBEncoding;
             renderer.toneMapping = THREE.ACESFilmicToneMapping;
             renderer.toneMappingExposure = 1.12;
@@ -581,7 +581,7 @@
             dirLight = new THREE.DirectionalLight(0xffe9bd, 1.35);
             dirLight.position.set(10, 17, 11);
             dirLight.castShadow = true;
-            dirLight.shadow.mapSize.set(window.__IS_MOBILE_PERF__?1024:2048,window.__IS_MOBILE_PERF__?1024:2048);
+            dirLight.shadow.mapSize.set(window.__IS_MOBILE_PERF__?512:2048,window.__IS_MOBILE_PERF__?512:2048);
             dirLight.shadow.camera.near = 2;
             dirLight.shadow.camera.far = 48;
             const d = 16;

@@ -63,7 +63,7 @@
     if (!ctx) {
       ctx = new AC();
       masterGain = ctx.createGain();
-      masterGain.gain.value = isMuted ? 0 : 0.16;
+      masterGain.gain.value = isMuted ? 0 : 0.13;
       masterGain.connect(ctx.destination);
     }
     if (ctx.state === 'suspended') {
@@ -100,7 +100,7 @@
   function startMusic() {
     if (isMuted) return;
     if (!ensureContext()) return;
-    if (masterGain) masterGain.gain.setTargetAtTime(0.16, ctx.currentTime, 0.05);
+    if (masterGain) masterGain.gain.setTargetAtTime(0.13, ctx.currentTime, 0.05);
     if (!isPlaying) {
       isPlaying = true;
       timerId = setInterval(tick, STEP_MS);

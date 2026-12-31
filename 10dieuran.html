@@ -27,7 +27,7 @@ canvas{touch-action:none}
 @media (max-width:640px){.modal-card,.modal-content,.game-modal,[role="dialog"]{max-width:calc(100vw - 16px)!important;max-height:90dvh!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}}
 </style>
 <script id="mobile-webgl-perf">
-(function(w){var n=navigator||{},u=n.userAgent||'',m=w.matchMedia,t=(n.maxTouchPoints||0)>0,p=n.platform==='MacIntel'&&t&&n.maxTouchPoints>1,a=/Android/i.test(u),b=/iPad|Tablet|PlayBook|Silk/i.test(u)||(a&&!/Mobile/i.test(u))||p,c=b||/iPhone|iPod|Mobi/i.test(u)||a||(m&&(m('(pointer: coarse)').matches||m('(hover: none) and (any-pointer: coarse)').matches));w.__IS_TABLET_PERF__=!!(b||(c&&Math.max(w.innerWidth||0,w.innerHeight||0)>=900));w.__IS_MOBILE_PERF__=!!(c||w.innerWidth<=900);w.__PERF_DPR_CAP__=w.__IS_TABLET_PERF__?0.8:(w.__IS_MOBILE_PERF__?1:2);})(window);
+(function(w){var n=navigator||{},u=n.userAgent||'',m=w.matchMedia,t=(n.maxTouchPoints||0)>0,p=n.platform==='MacIntel'&&t&&n.maxTouchPoints>1,a=/Android/i.test(u),b=/iPad|Tablet|PlayBook|Silk/i.test(u)||(a&&!/Mobile/i.test(u))||p,c=b||/iPhone|iPod|Mobi/i.test(u)||a||(m&&(m('(pointer: coarse)').matches||m('(hover: none) and (any-pointer: coarse)').matches));w.__IS_TABLET_PERF__=!!(b||(c&&Math.max(w.innerWidth||0,w.innerHeight||0)>=900));w.__IS_MOBILE_PERF__=!!(c||w.innerWidth<=900);w.__PERF_DPR_CAP__=w.__IS_TABLET_PERF__?0.72:(w.__IS_MOBILE_PERF__?1:2);})(window);
 </script>
 <script src="supabase-config.js"></script>
 <script src="supabase-sync.js"></script>
@@ -247,7 +247,7 @@ const camera=new THREE.PerspectiveCamera(48,window.innerWidth/window.innerHeight
 camera.position.set(0,28,68);
 const renderer=new THREE.WebGLRenderer({antialias:!IS_MOB,powerPreference:"high-performance"});
 renderer.setSize(window.innerWidth,window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOB? (window.__IS_TABLET_PERF__?0.8:1) :2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOB? (window.__IS_TABLET_PERF__?0.72:1) :2));
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=0.92;
 renderer.outputEncoding=THREE.sRGBEncoding;
@@ -331,7 +331,7 @@ scene.add(hemiLight);
 const keyLight=new THREE.DirectionalLight(0xffdfb0,1.25);
 keyLight.position.set(44,60,38);
 keyLight.castShadow=true;
-keyLight.shadow.mapSize.set(IS_MOB?1024:2048,IS_MOB?1024:2048);
+keyLight.shadow.mapSize.set(IS_MOB?512:2048,IS_MOB?512:2048);
 keyLight.shadow.camera.near=10;keyLight.shadow.camera.far=180;
 keyLight.shadow.bias=-0.00045;
 const dS=68;
@@ -761,7 +761,7 @@ buildLivingNature();
 
 /* === SCULPTED MOSES 3D (LatheGeometry Robe, Sash, Mantle, Face, Staff) === */
 const mosesGroup=new THREE.Group();
-const skinMat=new THREE.MeshPhysicalMaterial({color:0xd2976e,map:skinTex,roughness:0.58,metalness:0,clearcoat:0.08,clearcoatRoughness:0.55,sheen:new THREE.Color(0xc48660)});
+const skinMat=window.__mkMatFast__(THREE.MeshStandardMaterial,THREE.MeshPhysicalMaterial,{color:0xd2976e,map:skinTex,roughness:0.58,metalness:0,clearcoat:0.08,clearcoatRoughness:0.55,sheen:new THREE.Color(0xc48660)});
 const robeMat=new THREE.MeshStandardMaterial({map:robePBR.map,bumpMap:robePBR.bumpMap,bumpScale:0.035,roughness:0.88,metalness:0.02});
 const shawlMat=new THREE.MeshStandardMaterial({color:0xe0d2b5,map:shawlPBR.map,bumpMap:shawlPBR.bumpMap,bumpScale:0.035,roughness:0.86,metalness:0.02});
 const sashMat=new THREE.MeshStandardMaterial({map:sashPBR.map,bumpMap:sashPBR.bumpMap,bumpScale:0.03,roughness:0.82,metalness:0.05});
@@ -872,7 +872,7 @@ ear.scale.set(0.45,1.1,0.7);ear.position.set(ex,0.01,-0.01);headPivot.add(ear);
 });
 
 /* Eyes + catchlights + blinking eyelids + silver brows */
-const eyeWhiteMat=new THREE.MeshPhysicalMaterial({color:0xf8fafc,roughness:0.12,clearcoat:0.9});
+const eyeWhiteMat=window.__mkMatFast__(THREE.MeshStandardMaterial,THREE.MeshPhysicalMaterial,{color:0xf8fafc,roughness:0.12,clearcoat:0.9});
 const irisMat=new THREE.MeshStandardMaterial({color:0x452712,roughness:0.3});
 const pupilMat=new THREE.MeshBasicMaterial({color:0x090d16});
 const catchMat=new THREE.MeshBasicMaterial({color:0xffffff});

@@ -37,7 +37,7 @@
     }
   </style>
   <script id="mobile-webgl-perf">
-    (function(w){var n=navigator||{},u=n.userAgent||'',m=w.matchMedia,t=(n.maxTouchPoints||0)>0,p=n.platform==='MacIntel'&&t&&n.maxTouchPoints>1,a=/Android/i.test(u),b=/iPad|Tablet|PlayBook|Silk/i.test(u)||(a&&!/Mobile/i.test(u))||p,c=b||/iPhone|iPod|Mobi/i.test(u)||a||(m&&(m('(pointer: coarse)').matches||m('(hover: none) and (any-pointer: coarse)').matches));w.__IS_TABLET_PERF__=!!(b||(c&&Math.max(w.innerWidth||0,w.innerHeight||0)>=900));w.__IS_MOBILE_PERF__=!!(c||w.innerWidth<=900);w.__PERF_DPR_CAP__=w.__IS_TABLET_PERF__?0.8:(w.__IS_MOBILE_PERF__?1:2);})(window);
+    (function(w){var n=navigator||{},u=n.userAgent||'',m=w.matchMedia,t=(n.maxTouchPoints||0)>0,p=n.platform==='MacIntel'&&t&&n.maxTouchPoints>1,a=/Android/i.test(u),b=/iPad|Tablet|PlayBook|Silk/i.test(u)||(a&&!/Mobile/i.test(u))||p,c=b||/iPhone|iPod|Mobi/i.test(u)||a||(m&&(m('(pointer: coarse)').matches||m('(hover: none) and (any-pointer: coarse)').matches));w.__IS_TABLET_PERF__=!!(b||(c&&Math.max(w.innerWidth||0,w.innerHeight||0)>=900));w.__IS_MOBILE_PERF__=!!(c||w.innerWidth<=900);w.__PERF_DPR_CAP__=w.__IS_TABLET_PERF__?0.72:(w.__IS_MOBILE_PERF__?1:2);})(window);
   </script>
 <script src="supabase-config.js"></script>
 <script src="supabase-sync.js"></script>
@@ -356,7 +356,7 @@ function createSculptedEyeUnit(r,irisHex,lidMat){
 function createJonahModel(){
   const group=new THREE.Group();
   const skinTex=MaterialLab.getSkinTextures('jonah','#d9a17a','#be7d58');
-  const skinMat=new T3.MeshPhysicalMaterial({map:skinTex.map,bumpMap:skinTex.bumpMap,bumpScale:0.006,roughnessMap:skinTex.roughnessMap,roughness:0.54,metalness:0.02,clearcoat:0.13,clearcoatRoughness:0.55,sheen:new T3.Color(0xffbfa0)});
+  const skinMat=window.__mkMatFast__(T3.MeshStandardMaterial,T3.MeshPhysicalMaterial,{map:skinTex.map,bumpMap:skinTex.bumpMap,bumpScale:0.006,roughnessMap:skinTex.roughnessMap,roughness:0.54,metalness:0.02,clearcoat:0.13,clearcoatRoughness:0.55,sheen:new T3.Color(0xffbfa0)});
   const robeTex=MaterialLab.getLinenTextures('jonah_robe','#833326','#5e1f16','#d8a656');
   const robeMat=MS({map:robeTex.map,bumpMap:robeTex.bumpMap,bumpScale:0.024,roughnessMap:robeTex.roughnessMap,roughness:0.88,side:T3.DoubleSide});
   const cloakTex=MaterialLab.getLinenTextures('jonah_cloak','#d8ae6c','#b38544','#6d4522');
@@ -457,7 +457,7 @@ function createJonahModel(){
 function createSailorModel(shirtColor=0x3b5978){
   const group=new T3.Group();
   const skinTex=MaterialLab.getSkinTextures('sailor','#cf9268','#b0714d');
-  const skinMat=new T3.MeshPhysicalMaterial({map:skinTex.map,bumpMap:skinTex.bumpMap,bumpScale:0.006,roughnessMap:skinTex.roughnessMap,roughness:0.58,clearcoat:0.12,sheen:new T3.Color(0xe8a888)});
+  const skinMat=window.__mkMatFast__(T3.MeshStandardMaterial,T3.MeshPhysicalMaterial,{map:skinTex.map,bumpMap:skinTex.bumpMap,bumpScale:0.006,roughnessMap:skinTex.roughnessMap,roughness:0.58,clearcoat:0.12,sheen:new T3.Color(0xe8a888)});
   const hexStr='#'+new T3.Color(shirtColor).getHexString();
   const tunicTex=MaterialLab.getLinenTextures(`sailor_${hexStr}`,hexStr,'#1b2430');
   const tunicMat=MS({map:tunicTex.map,bumpMap:tunicTex.bumpMap,bumpScale:0.022,roughnessMap:tunicTex.roughnessMap,roughness:0.88});
@@ -591,7 +591,7 @@ class JonahMiniGame{
     this.camera=new T3.PerspectiveCamera(58,window.innerWidth/window.innerHeight,0.1,340);
     this.renderer=new T3.WebGLRenderer({antialias:!window.__IS_MOBILE_PERF__,powerPreference:'high-performance'});
     this.renderer.setSize(window.innerWidth,window.innerHeight);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,window.__IS_MOBILE_PERF__? (window.__IS_TABLET_PERF__?0.8:1) :2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,window.__IS_MOBILE_PERF__? (window.__IS_TABLET_PERF__?0.72:1) :2));
     this.renderer.shadowMap.enabled=!(window.__IS_MOBILE_PERF__);this.renderer.shadowMap.type=(window.__IS_MOBILE_PERF__?T3.PCFShadowMap:T3.PCFSoftShadowMap);
     this.renderer.toneMapping=T3.ACESFilmicToneMapping;this.renderer.toneMappingExposure=0.84;
     this.renderer.outputEncoding=T3.sRGBEncoding;
@@ -622,7 +622,7 @@ class JonahMiniGame{
   }
 
   bindUIEvents(){
-    window.addEventListener('resize',()=>{this.camera.aspect=window.innerWidth/window.innerHeight;this.camera.updateProjectionMatrix();this.renderer.setSize(window.innerWidth,window.innerHeight);this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,window.__IS_MOBILE_PERF__?(window.__IS_TABLET_PERF__?0.8:1):2));});
+    window.addEventListener('resize',()=>{this.camera.aspect=window.innerWidth/window.innerHeight;this.camera.updateProjectionMatrix();this.renderer.setSize(window.innerWidth,window.innerHeight);this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,window.__IS_MOBILE_PERF__?(window.__IS_TABLET_PERF__?0.72:1):2));});
     document.querySelectorAll('.direct-menu-btn').forEach(b=>b.addEventListener('click',()=>{this.audio.init();const m=b.getAttribute('data-direct');this.activateGameHUD();if(m==='1')this.startStage1();else if(m==='2')this.startStage2(false);else if(m==='swallow')this.startStage2(true);else if(m==='3')this.startStage3();}));
     document.querySelectorAll('.quick-stage-btn').forEach(b=>b.addEventListener('click',()=>{this.audio.init();const st=parseInt(b.getAttribute('data-jump'),10);$id('transition-overlay').classList.add('hidden');$id('summary-overlay').classList.add('hidden');if(st===1)this.startStage1();else if(st===2)this.startStage2(false);else if(st===3)this.startStage3();}));
     $id('btn-hud-swallow').addEventListener('click',()=>{this.audio.init();$id('transition-overlay').classList.add('hidden');$id('summary-overlay').classList.add('hidden');this.startStage2(true);});

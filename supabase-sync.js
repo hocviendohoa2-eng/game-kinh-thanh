@@ -35,14 +35,131 @@
     return {
       isTablet: isTablet,
       isMobilePerf: isMobilePerf,
-      dprCap: isTablet ? 0.8 : (isMobilePerf ? 1 : 2),
+      dprCap: isTablet ? 0.72 : (isMobilePerf ? 0.95 : 2),
     };
   }
 
   var __perf = detectDevicePerf();
   window.__IS_TABLET_PERF__ = Boolean(window.__IS_TABLET_PERF__ || __perf.isTablet);
   window.__IS_MOBILE_PERF__ = Boolean(window.__IS_MOBILE_PERF__ || __perf.isMobilePerf);
-  window.__PERF_DPR_CAP__ = window.__IS_TABLET_PERF__ ? 0.8 : (window.__IS_MOBILE_PERF__ ? 1 : 2);
+  window.__PERF_DPR_CAP__ = window.__IS_TABLET_PERF__ ? 0.72 : (window.__IS_MOBILE_PERF__ ? 0.95 : 2);
+
+  // Helper dùng chung cho tất cả game 3D: trên mobile/tablet hạ MeshPhysicalMaterial
+  // (clearcoat/sheen/transmission + bump/normal/roughness map) xuống MeshStandardMaterial
+  // để GPU máy tính bảng chạy mượt mà vẫn giữ nguyên màu sắc, độ trong suốt và kim loại.
+  var PHYS_ONLY_KEYS = {
+    clearcoat: 1, clearcoatRoughness: 1, clearcoatNormalMap: 1, clearcoatNormalScale: 1,
+    sheen: 1, sheenColor: 1, sheenRoughness: 1,
+    transmission: 1, thickness: 1, ior: 1,
+    iridescence: 1, iridescenceIOR: 1, iridescenceThicknessRange: 1,
+    specularIntensity: 1, specularColor: 1,
+    attenuationColor: 1, attenuationDistance: 1,
+    bumpMap: 1, bumpScale: 1, normalMap: 1, normalScale: 1, roughnessMap: 1,
+  };
+  window.__mkMatFast__ = function (Std, Phys, opts) {
+    if (window.__IS_MOBILE_PERF__ && Std) {
+      var o = {};
+      if (opts && typeof opts === 'object') {
+        for (var k in opts) {
+          if (Object.prototype.hasOwnProperty.call(opts, k) && !PHYS_ONLY_KEYS[k]) {
+            o[k] = opts[k];
+          }
+        }
+      }
+      return new Std(o);
+    }
+    return new Phys(opts || {});
+  };
+
+  // Chuỗi Mastering chống lớn & chống chói tai cho toàn bộ Web Audio synth/SFX (chỉ tác động AudioContext)
+  function installAudioMastering() {
+    if (window.__GS_AUDIO_MASTERED__) return;
+    window.__GS_AUDIO_MASTERED__ = true;
+    var RealAC = window.AudioContext || window.webkitAudioContext;
+    var AudioNodeProto = window.AudioNode && window.AudioNode.prototype;
+    if (!RealAC || !AudioNodeProto || typeof AudioNodeProto.connect !== 'function') return;
+
+    var origConnect = AudioNodeProto.connect;
+    var origDisconnect = AudioNodeProto.disconnect;
+
+    function ensureMasterChain(ctx) {
+      if (!ctx || !(ctx instanceof RealAC)) return null;
+      if (ctx.__gsMasterInput) return ctx.__gsMasterInput;
+      try {
+        var highShelf = ctx.createBiquadFilter();
+        highShelf.type = 'highshelf';
+        highShelf.frequency.value = 3400;
+        highShelf.gain.value = -6.5;
+
+        var lowPass = ctx.createBiquadFilter();
+        lowPass.type = 'lowpass';
+        lowPass.frequency.value = 9000;
+        lowPass.Q.value = 0.7;
+
+        var comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -20;
+        comp.knee.value = 18;
+        comp.ratio.value = 6;
+        comp.attack.value = 0.004;
+        comp.release.value = 0.16;
+
+        var masterGain = ctx.createGain();
+        masterGain.gain.value = 0.45;
+
+        origConnect.call(highShelf, lowPass);
+        origConnect.call(lowPass, comp);
+        origConnect.call(comp, masterGain);
+        origConnect.call(masterGain, ctx.destination);
+
+        ctx.__gsMasterInput = highShelf;
+        ctx.__gsMasterOutput = masterGain;
+        return highShelf;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    AudioNodeProto.connect = function (dest) {
+      try {
+        if (
+          dest &&
+          this.context &&
+          this.context instanceof RealAC &&
+          dest === this.context.destination &&
+          this !== this.context.__gsMasterOutput
+        ) {
+          var masterIn = ensureMasterChain(this.context);
+          if (masterIn) {
+            var args = Array.prototype.slice.call(arguments);
+            args[0] = masterIn;
+            origConnect.apply(this, args);
+            return dest;
+          }
+        }
+      } catch (_) {}
+      return origConnect.apply(this, arguments);
+    };
+
+    if (typeof origDisconnect === 'function') {
+      AudioNodeProto.disconnect = function (dest) {
+        try {
+          if (
+            dest &&
+            this.context &&
+            this.context.__gsMasterInput &&
+            dest === this.context.destination &&
+            this !== this.context.__gsMasterOutput
+          ) {
+            var args = Array.prototype.slice.call(arguments);
+            args[0] = this.context.__gsMasterInput;
+            return origDisconnect.apply(this, args);
+          }
+        } catch (_) {}
+        return origDisconnect.apply(this, arguments);
+      };
+    }
+  }
+  installAudioMastering();
 
   function applyTouchPerfClass() {
     if (!window.__IS_MOBILE_PERF__) return;

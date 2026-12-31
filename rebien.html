@@ -38,7 +38,7 @@
   </script>
 
 <script id="mobile-webgl-perf">
-    (function(w){var n=navigator||{},u=n.userAgent||'',m=w.matchMedia,t=(n.maxTouchPoints||0)>0,p=n.platform==='MacIntel'&&t&&n.maxTouchPoints>1,a=/Android/i.test(u),b=/iPad|Tablet|PlayBook|Silk/i.test(u)||(a&&!/Mobile/i.test(u))||p,c=b||/iPhone|iPod|Mobi/i.test(u)||a||(m&&(m('(pointer: coarse)').matches||m('(hover: none) and (any-pointer: coarse)').matches));w.__IS_TABLET_PERF__=!!(b||(c&&Math.max(w.innerWidth||0,w.innerHeight||0)>=900));w.__IS_MOBILE_PERF__=!!(c||w.innerWidth<=900);w.__PERF_DPR_CAP__=w.__IS_TABLET_PERF__?0.8:(w.__IS_MOBILE_PERF__?1:2);})(window);
+    (function(w){var n=navigator||{},u=n.userAgent||'',m=w.matchMedia,t=(n.maxTouchPoints||0)>0,p=n.platform==='MacIntel'&&t&&n.maxTouchPoints>1,a=/Android/i.test(u),b=/iPad|Tablet|PlayBook|Silk/i.test(u)||(a&&!/Mobile/i.test(u))||p,c=b||/iPhone|iPod|Mobi/i.test(u)||a||(m&&(m('(pointer: coarse)').matches||m('(hover: none) and (any-pointer: coarse)').matches));w.__IS_TABLET_PERF__=!!(b||(c&&Math.max(w.innerWidth||0,w.innerHeight||0)>=900));w.__IS_MOBILE_PERF__=!!(c||w.innerWidth<=900);w.__PERF_DPR_CAP__=w.__IS_TABLET_PERF__?0.72:(w.__IS_MOBILE_PERF__?1:2);})(window);
   </script>
 <script src="supabase-config.js"></script>
 <script src="supabase-sync.js"></script>
@@ -621,7 +621,7 @@ antialias: !IS_MOBILE,
 powerPreference: 'high-performance'
 });
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? (window.__IS_TABLET_PERF__?0.8:1) : 1.75));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? (window.__IS_TABLET_PERF__?0.72:1) : 1.75));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.92;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -701,7 +701,7 @@ scene.add(hemiLight);
 const dawnSunLight = new THREE.DirectionalLight('#ffd199', 1.85);
 dawnSunLight.position.set(18, 34, -155);
 dawnSunLight.castShadow = true;
-dawnSunLight.shadow.mapSize.set(IS_MOBILE ? 1024 : 2048, IS_MOBILE ? 1024 : 2048);
+dawnSunLight.shadow.mapSize.set(IS_MOBILE ? 512 : 2048, IS_MOBILE ? 512 : 2048);
 dawnSunLight.shadow.camera.near = 1;
 dawnSunLight.shadow.camera.far = 260;
 dawnSunLight.shadow.camera.left = -28;
@@ -923,7 +923,7 @@ wallBaseX[i] = wallPosAttr.getX(i);
 wallBaseY[i] = wallPosAttr.getY(i);
 wallBaseZ[i] = wallPosAttr.getZ(i);
 }
-const waterWallMat = new THREE.MeshPhysicalMaterial({
+const waterWallMat = window.__mkMatFast__(THREE.MeshStandardMaterial,THREE.MeshPhysicalMaterial,{
 map: waterPBR.map,
 bumpMap: waterPBR.bumpMap,
 bumpScale: 0.22,
@@ -1814,7 +1814,7 @@ camera.aspect = window.innerWidth / window.innerHeight;
 camera.fov = window.innerWidth < 768 ? 58 : 48;
 camera.updateProjectionMatrix();
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? (window.__IS_TABLET_PERF__?0.8:1) : 1.75));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_MOBILE ? (window.__IS_TABLET_PERF__?0.72:1) : 1.75));
 });
 window.onload = function () {
 introModal.classList.add('hidden');
