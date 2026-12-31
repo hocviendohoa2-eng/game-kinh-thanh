@@ -251,6 +251,17 @@
     );
   }
 
+  var KETNOI_KEYS = {
+    caysuthat: true, timhinh: true, keoco: true, ghephinh: true, ghephinhkt: true,
+    tranhkt: true, matthu: true, khacbiet: true, caythong: true, thap: true,
+    tienggoi: true, taodang: true, ech: true,
+  };
+
+  function isEduGamePage() {
+    if (!isGamePage()) return false;
+    return !KETNOI_KEYS[getGameKey().toLowerCase()];
+  }
+
   function injectMobileGameStyles() {
     if (document.getElementById('gsMobileGameStyles')) return;
     var style = document.createElement('style');
@@ -446,12 +457,106 @@
       '    font-size: 13px !important;',
       '  }',
       '  .story-card, .story-panel, .dialogue-box, .subtitle-box, .bottom-card,',
-      '  #dialogue-box, #story-panel, #story-card, #subtitle-box {',
-      '    max-height: 26dvh !important;',
-      '    padding: 6px 10px !important;',
-      '    font-size: 11px !important;',
+      '  #dialogue-box, #story-panel, #story-card, #subtitle-box, .bottom-dock, .narration-panel {',
+      '    max-height: 44dvh !important;',
+      '    padding: 5px 9px !important;',
+      '    font-size: 10.5px !important;',
+      '    line-height: 1.25 !important;',
       '    overflow-y: auto !important;',
       '    -webkit-overflow-scrolling: touch;',
+      '    box-sizing: border-box !important;',
+      '  }',
+      '  /* Thu gọn sâu riêng cho toàn bộ 61 game Giáo Dục khi xoay ngang điện thoại */',
+      '  body.gs-edu-game header, body.gs-edu-game #hud-top, body.gs-edu-game #top-hud,',
+      '  body.gs-edu-game .top-bar, body.gs-edu-game .hud-top {',
+      '    padding: 4px 40px 4px 6px !important;',
+      '    gap: 4px !important;',
+      '  }',
+      '  body.gs-edu-game header > div, body.gs-edu-game #hud-top > div, body.gs-edu-game #top-hud > div {',
+      '    gap: 4px !important;',
+      '  }',
+      '  body.gs-edu-game header a, body.gs-edu-game header button,',
+      '  body.gs-edu-game #hud-top a, body.gs-edu-game #hud-top button,',
+      '  body.gs-edu-game #top-hud a, body.gs-edu-game #top-hud button,',
+      '  body.gs-edu-game .hud-left a, body.gs-edu-game .hud-right button,',
+      '  body.gs-edu-game .back-btn, body.gs-edu-game .chapter-pill {',
+      '    padding: 3px 7px !important;',
+      '    font-size: 10px !important;',
+      '    min-height: 26px !important;',
+      '    min-width: 26px !important;',
+      '    line-height: 1.1 !important;',
+      '    border-radius: 9px !important;',
+      '    gap: 3px !important;',
+      '  }',
+      '  /* Ẩn các nhãn chữ phụ không cần thiết (hidden sm:inline / md:inline / lg:inline / .back-label) vì màn hình ngang vẫn rộng >= 768px */',
+      '  body.gs-edu-game header span.hidden,',
+      '  body.gs-edu-game #hud-top span.hidden,',
+      '  body.gs-edu-game #top-hud span.hidden,',
+      '  body.gs-edu-game .back-label,',
+      '  body.gs-edu-game #minimize-label,',
+      '  body.gs-edu-game .chap-meta,',
+      '  body.gs-edu-game #hud-objective,',
+      '  body.gs-edu-game .tip-pill .hidden {',
+      '    display: none !important;',
+      '  }',
+      '  body.gs-edu-game .chap-card {',
+      '    padding: 3px 8px !important;',
+      '    border-radius: 10px !important;',
+      '  }',
+      '  body.gs-edu-game .chap-dots {',
+      '    padding: 4px 7px !important;',
+      '    gap: 5px !important;',
+      '  }',
+      '  body.gs-edu-game .chap-dot {',
+      '    width: 8px !important;',
+      '    height: 8px !important;',
+      '  }',
+      '  /* Thu gọn toàn bộ nút lựa chọn / hành động ở khung dưới & giữa để hiện đầy đủ không bị cắt */',
+      '  body.gs-edu-game #story-panel button, body.gs-edu-game .story-panel button,',
+      '  body.gs-edu-game .story-card button, body.gs-edu-game #dialogue-choices button,',
+      '  body.gs-edu-game .dialogue-box button, body.gs-edu-game #chapter-actions button,',
+      '  body.gs-edu-game #hud-bottom button, body.gs-edu-game .bottom-dock button,',
+      '  body.gs-edu-game .choice-btn, body.gs-edu-game .btn-choice {',
+      '    padding: 4px 8px !important;',
+      '    font-size: 10px !important;',
+      '    line-height: 1.18 !important;',
+      '    min-height: 26px !important;',
+      '    height: auto !important;',
+      '    gap: 3px !important;',
+      '    border-radius: 9px !important;',
+      '  }',
+      '  body.gs-edu-game #story-panel h2, body.gs-edu-game #chapter-title,',
+      '  body.gs-edu-game .story-card h2, body.gs-edu-game .story-card h3 {',
+      '    font-size: 11px !important;',
+      '    line-height: 1.18 !important;',
+      '    margin: 0 !important;',
+      '  }',
+      '  body.gs-edu-game #chapter-badge {',
+      '    font-size: 9px !important;',
+      '    padding: 1px 6px !important;',
+      '  }',
+      '  body.gs-edu-game #chapter-actions {',
+      '    margin-top: 4px !important;',
+      '    gap: 4px !important;',
+      '  }',
+      '  body.gs-edu-game #chapter-actions button {',
+      '    flex-direction: row !important;',
+      '    justify-content: center !important;',
+      '    align-items: center !important;',
+      '    white-space: nowrap !important;',
+      '  }',
+      '  body.gs-edu-game #chapter-actions i,',
+      '  body.gs-edu-game #story-panel i {',
+      '    font-size: 11px !important;',
+      '  }',
+      '  body.gs-edu-game #story-panel .glass-panel {',
+      '    padding: 5px 8px !important;',
+      '    border-radius: 12px !important;',
+      '  }',
+      '  body.gs-edu-game .dpad-btn {',
+      '    width: 30px !important;',
+      '    height: 30px !important;',
+      '    font-size: 12px !important;',
       '  }',
       '  #start-overlay, #title-screen, .overlay-screen {',
       '    padding: 8px 12px !important;',
@@ -552,9 +657,15 @@
 
     if (reqFs) {
       try {
-        var res = reqFs.call(docEl);
+        var res = reqFs.call(docEl, { navigationUI: 'hide' });
         if (res && typeof res.then === 'function') {
-          res.then(doLock).catch(doLock);
+          res.then(doLock).catch(function () {
+            try {
+              var res2 = reqFs.call(docEl);
+              if (res2 && typeof res2.then === 'function') res2.then(doLock).catch(doLock);
+              else setTimeout(doLock, 120);
+            } catch (_) { doLock(); }
+          });
         } else {
           setTimeout(doLock, 120);
         }
@@ -568,6 +679,9 @@
 
   function ensureMobileToolbar() {
     if (!isGamePage() || mobileToolbarEl || !document.body) return;
+    if (isEduGamePage()) {
+      document.body.classList.add('gs-edu-game');
+    }
     injectMobileGameStyles();
 
     var bar = document.createElement('div');
