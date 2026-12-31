@@ -18,7 +18,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 button,a{touch-action:manipulation}
 .vn-serif{font-family:'Lora','Be Vietnam Pro',Georgia,serif;text-shadow:0 2px 10px rgba(0,0,0,.75)}
 .glass{background:rgba(28,18,11,.74);border:1px solid rgba(245,158,11,.36);box-shadow:0 6px 22px rgba(0,0,0,.45)}
-@media (min-width:901px){.glass{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}}
+@media (min-width:1025px) and (pointer:fine){.glass{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}}
 .btn-3d{transition:transform .08s ease,box-shadow .08s ease,filter .14s ease}
 .btn-3d:active,.btn-3d.active{transform:translateY(2px);filter:brightness(1.18)}
 .rope-btn{background:linear-gradient(180deg,#d97706,#92400e);border:1.5px solid #fbbf24;box-shadow:0 3px 0 #78350f,0 4px 10px rgba(0,0,0,.4)}
@@ -247,7 +247,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.84;
 renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.shadowMap.enabled=!(IS_MOBILE);
-renderer.shadowMap.type = IS_MOBILE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 container.appendChild(renderer.domElement);
 
 // Procedural PMREM environment for realistic PBR reflections (no network download)
@@ -293,8 +293,8 @@ container.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xffe0b5, 0x5c3c22, 0.36));
 const keyLight = new THREE.DirectionalLight(0xffdfb0, 1.08);
 keyLight.position.set(11.5, 21.5, 11.5);
-keyLight.castShadow = true;
-keyLight.shadow.mapSize.set(IS_MOBILE ? 1024 : 2048, IS_MOBILE ? 1024 : 2048);
+keyLight.castShadow = !IS_MOBILE;
+keyLight.shadow.mapSize.set(IS_MOBILE ? 512 : 1024, IS_MOBILE ? 512 : 1024);
 keyLight.shadow.bias = -0.0005; keyLight.shadow.normalBias = 0.025;
 keyLight.shadow.camera.near = 2; keyLight.shadow.camera.far = 48;
 const sc = 14.5;
@@ -316,13 +316,14 @@ interiorWarm.position.set(0, 3.8, 0.9);
 scene.add(interiorWarm);
 
 const miracleSpot = new THREE.SpotLight(0xfff3b0, 0, 26, Math.PI/5, 0.6, 1);
+miracleSpot.visible = false;
 miracleSpot.position.set(0, 14.0, 0);
 miracleSpot.target.position.set(0, 0.4, -0.8);
 scene.add(miracleSpot, miracleSpot.target);
 
 /* === 4. PROCEDURAL PBR TEXTURES & MATERIALS === */
-const PBR = {t:{}, m:{}, g:{}};
-const TEX_SZ = IS_MOBILE ? 128 : 256;
+const PBR = {t:{}, m:{}, g:{}, f:{}};
+const TEX_SZ = IS_MOBILE ? 64 : 128;
 
 function makeNoiseTex({w=TEX_SZ,h=TEX_SZ,rgb=[180,140,100],v=22,gs=1,sx=1,sy=1,weave=false,pores=false,rx=1,ry=1,data=false}){
   const cv=document.createElement('canvas');cv.width=w;cv.height=h;
@@ -346,7 +347,7 @@ function makeNoiseTex({w=TEX_SZ,h=TEX_SZ,rgb=[180,140,100],v=22,gs=1,sx=1,sy=1,w
 }
 
 function makeAshlarTex(baseHex, mortarHex, rows=5, cols=3, isBump=false){
-  const s=256,cv=document.createElement('canvas');cv.width=cv.height=s;
+  const s=IS_MOBILE?128:256,cv=document.createElement('canvas');cv.width=cv.height=s;
   const c=cv.getContext('2d');
   c.fillStyle=isBump?'#3a3a3a':mortarHex;c.fillRect(0,0,s,s);
   const bc=new THREE.Color(baseHex),bh=s/rows,bw=s/cols;
@@ -428,16 +429,13 @@ function initPBR(){
 
 function getSkinMat(hex){
   if(PBR.m.skins[hex])return PBR.m.skins[hex];
-  const c=new THREE.Color(hex);
-  const map=makeNoiseTex({rgb:[c.r*255|0,c.g*255|0,c.b*255|0],v:8,pores:true,rx:2,ry:2});
-  const m=new THREE.MeshPhysicalMaterial({map,bumpMap:PBR.t.skinBmp,bumpScale:.006,roughness:.56,metalness:0,clearcoat:.14,clearcoatRoughness:.52});
-  if('sheen' in m)m.sheen=new THREE.Color(0x522e1f);
+  const m=new THREE.MeshStandardMaterial({color:hex,bumpMap:PBR.t.skinBmp,bumpScale:.006,roughness:.60,metalness:0});
   PBR.m.skins[hex]=m;return m;
 }
 function mkFabric(hex){
-  const c=new THREE.Color(hex);
-  const map=makeNoiseTex({rgb:[c.r*255|0,c.g*255|0,c.b*255|0],v:15,weave:true,rx:3,ry:3});
-  return new THREE.MeshStandardMaterial({map,bumpMap:PBR.t.fabricBmp,bumpScale:.024,roughness:.86,metalness:.02});
+  if(PBR.f[hex])return PBR.f[hex];
+  const m=new THREE.MeshStandardMaterial({color:hex,bumpMap:PBR.t.fabricBmp,bumpScale:.024,roughness:.88,metalness:.02});
+  PBR.f[hex]=m;return m;
 }
 
 /* === 5. SCENE GROUPS === */
@@ -564,7 +562,7 @@ function buildHouseAndNature(){
   sunShaftMesh.position.set(0,5.65,-.25);fxGroup.add(sunShaftMesh);
 
   // Floating sunlit dust motes
-  const dCnt=IS_MOBILE?40:80,dPos=new Float32Array(dCnt*3);
+  const dCnt=IS_MOBILE?20:48,dPos=new Float32Array(dCnt*3);
   for(let i=0;i<dCnt;i++){dPos[i*3]=(Math.random()-.5)*4.5;dPos[i*3+1]=.7+Math.random()*9.6;dPos[i*3+2]=(Math.random()-.5)*2.6;}
   const dGeo=new THREE.BufferGeometry();dGeo.setAttribute('position',new THREE.BufferAttribute(dPos,3));
   dustPoints=new THREE.Points(dGeo,new THREE.PointsMaterial({color:0xfff1c1,size:.085,transparent:true,opacity:.65,depthWrite:false,blending:THREE.AdditiveBlending}));
@@ -578,12 +576,12 @@ function buildNature(){
   [{x:-8.6,z:-2.5,s:1.15,l:.45},{x:8.8,z:-2.2,s:1.05,l:-.4},{x:-9.5,z:3.8,s:.95,l:.3},{x:9.4,z:4.2,s:1.1,l:-.35}].forEach((tc,idx)=>{
     const tg=new THREE.Group();tg.position.set(tc.x,-.3,tc.z);tg.scale.setScalar(tc.s);
     const cr=new THREE.CatmullRomCurve3([new THREE.Vector3(0,0,0),new THREE.Vector3(tc.l*.4,1.8,.15),new THREE.Vector3(tc.l*.9,3.6,-.1),new THREE.Vector3(tc.l*.6,5.1,.1)]);
-    const trunk=new THREE.Mesh(new THREE.TubeGeometry(cr,12,.23,7,false),barkMat);trunk.castShadow=trunk.receiveShadow=true;tg.add(trunk);
+    const trunk=new THREE.Mesh(new THREE.TubeGeometry(cr,8,.23,6,false),barkMat);trunk.castShadow=!IS_MOBILE;trunk.receiveShadow=!IS_MOBILE;tg.add(trunk);
     const cg=new THREE.Group();cg.position.set(tc.l*.6,5.0,.1);
     [[0,.4,0,1.45,leaf1],[-.95,.05,.45,1.1,leaf2],[.95,.1,-.35,1.15,leaf1],[.15,.95,.25,1.05,leaf2]].forEach(([px,py,pz,r,m])=>{
-      const pg=new THREE.IcosahedronGeometry(r,IS_MOBILE?1:2);const pa=pg.attributes.position;
+      const pg=new THREE.IcosahedronGeometry(r,1);const pa=pg.attributes.position;
       for(let i=0;i<pa.count;i++){const vx=pa.getX(i),vy=pa.getY(i),vz=pa.getZ(i),j=1+Math.sin(vx*4.2+vy*3.1)*.12;pa.setXYZ(i,vx*j,vy*j*.72,vz*j);}
-      pg.computeVertexNormals();const pf=new THREE.Mesh(pg,m);pf.position.set(px,py,pz);pf.castShadow=true;cg.add(pf);
+      pg.computeVertexNormals();const pf=new THREE.Mesh(pg,m);pf.position.set(px,py,pz);pf.castShadow=!IS_MOBILE;cg.add(pf);
     });
     tg.add(cg);natureGroup.add(tg);foliage.push({mesh:cg,phase:idx*1.4});
   });
@@ -598,7 +596,7 @@ function buildNature(){
   natureGroup.add(cypInst);
 
   // Instanced grass tufts
-  const gCnt=IS_MOBILE?140:240;
+  const gCnt=IS_MOBILE?60:140;
   const bGeo=new THREE.ConeGeometry(.06,.42,4);bGeo.translate(0,.21,0);
   const gInst=new THREE.InstancedMesh(bGeo,new THREE.MeshStandardMaterial({color:0x6d9140,roughness:.88}),gCnt);
   let placed=0;
@@ -615,9 +613,10 @@ function createLamp(x,topY,len,name){
   const g=new THREE.Group();g.position.set(x,topY,0);
   const ch=new THREE.Mesh(new THREE.CylinderGeometry(.024,.024,len,6),PBR.m.iron);ch.position.y=-len/2;
   const bw=new THREE.Mesh(new THREE.CylinderGeometry(.24,.12,.18,14),PBR.m.brass);bw.position.y=-len-.08;
-  const fl=new THREE.Mesh(new THREE.SphereGeometry(.075,8,8),new THREE.MeshBasicMaterial({color:0xfef08a}));fl.position.y=-len+.05;
-  const pl=new THREE.PointLight(0xffb703,.55,5.0,1.7);pl.position.y=-len+.05;
-  g.add(ch,bw,fl,pl);lampsGroup.add(g);
+  const fl=new THREE.Mesh(new THREE.SphereGeometry(.075,6,6),new THREE.MeshBasicMaterial({color:0xfef08a}));fl.position.y=-len+.05;
+  g.add(ch,bw,fl);
+  if(!IS_MOBILE){const pl=new THREE.PointLight(0xffb703,.42,4.6,1.8);pl.position.y=-len+.05;g.add(pl);}
+  lampsGroup.add(g);
   S.obstacles.push({name,minX:x-.25,maxX:x+.25,minY:topY-len-.18,maxY:topY});
 }
 
@@ -627,7 +626,7 @@ function buildRoofTiles(){
   S.tiles=[];S.targetTilesCount=0;S.removedTargetTiles=0;S.wrongClicks=0;
   const cols=16,rows=8,tw=.72,td=.78,sx=-((cols-1)*tw)/2,sz=-((rows-1)*td)/2;
   if(!PBR.g.tile){
-    const g=new THREE.CylinderGeometry(.34,.34,td*.94,IS_MOBILE?10:12,1,false,0,Math.PI);
+    const g=new THREE.CylinderGeometry(.34,.34,td*.94,IS_MOBILE?6:8,1,false,0,Math.PI);
     g.rotateZ(Math.PI/2);g.rotateY(Math.PI/2);PBR.g.tile=g;
   }
   if(!PBR.g.tileHit)PBR.g.tileHit=new THREE.BoxGeometry(tw*.96,.46,td*.96);
@@ -637,7 +636,7 @@ function buildRoofTiles(){
     if(px>=1.55&&px<=4.35&&pz>=1.05&&pz<=2.95)continue;
     const isT=(c>=6&&c<=9&&r>=3&&r<=4);if(isT)S.targetTilesCount++;
     const mesh=new THREE.Mesh(PBR.g.tile,isT?PBR.m.safeTile:PBR.m.terracotta);
-    mesh.position.set(px,py,pz);mesh.castShadow=mesh.receiveShadow=true;
+    mesh.position.set(px,py,pz);mesh.castShadow=false;mesh.receiveShadow=!IS_MOBILE;
     const hb=new THREE.Mesh(PBR.g.tileHit,hitMat);hb.position.set(px,py+.12,pz);
     const data={mesh,hitbox:hb,isTarget:isT,removed:false,animProgress:0,targetPos:new THREE.Vector3(px+(c<8?-1.4:1.4),py+.55,pz+(r<4?-.8:.8))};
     hb.userData={tileData:data};roofTilesGroup.add(mesh,hb);S.tiles.push(data);
@@ -949,7 +948,7 @@ function ropePts(ax,ay,az,hx,hy,hz,sag){
 }
 
 function setRopeGeo(m,pts){
-  const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,false,'catmullrom',.25),IS_MOBILE?12:18,.032,IS_MOBILE?6:8,false);
+  const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,false,'catmullrom',.25),IS_MOBILE?8:12,.032,IS_MOBILE?4:6,false);
   if(m.geometry)m.geometry.dispose();m.geometry=g;
 }
 
@@ -970,8 +969,8 @@ function updateBedAndRopes(force=false){
   S.currentTiltDeg=THREE.MathUtils.radToDeg(ar);
   bedGroup.position.set(off,cy,0);bedGroup.rotation.z=ar;
 
-  // Throttle geometry rebuild so mobile never stutters when idle
-  const sig=`${off.toFixed(3)}|${S.leftRopeLength.toFixed(3)}|${S.rightRopeLength.toFixed(3)}|${S.elasticBounceY.toFixed(3)}`;
+  // Throttle geometry rebuild so all devices stay silky smooth
+  const sig=`${off.toFixed(2)}|${S.leftRopeLength.toFixed(2)}|${S.rightRopeLength.toFixed(2)}|${S.elasticBounceY.toFixed(2)}`;
   if(force||sig!==S.lastRopeSig){
     S.lastRopeSig=sig;
     const ca=Math.cos(ar),sa=Math.sin(ar),lx=off-(w/2)*ca,lhy=cy-(w/2)*sa,rx=off+(w/2)*ca,rhy=cy+(w/2)*sa;
@@ -1041,7 +1040,7 @@ function resetGame(){
       paralyticParts.headPivot.position.copy(paralyticParts.lyingHeadPos);paralyticParts.headPivot.quaternion.copy(paralyticParts.qLying);paralyticParts.headPivot.scale.setScalar(.92);
     }
   }
-  bedGroup.visible=true;ropesGroup.visible=true;miracleSpot.intensity=0;
+  bedGroup.visible=true;ropesGroup.visible=true;miracleSpot.intensity=0;miracleSpot.visible=false;
   if(sunShaftMesh)sunShaftMesh.material.uniforms.uAlpha.value=.065;
   if(jesusGroup)jesusGroup.position.set(0,.3,-1.65);
   buildRoofTiles();updateBedAndRopes(true);
@@ -1169,6 +1168,7 @@ function updateVictory(dt,ts){
   if(!S.miracleStarted)return;
   S.miracleProgress=Math.min(1,S.miracleProgress+dt*.60);
   const mp=S.miracleProgress,ez=mp*mp*(3-2*mp);
+  miracleSpot.visible=true;
   miracleSpot.intensity=Math.sin(mp*Math.PI*.5)*3.2;
   if(sunShaftMesh)sunShaftMesh.material.uniforms.uAlpha.value=.065+ez*.14;
   if(paralyticGroup&&paralyticParts){
@@ -1212,6 +1212,7 @@ function updateVictory(dt,ts){
 
 function animate(){
   requestAnimationFrame(animate);
+  if(document.hidden){lastTime=performance.now();return;}
   const now=performance.now(),dt=Math.min((now-lastTime)/1000,.05);lastTime=now;const ts=now/1000;
   updateChars(dt,ts);
   for(let i=0;i<foliage.length;i++){foliage[i].mesh.rotation.z=Math.sin(ts*1.4+foliage[i].phase)*.032;foliage[i].mesh.rotation.x=Math.cos(ts*1.1+foliage[i].phase)*.022;}

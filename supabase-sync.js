@@ -350,12 +350,15 @@
       '  touch-action: manipulation;',
       '  -webkit-tap-highlight-color: transparent;',
       '}',
-      '#gsRotateBtn {',
+      '#gsRotateBtn, #gsFullscreenBtn {',
       '  width: 30px;',
       '  height: 30px;',
       '  padding: 0;',
       '  border-radius: 50%;',
       '  font-size: 15px;',
+      '}',
+      '#gsFullscreenBtn {',
+      '  font-size: 14px;',
       '}',
       '.gs-tool-btn.active {',
       '  background: rgba(245, 158, 11, 0.9);',
@@ -421,7 +424,7 @@
       '@media (orientation: landscape) and (max-height: 580px) {',
       '  #gsGuideToggleBtn { display: none !important; }',
       '  #gsMobileToolbar { right: 5px; gap: 5px; }',
-      '  #gsRotateBtn, #knBgmBtn { width: 28px !important; height: 28px !important; font-size: 13px !important; }',
+      '  #gsRotateBtn, #gsFullscreenBtn, #knBgmBtn { width: 28px !important; height: 28px !important; font-size: 13px !important; }',
       '  html, body { max-height: 100dvh; }',
       '  /* Thu gọn hộp thoại / modal / popup / thẻ bắt đầu & tổng kết */',
       '  .modal-card, .modal-content, .game-modal, [role="dialog"],',
@@ -726,9 +729,70 @@
     }
   }
 
+  function getFullscreenElement() {
+    return (
+      document.fullscreenElement ||
+      document.webkitFullscreenElement ||
+      document.msFullscreenElement ||
+      null
+    );
+  }
+
+  function updateFullscreenButton(btn) {
+    if (!btn) return;
+    var isFs = Boolean(getFullscreenElement());
+    btn.classList.toggle('active', isFs);
+    btn.textContent = isFs ? '🗗' : '⛶';
+    btn.title = isFs ? 'Thoát toàn màn hình' : 'Toàn màn hình';
+    btn.setAttribute('aria-label', isFs ? 'Thoát toàn màn hình' : 'Toàn màn hình');
+  }
+
+  function toggleEduFullscreen() {
+    var docEl = document.documentElement;
+    var fsBtn = document.getElementById('gsFullscreenBtn');
+    if (getFullscreenElement()) {
+      var exitFs = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+      if (exitFs) {
+        try {
+          var er = exitFs.call(document);
+          if (er && typeof er.catch === 'function') er.catch(function () {});
+        } catch (_) {}
+      }
+      return;
+    }
+    var reqFs = docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.msRequestFullscreen;
+    if (!reqFs) {
+      showMiniToast('Trình duyệt này chưa hỗ trợ toàn màn hình trực tiếp.');
+      return;
+    }
+    try {
+      var r = reqFs.call(docEl, { navigationUI: 'hide' });
+      if (r && typeof r.catch === 'function') {
+        r.catch(function () {
+          try {
+            var r2 = reqFs.call(docEl);
+            if (r2 && typeof r2.catch === 'function') {
+              r2.catch(function () {
+                showMiniToast('Không thể bật toàn màn hình trên trình duyệt này.');
+              });
+            }
+          } catch (_) {}
+        });
+      }
+    } catch (_) {
+      try {
+        reqFs.call(docEl);
+      } catch (__) {
+        showMiniToast('Trình duyệt này chưa hỗ trợ toàn màn hình trực tiếp.');
+      }
+    }
+    setTimeout(function () { updateFullscreenButton(fsBtn); }, 120);
+  }
+
   function ensureMobileToolbar() {
     if (!isGamePage() || mobileToolbarEl || !document.body) return;
-    if (isEduGamePage()) {
+    var isEdu = isEduGamePage();
+    if (isEdu) {
       document.body.classList.add('gs-edu-game');
     }
     injectMobileGameStyles();
@@ -746,6 +810,16 @@
       applyGuideVisibility(!guideHidden);
     });
 
+    var fsBtn = null;
+    if (isEdu) {
+      fsBtn = document.createElement('button');
+      fsBtn.type = 'button';
+      fsBtn.id = 'gsFullscreenBtn';
+      fsBtn.className = 'gs-tool-btn';
+      updateFullscreenButton(fsBtn);
+      fsBtn.addEventListener('click', toggleEduFullscreen);
+    }
+
     var rotateBtn = document.createElement('button');
     rotateBtn.type = 'button';
     rotateBtn.id = 'gsRotateBtn';
@@ -756,15 +830,19 @@
     rotateBtn.addEventListener('click', toggleLandscape);
 
     bar.appendChild(guideBtn);
+    if (fsBtn) bar.appendChild(fsBtn);
     bar.appendChild(rotateBtn);
     document.body.appendChild(bar);
     mobileToolbarEl = bar;
 
-    document.addEventListener('fullscreenchange', function () {
-      if (!document.fullscreenElement && rotateBtn) {
+    var onFsChange = function () {
+      if (!getFullscreenElement() && rotateBtn) {
         rotateBtn.textContent = '⟳';
       }
-    });
+      if (fsBtn) updateFullscreenButton(fsBtn);
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('webkitfullscreenchange', onFsChange);
 
     scheduleOverlapCheck();
     window.addEventListener('resize', scheduleOverlapCheck, { passive: true });
