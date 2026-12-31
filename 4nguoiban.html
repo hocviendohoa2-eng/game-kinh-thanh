@@ -253,41 +253,41 @@ const LEVELS = [
     name:'Vòng 2', short:'V2', maxTiltDeg:15.0, warnDeg:11.5, rs:1.15, ms:1.5, windAmp:0,
     desc:'4 tầng xà gỗ hẹp hơn!',
     beams:[
-      [-2.95,8.65,4.5,'xà gỗ tầng 1 trái'],
-      [4.05,8.65,2.4,'xà gỗ tầng 1 phải'],
-      [-4.05,6.55,2.5,'xà gỗ tầng 2 trái'],
-      [2.20,6.55,6.0,'xà gỗ tầng 2 phải'],
-      [-2.20,4.40,5.9,'xà gỗ tầng 3 trái'],
-      [4.05,4.40,2.4,'xà gỗ tầng 3 phải'],
-      [-3.35,2.25,3.9,'xà gỗ tầng 4 trái'],
-      [3.40,2.25,3.8,'xà gỗ tầng 4 phải']
+      [-2.95,8.65,4.50,'xà gỗ tầng 1 trái'],
+      [3.90,8.65,2.80,'xà gỗ tầng 1 phải'],
+      [-4.15,6.55,2.30,'xà gỗ tầng 2 trái'],
+      [2.425,6.55,5.65,'xà gỗ tầng 2 phải'],
+      [-2.425,4.40,5.65,'xà gỗ tầng 3 trái'],
+      [4.15,4.40,2.30,'xà gỗ tầng 3 phải'],
+      [-3.35,2.25,3.90,'xà gỗ tầng 4 trái'],
+      [3.35,2.25,3.90,'xà gỗ tầng 4 phải']
     ],
     lamps:[
-      [3.65,8.47,.66,'đèn dầu tầng 1 phải'],
-      [-3.65,6.37,.64,'đèn dầu tầng 2 trái'],
-      [3.65,4.22,.62,'đèn dầu tầng 3 phải']
+      [3.85,8.47,.66,'đèn dầu tầng 1 phải'],
+      [-4.05,6.37,.64,'đèn dầu tầng 2 trái'],
+      [4.05,4.22,.62,'đèn dầu tầng 3 phải']
     ]
   },
   {
     name:'Vòng 3', short:'V3', maxTiltDeg:15.0, warnDeg:11.5, rs:1.15, ms:1.5, windAmp:0,
     desc:'5 tầng xà gỗ rất hẹp!',
     beams:[
-      [-2.80,8.90,4.8,'xà gỗ tầng 1 trái'],
-      [3.95,8.90,2.6,'xà gỗ tầng 1 phải'],
-      [-4.00,7.25,2.6,'xà gỗ tầng 2 trái'],
-      [2.10,7.25,6.2,'xà gỗ tầng 2 phải'],
-      [-2.05,5.60,6.2,'xà gỗ tầng 3 trái'],
-      [4.05,5.60,2.4,'xà gỗ tầng 3 phải'],
-      [-3.95,3.95,2.6,'xà gỗ tầng 4 trái'],
-      [2.25,3.95,5.9,'xà gỗ tầng 4 phải'],
-      [-3.10,2.25,4.3,'xà gỗ tầng 5 trái'],
-      [3.35,2.25,3.8,'xà gỗ tầng 5 phải']
+      [-2.90,8.90,4.70,'xà gỗ tầng 1 trái'],
+      [3.75,8.90,3.00,'xà gỗ tầng 1 phải'],
+      [-4.10,7.25,2.40,'xà gỗ tầng 2 trái'],
+      [2.40,7.25,5.70,'xà gỗ tầng 2 phải'],
+      [-2.375,5.60,5.75,'xà gỗ tầng 3 trái'],
+      [4.125,5.60,2.35,'xà gỗ tầng 3 phải'],
+      [-4.075,3.95,2.45,'xà gỗ tầng 4 trái'],
+      [2.425,3.95,5.65,'xà gỗ tầng 4 phải'],
+      [-3.25,2.25,4.00,'xà gỗ tầng 5 trái'],
+      [3.25,2.25,4.00,'xà gỗ tầng 5 phải']
     ],
     lamps:[
-      [3.55,8.72,.62,'đèn dầu tầng 1 phải'],
-      [-3.60,7.07,.62,'đèn dầu tầng 2 trái'],
-      [3.65,5.42,.60,'đèn dầu tầng 3 phải'],
-      [-3.55,3.77,.60,'đèn dầu tầng 4 trái']
+      [3.75,8.72,.62,'đèn dầu tầng 1 phải'],
+      [-4.00,7.07,.62,'đèn dầu tầng 2 trái'],
+      [4.05,5.42,.60,'đèn dầu tầng 3 phải'],
+      [-4.00,3.77,.60,'đèn dầu tầng 4 trái']
     ]
   }
 ];
@@ -1099,35 +1099,26 @@ function buildBedAndRopes(){
   animChars.push({root:paralyticGroup,chest:blanket,head:hp,eyelids,baseY:.16,phase:.5,nextBlink:2,blinkTimer:0,isBlinking:false,isLying:true});
   paralyticGroup.position.set(-.06,.16,0);bedGroup.add(paralyticGroup);
 
-  const mkRope=(x,z)=>{
-    const c=new THREE.CatmullRomCurve3([new THREE.Vector3(x,ROOF_ANCHOR_Y,z),new THREE.Vector3(x,ROOF_ANCHOR_Y-.13,z),new THREE.Vector3(x,ROOF_ANCHOR_Y-.25,z)]);
-    const m=new THREE.Mesh(new THREE.TubeGeometry(c,IS_MOBILE?10:14,.032,IS_MOBILE?6:8,false),PBR.m.rope);
-    m.castShadow=true;ropesGroup.add(m);return m;
+  const ropeGeo=new THREE.CylinderGeometry(.030,.030,1,IS_MOBILE?6:8,1);
+  const mkRope=()=>{
+    const m=new THREE.Mesh(ropeGeo,PBR.m.rope);
+    m.castShadow=!IS_MOBILE;ropesGroup.add(m);return m;
   };
-  lfRope=mkRope(-.95,.45);lbRope=mkRope(-.95,-.45);rfRope=mkRope(.95,.45);rbRope=mkRope(.95,-.45);
+  lfRope=mkRope();lbRope=mkRope();rfRope=mkRope();rbRope=mkRope();
   updateBedAndRopes(true);
 }
 
-function ropePts(ax,ay,az,hx,hy,hz,sag){
-  const pts=[new THREE.Vector3(ax,ay,az)],wn=[];
-  for(const o of S.obstacles){
-    if(ay>o.maxY&&hy<o.minY){
-      const t=(o.maxY-ay)/(hy-ay),lx=ax+(hx-ax)*t,lz=az+(hz-az)*t;
-      if(lx>o.minX-.08&&lx<o.maxX+.08){
-        const dx=lx>=(o.minX+o.maxX)/2?o.maxX+.08:o.minX-.08;
-        wn.push({y:o.maxY+.04,x:dx,z:lz},{y:o.minY-.04,x:dx,z:lz});
-      }
-    }
-  }
-  wn.sort((a,b)=>b.y-a.y);
-  if(!wn.length)pts.push(new THREE.Vector3((ax+hx)*.5,(ay+hy)*.5-sag,(az+hz)*.5));
-  else for(const n of wn)pts.push(new THREE.Vector3(n.x,n.y,n.z));
-  pts.push(new THREE.Vector3(hx,hy,hz));return pts;
-}
-
-function setRopeGeo(m,pts){
-  const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,false,'catmullrom',.25),IS_MOBILE?8:12,.032,IS_MOBILE?4:6,false);
-  if(m.geometry)m.geometry.dispose();m.geometry=g;
+const _rUp=new THREE.Vector3(0,1,0),_rA=new THREE.Vector3(),_rB=new THREE.Vector3(),_rD=new THREE.Vector3();
+function setRopeSegment(m,ax,ay,az,bx,by,bz){
+  _rA.set(ax,ay,az);_rB.set(bx,by,bz);
+  _rD.subVectors(_rB,_rA);
+  const len=_rD.length();
+  if(len<0.001){m.visible=false;return;}
+  m.visible=true;
+  m.position.addVectors(_rA,_rB).multiplyScalar(0.5);
+  m.scale.set(1,len,1);
+  _rD.multiplyScalar(1/len);
+  m.quaternion.setFromUnitVectors(_rUp,_rD);
 }
 
 function updateBedAndRopes(force=false){
@@ -1147,16 +1138,16 @@ function updateBedAndRopes(force=false){
   S.currentTiltDeg=THREE.MathUtils.radToDeg(ar);
   bedGroup.position.set(off,cy,0);bedGroup.rotation.z=ar;
 
-  // Throttle geometry rebuild so all devices stay silky smooth
-  const sig=`${off.toFixed(2)}|${S.leftRopeLength.toFixed(2)}|${S.rightRopeLength.toFixed(2)}|${S.elasticBounceY.toFixed(2)}`;
+  const sig=`${off.toFixed(3)}|${S.leftRopeLength.toFixed(3)}|${S.rightRopeLength.toFixed(3)}|${S.elasticBounceY.toFixed(3)}`;
   if(force||sig!==S.lastRopeSig){
     S.lastRopeSig=sig;
-    const ca=Math.cos(ar),sa=Math.sin(ar),lx=off-(w/2)*ca,lhy=cy-(w/2)*sa,rx=off+(w/2)*ca,rhy=cy+(w/2)*sa;
-    const sag=Math.max(.02,.06-S.elasticBounceY*.45);
-    setRopeGeo(lfRope,ropePts(la,ry,fz,lx,lhy,fz,sag));
-    setRopeGeo(lbRope,ropePts(la,ry,bz,lx,lhy,bz,sag));
-    setRopeGeo(rfRope,ropePts(ra,ry,fz,rx,rhy,fz,sag));
-    setRopeGeo(rbRope,ropePts(ra,ry,bz,rx,rhy,bz,sag));
+    const ca=Math.cos(ar),sa=Math.sin(ar),ringY=.10;
+    const lx=off-.95*ca-ringY*sa,lhy=cy-.95*sa+ringY*ca;
+    const rx=off+.95*ca-ringY*sa,rhy=cy+.95*sa+ringY*ca;
+    setRopeSegment(lfRope,la,ry,fz,lx,Math.min(ry-.04,lhy),fz);
+    setRopeSegment(lbRope,la,ry,bz,lx,Math.min(ry-.04,lhy),bz);
+    setRopeSegment(rfRope,ra,ry,fz,rx,Math.min(ry-.04,rhy),fz);
+    setRopeSegment(rbRope,ra,ry,bz,rx,Math.min(ry-.04,rhy),bz);
   }
   if(S.phase!=='FALLING'&&S.phase!=='VICTORY'&&paralyticGroup){
     paralyticGroup.position.set(-.06+S.patientSlideX,.16,0);paralyticGroup.rotation.x=S.patientRollAngle;
@@ -1330,11 +1321,16 @@ function updatePhase2(dt,ts){
     const sw=act?Math.sin(ts*14)*.18:0;
     fa.armL.pivot.rotation.x=-1.12+sw;fa.armR.pivot.rotation.x=-1.12-sw*.7;
   });
-  const ry=ROOF_ANCHOR_Y,off=S.bedHorizontalOffset,cy=((ry-S.leftRopeLength)+(ry-S.rightRopeLength))/2;
+  const ry=ROOF_ANCHOR_Y,bedHalfW=1.00;
+  const hitsObstacle=(tx,ty)=>S.obstacles.find(o=>ty+.22>o.minY&&ty-.12<o.maxY&&tx+bedHalfW>o.minX&&tx-bedHalfW<o.maxX)||null;
+  const cyNew=((ry-S.leftRopeLength)+(ry-S.rightRopeLength))/2;
+  const cyOld=((ry-pl)+(ry-pr))/2;
   let blk=null;
-  for(const o of S.obstacles)if(cy+.22>o.minY&&cy-.14<o.maxY&&off+.96>o.minX&&off-.96<o.maxX){blk=o;break;}
+  const blkX=hitsObstacle(S.bedHorizontalOffset,cyOld);
+  if(blkX){S.bedHorizontalOffset=po;blk=blkX;}
+  const blkY=hitsObstacle(S.bedHorizontalOffset,cyNew);
+  if(blkY){S.leftRopeLength=pl;S.rightRopeLength=pr;S.elasticVelY=.16;blk=blk||blkY;}
   if(blk){
-    S.leftRopeLength=pl;S.rightRopeLength=pr;S.bedHorizontalOffset=po;S.elasticVelY=.35;
     if(!S.lastBlockWarn||ts-S.lastBlockWarn>1.8){S.lastBlockWarn=ts;sound.playTileError();showToast(`🚧 Vướng ${blk.name} — né sang ${(blk.minX+blk.maxX)/2>0?'TRÁI':'PHẢI'}!`);}
   }else if(mv)sound.playRopeTick(dt);
   updateBedAndRopes();
@@ -1362,8 +1358,15 @@ function updateFall(dt){
 }
 
 function updateVictory(dt,ts){
-  // Smoothly level bed so the healed man stands perfectly upright
+  // Smoothly level bed & keep ropes cleanly attached to the 4 brass rings
   bedGroup.rotation.z=THREE.MathUtils.lerp(bedGroup.rotation.z,0,Math.min(1,dt*6));
+  const vOff=bedGroup.position.x,vCy=bedGroup.position.y,vAr=bedGroup.rotation.z;
+  const vCa=Math.cos(vAr),vSa=Math.sin(vAr),vRy=.10;
+  const vLa=-.95+vOff,vRa=.95+vOff,vLx=vOff-.95*vCa-vRy*vSa,vLhy=vCy-.95*vSa+vRy*vCa,vRx=vOff+.95*vCa-vRy*vSa,vRhy=vCy+.95*vSa+vRy*vCa;
+  setRopeSegment(lfRope,vLa,ROOF_ANCHOR_Y,.45,vLx,vLhy,.45);
+  setRopeSegment(lbRope,vLa,ROOF_ANCHOR_Y,-.45,vLx,vLhy,-.45);
+  setRopeSegment(rfRope,vRa,ROOF_ANCHOR_Y,.45,vRx,vRhy,.45);
+  setRopeSegment(rbRope,vRa,ROOF_ANCHOR_Y,-.45,vRx,vRhy,-.45);
   S.victoryTimer+=dt;const va=sound.currentVoice;
   if(!S.miracleStarted&&((va&&!va.paused&&va.currentTime>=8.2)||(va&&va.ended)||S.victoryTimer>=8.4)){
     S.miracleStarted=true;showToast('Người bại được chữa lành và đứng dậy!',4000);
